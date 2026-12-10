@@ -24,6 +24,20 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html market-data.json _site/
+          # Only publish the encrypted envelope; never copy a raw research export.
+          if [ -f backup.json ]; then
+            python3 - <<'PYCODE'
+          import json, base64
+          with open('backup.json', encoding='utf-8') as f:
+              v = json.load(f)
+          assert set(v) == {'format', 'iterations', 'salt', 'iv', 'ciphertext'}, 'Expected encrypted envelope only'
+          assert v['format'] == 'panapetty-vftc-encrypted-v1' and v['iterations'] == 600000
+          assert len(base64.b64decode(v['salt'], validate=True)) == 16
+          assert len(base64.b64decode(v['iv'], validate=True)) == 12
+          assert len(base64.b64decode(v['ciphertext'], validate=True)) >= 16
+          PYCODE
+            cp backup.json _site/backup.json
+          fi
           # Add any other approved public site assets to this directory explicitly.
           touch _site/.nojekyll
       - name: Fetch authorized NSE closing data
