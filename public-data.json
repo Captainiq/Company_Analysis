@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-11T18:00:18.246Z",
+  "publishedAt": "2026-12-11T18:15:50.832Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -11,8 +11,8 @@
       "priority": "Avoid",
       "method": "DCF",
       "fair": 1850,
-      "mos": 14.000000000000002,
-      "upside": 16.279069767441868,
+      "mos": 27.129729729729736,
+      "upside": 37.23017580298198,
       "filingDate": "2026-10-29",
       "progress": 6,
       "recovery": false
@@ -35,8 +35,8 @@
     {
       "company": "Gravita India Ltd",
       "ticker": "GRAVITA",
-      "sector": "Other",
-      "category": "",
+      "sector": "Metals & Mining",
+      "category": "Multi-metal recycling",
       "researchDate": "2026-12-11",
       "priority": "Medium",
       "method": "EV / EBITDA",
@@ -100,10 +100,10 @@
       "sector": "Chemicals",
       "category": "CDMO",
       "signalDate": "2026-12-08",
-      "cap": "24138.352574",
+      "cap": "20453.119488",
       "liquidity": "0.141",
-      "price": "1591",
-      "asOf": "2026-12-10",
+      "price": "1348.1",
+      "asOf": "2026-12-11",
       "method": "DCF",
       "manualBase": "1850",
       "valuationLevelRating": "",
@@ -381,10 +381,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:PIIND",
-        "date": "2026-12-10",
+        "date": "2026-12-11",
         "source": "NSE daily MCAP report",
-        "close": 1591,
-        "capCr": 24138.352574
+        "close": 1348.1,
+        "capCr": 20453.119488
       }
     },
     {
@@ -637,8 +637,8 @@
     {
       "company": "Gravita India Ltd",
       "ticker": "GRAVITA",
-      "sector": "Other",
-      "category": "",
+      "sector": "Metals & Mining",
+      "category": "Multi-metal recycling",
       "signalDate": "2026-12-11",
       "cap": "11030.673002",
       "liquidity": "1.42",
