@@ -1,10 +1,12 @@
 """Reject private backup fields in the public watchlist snapshot."""
 import json, sys, math
 from datetime import datetime
+from pathlib import Path
 with open(sys.argv[1], encoding="utf-8") as f:
     x=json.load(f)
-assert set(x)=={"format","publishedAt","watchlist","macro"}
-assert x["format"]=="panapetty-vftc-public-v1"
+legacy=x.get("format")=="panapetty-vftc-public-v1"
+assert legacy or x.get("format")=="panapetty-vftc-public-v2"
+assert set(x)=={"format","publishedAt","watchlist","macro"}|(set() if legacy else {"details"})
 datetime.fromisoformat(x["publishedAt"].replace("Z","+00:00"))
 assert isinstance(x["watchlist"],list)
 texts={"company","ticker","sector","category","researchDate","priority","method","filingDate"}
@@ -19,3 +21,21 @@ for r in x["watchlist"]:
 assert set(x["macro"])=={f"macro{k}{i}" for k in ("Rate","Cpi","Gdp") for i in range(5)}
 assert all(numeric(v) for v in x["macro"].values())
 print("Public snapshot schema validated")
+
+if not legacy:
+    p=json.loads(Path(__file__).with_name('public_research_schema.json').read_text(encoding='utf-8'))
+    def text(r,keys):
+        return isinstance(r,dict) and set(r)==set(keys) and all(isinstance(v,str) for v in r.values())
+    assert isinstance(x['details'],list) and len(x['details'])==len(x['watchlist'])
+    for d,w in zip(x['details'],x['watchlist']):
+        assert set(d)==set(p['strings']+p['bools']+['kpis','catalysts','monitors','catalystAvailability','marketQuote'])
+        assert all(isinstance(d[k],str) for k in p['strings']) and all(type(d[k]) is bool for k in p['bools'])
+        assert all(d[k]==w[k] or (k=='company' and not d[k] and d['ticker']==w[k]) for k in ('company','ticker','sector','category'))
+        for key in ('kpis','catalysts'):
+            assert isinstance(d[key],list) and all(text(r,p[key]) for r in d[key])
+        assert isinstance(d['monitors'],list) and all(text(r,['type']+p['monitors'][r['type']] if r['type'] in p['monitors'] else p['other']) for r in d['monitors'])
+        a=d['catalystAvailability'];assert set(a)==set(p['availability']) and all(v in ('','Available','Not Available') for v in a.values())
+        q=d['marketQuote']
+        if q is not None:
+            assert set(q)==set(p['quote']) and all(isinstance(q[k],str) for k in ('symbol','date','source')) and all(numeric(q[k]) and q[k] is not None and q[k]>0 for k in ('close','capCr'))
+    print('Detailed public research schema validated')

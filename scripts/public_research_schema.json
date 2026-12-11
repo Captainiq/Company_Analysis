@@ -1,0 +1,146 @@
+{
+  "strings": [
+    "company",
+    "ticker",
+    "sector",
+    "category",
+    "signalDate",
+    "cap",
+    "liquidity",
+    "price",
+    "asOf",
+    "method",
+    "manualBase",
+    "valuationLevelRating",
+    "valuationNotes",
+    "reratingCatalyst",
+    "scrapEnabled",
+    "scrapInventoryBook",
+    "scrapInventoryRecovery",
+    "scrapReceivablesBook",
+    "scrapReceivablesRecovery",
+    "scrapCashBook",
+    "scrapPpeBook",
+    "scrapPpeRecovery",
+    "scrapOtherBook",
+    "scrapOtherRecovery",
+    "scrapLiabilities",
+    "scrapCosts",
+    "scrapShares",
+    "scrapNotes",
+    "companyMacroActivity",
+    "tradeStatus",
+    "tradeNotes",
+    "majorDebt",
+    "majorGovernance",
+    "majorStructural",
+    "majorDebtNotes",
+    "majorGovernanceNotes",
+    "majorStructuralNotes",
+    "reasonYes0",
+    "reasonNotes0",
+    "reasonYes1",
+    "reasonNotes1",
+    "reasonYes2",
+    "reasonNotes2",
+    "reasonYes3",
+    "reasonNotes3",
+    "reasonYes4",
+    "reasonNotes4",
+    "reasonYes5",
+    "reasonNotes5",
+    "reasonYes6",
+    "reasonNotes6",
+    "reasonYes7",
+    "reasonNotes7",
+    "reasonYes8",
+    "reasonNotes8",
+    "reasonYes9",
+    "reasonNotes9"
+  ],
+  "bools": [
+    "scrapProfitable",
+    "scrapAssetBacked",
+    "scrapConservative",
+    "rsiCross",
+    "kpiImproving",
+    "tailwindSupport",
+    "legacyRedFlag"
+  ],
+  "kpis": [
+    "name",
+    "period",
+    "unit",
+    "direction",
+    "notes",
+    "v0",
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "legacyQuarter"
+  ],
+  "catalysts": [
+    "name",
+    "filingDate",
+    "confidence",
+    "confirm",
+    "notes"
+  ],
+  "monitors": {
+    "Quarterly earnings": [
+      "lastQuarter",
+      "revenueYoY",
+      "operatingProfitYoY"
+    ],
+    "Management guidance": [
+      "item",
+      "guidancePeriod",
+      "revisedGuidance"
+    ],
+    "Major order wins": [
+      "item",
+      "orderValue",
+      "executionYears",
+      "orderMargin"
+    ],
+    "Promoter Action": [
+      "promoterName",
+      "ownershipAction",
+      "ownershipPct"
+    ],
+    "Credit Rating": [
+      "creditRatingAction",
+      "creditAgency",
+      "creditEventDate",
+      "creditStatusTrigger"
+    ]
+  },
+  "other": [
+    "type",
+    "item",
+    "observed",
+    "expected",
+    "last",
+    "next",
+    "event",
+    "status",
+    "notes"
+  ],
+  "quote": [
+    "symbol",
+    "date",
+    "source",
+    "close",
+    "capCr"
+  ],
+  "availability": [
+    "Quarterly earnings",
+    "Management guidance",
+    "Major order wins",
+    "Promoter Action",
+    "Credit Rating",
+    "Other / imported catalysts"
+  ]
+}

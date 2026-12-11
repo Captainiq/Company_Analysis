@@ -1,16 +1,22 @@
-# Panapetty VFTC Research v2.2 — Published guest watchlist
+# Panapetty VFTC v2.3 — Published research access
 
-## Upgrade from v2.1
-1. Export your encrypted owner backup first. Keep your existing encrypted `backup.json` and market-data configuration.
-2. Replace `index.html`, `.github/workflows/vftc-pages.yml`, and add `scripts/validate_public_data.py`. Do not overwrite your existing market-data configuration unnecessarily.
-3. After deployment, sign in as owner. Use **Publish guest view** in the header. Confirm the publication, review the downloaded `public-data.json`, and upload it beside `index.html`.
-4. Commit and deploy. Continue as Guest to see the published watchlist and the Macroeconomic page. The public snapshot does not update until you publish and upload again.
+Upgrade from v2.2: replace `index.html`, `scripts/validate_public_data.py`, and add `scripts/public_research_schema.json` (or use the complete release; keep your populated market-data.json, encrypted backup.json and existing settings). The workflow is unchanged and calls the updated validator. After deployment sign in, click **Publish guest view**, review the generated `public-data.json`, upload it beside `index.html` and redeploy. Guests can select published companies and browse all seven stages, including charts and saved notes, without editing or deleting owner records. The guest's independent workspace remains separate. Macroeconomic stays owner-only for edits. Sector is free text. Old v2.2 summary files still load but need republication to enable detail views.
 
-Guests see the watchlist summary, including valuation fields, research dates and completion, plus the 15 shared macro readings and derived chart. No owner company detail pages or private notes are included. The published watchlist is read-only. Guests retain their separate local company workspace under My companies. Their Macroeconomic page always uses the published readings and cannot be edited in the UI. Only owner edits can create a new published snapshot through the application.
+**Public means public:** the new export includes visible company research notes, valuation assumptions, catalyst details and trade journal. Remove confidential information before publishing. Anyone may download or copy the public snapshot; read-only means no editing of owner records, not DRM or authentication. Hidden/archived fields, unavailable catalyst records, private shared macro notes and credentials are excluded. The encrypted owner backup remains separate and unchanged. The guest view shows the last published snapshot, not live synchronized owner edits. Never upload a plaintext owner backup. To stop publishing details, remove the public snapshot and redeploy (previous public copies or Git history may persist).
 
-**Public means public:** anyone may download public-data.json, including outside the app. Check all company names, sectors, categories and valuation-method text before uploading. Only upload the encrypted owner backup, never the original unencrypted research file. The existing client-side encryption is not server-side authentication. Repository write access controls publication. Owner changes remain in session until the encrypted backup is exported and uploaded. Publishing does not save the private backup.
+## Installation and data updates
 
-If public-data.json does not exist, guests see an empty published view and may use their own workspace. To unpublish, delete public-data.json and redeploy; previously downloaded files and Git history may remain accessible. The ZIP does not include a public-data.json or backup.json to prevent overwriting your records.
+1. Export and retain your encrypted backup. Keep your existing `backup.json`, populated `market-data.json`, market-feed settings and credentials.
+2. Upload `index.html`, `scripts/validate_public_data.py` and `scripts/public_research_schema.json` from this package. If you do not already use the v2.2 workflow, also upload `.github/workflows/vftc-pages.yml`.
+3. Deploy, sign in and select **Publish guest view**. Inspect the new file before uploading; it contains detailed company research, including visible notes.
+4. Replace `public-data.json` in the repository root, commit and redeploy. Continue as Guest and select a company to open its read-only research. Guests can also access their separate local workspace under My companies.
+5. Repeat publication after owner research changes. This does not replace exporting and uploading the encrypted owner backup to retain private session edits.
+
+Old summary snapshots still work, but only newly published snapshots have detail pages. No private backup or public snapshot is included in the release ZIP. The included `market-data.json` is an empty starter file; do not overwrite your populated feed.
+
+## Verification for v2.3
+
+JavaScript syntax, public schema validation, guest seven-stage navigation, read-only controls, guest isolation, company switching, macro viewing, manual sector entry and mobile overflow passed with sample data and simulated storage/fetch. Native HTTPS navigation was blocked in the test environment; owner login encryption and live GitHub deployment were not retested. Owner profile editing was tested in a simulated owner session.
 
 ---
 
@@ -24,7 +30,7 @@ If public-data.json does not exist, guests see an empty published view and may u
 2. Replace `index.html` **and** `.github/workflows/vftc-pages.yml` in your existing repository, preserving the existing market-data files and settings. If using branch-based Pages instead of the supplied workflow, the encrypted file will be served beside the HTML automatically.
 3. After deployment, open the HTTPS website and select **Prepare encrypted owner backup**. Choose the original VFTC JSON backup, a username and a unique strong password (at least 16 characters; a randomly generated password or long random-word passphrase is preferable). Confirm the password, and click **Encrypt & download backup.json**. No credentials are sent to a server. Keep the password securely; there is no recovery mechanism.
 4. Upload the newly downloaded **encrypted** `backup.json` to the same folder as `index.html`, replacing any previous encrypted copy. The supplied workflow includes it in the public Pages build after checking the envelope shape. Do not upload the original unencrypted export or any credentials. Check the downloaded name if the browser added `(1)` to it. Wait for GitHub Pages deployment to complete before signing in.
-5. Sign in with your chosen username/password. The app retrieves and decrypts `backup.json` automatically. Guest mode never requests that file and uses a separate browser storage key. A first-time guest has an empty watchlist; returning guests can see only their own locally saved guest library.
+5. Sign in with your chosen username/password. The app retrieves and decrypts `backup.json` automatically. Guest mode never requests that file and uses a separate browser storage key. Guests see the published owner watchlist as well as their own independent guest library.
 6. Owner research edits are kept in memory, **not** automatically persisted to browser storage or GitHub. Before signing out, click **Encrypted backup** to download an updated encrypted `backup.json`, then manually replace the hosted file and redeploy. If you refresh/sign out without exporting, changes can be lost. If you export but do not upload, future logins still load the old hosted copy. The app warns about unexported changes, but browser warnings are not a backup guarantee. Keep independent encrypted backup copies.
 
 ### Security boundaries
