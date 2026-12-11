@@ -1,4 +1,22 @@
-# Panapetty | VFTC Research v2.0 — Owner login & Guest mode
+# Panapetty VFTC Research v2.2 — Published guest watchlist
+
+## Upgrade from v2.1
+1. Export your encrypted owner backup first. Keep your existing encrypted `backup.json` and market-data configuration.
+2. Replace `index.html`, `.github/workflows/vftc-pages.yml`, and add `scripts/validate_public_data.py`. Do not overwrite your existing market-data configuration unnecessarily.
+3. After deployment, sign in as owner. Use **Publish guest view** in the header. Confirm the publication, review the downloaded `public-data.json`, and upload it beside `index.html`.
+4. Commit and deploy. Continue as Guest to see the published watchlist and the Macroeconomic page. The public snapshot does not update until you publish and upload again.
+
+Guests see the watchlist summary, including valuation fields, research dates and completion, plus the 15 shared macro readings and derived chart. No owner company detail pages or private notes are included. The published watchlist is read-only. Guests retain their separate local company workspace under My companies. Their Macroeconomic page always uses the published readings and cannot be edited in the UI. Only owner edits can create a new published snapshot through the application.
+
+**Public means public:** anyone may download public-data.json, including outside the app. Check all company names, sectors, categories and valuation-method text before uploading. Only upload the encrypted owner backup, never the original unencrypted research file. The existing client-side encryption is not server-side authentication. Repository write access controls publication. Owner changes remain in session until the encrypted backup is exported and uploaded. Publishing does not save the private backup.
+
+If public-data.json does not exist, guests see an empty published view and may use their own workspace. To unpublish, delete public-data.json and redeploy; previously downloaded files and Git history may remain accessible. The ZIP does not include a public-data.json or backup.json to prevent overwriting your records.
+
+---
+
+## Previous release documentation (reference only)
+
+# Panapetty | VFTC Research v2.1 — Valuation rating update
 
 ## Quick setup (existing GitHub Pages website)
 
@@ -63,3 +81,6 @@ If your daily market-data workflow already runs, replace only `index.html` with 
 ## Version 1.9 — Compact management guidance
 
 Management guidance now displays a single three-column table. Edit guidance opens a batch editor where rows can be added, changed or removed and saved together. Cancel discards the whole draft. Existing records and storage keys are unchanged.
+
+## Version 2.1 — Valuation rating
+Stage 03 now uses a manual 1–10 valuation level rating: 1–2 deeply undervalued, 3–4 undervalued, 5–6 fairly valued, 7–8 overvalued, 9–10 deeply overvalued. Previous method suitability ratings are retained in `valuationMethodRating`; the new rating is stored separately in `valuationLevelRating` and must be entered afresh. Stage 03 completion requires the new rating. Owner encryption, guest storage and other features are unchanged. Replace only index.html for an existing v2.0 deployment.

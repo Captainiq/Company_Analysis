@@ -38,6 +38,10 @@ jobs:
           PYCODE
             cp backup.json _site/backup.json
           fi
+          if [ -f public-data.json ]; then
+            python3 scripts/validate_public_data.py public-data.json
+            cp public-data.json _site/public-data.json
+          fi
           # Add any other approved public site assets to this directory explicitly.
           touch _site/.nojekyll
       - name: Fetch authorized NSE closing data
