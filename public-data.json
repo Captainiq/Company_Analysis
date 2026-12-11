@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-11T18:15:50.832Z",
+  "publishedAt": "2026-12-11T18:17:38.237Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -14,7 +14,7 @@
       "mos": 27.129729729729736,
       "upside": 37.23017580298198,
       "filingDate": "2026-10-29",
-      "progress": 6,
+      "progress": 7,
       "recovery": false
     },
     {
@@ -26,10 +26,10 @@
       "priority": "Medium",
       "method": "EV / EBITDA",
       "fair": 495,
-      "mos": -9.292929292929287,
-      "upside": -8.50277264325323,
+      "mos": -9.282828282828293,
+      "upside": -8.49431555596636,
       "filingDate": "2026-11-17",
-      "progress": 6,
+      "progress": 7,
       "recovery": false
     },
     {
@@ -106,7 +106,7 @@
       "asOf": "2026-12-11",
       "method": "DCF",
       "manualBase": "1850",
-      "valuationLevelRating": "",
+      "valuationLevelRating": "5",
       "valuationNotes": "",
       "reratingCatalyst": "1. Gross margins climb back above 50% and operating margins move back toward 20%+ is the single biggest trigger.\n2. Export Sales Turning Positive Again\n3. Pharma & Biologicals Stopping Their Losses\n4. Strong Uptake of New Products",
       "scrapEnabled": "Yes",
@@ -393,13 +393,13 @@
       "sector": "Metals / Mining",
       "category": "Zinc, Silver",
       "signalDate": "2026-12-10",
-      "cap": "228589.7579",
+      "cap": "228568.631305",
       "liquidity": "0.383",
-      "price": "541",
-      "asOf": "2026-12-10",
+      "price": "540.95",
+      "asOf": "2026-12-11",
       "method": "EV / EBITDA",
       "manualBase": "495",
-      "valuationLevelRating": "",
+      "valuationLevelRating": "6",
       "valuationNotes": "Silver: each $10/oz changes fair value by about ₹35 per share. This is the biggest swing factor.\nZinc: each $100/t changes it by about ₹12.",
       "reratingCatalyst": "1. Silver above about $55/oz\n2. A clean outcome on the Enforcement Directorate (FEMA) brand-fee probe would help further.\n3. Vedanta's net debt fell to ₹3,675 crore (0.1x EBITDA) and its AA+ ratings were reaffirmed.\n4. Debari and tailings projects are on time.",
       "scrapEnabled": "Yes",
@@ -628,10 +628,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:HINDZINC",
-        "date": "2026-12-10",
+        "date": "2026-12-11",
         "source": "NSE daily MCAP report",
-        "close": 541,
-        "capCr": 228589.7579
+        "close": 540.95,
+        "capCr": 228568.631305
       }
     },
     {
