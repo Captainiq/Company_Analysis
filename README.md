@@ -1,3 +1,20 @@
+# Panapetty VFTC Research v2.7 — Mobile-first research experience
+
+Replace index.html on the existing v2.6 GitHub Pages deployment. No changes to encrypted backup or public snapshot schema. Mobile watchlist cards (desktop table retained); expandable valuation and event details; full-width mobile editors with visual viewport tracking and return-to-card positioning. Published guests share the same read-only presentation. Device keyboard behavior varies; test on your phone.
+
+# Panapetty VFTC v2.6 — Responsive macro dashboard
+
+- Macroeconomic trend charts now use the available content width: three columns on wide containers, two on intermediate containers (GDP spans the last row), and one on narrow screens. Bigger chart labels, readable latest values and previous-reading changes. Tap/click or keyboard inspection remains available; the latest reading is shown by default. Charts have independent scales.
+- Real Interest Rate (%) = latest entered repo rate minus latest entered CPI inflation YoY. Example: 6.00% − 6.09% = −0.09%. This is a backward-looking approximation, not a forward-looking real rate or a causal explanation of RBI decisions. Dates are not stored for macro readings, so a historical real-rate chart is not inferred from independently recorded series. Missing input displays a dash; no extra manual field or schema change.
+- Owner editing, guest read-only access and Preview as Guest are unchanged; the derived rate appears automatically in all macro views. No backup or public-data format changes.
+- Upgrade from v2.5: replace only `index.html`. Preserve existing `backup.json`, `public-data.json`, populated `market-data.json`, and workflow settings. Republish only if the underlying owner readings have changed. Do not overwrite your populated feed with the starter file.
+
+## Verification for v2.6
+
+JavaScript syntax, rendered chart layouts at 320, 390, 768, 1024, 1440 and 1920px, chart click/keyboard inspection, positive/negative/zero/missing real-rate calculation, and guest read-only rendering passed with sample readings. Direct local HTTP navigation was blocked; Chromium loaded the HTML directly and used simulated owner/guest sessions. Live deployment and authentication were not retested.
+
+## Previous release notes
+
 # Panapetty VFTC v2.5 — workflow and mobile release
 
 - Screening now includes Quarterly earnings. Event Log includes Major order wins, Credit Rating and Promoter Action. Catalyst Timeline includes Management guidance (and any previously imported other records). Existing monitor arrays and availability keys are unchanged. Automatic completion follows the new stage locations.
