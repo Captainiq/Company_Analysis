@@ -1,6 +1,21 @@
-# Panapetty VFTC v2.3 — Published research access
+# Panapetty VFTC v2.5 — workflow and mobile release
 
-Upgrade from v2.2: replace `index.html`, `scripts/validate_public_data.py`, and add `scripts/public_research_schema.json` (or use the complete release; keep your populated market-data.json, encrypted backup.json and existing settings). The workflow is unchanged and calls the updated validator. After deployment sign in, click **Publish guest view**, review the generated `public-data.json`, upload it beside `index.html` and redeploy. Guests can select published companies and browse all seven stages, including charts and saved notes, without editing or deleting owner records. The guest's independent workspace remains separate. Macroeconomic stays owner-only for edits. Sector is free text. Old v2.2 summary files still load but need republication to enable detail views.
+- Screening now includes Quarterly earnings. Event Log includes Major order wins, Credit Rating and Promoter Action. Catalyst Timeline includes Management guidance (and any previously imported other records). Existing monitor arrays and availability keys are unchanged. Automatic completion follows the new stage locations.
+- Mobile stage selector stays at the top while scrolling. Tap to jump to any stage. Reduced motion is respected.
+- KPI and macro trend charts support tap/click or keyboard inspection of individual points. Macro period labels are relative because the existing data model stores no exact release dates.
+- Owner: select **Preview as Guest** to inspect the exact frozen snapshot using the read-only guest screens; select **Download public-data.json** to export it, or **Back to owner** to cancel. Only upload the public snapshot after checking its visible notes and assumptions. Owner backup remains separate and encrypted.
+- Existing public-data.json and backup.json formats remain compatible. Replace index.html on an existing v2.4 site; republish if your data has changed. Do not overwrite existing live backup or market-data files with placeholders.
+
+## Previous setup documentation
+
+# Panapetty VFTC v2.4 — Compact stage navigation
+
+Upgrade from v2.3: replace only `index.html`. Stage labels and descriptions are updated in both owner and published guest navigation. Stage numbering, forms, record structure, completion logic, encryption, public snapshot schema and market data automation are unchanged. Keep your existing backup.json, public-data.json and populated market-data.json.
+
+## Prior release (v2.3) setup and reference
+
+
+Upgrade from v2.2: replace `index.html`, `scripts/validate_public_data.py`, and add `scripts/public_research_schema.json` (or use the complete release; keep your populated market-data.json, encrypted backup.json and existing settings). The workflow is unchanged and calls the updated validator. After deployment sign in, click **Preview as Guest**, then **Download public-data.json**, review the generated `public-data.json`, upload it beside `index.html` and redeploy. Guests can select published companies and browse all seven stages, including charts and saved notes, without editing or deleting owner records. The guest's independent workspace remains separate. Macroeconomic stays owner-only for edits. Sector is free text. Old v2.2 summary files still load but need republication to enable detail views.
 
 **Public means public:** the new export includes visible company research notes, valuation assumptions, catalyst details and trade journal. Remove confidential information before publishing. Anyone may download or copy the public snapshot; read-only means no editing of owner records, not DRM or authentication. Hidden/archived fields, unavailable catalyst records, private shared macro notes and credentials are excluded. The encrypted owner backup remains separate and unchanged. The guest view shows the last published snapshot, not live synchronized owner edits. Never upload a plaintext owner backup. To stop publishing details, remove the public snapshot and redeploy (previous public copies or Git history may persist).
 
@@ -8,7 +23,7 @@ Upgrade from v2.2: replace `index.html`, `scripts/validate_public_data.py`, and 
 
 1. Export and retain your encrypted backup. Keep your existing `backup.json`, populated `market-data.json`, market-feed settings and credentials.
 2. Upload `index.html`, `scripts/validate_public_data.py` and `scripts/public_research_schema.json` from this package. If you do not already use the v2.2 workflow, also upload `.github/workflows/vftc-pages.yml`.
-3. Deploy, sign in and select **Publish guest view**. Inspect the new file before uploading; it contains detailed company research, including visible notes.
+3. Deploy, sign in and select **Preview as Guest**, then **Download public-data.json**. Inspect the new file before uploading; it contains detailed company research, including visible notes.
 4. Replace `public-data.json` in the repository root, commit and redeploy. Continue as Guest and select a company to open its read-only research. Guests can also access their separate local workspace under My companies.
 5. Repeat publication after owner research changes. This does not replace exporting and uploading the encrypted owner backup to retain private session edits.
 
