@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-13T10:02:41.812Z",
+  "publishedAt": "2026-12-13T10:21:15.320Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -59,7 +59,7 @@
       "mos": -47.466666666666654,
       "upside": -32.188065099457496,
       "filingDate": "2026-12-03",
-      "progress": 5,
+      "progress": 7,
       "recovery": false
     },
     {
@@ -955,8 +955,8 @@
       "scrapCosts": "52.25",
       "scrapShares": "89.2",
       "scrapNotes": "",
-      "companyMacroActivity": "",
-      "tradeStatus": "",
+      "companyMacroActivity": "Track supply liquidity: sell bids divided by purchase bids on IEX's day-ahead and real-time markets, monthly.\n\nRatio rising, prices falling : Favourable for volume growth\nRatio near 1 : Neutral; watch demand\nRatio below 1, prices spiking : Supply is tight, so day-ahead volume may suffer",
+      "tradeStatus": "Avoid",
       "tradeNotes": "",
       "majorDebt": "No",
       "majorGovernance": "No",
@@ -989,7 +989,7 @@
       "scrapConservative": true,
       "rsiCross": false,
       "kpiImproving": false,
-      "tailwindSupport": false,
+      "tailwindSupport": true,
       "legacyRedFlag": false,
       "kpis": [
         {
@@ -1060,7 +1060,7 @@
       ],
       "catalystAvailability": {
         "Quarterly earnings": "Available",
-        "Management guidance": "",
+        "Management guidance": "Available",
         "Major order wins": "Not Available",
         "Promoter Action": "Not Available",
         "Credit Rating": "Not Available",
@@ -1072,6 +1072,36 @@
           "lastQuarter": "Q2 FY27",
           "revenueYoY": "8",
           "operatingProfitYoY": "6"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Term-Ahead Market contract extension",
+          "guidancePeriod": "Subject to CERC approval",
+          "revisedGuidance": "11 months, from 3 months"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Market coupling implementation",
+          "guidancePeriod": "Management estimate; conditional on final regulations",
+          "revisedGuidance": "1.5–2 years"
+        },
+        {
+          "type": "Management guidance",
+          "item": "RTM bidding window",
+          "guidancePeriod": "1 April 2027 (proposed)",
+          "revisedGuidance": "5 minutes"
+        },
+        {
+          "type": "Management guidance",
+          "item": "RTM market clearing time",
+          "guidancePeriod": "1 April 2027 (proposed)",
+          "revisedGuidance": "10 minutes"
+        },
+        {
+          "type": "Management guidance",
+          "item": "RTM gate closure time",
+          "guidancePeriod": "Subject to final regulations",
+          "revisedGuidance": "50 minutes"
         }
       ],
       "marketQuote": {
