@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-13T07:49:21.551Z",
+  "publishedAt": "2026-12-13T10:02:41.812Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -58,8 +58,8 @@
       "fair": 75,
       "mos": -47.466666666666654,
       "upside": -32.188065099457496,
-      "filingDate": "",
-      "progress": 3,
+      "filingDate": "2026-12-03",
+      "progress": 5,
       "recovery": false
     },
     {
@@ -991,14 +991,79 @@
       "kpiImproving": false,
       "tailwindSupport": false,
       "legacyRedFlag": false,
-      "kpis": [],
-      "catalysts": [],
+      "kpis": [
+        {
+          "name": "Total electricity volume",
+          "period": "2026-09",
+          "unit": "BU",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "32.4",
+          "v1": "35.2",
+          "v2": "34.1",
+          "v3": "39.4",
+          "v4": "37.5",
+          "v5": "39.7",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Electricity volume growth (YoY)",
+          "period": "2026-09",
+          "unit": "%",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "14.9",
+          "v1": "16.1",
+          "v2": "11.9",
+          "v3": "24.3",
+          "v4": "15.9",
+          "v5": "12.7",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "RTM trading volume",
+          "period": "2026-09",
+          "unit": "BU",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "12.98",
+          "v1": "14.9",
+          "v2": "12.7",
+          "v3": "14.3",
+          "v4": "16",
+          "v5": "16.5",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "EBITDA margin",
+          "period": "2026-09",
+          "unit": "%",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "85.64",
+          "v1": "86.7",
+          "v2": "83.7",
+          "v3": "85.7",
+          "v4": "82.9",
+          "v5": "84.6",
+          "legacyQuarter": ""
+        }
+      ],
+      "catalysts": [
+        {
+          "name": "Monthly Sales Data",
+          "filingDate": "2026-12-03",
+          "confidence": "High",
+          "confirm": "November 2026 volume up 19.3% YoY, with record RTM volume",
+          "notes": "Electricity volume 13,606 MU (+19.3% YoY). \nRTM 5,896 MU (+39.3%), highest ever. \nTAM 1,995 MU (+188%). \nDAM 4,831 MU (-14.8%). \nGreen market 884 MU (+8.4%). \nRECs 7.47 lakh (+57.5%). \nNational energy consumption 136.5 BU (+11%)."
+        }
+      ],
       "catalystAvailability": {
         "Quarterly earnings": "Available",
         "Management guidance": "",
-        "Major order wins": "",
-        "Promoter Action": "",
-        "Credit Rating": "",
+        "Major order wins": "Not Available",
+        "Promoter Action": "Not Available",
+        "Credit Rating": "Not Available",
         "Other / imported catalysts": ""
       },
       "monitors": [
