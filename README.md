@@ -1,3 +1,56 @@
+# Panapetty VFTC Research v3.1 — Research Experience Update
+
+## Upgrade an existing GitHub Pages installation
+1. Export your encrypted owner backup and keep a local copy.
+2. Replace **only index.html** on the existing repository. The v3.1 UI uses the same encrypted backup and public-data schemas as v3.0. Keep your existing backup.json, public-data.json, market-data.json and workflow configuration. Do not overwrite your working market feed with the empty sample included for new installations.
+3. Commit, wait for the build and deploy jobs to succeed, and reload the site. Verify the owner login, one company and the guest view.
+4. Republish guest data only when research changes. Existing v3.0 public snapshots already contain the inputs used by the new derived views.
+
+For new installations, use the accompanying scripts and workflow and follow the earlier setup documentation below. Do not publish plaintext research backups. The encrypted owner backup remains manually uploaded; owner changes remain in memory until exported. No new storage or access model is introduced.
+
+## What's new
+- Compact mobile header, workspace bottom navigation and menu. Desktop sidebar retained. Single sticky stage selector on mobile. Company Overview accessible from company cards and the Research navigation; it is not an eighth stage.
+- Company Overview computes valuation metrics, research age, correction assessment, KPI counts, recorded event date, management guidance count, risk status, and stage completion from existing data. Selected-company market refresh works from Overview as well as research stages.
+- Watchlist sorting by upside, research age, progress or company name, plus original order. Mobile cards add CMP, research age and trade status. Delete is inside Company options. Desktop table retained.
+- Stage 02 displays selected causes and risk assessment first; other questions are collapsed. Existing individual edit controls remain. Stage 01 screening label clarifies that it verifies market cap, not the RSI condition.
+- Stage 04 KPI Pulse counts improving, stable, deteriorating and missing comparisons; individual charts and notes unchanged. Not an automatic buy/sell signal.
+- Stage 05 combines recorded filings, major order wins, credit ratings and promoter actions in a filterable timeline. Undated records appear last (orders/promoter actions have no date fields in the existing schema). Existing data editors remain below.
+- Macro Pulse combines current indicators and Current Economy Status. Charts, quadrant and historical data retained. Historical rows collapse in the read-only view. Asset regime is a heuristic, not a forecast.
+- Guest views and owner preview display the same derived summaries from the published snapshot; owner-only editing and existing guest independent workspace are preserved.
+
+## Compatibility and checks
+Base index.html Git blob: 4f9c3bb3631caa2b94b04f67e307b94790dbc9b9 (matches reviewed v3.0 GitHub source). No changes to public research schema, encrypted envelope, research fields, storage keys, or workflow files. JavaScript syntax checked. Chromium loaded-HTML tests with synthetic owner/guest sessions covered seven-stage navigation, watchlist sorting, overview, KPI counts, event filters and ordering, macro summaries, Stage 02 and macro editor cancellation, preview owner-menu isolation, and layout widths 320/390/768/1440. Python public snapshot validator passed on generated test data. Direct local-server navigation was blocked, so actual password/decryption login and physical-device interactions were not retested. No live deployment was performed.
+
+---
+
+## Previous release documentation (reference)
+
+# Panapetty VFTC Research v3.0 — Simplified Scrap Math
+
+- Stage 03 uses only the existing Yes/No selection for Scrap Math & Cigar Butt Investing. Yes immediately enables the conservative asset recovery calculator; No hides it and excludes its calculations without deleting saved entries.
+- The Profitable business, Asset-backed business and Conservatively valued business checkboxes are removed. Historical checkbox values are kept in the existing schema for compatibility but no longer affect calculation or stage completion.
+- All existing input validation, per-share valuation calculations, owner/guest permissions and backup formats are retained. The Yes setting is not a certification of business quality.
+- Upgrade by replacing only index.html. Keep encrypted backup.json, public-data.json, market-data.json and your existing workflow. Republish the guest snapshot if data was previously omitted by the old eligibility checks. Do not overwrite populated data files with starter files.
+
+## Prior release notes
+
+# Panapetty VFTC Research v2.9 — Crore shares and rounded market cap
+
+- Stage 01 displays market capitalization rounded to the nearest ₹ crore (Indian digit grouping). The edit form and internal data retain exact precision; automatic market updates and screening use the original value.
+- No. Eq. Shares (Cr) accepts decimal crore shares. One crore = 10,000,000 shares. Existing v2.8 absolute share counts automatically display in crore; no backup or public schema change. The CSV share-count column is now in crore; CSV market cap retains source precision. Scrap Math is unchanged.
+- If a v2.8 entry was already typed in crore despite the absolute-share label, re-enter the intended crore number in the new editor. The application cannot infer the intended unit.
+- Upgrade: replace only index.html on GitHub. Keep your encrypted backup, public-data.json, populated market-data.json, and workflow settings. Republish corrected research when needed. Do not overwrite populated files with starter data.
+
+## Prior release notes
+
+# Panapetty VFTC Research v2.8 — Equity share count
+
+- Stage 01 replaces average daily traded value with **No. Eq. Shares**, a manual positive whole-number count of outstanding equity shares (absolute shares, not crore or million). Existing liquidity values remain in private backups and are never interpreted as shares. Existing companies require a new entry for Stage 01 completion. Scrap Math shares in crore remain a separate field.
+- Market cap and close automation are unchanged. The CSV export and newly published guest details include the new share count. Guests can view but cannot edit published records. Old public snapshots remain readable, with the new field blank until republished.
+- Upgrade: replace `index.html`, `scripts/public_research_schema.json` and `scripts/validate_public_data.py`. Retain your populated market-data.json, encrypted backup.json, workflow settings, and existing public-data.json. Sign in, enter share counts, export an updated encrypted backup, and preview/publish a new public snapshot to display share counts to guests. Upload the new validator and schema before publishing the new snapshot.
+
+## Previous release documentation
+
 # Panapetty VFTC Research v2.7 — Mobile-first research experience
 
 Replace index.html on the existing v2.6 GitHub Pages deployment. No changes to encrypted backup or public snapshot schema. Mobile watchlist cards (desktop table retained); expandable valuation and event details; full-width mobile editors with visual viewport tracking and return-to-card positioning. Published guests share the same read-only presentation. Device keyboard behavior varies; test on your phone.

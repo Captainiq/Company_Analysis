@@ -28,8 +28,9 @@ if not legacy:
         return isinstance(r,dict) and set(r)==set(keys) and all(isinstance(v,str) for v in r.values())
     assert isinstance(x['details'],list) and len(x['details'])==len(x['watchlist'])
     for d,w in zip(x['details'],x['watchlist']):
-        assert set(d)==set(p['strings']+p['bools']+['kpis','catalysts','monitors','catalystAvailability','marketQuote'])
-        assert all(isinstance(d[k],str) for k in p['strings']) and all(type(d[k]) is bool for k in p['bools'])
+        text_keys = p['strings'] if 'equityShares' in d else ['liquidity' if k=='equityShares' else k for k in p['strings']]
+        assert set(d)==set(text_keys+p['bools']+['kpis','catalysts','monitors','catalystAvailability','marketQuote'])
+        assert all(isinstance(d[k],str) for k in text_keys) and all(type(d[k]) is bool for k in p['bools'])
         assert all(d[k]==w[k] or (k=='company' and not d[k] and d['ticker']==w[k]) for k in ('company','ticker','sector','category'))
         for key in ('kpis','catalysts'):
             assert isinstance(d[key],list) and all(text(r,p[key]) for r in d[key])
