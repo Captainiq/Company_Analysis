@@ -18,3 +18,23 @@ jobs:
           persist-credentials: false
       - name: Test guest research and a synthetic owner session
         run: python3 tests/research_smoke.py
+
+      - name: Confirm the public Panapetty 4.0 deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/panapetty-v4'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import urlopen
+          import time
+          for path, resource in [('index.html', ''), ('public-data.json', 'public-data.json')]:
+              expected = Path(path).read_bytes()
+              url = 'https://captainiq.github.io/Company_Analysis/' + resource
+              for attempt in range(6):
+                  with urlopen(url + '?release=e6d3d2887&check=' + str(attempt), timeout=20) as response:
+                      if response.status == 200 and response.read() == expected:
+                          print('Live file matches the release:', path)
+                          break
+                  time.sleep(8)
+              else:
+                  raise SystemExit('Deployment mismatch for ' + path)
+          PY
