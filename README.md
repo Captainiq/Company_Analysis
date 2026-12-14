@@ -4,7 +4,7 @@
 
 - Guests can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
-- The owner workspace retains the same storage, encrypted file format, calculation rules, market feed and guest data format. No re-publication or password change is required for this release.
+- Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
 
 ## Read the seven research stages
 
@@ -12,7 +12,24 @@ Each stage opens with a question about the selected company. The rerating thesis
 
 In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
 
-## Keep edits safe
+## Automatic encrypted saving
+
+Open [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner) and select **Private cloud**. This option only appears on the official site, opened directly in a browser. Do not paste your token or password into a chat, issue, screenshot or any other website.
+
+1. Under **Captainiq**, [create Panapetty-Backups](https://github.com/new?name=Panapetty-Backups&visibility=private). Choose **Private** and **Add a README**. Keep this repository dedicated to encrypted backups and keep it private. Git history retains older encrypted revisions.
+2. [Create a short-lived fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new?name=Panapetty+backup&target_name=Captainiq&expires_in=30&contents=write). Under **Only select repositories**, select **Panapetty-Backups** only. Grant **Contents** read and write plus the required Metadata read access. This grants write access to the files in the selected repository. Double-check the selection before generating the token. Panapetty cannot independently verify all permissions granted to a token.
+3. Enter the token for this session, then use your existing Panapetty credentials. If your latest encrypted file is on your device, open **Set up private GitHub saving** and select that file before the first sign-in. Otherwise Panapetty offers to copy the existing hosted backup. Confirm the starting copy only when you know it is current.
+4. After your first successful setup, each private sign-in loads `backup.json` from the default branch of the private repository. If this fails, the app stops. Manual mode continues to open the older hosted file. It does not merge with the private copy.
+5. Apply an edit and wait for **Cloud saved** before leaving. The site encrypts in the browser using AES-256-GCM with a fresh IV, writes the encrypted envelope and reads it back to verify the revision and contents. Drafts, navigation and theme changes do not trigger research saves. Each saved revision is a Git commit. The app keeps the token in memory for this tab and sends it only to the GitHub API. Sign out after use and avoid saving the token in form autofill. Renew or revoke tokens in GitHub settings.
+
+### Recovery
+
+- **Autosave paused** means the latest edits may still be in this tab. Keep it open. After a network failure, let the app retry or choose **Retry save**. If access has expired, export an encrypted copy before leaving, then sign in with a fresh token.
+- **Concurrent edits** stop the upload. Export your local edits, reopen the latest private copy and reconcile differences manually. Import replaces the library and saves the replacement when cloud saving is enabled. Retain both backups beforehand.
+- Keep independent encrypted exports and your password safe. If needed, download an earlier encrypted file from the private repository's history. Autosave supports encrypted JSON files up to 10 MiB. Each download is checked against the file length and Git object ID for the selected revision, then decrypted in the browser. If an earlier setup reported a read error after creating a file, sign in again with the optional starting file left blank. The private copy is opened without a new setup commit. A lost password cannot be recovered.
+- Private saving leaves the existing hosted encrypted backup and public research unchanged. The original encrypted file and any previous revisions in the public repository remain publicly downloadable. Only publish the approved guest snapshot.
+
+## Manual backup
 
 1. Apply edits. A reminder marks changes held in this session. Stage selection, theme and navigation do not count as research changes.
 2. Use **Export backup** and **Check file**. Select the newly downloaded encrypted file. The check compares its research with this session in your browser without importing or uploading anything.
@@ -21,7 +38,7 @@ In Stage 04, KPI Trends, choose an indicator from the list or use the selector o
 
 ## Check the interface
 
-Run `python3 tests/research_smoke.py` from a checkout with Python 3, Chrome and matching ChromeDriver available on PATH. Tests run against a temporary site, use public research and a synthetic owner account, and do not load the original encrypted backup.
+Run `python3 tests/research_smoke.py` from a checkout with Python 3, Chrome and matching ChromeDriver available on PATH. Tests use a temporary site, public research, synthetic owner data and a simulated GitHub API. They do not load the original encrypted backup or use real credentials.
 
 ---
 
