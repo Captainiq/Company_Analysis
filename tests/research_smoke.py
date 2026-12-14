@@ -264,6 +264,7 @@ CHECKS = r"""
   $('cloudGuide').open=false;
   await signIn('invalid');
   check(!cloud4.connected()&&!metadataReads,'reject-invalid-token');
+  check($('access-message').textContent.includes('fine-grained'),'help-on-auth-error');
   await signIn();
   check(!cloud4.connected()&&metadataReads===1&&!puts&&!hostReads,'reject-public');
   isPrivate=true;
@@ -272,6 +273,7 @@ CHECKS = r"""
   await signIn();
   check(cloud4.connected()&&accessMode==='owner'&&puts===1&&approvals===1&&!ownerDirty(),'bootstrap');
   check(visible($('cloudBadge'))&&!visible($('ownerBar4')),'connected-badge');
+  check($('cloudBadge').getBoundingClientRect().bottom<=innerHeight,'visible-badge');
   noOverflow('cloud');
   phase='cloud-save';
   const reads=hostReads;
@@ -308,6 +310,15 @@ CHECKS = r"""
     await wait(()=>!cloud4.busy());
     check(puts===5&&(await unlockWithKey(JSON.parse(stored),key,'Test')).backup.stocks[0].company==='Example dropped reply','inflight-revert');
   }
+  phase='cloud-privacy';
+  const priorPuts=puts;
+  isPrivate=false;
+  current().company='Example private only';save();
+  await wait(()=>visible($('cloudRetry')));
+  check(ownerDirty()&&puts===priorPuts,'visibility-change-halts-save');
+  isPrivate=true;$('cloudRetry').click();
+  await wait(()=>!cloud4.busy());
+  check(puts===priorPuts+1&&!ownerDirty(),'visibility-restored');
   phase='cloud-conflict';
   const previous=stored;
   stale=true;current().company='Example local edits';save();

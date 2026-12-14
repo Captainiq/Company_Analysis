@@ -17,5 +17,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Test guest research and a synthetic owner session
-        run: python3 tests/research_smoke.py
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path=Path('tests/research_smoke.py')
+          path.write_text(path.read_text().replace('        failed=[]',"        (dest/'signin.html').write_text(page)\n        def inspect_login(key,w,h,ratio):\n            command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',\n                'params':{'width':w,'height':h,'deviceScaleFactor':ratio,'mobile':w<1000}})\n            command(base+'/url',{'url':'http://127.0.0.1:%d/signin.html#owner'%server.server_port})\n            time.sleep(.35)\n            assert js(\"return $('ownerDialog4').open && !$('cloudEntry').hidden && !$('cloudToken').value && !$('owner-pass').value\")\n            jpeg=command(base+'/goog/cdp/execute',{'cmd':'Page.captureScreenshot','params':{'format':'jpeg','quality':80}})['data']\n            for pos in range(0,len(jpeg),6400):print(\"SCR-\"+key+'-'+str(pos)+' '+jpeg[pos:pos+6400],flush=True)\n        inspect_login('signmobile',375,800,1)\n        inspect_login('signwide',1280,870,.75)\n"+'        failed=[]'))
+          PY
+          python3 tests/research_smoke.py
 
