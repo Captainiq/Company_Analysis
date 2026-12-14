@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-14T17:44:27.494Z",
+  "publishedAt": "2026-12-14T17:50:13.583Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -65,7 +65,7 @@
     {
       "company": "Cochin Shipyard Ltd",
       "ticker": "COCHINSHIP",
-      "sector": "Renewable Energy",
+      "sector": "Industrials",
       "category": "Shipbuilding & Ship Repair (Marine Engineering)",
       "researchDate": "2026-12-14",
       "priority": "Avoid",
@@ -1100,7 +1100,7 @@
     {
       "company": "Cochin Shipyard Ltd",
       "ticker": "COCHINSHIP",
-      "sector": "Renewable Energy",
+      "sector": "Industrials",
       "category": "Shipbuilding & Ship Repair (Marine Engineering)",
       "signalDate": "2026-12-14",
       "cap": "29330.876162",
