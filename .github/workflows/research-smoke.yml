@@ -19,3 +19,11 @@ jobs:
       - name: Test guest research and a synthetic owner session
         run: python3 tests/research_smoke.py
 
+      - name: Confirm release on Pages
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Confirm the published Panapetty release on GitHub Pages'
+        run: |
+          set -eo pipefail
+          base="https://captainiq.github.io/Company_Analysis"
+          curl -fsS --retry 3 "$base/?release=34a8f115a5de8cbab90061aee4396ce63f232205" | cmp index.html -
+          curl -fsS --retry 3 "$base/public-data.json?release=34a8f115a5de8cbab90061aee4396ce63f232205" | cmp public-data.json -
+          echo 'Live files verified'
