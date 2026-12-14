@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-13T10:21:15.320Z",
+  "publishedAt": "2026-12-14T12:02:24.634Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -56,8 +56,8 @@
       "priority": "Avoid",
       "method": "DCF",
       "fair": 75,
-      "mos": -47.466666666666654,
-      "upside": -32.188065099457496,
+      "mos": -45.733333333333334,
+      "upside": -31.381518755718208,
       "filingDate": "2026-12-03",
       "progress": 7,
       "recovery": false
@@ -932,10 +932,10 @@
       "sector": "Power / Utilities",
       "category": "",
       "signalDate": "2026-12-13",
-      "cap": "9862.121649",
+      "cap": "9747.984979",
       "equityShares": "892000000",
-      "price": "110.6",
-      "asOf": "2026-12-11",
+      "price": "109.3",
+      "asOf": "2026-12-14",
       "method": "DCF",
       "manualBase": "75",
       "valuationLevelRating": "7",
@@ -1106,10 +1106,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:IEX",
-        "date": "2026-12-11",
+        "date": "2026-12-14",
         "source": "NSE daily MCAP report",
-        "close": 110.6,
-        "capCr": 9862.121649
+        "close": 109.3,
+        "capCr": 9747.984979
       }
     },
     {
