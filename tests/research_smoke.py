@@ -240,7 +240,7 @@ CHECKS = r"""
         private:isPrivate,visibility:isPrivate?'private':'public'});
     }
     if(url===urlBase+'/git/trees/main?recursive=1'){
-      if(emptyRepo&&!stored)return json({},409);
+      if(emptyRepo&&!stored&&!incomplete)return json({},409);
       const tree=[{path:'README.md',type:'blob',mode:'100644',size:210,sha:'1'.repeat(40)}];
       if(stored){
         tree.push({type:'blob',path:'backup.json',mode:'100644',sha,size:tooBig?11*1048576:enc.encode(stored).length});
