@@ -51,6 +51,43 @@ CHECKS = r"""
      phase='stage-'+i;goto(i);
      check(view==='workflow'&&step===i&&visible($('readview')),'stage');
      check(!$('readview').querySelector('[data-read-action]'),'guest-edit');
+     const stage=$('readview');
+     check(stage.dataset.stage===String(i+1),'stage-layout');
+     stage.querySelectorAll('details').forEach(d=>d.open=true);
+     check(!stage.querySelector('.yn-option input:disabled, .check input:disabled'),'readable-answers');
+     if(i===6)check(stage.querySelectorAll('.recovery-row').length===3,'trade-checks');
+     for(const table of stage.querySelectorAll('.scrap-table,.guidance-table')){
+       if(!visible(table))continue;
+       check(table.parentElement.scrollWidth<=table.parentElement.clientWidth+1,'table-fit');
+       check(!table.querySelector('tbody td:not(:first-child):not([data-label])'),'mobile-labels');
+     }
+     check(visible(stage.querySelector('.chapter h2')),'stage-heading');
+     if(i===3 && current().kpis.length){
+       const focus=stage.querySelector('.trend-focus');
+       check(visible(focus)&&stage.querySelectorAll('.trend-line').length===1,'one-chart');
+       for(let j=0;j<current().kpis.length;j++){
+         const picker=$('trend-pick');
+         if(visible(picker)){picker.value=String(j);picker.dispatchEvent(new Event('change',{bubbles:true}))}
+         else stage.querySelector('[data-kpi-pick="'+j+'"]').click();
+         const row=current().kpis[j];
+         check(focus.querySelector('h3').textContent===kpiLabel(row,j),'selected-title');
+         check(focus.querySelectorAll('tbody tr').length===6,'table');
+         let count=Array.from({length:6},(_,n)=>num(row['v'+n])).filter(x=>x!=null).length;
+         check(focus.querySelectorAll('.trend-dot').length===count,'correct-points');
+         const dot=focus.querySelector('.trend-dot');
+         if(dot){
+           dot.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+           check(focus.querySelector('.trend-inspect').textContent===dot.getAttribute('aria-label'),'inspect');
+         }
+         focus.querySelector('details').open=true;
+         noOverflow('chart');
+       }
+     }
+     if(i===4){
+       const calendar=$('readview');
+       check(!calendar.textContent.includes('Stage 03 rerating thesis'),'no-repeated-thesis');
+       check(calendar.querySelectorAll('[data-event-record]').length===current().catalysts.length,'event-count');
+     }
      noOverflow(phase);
    }
    phase='restore';
@@ -61,7 +98,12 @@ CHECKS = r"""
   phase='owner';
   history.replaceState(null,'','#home');await route4();
   check(!accessMode,'home');
-  const sample={...blank(),company:'Example Industries',sector:'Test',id:'test-industry'};
+  const sample={...blank(),company:'Example Industries',sector:'Test',id:'test-industry',
+   reratingCatalyst:'Valuation-only scenario',
+   catalystAvailability:{'Management guidance':'Available'},
+   monitors:[{...monitorRow(),type:'Management guidance',item:'Capacity',guidancePeriod:'FY28',revisedGuidance:'Test figure'}],
+   kpis:[{...kpiRow(),name:'Test sales',direction:'Higher',unit:'Cr',v4:'28',v5:'32'}],
+   catalysts:[{name:'New facility',filingDate:'2025-05-12',confidence:'High',confirm:'In progress',notes:'Phase one'}]};
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const pass=crypto.randomUUID();
   const key=await deriveOwnerKey(pass,salt);
@@ -73,7 +115,42 @@ CHECKS = r"""
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
   check(!ownerDirty(),'clean-start');
-  goto(2);check(!ownerDirty(),'navigation');
+  // Open a real editor from each reading view, then cancel without changing data.
+  for(const [stage,selector] of [
+    [0,'[data-read-action="edit-section"]'],
+    [1,'[data-read-action="edit-section"]'],
+    [2,'[data-read-action="edit-section"]'],
+    [3,'[data-read-action="edit-record"][data-array="kpis"]'],
+    [5,'[data-read-action="edit-guidance"]'],
+    [6,'[data-read-action="edit-section"]']
+  ]){
+    phase='owner-stage-'+(stage+1);
+    goto(stage);
+    const action=$('readview').querySelector(selector);
+    check(action,'edit-action');
+    const panel=action.closest('details');
+    if(panel)panel.open=true;
+    check(visible(action),'visible-action');
+    action.click();
+    check(editing&&visible($('editorSave')),'editor');
+    check($('editorBody').scrollWidth<=$('editorBody').clientWidth+1,'editor-width');
+    $('editorCancel').click();
+    check(!editing&&!ownerDirty(),'clean-after-cancel');
+  }
+  goto(2);
+  check($('readview').textContent.includes(sample.reratingCatalyst),'valuation-thesis');
+  phase='calendar';
+  goto(4);
+  check(!$('readview').textContent.includes(sample.reratingCatalyst),'valuation-only');
+  const row=$('readview').querySelector('[data-event-record="0"]');
+  row.querySelector('summary').click();
+  check(row.querySelector('summary').textContent.includes('New facility')&&row.innerText.includes('Phase one'),'event-content');
+  check(!ownerDirty(),'navigation');
+  row.querySelector('[data-read-action="edit-record"]').click();
+  check(editing&&$('main').querySelector('[data-array="catalysts"][data-field="name"]').value==='New facility','event-editor');
+  $('editorCancel').click();
+  check(!editing&&!ownerDirty(),'event-cancel');
+  phase='owner';
   overviewOpen31();
   $('main').querySelector('[data-view="edit"]').click();
   check(editing,'editing');
@@ -135,6 +212,19 @@ with tempfile.TemporaryDirectory() as tmp:
         base='/session/'+session['sessionId']
         def js(script):
             return command(base+'/execute/sync',{'script':script,'args':[]})
+        (dest/'preview.html').write_text(page)
+        def screen(key,stage,w,h,ratio,offset):
+            command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':w,'height':h,'deviceScaleFactor':ratio,'mobile':w<1000}})
+            command(base+'/url',{'url':'http://127.0.0.1:%d/preview.html#research/HINDZINC/%s'%(server.server_port,stage)})
+            time.sleep(.4)
+            assert js("return accessMode==='guest'&&publishedDetail()")
+            js('window.scrollTo(0,'+str(offset)+')')
+            time.sleep(.18)
+            jpeg=command(base+'/goog/cdp/execute',{'cmd':'Page.captureScreenshot','params':{'format':'jpeg','quality':73}})['data']
+            for pos in range(0,len(jpeg),6400):print("SCR-"+key+'-'+str(pos)+' '+jpeg[pos:pos+6400],flush=True)
+        screen('wide',4,1440,1040,.75,0)
+        screen('small',4,390,868,1,500)
+        screen('value',3,1366,850,.67,0)
         failed=[]
         for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024),(1024,768)]:
             command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
