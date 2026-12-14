@@ -28,10 +28,51 @@ CHECKS = r"""
   $('ownerOpen4').click();
   check(visible($('owner-login')),'login');
   $('ownerClose4').click();
+  const former=JSON.stringify({stocks:[{id:'old-local-only',company:'Old local company'}]});
+  localStorage.setItem('vftc_guest_v2',former);
   $('guest-enter').click();
   await wait(()=>accessMode==='guest'&&view==='public');
   phase='watchlist';
   noOverflow(phase);
+  phase='public-view';
+  check($('session-mode').textContent==='PUBLIC VIEW','public-label');
+  check(['new','backup','publish','import','save'].every(k=>$(k).hidden),'owner-only-controls');
+  check(!state.stocks.length&&!canManage(),'no-personal-workspace');
+  check(!document.querySelector('[data-view="watchlist"],[data-view="intro"]'),'no-library');
+  $('new').click();viewTo('intro');openEditor();
+  check(!editing&&view==='public','blocked-public-creation');
+  history.replaceState(null,'','#library');await route4();
+  check(view==='public'&&location.hash==='#watchlist'&&!editing,'legacy-library');
+  viewTo('macro');
+  check(!$('readview').querySelector('[data-read-action]')&&!visible($('new')),'read-only-macro');
+  viewTo('public');
+  check(localStorage.getItem('vftc_guest_v2')===former,'leave-local-records-intact');
+  const trigger=[...document.querySelectorAll('[data-request-company]')].find(visible);
+  check(trigger,'visible-company-request');
+  trigger.click();
+  check($('companyRequest').open&&visible($('requestedName')),'request-dialog');
+  check($('companyRequest').scrollWidth<=$('companyRequest').clientWidth+1,'request-fits');
+  const normalOpen=window.open;
+  const requests=[];
+  window.open=(...args)=>requests.push(args);
+  $('requestedName').value='   ';$('requestNext').click();
+  check(!requests.length,'invalid-request');
+  $('requestedName').value='M&M Industries';$('requestedName').dispatchEvent(new Event('input'));
+  $('requestNext').click();
+  window.open=normalOpen;
+  check(requests.length===1&&requests[0][1]==='_blank'&&requests[0][2].includes('noopener'),'safe-request');
+  const requestURL=new URL(requests[0][0]);
+  check(requestURL.origin==='https://github.com'&&requestURL.pathname==='/Captainiq/Company_Analysis/issues/new','request-destination');
+  check(requestURL.searchParams.get('title')==='[Company request] M&M Industries'&&!state.stocks.length,'company-only');
+  $('requestCancel').click();
+  await new Promise(r=>setTimeout(r,30));
+  if(publicData?.details?.[0]){
+    trigger.click();$('requestedName').value=publicData.watchlist[0].company;
+    $('requestedName').dispatchEvent(new Event('input'));
+    check(visible($('requestMatch'))&&$('requestNext').textContent==='Open existing study','existing-study');
+    $('requestNext').click();await wait(()=>publishedDetail());
+    viewTo('public');
+  }
   let items=[...document.querySelectorAll('#main [data-public-open].study4')];
   if(items.length){
    check(visible(items[0]),'first-item');
@@ -62,6 +103,12 @@ CHECKS = r"""
        check(!table.querySelector('tbody td:not(:first-child):not([data-label])'),'mobile-labels');
      }
      check(visible(stage.querySelector('.chapter h2')),'stage-heading');
+     if(i===1){
+       const questions=[...stage.querySelectorAll('.question-row:not(.risk-check) h3')];
+       check(questions.length===9&&questions.some(h=>h.textContent.includes('09. Structural industry disruption')),'nine-decline-reasons');
+       check(!stage.textContent.includes('Accounting or governance issues')&&stage.querySelectorAll('.risk-check').length===3,'one-governance-check');
+       check(stage.querySelector('.summary-grid31').textContent.includes('/9'),'reasons-count');
+     }
      if(i===4){
        const calendar=$('readview');
        check(!calendar.textContent.includes('Stage 03 rerating thesis'),'no-repeated-thesis');
@@ -142,6 +189,25 @@ CHECKS = r"""
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
   check(!ownerDirty(),'clean-start');
+  phase='owner-create';
+  check(canManage()&&!$('new').hidden&&$('request4').hidden,'owner-controls');
+  viewTo('watchlist');
+  check(document.querySelector('a.requests-inbox')?.href.includes('Company_Analysis/issues'),'review-requests');
+  $('new').click();check(editing&&!!$('company'),'owner-can-create');
+  $('editorCancel').click();
+  check(!editing&&current().company===sample.company&&!ownerDirty(),'cancel-new');
+  const record=normalize({...sample,majorGovernance:'Yes',majorGovernanceNotes:'Risk note',reasonYes8:'Yes',reasonNotes8:'Earlier evidence',reasonYes9:'Yes',reasonNotes9:'Long term change'});
+  check(record.majorGovernanceNotes.includes('Earlier evidence')&&record.reasonNotes9==='Long term change','preserve-evidence');
+  check(selectedReasons(record).join('')==='Structural industry disruption'&&correctionGate(record)==='Avoid','no-index-shift');
+  const nine={...sample,majorGovernance:'No',majorDebt:'No',majorStructural:'No',reasonNotes0:'Evidence'};
+  for(let i=0;i<10;i++)if(i!==8)nine['reasonYes'+i]=i?'No':'Yes';
+  check(completion(nine)[1]&&correctionGate(nine)==='Watch for recovery','removed-answer-not-required');
+  goto(1);
+  const editReasons=$('readview').querySelector('[data-section="1"][data-read-action="edit-section"]');
+  check(editReasons,'edit-reasons');
+  editReasons.click();
+  check(editing&&!$('main').querySelector('[data-key="reasonYes8"]')&&!!$('main').querySelector('[data-key="reasonYes9"]'),'owner-nine-reasons');
+  $('editorCancel').click();
   // Open a real editor from each reading view, then cancel without changing data.
   for(const [stage,selector] of [
     [0,'[data-read-action="edit-section"]'],

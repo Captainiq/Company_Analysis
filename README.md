@@ -2,13 +2,19 @@
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 
-- Guests can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
+- Public view is read-only. Visitors can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
 
+## Public view and company requests
+
+Visitors can browse published research, search the watchlist and read macro data without signing in. Creating, editing, importing, deleting and exporting companies require an unlocked owner workspace. Old personal-library links go to the published watchlist. Previous browser-local records are left untouched.
+
+**Request a company** checks the entered name or ticker against existing studies. Exact matches open the study. Otherwise the visitor can review a prefilled public GitHub issue. Posting requires a GitHub account and a separate confirmation on GitHub. Do not enter personal or financial information. No request automatically adds a company. Review [open company requests](https://github.com/Captainiq/Company_Analysis/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20%22Company%20request%22) from the owner watchlist.
+
 ## Read the seven research stages
 
-Each stage opens with a question about the selected company. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
+Each stage opens with a question about the selected company. Stage 02 keeps one governance check under major risks. Nine possible causes count toward completion. Structural disruption is now displayed as item 09 and retains its original storage key. Earlier positive answers to the duplicate item are archived in the owner file. When the primary governance answer was also positive, its notes include the previous evidence. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
 
 In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
 
@@ -41,6 +47,10 @@ Open [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner) and se
 Run `python3 tests/research_smoke.py` from a checkout with Python 3, Chrome and matching ChromeDriver available on PATH. Tests use a temporary site, public research, synthetic owner data and a simulated GitHub API. They do not load the original encrypted backup or use real credentials.
 
 ---
+
+## Previous releases
+
+The sections below describe older versions. See the current access and backup instructions above.
 
 # Panapetty VFTC Research v3.1 — Research Experience Update
 
