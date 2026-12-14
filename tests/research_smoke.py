@@ -19,6 +19,8 @@ CHECKS = r"""
   check(!!publicData,'data');
   noOverflow(phase);
   check(visible($('guest-enter')),'guest-action');
+  check(document.querySelector('.hero4').offsetWidth>=document.documentElement.clientWidth-1,'hero-width');
+  check($('guest-enter').getBoundingClientRect().bottom<=innerHeight,'action-below-fold');
   $('ownerOpen4').click();
   check(visible($('owner-login')),'login');
   $('ownerClose4').click();
@@ -39,6 +41,8 @@ CHECKS = r"""
    phase='overview';
    check(publishedDetail()&&view==='overview','detail');
    noOverflow(phase);
+   const trend=document.querySelector('.plots4 .line');
+   if(trend)check(getComputedStyle(trend).stroke!=='none','trend-line');
    for(let i=0;i<7;i++){
      phase='stage-'+i;goto(i);
      check(view==='workflow'&&step===i&&visible($('readview')),'stage');
@@ -137,13 +141,13 @@ with tempfile.TemporaryDirectory() as tmp:
                 print("LAYOUT-"+label+'-'+str(pos)+' '+data[pos:pos+6400],flush=True)
             print("::endgroup::",flush=True)
         snapshot('home',1440,900,'',.75)
-        snapshot('mobile',375,720,'',1)
-        snapshot('watch',375,720,'#watchlist',1)
+        snapshot('mobile',320,568,'',1)
+        snapshot('tablet',768,1024,'',.75)
         snapshot('overview',1440,940,'#research/PIIND',.7)
-        snapshot('small',390,844,'#research/PIIND',1)
-        snapshot('desktop',1280,800,'#watchlist',.7)
+        snapshot('small',390,1160,'#research/PIIND',1)
+        snapshot('owner',390,844,'#owner',1)
         failed=[]
-        for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024)]:
+        for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024),(1024,768)]:
             command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
                 'params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<1000}})
             command(base+'/url',{'url':'http://127.0.0.1:%d/'%server.server_port})
