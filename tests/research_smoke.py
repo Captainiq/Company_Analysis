@@ -74,6 +74,18 @@ CHECKS = r"""
          check(focus.querySelectorAll('tbody tr').length===6,'table');
          let count=Array.from({length:6},(_,n)=>num(row['v'+n])).filter(x=>x!=null).length;
          check(focus.querySelectorAll('.trend-dot').length===count,'correct-points');
+         const chart=focus.querySelector('svg');
+         if(chart){
+           const bounds=chart.getBoundingClientRect();
+           const labels=[...chart.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+           for(let n=0;n<labels.length;n++){
+             const a=labels[n];
+             check(a.left>=bounds.left-2&&a.right<=bounds.right+2,'visible-chart-label');
+             for(const b of labels.slice(n+1)){
+               check(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom,'non-overlapping-labels');
+             }
+           }
+         }
          const dot=focus.querySelector('.trend-dot');
          if(dot){
            dot.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
@@ -137,6 +149,14 @@ CHECKS = r"""
     $('editorCancel').click();
     check(!editing&&!ownerDirty(),'clean-after-cancel');
   }
+  phase='owner-indicators';
+  goto(3);
+  check($('readview').querySelectorAll('.trend-dot').length===2,'empty-data-gaps');
+  check($('readview').querySelector('.trend-dot text')?.textContent==='32','latest-value-label');
+  $('readview').querySelector('[data-read-action="add-array"][data-array="kpis"]').click();
+  check(editing&&current().kpis.length===2,'add-kpi');
+  $('editorCancel').click();
+  check(!editing&&!ownerDirty()&&current().kpis.length===1,'cancel-add-kpi');
   goto(2);
   check($('readview').textContent.includes(sample.reratingCatalyst),'valuation-thesis');
   phase='calendar';
@@ -224,7 +244,8 @@ with tempfile.TemporaryDirectory() as tmp:
             for pos in range(0,len(jpeg),6400):print("SCR-"+key+'-'+str(pos)+' '+jpeg[pos:pos+6400],flush=True)
         screen('wide',4,1440,1040,.75,0)
         screen('small',4,390,868,1,500)
-        screen('value',3,1366,850,.67,0)
+        screen('narrow',4,320,850,1,525)
+        screen('event',5,1280,910,.78,0)
         failed=[]
         for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024),(1024,768)]:
             command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',

@@ -6,6 +6,12 @@
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - The owner workspace retains the same storage, encrypted file format, calculation rules, market feed and guest data format. No re-publication or password change is required for this release.
 
+## Read the seven research stages
+
+Each stage opens with a question about the selected company. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
+
+In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
+
 ## Keep edits safe
 
 1. Apply edits. A reminder marks changes held in this session. Stage selection, theme and navigation do not count as research changes.
