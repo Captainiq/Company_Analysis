@@ -1,0 +1,21 @@
+name: Panapetty interface checks
+on:
+  push:
+    branches: [panapetty-private-save]
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tests/research_smoke.py'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test guest research and a synthetic owner session
+        run: python3 tests/research_smoke.py
+

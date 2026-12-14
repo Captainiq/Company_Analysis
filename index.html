@@ -1,4 +1,4 @@
-<!DOCTYPE html><html class="access-locked" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Indian Stock Turnaround Research | Panapetty</title>
+<!DOCTYPE html><html class="access-locked" lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Indian Stock Turnaround Research | Panapetty</title>
 <meta name="description" content="Explore published Indian equity studies covering stock declines, valuation, business performance and recovery catalysts with Panapetty’s seven-stage framework.">
 <link rel="canonical" href="https://captainiq.github.io/Company_Analysis/">
 <meta property="og:title" content="Indian Stock Turnaround Research | Panapetty">
@@ -768,6 +768,32 @@ body.public4 .pubhead4 .actions{display:flex}
  .trend-focus,.trend-index{padding:13px}
 }
 
+</style><style>/* Owner sign-in and encrypted saving */
+.access-card#ownerDialog4{width:min(490px,94%);padding:clamp(18px,4vw,32px)}
+#ownerDialog4 h2{margin-bottom:16px}
+#ownerDialog4 .vault-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #d4e1e6;background:#eaf0f2;padding:4px;border-radius:12px;margin:0 0 15px}
+#ownerDialog4 .vault-modes button{font-size:14px;min-width:0;white-space:normal;padding:6px;line-height:1.25;color:#355365;border-color:transparent;background:transparent}
+#ownerDialog4 .vault-modes button[aria-pressed=true]{background:#123748;color:white;box-shadow:0 1px 3px #12374822}
+#ownerDialog4 :is(label,p,summary,li){font-size:14px;line-height:1.5}
+#ownerDialog4 p{color:#3c5563;margin-bottom:10px}
+#cloudEntry small{font-size:13px;line-height:1.45;color:#465f6c;display:block;margin:5px 0 13px}
+#cloudGuide{background:#e8f4f1;padding:0 13px;margin:12px 0 14px;border-radius:10px;overflow-wrap:anywhere}
+#cloudGuide summary{padding:12px 0;color:#00695f;font-weight:650;cursor:pointer}
+#cloudGuide a{color:#005e55;font-weight:650;text-decoration:underline}
+#cloudGuide ol{margin:0 0 14px;padding-left:19px}
+#cloudGuide li{margin:0 0 8px;color:#23444d}
+#cloudGuide[open]{padding-bottom:2px}
+#cloudGuide input{padding:8px}
+#ownerDialog4 .access-message:not(:empty){margin:13px 0 0;color:#a02d25}
+#ownerDialog4 .access-message.ok{color:#126457}
+#ownerBar4 [hidden],#cloudBadge[hidden],.cloud-on #save{display:none!important}
+.header .brand #cloudBadge{display:block;margin-top:3px;color:var(--accent);font-size:13px;font-weight:600;line-height:1.35}
+.header .brand #cloudBadge[data-state="pending"]{color:var(--muted)}
+.header .brand #cloudBadge[data-state="error"]{color:var(--danger)}
+.header .brand:has(#cloudBadge:not([hidden])) .subtitle{display:none}
+#ownerBar4 #cloudRetry{color:#fff;background:#00695f;border-color:#00695f}
+#ownerBar4 #ownerNext4{overflow-wrap:anywhere}
+@media(max-width:420px){#ownerDialog4 .vault-modes button{font-size:13px}.header .brand #cloudBadge{font-size:12px}}
 </style></head><body><section id="access-gate" aria-labelledby="access-title">
 <div class="hero4">
 <nav class="cap4" aria-label="Main">
@@ -823,17 +849,31 @@ body.public4 .pubhead4 .actions{display:flex}
 <noscript>Enable JavaScript to browse studies or open your workspace.</noscript>
 </div>
 </section>
-<dialog id="ownerDialog4" class="access-card" aria-label="Owner sign-in"><button id="ownerClose4" type="button" aria-label="Close owner sign-in">×</button><div id="access-login"><h2>Owner sign-in</h2><p>Sign in to unlock your encrypted research backup.</p><form id="owner-login"><div><label for="owner-user">Username</label><input id="owner-user" autocomplete="username" required maxlength="120" placeholder="Your username"></div><div><label for="owner-pass">Password</label><input id="owner-pass" type="password" autocomplete="current-password" required placeholder="Your password"></div><button type="submit" class="primary" id="owner-submit">Unlock my workspace</button></form><button id="setup-open" type="button" class="access-link">Prepare encrypted owner backup</button><p class="access-note">Edits stay in this session. Export an encrypted backup and update the hosted copy before switching devices.</p></div><div id="access-setup" hidden><h2>Prepare owner backup</h2><p>Convert an existing VFTC JSON backup into an encrypted file for GitHub. Processing happens in your browser.</p><form id="setup-form"><div><label for="setup-file">Existing VFTC JSON backup</label><input id="setup-file" type="file" accept=".json,application/json" required></div><div><label for="setup-user">Choose username</label><input id="setup-user" autocomplete="username" maxlength="120" required></div><div><label for="setup-pass">Choose a strong password (16+ characters)</label><input id="setup-pass" type="password" minlength="16" autocomplete="new-password" required></div><div><label for="setup-confirm">Confirm password</label><input id="setup-confirm" type="password" minlength="16" autocomplete="new-password" required></div><button type="submit" id="setup-submit" class="primary">Encrypt & download backup.json</button></form><button id="setup-back" class="access-link" type="button">← Back to sign in</button><p class="access-note">Upload only the encrypted backup.json. Never publish your original plain JSON. There is no password recovery.</p></div><p id="access-message" class="access-message" role="status" aria-live="polite"></p></dialog>
+<dialog id="ownerDialog4" class="access-card" aria-label="Owner sign-in"><button id="ownerClose4" type="button" aria-label="Close owner sign-in">×</button><div id="access-login"><h2>Owner sign-in</h2><div class="vault-modes" id="vaultModes" role="group" aria-label="Backup location" hidden>
+<button type="button" id="modeCloud" aria-pressed="false">Private cloud</button>
+<button type="button" id="modeManual" aria-pressed="true">Manual backup</button></div>
+<div id="cloudEntry" hidden>
+<p>Open your latest private backup. Applied edits are encrypted in this browser and saved automatically.</p>
+<details id="cloudGuide"><summary>Set up private GitHub saving</summary>
+<ol><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/new?name=Panapetty-Backups&amp;visibility=private">Create Panapetty-Backups</a> under <b>Captainiq</b>. Choose <b>Private</b> and enable <b>Add a README</b>. Keep this repository private and dedicated to backups.</li>
+<li><a href="https://github.com/settings/personal-access-tokens/new?name=Panapetty+backup&amp;target_name=Captainiq&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a>. Set a short expiry. Under <b>Only select repositories</b>, choose <b>Panapetty-Backups</b> only. Grant <b>Contents</b> read and write, with the required Metadata read permission. This allows edits to any file in that repository.</li>
+<li>Enter the token below each session. Use your existing Panapetty username and password. You’ll confirm the starting backup once. Later sessions load the private copy.</li></ol>
+<label for="cloudSeed">Optional first backup</label><input id="cloudSeed" type="file" accept=".json,application/json">
+<small>If your latest encrypted backup is on this device, select it before the first sign-in. Otherwise the current hosted backup will be used.</small></details>
+<label for="cloudToken">Fine-grained GitHub token</label>
+<input id="cloudToken" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" data-1p-ignore="true" data-lpignore="true" placeholder="github_pat_…" aria-describedby="tokenNote" maxlength="255">
+<small id="tokenNote">Session only. Sent only to GitHub. Never share it in chat.</small></div>
+<p id="manualLead">Unlock the hosted backup. Recent private cloud edits may be missing from this copy.</p><form id="owner-login"><div><label for="owner-user">Username</label><input id="owner-user" autocomplete="username" required maxlength="120" placeholder="Your username"></div><div><label for="owner-pass">Password</label><input id="owner-pass" type="password" autocomplete="current-password" required placeholder="Your password"></div><button type="submit" class="primary" id="owner-submit">Unlock my workspace</button></form><button id="setup-open" type="button" class="access-link">Prepare encrypted owner backup</button><p class="access-note" id="manualNote">Edits stay in this session. Export an encrypted backup and update the hosted copy before switching devices.</p></div><div id="access-setup" hidden><h2>Prepare owner backup</h2><p>Convert an existing VFTC JSON backup into an encrypted file for GitHub. Processing happens in your browser.</p><form id="setup-form"><div><label for="setup-file">Existing VFTC JSON backup</label><input id="setup-file" type="file" accept=".json,application/json" required></div><div><label for="setup-user">Choose username</label><input id="setup-user" autocomplete="username" maxlength="120" required></div><div><label for="setup-pass">Choose a strong password (16+ characters)</label><input id="setup-pass" type="password" minlength="16" autocomplete="new-password" required></div><div><label for="setup-confirm">Confirm password</label><input id="setup-confirm" type="password" minlength="16" autocomplete="new-password" required></div><button type="submit" id="setup-submit" class="primary">Encrypt & download backup.json</button></form><button id="setup-back" class="access-link" type="button">← Back to sign in</button><p class="access-note">Upload only the encrypted backup.json. Never publish your original plain JSON. There is no password recovery.</p></div><p id="access-message" class="access-message" role="status" aria-live="polite"></p></dialog>
 <dialog id="method4" class="product-help" aria-labelledby="methodTitle4"><div class="editor-head"><h2 id="methodTitle4">How VFTC research works</h2><button type="button" id="closeMethod4" aria-label="Close methodology">×</button></div>
 <div class="help-body"><p>Panapetty records research on possible turnarounds in Indian equities. The author publishes dated snapshots. Guests can explore the evidence without an account.</p>
 <ol><li><b>Screening.</b> Review market size and quarterly results.</li><li><b>Why it fell.</b> Examine causes of a decline and risks to the business.</li><li><b>Valuation.</b> Review the model and estimated value per share.</li><li><b>KPI trends.</b> Compare six quarters of business indicators. Each indicator has its own direction of improvement.</li><li><b>Event log.</b> Check filings, orders and credit ratings.</li><li><b>Catalysts.</b> Track milestones and management guidance.</li><li><b>Trade &amp; exit.</b> Read the author’s status and the conditions that could change it.</li></ol>
 <h3>Reading the numbers</h3><p>Value vs. close compares the difference between estimated fair value and recorded price with that price. Margin of safety compares the same difference with fair value. DCF means discounted cash flow.</p>
 <p>Closing data may come from a configured end-of-day feed or manual entry. Check the price date and original company filings. Stage completion measures coverage only. Estimates can be wrong, and equity investments can lose value. These studies do not provide personal investment advice.</p></div></dialog>
-<a href="#content" class="skip-link">Skip to research</a><header class="header"><div class="brand"><div class="mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17 49V16h20a12 12 0 0 1 0 24H27" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="m27 33 9-9 7 4 10-10" stroke="#71E5C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 18h7v7" stroke="#71E5C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h1> <span>Pana<span class="brand-accent">petty</span></span><span class="release">4.0</span></h1><div class="subtitle">VFTC Research · Indian equity workspace</div></div></div><div class="actions"><span class="storage-status muted" id="save" style="font-size:11px" aria-live="polite"></span><span id="session-mode" class="session-mode"></span><button id="logout" title="Return to login">Sign out</button><button id="watch">Watchlist</button><button type="button" id="macro4">Macro</button><button id="library4" hidden>My library</button><button id="new" class="primary">+ New company</button><button id="backup">Backup</button><button id="publish" hidden>Preview public research</button><button id="import">Import</button><button id="help" title="Help and data privacy">Help</button><button id="theme" title="Toggle theme" aria-label="Toggle light or dark theme">◐</button><input type="file" id="file" accept=".json,application/json" hidden style="display:none"></div><button id="mobileMenu31" type="button" aria-label="Open workspace menu" aria-expanded="false">☰</button><div id="ownerBar4" hidden>
+<a href="#content" class="skip-link">Skip to research</a><header class="header"><div class="brand"><div class="mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17 49V16h20a12 12 0 0 1 0 24H27" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="m27 33 9-9 7 4 10-10" stroke="#71E5C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 18h7v7" stroke="#71E5C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h1> <span>Pana<span class="brand-accent">petty</span></span><span class="release">4.0</span></h1><div class="subtitle">VFTC Research · Indian equity workspace</div><span role="status" aria-live="polite" id="cloudBadge" hidden></span></div></div><div class="actions"><span class="storage-status muted" id="save" style="font-size:11px" aria-live="polite"></span><span id="session-mode" class="session-mode"></span><button id="logout" title="Return to login">Sign out</button><button id="watch">Watchlist</button><button type="button" id="macro4">Macro</button><button id="library4" hidden>My library</button><button id="new" class="primary">+ New company</button><button id="backup">Backup</button><button id="publish" hidden>Preview public research</button><button id="import">Import</button><button id="help" title="Help and data privacy">Help</button><button id="theme" title="Toggle theme" aria-label="Toggle light or dark theme">◐</button><input type="file" id="file" accept=".json,application/json" hidden style="display:none"></div><button id="mobileMenu31" type="button" aria-label="Open workspace menu" aria-expanded="false">☰</button><div id="ownerBar4" hidden>
 <div role="status"><strong id="ownerState4"></strong><span id="ownerNext4"></span></div>
-<button type="button" id="export4">Export backup</button>
+<button type="button" id="cloudRetry" hidden>Retry save</button><button type="button" id="export4">Export backup</button>
 <button type="button" id="verify4">Check file</button><input id="checkFile4" type="file" accept=".json,application/json" hidden>
-<button id="checkHosted4" type="button" hidden>Check hosted copy</button></div></header><div id="previewToolbar" class="preview-toolbar" hidden><div><strong>Guest preview</strong><small>Review the frozen public snapshot before exporting.</small></div><div class="preview-actions"><button data-view="public">Watchlist</button><button data-view="macro">Macroeconomic</button><button id="previewExit">Back to owner</button><button id="previewExport" class="primary">Download public-data.json</button></div></div><div class="layout" id="content" tabindex="-1"><aside id="sidebar" aria-label="Research navigation"></aside><div id="mobileStage" class="mobile-stage" hidden><label class="sr-only" for="mobileStageSelect">Jump to research stage</label><select id="mobileStageSelect" aria-label="Jump to research stage"></select><span aria-hidden="true">⌄</span></div><main class="main" id="main"></main><main class="main readonly-main" id="readview" hidden></main></div><nav id="bottom31" aria-label="Mobile workspace" hidden><button data-nav31="watch"><span aria-hidden="true">▤</span>Watchlist</button><button data-nav31="research"><span aria-hidden="true">◫</span>Research</button><button data-nav31="macro"><span aria-hidden="true">◎</span>Macro</button><button data-nav31="more"><span aria-hidden="true">☰</span>More</button></nav><dialog class="editor-dialog" id="editor"><div class="editor-head"><div><h3 id="editorTitle">Edit research</h3><small>Apply changes to keep them in this session.</small></div><button id="editorClose" type="button" autofocus aria-label="Cancel editing">✕</button></div><div id="editorBody"></div><div class="editor-foot" id="editorFoot"><button id="editorCancel" type="button">Cancel</button><button id="editorSave" class="primary" type="button">Save changes</button></div></dialog><dialog id="helpDialog" class="product-help" aria-labelledby="helpTitle"><div class="editor-head"><h3 id="helpTitle">Using Panapetty · VFTC Research</h3><button id="helpClose" aria-label="Close help">×</button></div><div class="help-body"><p>A research workspace for Indian equities. Market cap and closing price can update from the configured daily feed; research inputs remain manual. Follow the seven stages to build and monitor a turnaround thesis.</p><ol><li>Create a company from the watchlist.</li><li>Use Edit or Add to enter research. Stage 02 uses Edit pop-ups; catalyst availability can be changed directly.</li><li>Open Macroeconomic from the sidebar. Readings are shared across the entire library and do not change when you select another company. Macro research is not required for stage completion.</li><li>Use the progress indicator to find unfinished stages.</li><li>Export a JSON backup regularly; CSV is a watchlist summary only.</li></ol><h3>Data & privacy</h3><p>Owner sign-in decrypts the hosted backup in this browser. Owner edits remain in memory; export an encrypted backup and manually upload it to GitHub to keep them. Guest data is separate and stored in this browser. Guests can view the owner’s published watchlist, all seven research stages and macro readings in read-only mode. The owner uses Preview public research to review the read-only snapshot, then downloads public-data.json and uploads it to GitHub. Visible company notes and trade journal are public in this file; review them before uploading. Private shared macro notes and hidden archives are excluded. Guest macro readings are read-only. GitHub Pages is public: never upload an unencrypted research backup. This is client-side encryption, not server-side authentication. Import replaces the current library.</p><h3>Research use only</h3><p>Research figures are entered manually except market cap and closing price, which can use the configured end-of-day feed. This workspace has no intraday live feed, broker integration or automatic trading signals. Completion does not mean a stock is suitable to buy.</p></div><div class="editor-foot"><button id="helpDone" class="primary">Done</button></div></dialog><div id="productToast" class="product-toast" role="status" hidden></div><script>
+<button id="checkHosted4" type="button" hidden>Check hosted copy</button></div></header><div id="previewToolbar" class="preview-toolbar" hidden><div><strong>Guest preview</strong><small>Review the frozen public snapshot before exporting.</small></div><div class="preview-actions"><button data-view="public">Watchlist</button><button data-view="macro">Macroeconomic</button><button id="previewExit">Back to owner</button><button id="previewExport" class="primary">Download public-data.json</button></div></div><div class="layout" id="content" tabindex="-1"><aside id="sidebar" aria-label="Research navigation"></aside><div id="mobileStage" class="mobile-stage" hidden><label class="sr-only" for="mobileStageSelect">Jump to research stage</label><select id="mobileStageSelect" aria-label="Jump to research stage"></select><span aria-hidden="true">⌄</span></div><main class="main" id="main"></main><main class="main readonly-main" id="readview" hidden></main></div><nav id="bottom31" aria-label="Mobile workspace" hidden><button data-nav31="watch"><span aria-hidden="true">▤</span>Watchlist</button><button data-nav31="research"><span aria-hidden="true">◫</span>Research</button><button data-nav31="macro"><span aria-hidden="true">◎</span>Macro</button><button data-nav31="more"><span aria-hidden="true">☰</span>More</button></nav><dialog class="editor-dialog" id="editor"><div class="editor-head"><div><h3 id="editorTitle">Edit research</h3><small>Apply changes to keep them in this session.</small></div><button id="editorClose" type="button" autofocus aria-label="Cancel editing">✕</button></div><div id="editorBody"></div><div class="editor-foot" id="editorFoot"><button id="editorCancel" type="button">Cancel</button><button id="editorSave" class="primary" type="button">Save changes</button></div></dialog><dialog id="helpDialog" class="product-help" aria-labelledby="helpTitle"><div class="editor-head"><h3 id="helpTitle">Using Panapetty · VFTC Research</h3><button id="helpClose" aria-label="Close help">×</button></div><div class="help-body"><p>A research workspace for Indian equities. Market cap and closing price can update from the configured daily feed; research inputs remain manual. Follow the seven stages to build and monitor a turnaround thesis.</p><ol><li>Create a company from the watchlist.</li><li>Use Edit or Add to enter research. Stage 02 uses Edit pop-ups; catalyst availability can be changed directly.</li><li>Open Macroeconomic from the sidebar. Readings are shared across the entire library and do not change when you select another company. Macro research is not required for stage completion.</li><li>Use the progress indicator to find unfinished stages.</li><li>Export a JSON backup regularly; CSV is a watchlist summary only.</li></ol><h3>Data & privacy</h3><p>Owner sign-in decrypts your backup in this browser. Private cloud saves applied edits to your private GitHub repository. Wait for Cloud saved before leaving. In manual mode, export your encrypted file and update the hosted backup yourself. Guest data is separate and stored in this browser. Guests can view the owner’s published watchlist, all seven research stages and macro readings in read-only mode. The owner uses Preview public research to review the read-only snapshot, then downloads public-data.json and uploads it to GitHub. Visible company notes and trade journal are public in this file; review them before uploading. Private shared macro notes and hidden archives are excluded. Guest macro readings are read-only. GitHub Pages is public: never upload an unencrypted research backup. This is client-side encryption, not server-side authentication. Import replaces the current library.</p><h3>Research use only</h3><p>Research figures are entered manually except market cap and closing price, which can use the configured end-of-day feed. This workspace has no intraday live feed, broker integration or automatic trading signals. Completion does not mean a stock is suitable to buy.</p></div><div class="editor-foot"><button id="helpDone" class="primary">Done</button></div></dialog><div id="productToast" class="product-toast" role="status" hidden></div><script>
 'use strict';
 let editing=false,editSnapshot=null,editOrigin=null,editScope=null;
 const KEY='vftc_guest_v2',OLD='vftc_manual_v1';let accessMode=null,ownerKey=null,ownerSalt=null,ownerUsername='',ownerBaseline='',accessBusy=false;const stages=[['01','Screening','Research date, market cap, equity shares and quarterly earnings'],['02','Why It Fell','Causes of the decline and red flags'],['03','Valuation','Fair value, upside and rerating drivers'],['04','KPI Trends','Six quarters of business performance'],['05','Event Log','Filings, orders, promoter actions and credit ratings'],['06','Catalyst Timeline','Management guidance and upcoming milestones'],['07','Trade & Exit','Execution and exit status']];
@@ -928,7 +968,7 @@ function updateMarketInfo(){if(publishedDetail())return;let s=current();if(!s||v
 async function refreshMarketData(force=false){if(previewSession||publishedDetail()||!accessMode||editing||!current()||!['workflow','overview'].includes(view))return;if(!marketFetch&&(force||Date.now()-marketLastAttempt>300000)){marketLastAttempt=Date.now();marketFetch=(async()=>{try{let r=await fetch('./market-data.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);let feed=await r.json();if(!feed||typeof feed.quotes!=='object'||!feed.quotes||Array.isArray(feed.quotes))throw Error('Invalid feed');marketFeed=feed;marketProblem=Object.keys(feed.quotes).length?'':'Market feed not configured';}catch(e){marketProblem='Market feed unavailable';}finally{marketFetch=null;}})();}if(marketFetch)await marketFetch;if(previewSession||publishedDetail()||editing||!['workflow','overview'].includes(view))return;let s=current();if(!s)return;let changed=marketFeed&&applyMarketQuote(s,marketFeed);if(changed){save();if(view==='overview'||[0,2].includes(step))render();else update();}else updateMarketInfo();if(force)toast(changed?'Closing price and market cap updated':marketProblem|| (resolveMarket(s,marketFeed)?'No newer closing data available':'Ticker not found in market feed'));}
 function queueMarketRefresh(){queueMicrotask(()=>{if(accessMode&&!editing&&['workflow','overview'].includes(view))refreshMarketData();});}
 
-function save(){if(!accessMode||previewSession)return;if(editing){$('save').textContent='Editing draft';$('save').dataset.state='draft';return;}try{state.stocks.forEach(status);if(accessMode==='owner'){ownerStatus4();return;}localStorage.setItem(KEY,JSON.stringify(state));$('save').textContent='Saved locally';$('save').dataset.state='saved';$('save').title='Saved in this browser at '+new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';}catch{$('save').textContent='Storage unavailable · use Backup';$('save').dataset.state='error';$('save').title='Browser storage failed. Export a JSON backup to retain research.';}}function put(id,v){if($(id))$(id).textContent=v;}
+function save(){if(!accessMode||previewSession)return;if(editing){$('save').textContent='Editing draft';$('save').dataset.state='draft';return;}try{state.stocks.forEach(status);if(accessMode==='owner'){if(cloud4.connected())cloud4.queue();else ownerStatus4();return;}localStorage.setItem(KEY,JSON.stringify(state));$('save').textContent='Saved locally';$('save').dataset.state='saved';$('save').title='Saved in this browser at '+new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';}catch{$('save').textContent='Storage unavailable · use Backup';$('save').dataset.state='error';$('save').title='Browser storage failed. Export a JSON backup to retain research.';}}function put(id,v){if($(id))$(id).textContent=v;}
 function signal(s){let d=days(s.signalDate,today());return d!=null&&d>=0?d:null;}function qualifies(s){return signal(s)!=null&&num(s.cap)>5000;}const scrapItems=[['Inventory','Inventory'],['Receivables','Trade receivables'],['Cash','Cash & cash equivalents'],['Ppe','Factory, land, plant & machinery'],['Other','Other realizable assets']];
 const scrapEligible=s=>s.scrapEnabled==='Yes';
 function scrap(s){let eligible=scrapEligible(s),rows=scrapItems.map(([k])=>{let book=num(s['scrap'+k+'Book']),recovery=k==='Cash'?book:num(s['scrap'+k+'Recovery']);let valid=book!=null&&book>=0&&recovery!=null&&recovery>=0&&recovery<=book;return{book,recovery,valid,rate:valid&&book>0?100*recovery/book:null};});let liab=num(s.scrapLiabilities),costs=s.scrapCosts===''?0:num(s.scrapCosts),shares=num(s.scrapShares),complete=eligible&&rows.every(r=>r.valid)&&liab!=null&&liab>=0&&costs!=null&&costs>=0;let assets=complete?rows.reduce((a,r)=>a+r.recovery,0):null,net=complete?assets-liab-costs:null,perShare=net!=null&&shares>0?net/shares:null,marketCap=shares>0&&pos(s.price)?shares*num(s.price):null;return{eligible,rows,complete,assets,net,perShare,marketCap,discount:net>0&&marketCap>0?(1-marketCap/net)*100:null,up:net>0&&marketCap>0?(net/marketCap-1)*100:null};}
@@ -962,7 +1002,7 @@ function macroDiagram(s){let m=macroSummary(s),dx=m.gdp.delta,dy=m.cpi.delta,has
 function latestMacroValue(s,key){return macroSeries(s,key).filter(v=>v!=null).at(-1)??null;}
 function currentMacroValue(s,key){let v=latestMacroValue(s,key);return v==null?'—':fmt(v,2)+'%';}
 function macroCard(s){let rows=[['Rate','Last 5 repo rates (%)','Last five recorded policy-rate levels'],['Cpi','Last 5 CPI inflation YoY (%)','Five consecutive monthly releases'],['Gdp','Last 5 real GDP growth YoY (%)','Five consecutive quarterly releases']];return card('Macroeconomic','Manual entry · Enter each history from oldest to latest. The three histories are independent and need not share dates.',`<div class="macro-current"><div class="field"><label for="currentRateDisplay">Current Repo rate (%)</label><output class="readonly-value current-derived" id="currentRateDisplay">${esc(currentMacroValue(s,'Rate'))}</output><small>Latest entered repo-rate reading</small></div><div class="field"><label for="currentCpiDisplay">Current CPI inflation YoY (%)</label><output class="readonly-value current-derived" id="currentCpiDisplay">${esc(currentMacroValue(s,'Cpi'))}</output><small>Latest entered monthly reading</small></div><div class="field"><label for="currentGdpDisplay">Current real GDP growth YoY (%)</label><output class="readonly-value current-derived" id="currentGdpDisplay">${esc(currentMacroValue(s,'Gdp'))}</output><small>Latest entered quarterly reading</small></div><div class="field macro-real-field"><label for="currentRealRateDisplay">Real Interest Rate (%)</label><output class="readonly-value current-derived" id="currentRealRateDisplay">${esc(realPolicyRateDisplay(s))}</output><small id="currentRealRateNote">${esc(realPolicyRateNote(s))}</small><small class="macro-formula">Repo rate − CPI inflation YoY</small></div></div><p class="macro-real-caution muted">Approximate backward-looking real policy rate using the latest entered readings. Repo and CPI dates may differ; this is not a forecast or a policy decision signal.</p>${rows.map(([key,label,desc])=>`<div class="macro-history"><h3>${label}</h3><p class="hint">${desc}</p><div class="macro-five">${Array.from({length:5},(_,i)=>f(s,'macro'+key+i,i===4?'5 · Latest':i===0?'1 · Oldest':String(i+1),'number')).join('')}</div></div>`).join('')}${grid(f(s,'macroPolicyNotes','Notes / source context','textarea',[],true))}<div class="macro-results"><div id="macroHistoryCharts">${macroHistoryCharts(s)}</div>${metrics(metric('Inflation direction','macroInflation','Latest up to 3 consecutive readings',true),metric('Growth direction','macroGrowth','Quarterly real GDP YoY'),metric('Policy path','macroPolicy','Latest entered repo-rate history'))}<div class="metric"><div class="metric-label">Illustrative asset regime</div><div class="metric-value" id="macroQuadrant">—</div><small>Historical macro-cycle heuristic, not a performance prediction.</small></div><div id="macroDiagram" class="macro-diagram">${macroDiagram(s)}</div></div>${note('Compare the latest up to three contiguous entered readings for each indicator (minimum two). Flat or reversing directions do not force a quadrant. GDP is quarterly, CPI is monthly; the chart compares their respective changes, not equal-length periods. Repo rates are supporting context, not a third quadrant axis.')}`).replace('<section class="card">','<section class="card macro-tracker">');}
-function sidebar(){if(previewSession&&!publishedDetail()){$('sidebar').innerHTML='<div class="side-label">Guest preview · Read-only</div><button class="side-button" data-view="public">Published watchlist</button><button class="side-button" data-view="macro">Macroeconomic</button>';return;}if(publishedDetail()){let s=current();status(s);$('sidebar').innerHTML=`<div class="side-label">Published research · Read-only</div><button class="side-button" data-view="public">← Published watchlist</button><select class="stockselect" id="publicStockSelect" aria-label="Select published company">${publicData.watchlist.map((r,i)=>`<option value="${i}" ${i===publicIndex?'selected':''}>${esc(r.company)}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Published research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''}><span class="stepnum">${n}</span>${esc(t)}${s.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="sidefoot">${status(s)} of 7 stages complete</div><div class="side-sep"></div><button class="side-button macro-nav" data-view="macro">◫ &nbsp; Macroeconomic</button>${previewSession?'':'<button class="side-button" data-view="watchlist">My research library</button>'}<div class="sidefoot">Version 4.0 · Published snapshot · Read-only</div>`;return;}let s=current();if(s)status(s);$('sidebar').innerHTML=`${accessMode==='guest'?`<div class="side-label">Published research</div><button class="side-button ${view==='public'?'active':''}" data-view="public">▤ &nbsp; Published watchlist</button><div class="side-sep"></div>`:''}<div class="side-label">${accessMode==='guest'?'My guest library':'Research library'}</div><select class="stockselect" id="stockselect" aria-label="Select research company"><option value="">Select company</option>${state.stocks.map(x=>`<option value="${esc(x.id)}" ${s?.id===x.id?'selected':''}>${esc(x.company||x.ticker||'Unnamed company')}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''} ${!s?'disabled':''}><span class="stepnum">${n}</span>${esc(t)}${s?.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="side-sep"></div><div class="side-label macro-label">Macro research</div><div class="side-links"><button class="side-button macro-nav ${view==='macro'?'active':''}" data-view="macro" ${view==='macro'?'aria-current="page"':''}><span aria-hidden="true">◫</span><span>Macroeconomic</span></button><div class="side-sep"></div><button class="side-button ${view==='watchlist'?'active':''}" data-view="watchlist">▤ &nbsp; ${accessMode==='guest'?'My research library':'All companies'}</button>${s?'<button class="side-button" data-view="edit">✎ &nbsp; Edit company details</button>':''}</div><div class="sidefoot">Version 4.0 · End-of-day market data<br>${accessMode==='owner'?'Encrypted backup · session only':'Guest browser storage'} · IST</div>`;const nav=$('sidebar').querySelector('.navsteps'),active=nav?.querySelector('.active');if(active&&nav.scrollWidth>nav.clientWidth){const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();nav.scrollLeft+=a.left-n.left-(nav.clientWidth-a.width)/2;}}
+function sidebar(){if(previewSession&&!publishedDetail()){$('sidebar').innerHTML='<div class="side-label">Guest preview · Read-only</div><button class="side-button" data-view="public">Published watchlist</button><button class="side-button" data-view="macro">Macroeconomic</button>';return;}if(publishedDetail()){let s=current();status(s);$('sidebar').innerHTML=`<div class="side-label">Published research · Read-only</div><button class="side-button" data-view="public">← Published watchlist</button><select class="stockselect" id="publicStockSelect" aria-label="Select published company">${publicData.watchlist.map((r,i)=>`<option value="${i}" ${i===publicIndex?'selected':''}>${esc(r.company)}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Published research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''}><span class="stepnum">${n}</span>${esc(t)}${s.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="sidefoot">${status(s)} of 7 stages complete</div><div class="side-sep"></div><button class="side-button macro-nav" data-view="macro">◫ &nbsp; Macroeconomic</button>${previewSession?'':'<button class="side-button" data-view="watchlist">My research library</button>'}<div class="sidefoot">Version 4.0 · Published snapshot · Read-only</div>`;return;}let s=current();if(s)status(s);$('sidebar').innerHTML=`${accessMode==='guest'?`<div class="side-label">Published research</div><button class="side-button ${view==='public'?'active':''}" data-view="public">▤ &nbsp; Published watchlist</button><div class="side-sep"></div>`:''}<div class="side-label">${accessMode==='guest'?'My guest library':'Research library'}</div><select class="stockselect" id="stockselect" aria-label="Select research company"><option value="">Select company</option>${state.stocks.map(x=>`<option value="${esc(x.id)}" ${s?.id===x.id?'selected':''}>${esc(x.company||x.ticker||'Unnamed company')}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''} ${!s?'disabled':''}><span class="stepnum">${n}</span>${esc(t)}${s?.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="side-sep"></div><div class="side-label macro-label">Macro research</div><div class="side-links"><button class="side-button macro-nav ${view==='macro'?'active':''}" data-view="macro" ${view==='macro'?'aria-current="page"':''}><span aria-hidden="true">◫</span><span>Macroeconomic</span></button><div class="side-sep"></div><button class="side-button ${view==='watchlist'?'active':''}" data-view="watchlist">▤ &nbsp; ${accessMode==='guest'?'My research library':'All companies'}</button>${s?'<button class="side-button" data-view="edit">✎ &nbsp; Edit company details</button>':''}</div><div class="sidefoot">Version 4.0 · End-of-day market data<br>${accessMode==='owner'?(cloud4.connected()?'Private cloud · encrypted':'Manual backup · session only'):'Guest browser storage'} · IST</div>`;const nav=$('sidebar').querySelector('.navsteps'),active=nav?.querySelector('.active');if(active&&nav.scrollWidth>nav.clientWidth){const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();nav.scrollLeft+=a.left-n.left-(nav.clientWidth-a.width)/2;}}
 function intro(edit=false){let s=edit?current():blank();return `<div class="welcome"><div class="eyebrow">${edit?'Company details':'Start new research'}</div><h2>${edit?'Edit company profile':'Which company are you researching?'}</h2><p class="muted" style="margin:8px 0 21px">Enter the company, sector and optional category to begin your seven-stage turnaround analysis.</p><form id="profile" class="card"><div class="grid"> <div class="field wide"><label for="company">Company name *</label><input id="company" required value="${esc(s.company)}" placeholder="e.g. Company Limited"></div><div class="field"><label for="sector">Sector *</label><input id="sector" required value="${esc(s.sector)}" placeholder="Type sector (e.g. Metal recycling)"></div><div class="field"><label for="category">Category (optional)</label><input id="category" value="${esc(s.category)}" placeholder="e.g. Agrochemicals"></div><div class="field"><label for="ticker">NSE / BSE ticker (for automatic market data)</label><input id="ticker" value="${esc(s.ticker)}" placeholder="e.g. HINDZINC or BSE:500188"></div></div><div class="footer" style="padding-top:20px"><span class="muted">* Required</span><button class="primary" type="submit">${edit?'Save company':'Start screening'} →</button></div></form><div class="card"><h3>Your research process</h3><div style="display:grid;gap:10px;margin-top:12px">${stages.map(([n,t,d])=>`<div class="row"><span><b style="color:var(--accent);margin-right:10px">${n}</b>${esc(t)}</span><small>${esc(d)}</small></div>`).join('')}</div></div></div>`;}
 function oversold(s){return `<section class="card screening-minimal"><div class="screening-grid"><div class="metric focus"><div class="metric-label">Days since update</div><div class="metric-value" id="elapsed">—</div><small>Calendar days · research date = day 0</small></div><div class="metric signal-input"><div class="field"><label for="f_signalDate">Research date</label><input id="f_signalDate" data-key="signalDate" type="date" max="${today()}" value="${esc(s.signalDate)}"></div><small id="dateHint">Enter or update the research date manually.</small></div></div></section>`+card('Market cap & equity shares','Market cap updates from the latest available daily close and is displayed to the nearest ₹ crore. Enter outstanding equity shares in crore (e.g. 15.17).',grid(f(s,'cap','Market cap (₹ crore)','number'),f(s,'equityShares','Equity shares (crore)','number',[],false,'e.g. 15.17'))+`<div class="resultline">Screening: <strong id="screening">—</strong></div>`+marketInfo(s));}
 
@@ -1428,10 +1468,10 @@ function restoreEditorPosition(anchor){if(!anchor||anchor.view!==view||anchor.st
 function syncEditorViewport(){let d=$('editor');if(!d.open)return;let v=window.visualViewport;d.style.setProperty('--editor-vh',(v?.height||window.innerHeight)+'px');d.style.setProperty('--editor-vw',(v?.width||window.innerWidth)+'px');d.style.setProperty('--editor-vtop',(v?.offsetTop||0)+'px');d.style.setProperty('--editor-vleft',(v?.offsetLeft||0)+'px');}
 window.visualViewport?.addEventListener('resize',syncEditorViewport);window.visualViewport?.addEventListener('scroll',syncEditorViewport);window.addEventListener('resize',syncEditorViewport);
 function openEditor(opts={}){if(previewSession||publishedDetail()||editing||view==='public'||(view==='macro'&&accessMode!=='owner'))return;let root=$('main'),rv=$('readview');editReturn=editorAnchor(opts.trigger);editOrigin=opts.origin||{view,step};editSnapshot=JSON.stringify(state);captureTimelinePanels();editing=true;let s=current();if(view==='workflow'&&s){if(opts.guidance&&!s.monitors.some(r=>r.type==='Management guidance'))s.monitors.push({...monitorRow(),type:'Management guidance'});if(opts.array){let k=opts.array;if(['kpis','monitors','commodities','catalysts'].includes(k)){s[k].push(k==='kpis'?kpiRow():k==='monitors'?monitorRow():k==='commodities'?commodityRow():{name:'',filingDate:'',confidence:'Unknown',notes:'',confirm:''});opts.focusArray=k;opts.focusIndex=s[k].length-1;}}if(opts.type){s.monitors.push({...monitorRow(),type:opts.type});opts.focusArray='monitors';opts.focusIndex=s.monitors.length-1;let set=timelineOpen.get(s.id)||new Set();set.add(opts.type);timelineOpen.set(s.id,set);}}
-  let opens=s?timelineOpen.get(s.id):null;if(opens)root.querySelectorAll('.timeline-panel').forEach(p=>p.open=opens.has(p.dataset.panel));editScope=opts.guidance?{guidance:true}:opts.focusArray!=null?{array:opts.focusArray,index:opts.focusIndex}:opts.section!=null?{section:opts.section}:opts.review?{review:true}:null;$('editorBody').append(root);root.hidden=false;renderBase();scopeEditor();let target=root.querySelector('.scope-target'),title=view==='macro'?'Edit macroeconomic history':view==='workflow'?(editScope?.review?'Review status':target?.closest('[data-panel]')?.dataset.panel||target?.querySelector('h3')?.textContent||(step===0&&editScope?.section==='0'?'Screening':editScope?.array==='commodities'?'Relevant macro/economic activity for this company':stages[step][1])):view==='edit'?'Edit company details':'New company';$('editorTitle').textContent=title;$('editorFoot').hidden=false; $('editorSave').textContent=['intro','edit'].includes(view)?'Apply company details':'Apply changes';$('editor').showModal();syncEditorViewport();$('editorBody').scrollTop=0;$('editor').scrollTop=0;$('save').textContent='Editing draft';
+  let opens=s?timelineOpen.get(s.id):null;if(opens)root.querySelectorAll('.timeline-panel').forEach(p=>p.open=opens.has(p.dataset.panel));editScope=opts.guidance?{guidance:true}:opts.focusArray!=null?{array:opts.focusArray,index:opts.focusIndex}:opts.section!=null?{section:opts.section}:opts.review?{review:true}:null;$('editorBody').append(root);root.hidden=false;renderBase();scopeEditor();let target=root.querySelector('.scope-target'),title=view==='macro'?'Edit macroeconomic history':view==='workflow'?(editScope?.review?'Review status':target?.closest('[data-panel]')?.dataset.panel||target?.querySelector('h3')?.textContent||(step===0&&editScope?.section==='0'?'Screening':editScope?.array==='commodities'?'Relevant macro/economic activity for this company':stages[step][1])):view==='edit'?'Edit company details':'New company';$('editorTitle').textContent=title;$('editorTitle').nextElementSibling.textContent=cloud4.connected()?'Apply changes to save an encrypted copy to GitHub.':'Apply changes to keep them in this session.';$('editorFoot').hidden=false; $('editorSave').textContent=['intro','edit'].includes(view)?'Apply company details':'Apply changes';$('editor').showModal();syncEditorViewport();$('editorBody').scrollTop=0;$('editor').scrollTop=0;$('save').textContent='Editing draft';
   if(opts.focusArray!=null){let controls=[...root.querySelectorAll('[data-array]')],target=controls.find(el=>el.dataset.array===opts.focusArray&&el.dataset.index===String(opts.focusIndex));let rec=target?.closest('.record');if(rec){let panel=rec.closest('details');if(panel)panel.open=true;rec.scrollIntoView({block:'start'});if(!matchMedia('(max-width:700px)').matches)target.focus({preventScroll:true});}}
 }
-function finishEditor(commit){if(!editing)return;if(commit&&view==='workflow'&&step===3&&editScope?.array==='kpis'&&current())chosenIndicators.set(trendKey(),Number(editScope.index));let origin=editOrigin,anchor=editReturn;editReturn=null;captureTimelinePanels();if(!commit){state=JSON.parse(editSnapshot);view=origin.view;step=origin.step;}editing=false;editSnapshot=null;editOrigin=null;editScope=null;$('editor').close();let root=$('main');root.classList.remove('scope-hidden');$('readview').before(root);root.hidden=false;save();render();restoreEditorPosition(anchor);if(commit)toast(accessMode==='owner'?'Changes applied to owner session — export encrypted backup':$('save').dataset.state==='saved'?'Changes saved locally':'Changes kept in memory — export a backup');}
+function finishEditor(commit){if(!editing)return;if(commit&&view==='workflow'&&step===3&&editScope?.array==='kpis'&&current())chosenIndicators.set(trendKey(),Number(editScope.index));let origin=editOrigin,anchor=editReturn;editReturn=null;captureTimelinePanels();if(!commit){state=JSON.parse(editSnapshot);view=origin.view;step=origin.step;}editing=false;editSnapshot=null;editOrigin=null;editScope=null;$('editor').close();let root=$('main');root.classList.remove('scope-hidden');$('readview').before(root);root.hidden=false;save();render();restoreEditorPosition(anchor);if(commit)toast(accessMode==='owner'?(cloud4.connected()?(cloud4.busy()?'Changes applied. Check the cloud save status.':'Changes applied'):'Changes applied to owner session — export encrypted backup'):$('save').dataset.state==='saved'?'Changes saved locally':'Changes kept in memory — export a backup');}
 $('editorClose').onclick=()=>finishEditor(false);$('editorCancel').onclick=()=>finishEditor(false);$('editorSave').onclick=()=>{if(['intro','edit'].includes(view)){ $('profile')?.requestSubmit();return;}let invalid=[...$('main').querySelectorAll('input,select,textarea')].find(el=>!el.disabled&&!el.closest('[hidden],.scope-hidden')&&!el.checkValidity());if(invalid){let panel=invalid.closest('details');if(panel)panel.open=true;invalid.reportValidity();return;}finishEditor(true);};$('editor').addEventListener('cancel',e=>{e.preventDefault();finishEditor(false);});
 $('main').addEventListener('submit',e=>{if(editing&&e.target.id==='profile'&&view==='workflow')finishEditor(true);});
 $('readview').addEventListener('change',e=>{let el=e.target,s=current();if(publishedDetail()||editing||!s||view!=='workflow'||!stageMonitorNames[step]||!el.dataset.availability||!el.checked)return;s.catalystAvailability??={};s.catalystAvailability[el.dataset.availability]=el.value;save();render();});
@@ -1443,7 +1483,7 @@ let toastTimer;function toast(msg){let el=$('productToast');el.textContent=msg;e
 $('help').onclick=()=>$('helpDialog').showModal();$('helpClose').onclick=$('helpDone').onclick=()=>$('helpDialog').close();
 $('main').addEventListener('input',e=>{if(e.target.id==='publicQuery'){publicQuery=e.target.value;filterPublic();}if(e.target.id==='watchQuery'){watchQuery=e.target.value;filterWatch();}});$('main').addEventListener('change',e=>{if(e.target.id==='publicFilter'){publicFilter=e.target.value;filterPublic();$('filters4').firstChild.textContent=publicFilter==='all'?'Filters ':'Filters • ';}if(e.target.id==='watchFilter'){watchFilter=e.target.value;filterWatch();}});$('main').addEventListener('click',async e=>{if(e.target.id==='emptyImport')$('file').click();});
 $('previewExit').onclick=closeGuestPreview;$('previewExport').onclick=exportGuestPreview;
-$('watch').onclick=()=>viewTo(accessMode==='guest'?'public':'watchlist');$('publish').onclick=publishGuestData;$('new').onclick=()=>viewTo('intro');$('theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();document.body.classList.toggle('dark',state.theme==='dark')};$('backup').onclick=async()=>{if(accessMode==='owner'){await exportOwner();return;}download('VFTC_guest_'+today()+'.json',JSON.stringify({version:5,...state},null,2),'application/json');toast('Guest backup export requested.');};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(x?.format===VAULT_FORMAT){if(accessMode!=='owner')throw Error('Encrypted owner backup requires owner sign-in');if(x.salt!==ownerSalt)throw Error('This backup uses different credentials. Upload it as backup.json and sign in again.');x=(await unlockWithKey(x,ownerKey,ownerUsername)).backup;}if(!Array.isArray(x.stocks)||x.stocks.some(s=>!s||typeof s.id!=='string')||new Set(x.stocks.map(s=>s.id)).size!==x.stocks.length)throw Error('Invalid VFTC backup');if(confirm('Replace current library with '+x.stocks.length+' imported companies and restore any shared macro data in the backup? Export a backup first if needed.')){let imported=x.stocks.map(normalize);state={...state,stocks:imported,selected:x.stocks.some(s=>s.id===x.selected)?x.selected:x.stocks[0]?.id||null,macro:migrateSharedMacro(x,imported,state.macro)};save();viewTo('watchlist');}}catch(err){alert('Import failed: '+err.message);}e.target.value='';};setInterval(()=>{if(!accessMode||editing||previewSession||document.querySelector('#readview .inspected')||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(view==='workflow'){update();readOnlyMirror();}else if(view==='watchlist'){filterWatch();}else if(view==='public'){filterPublic();}},60000);window.addEventListener('focus',()=>{if(!accessMode||editing||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(view==='workflow'){update();readOnlyMirror();}else if(view==='watchlist'){filterWatch();}});
+$('watch').onclick=()=>viewTo(accessMode==='guest'?'public':'watchlist');$('publish').onclick=publishGuestData;$('new').onclick=()=>viewTo('intro');$('theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();document.body.classList.toggle('dark',state.theme==='dark')};$('backup').onclick=async()=>{if(accessMode==='owner'){await exportOwner();return;}download('VFTC_guest_'+today()+'.json',JSON.stringify({version:5,...state},null,2),'application/json');toast('Guest backup export requested.');};$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(x?.format===VAULT_FORMAT){if(accessMode!=='owner')throw Error('Encrypted owner backup requires owner sign-in');if(x.salt!==ownerSalt)throw Error('This backup uses different credentials. Upload it as backup.json and sign in again.');x=(await unlockWithKey(x,ownerKey,ownerUsername)).backup;}if(!Array.isArray(x.stocks)||x.stocks.some(s=>!s||typeof s.id!=='string')||new Set(x.stocks.map(s=>s.id)).size!==x.stocks.length)throw Error('Invalid VFTC backup');if(confirm('Replace current library with '+x.stocks.length+' imported companies and restore any shared macro data in the backup? Export a backup first if needed.'+(cloud4.connected()?' This will also replace your private cloud copy.':''))){let imported=x.stocks.map(normalize);state={...state,stocks:imported,selected:x.stocks.some(s=>s.id===x.selected)?x.selected:x.stocks[0]?.id||null,macro:migrateSharedMacro(x,imported,state.macro)};save();viewTo('watchlist');}}catch(err){alert('Import failed: '+err.message);}e.target.value='';};setInterval(()=>{if(!accessMode||editing||previewSession||document.querySelector('#readview .inspected')||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(view==='workflow'){update();readOnlyMirror();}else if(view==='watchlist'){filterWatch();}else if(view==='public'){filterPublic();}},60000);window.addEventListener('focus',()=>{if(!accessMode||editing||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(view==='workflow'){update();readOnlyMirror();}else if(view==='watchlist'){filterWatch();}});
 
 const syncHeaderHeight=()=>document.documentElement.style.setProperty('--header-height',Math.ceil(document.querySelector('.header').getBoundingClientRect().height)+'px');
 syncHeaderHeight();if('ResizeObserver' in window)new ResizeObserver(syncHeaderHeight).observe(document.querySelector('.header'));else window.addEventListener('resize',syncHeaderHeight);
@@ -1460,22 +1500,269 @@ function validateVault(v){if(!v||v.format!==VAULT_FORMAT||v.iterations!==VAULT_R
 async function makeVault(backup,username,key,salt){let c=secureCrypto(),iv=c.getRandomValues(new Uint8Array(12));let encrypted=await c.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(VAULT_FORMAT)},key,enc.encode(JSON.stringify({username,backup})));return {format:VAULT_FORMAT,iterations:VAULT_ROUNDS,salt,iv:b64(iv),ciphertext:b64(new Uint8Array(encrypted))};}
 async function unlockWithKey(v,key,username){let {iv,cipher}=validateVault(v),payload;try{let clear=await secureCrypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode(VAULT_FORMAT)},key,cipher);payload=JSON.parse(dec.decode(clear));}catch{throw Error('Incorrect username or password, or damaged backup.');}if(payload.username!==username)throw Error('Incorrect username or password, or damaged backup.');validatedLibrary(payload.backup);return payload;}
 function message(text='',ok=false){$('access-message').textContent=text;$('access-message').classList.toggle('ok',ok);}
-function setBusy(v){accessBusy=v;for(let id of ['owner-submit','guest-enter','setup-open','setup-submit','setup-back','ownerClose4'])$(id).disabled=v;}
+function setBusy(v){accessBusy=v;for(let id of ['modeCloud','modeManual','cloudToken','cloudSeed','owner-submit','guest-enter','setup-open','setup-submit','setup-back','ownerClose4'])$(id).disabled=v;}
 function enterWorkspace(mode,library){if($('ownerDialog4').open)$('ownerDialog4').close();accessMode=mode;state=library;view=mode==='guest'?'public':current()?'overview':'watchlist';step=current()?.step||0;$('access-gate').hidden=true;document.documentElement.classList.remove('access-locked');$('session-mode').textContent=mode==='owner'?'OWNER':'GUEST';$('publish').hidden=mode!=='owner';$('backup').textContent=mode==='owner'?'Export encrypted backup':'Backup';$('logout').textContent=mode==='owner'?'Sign out':'Home';$('owner-pass').value='';$('setup-pass').value='';$('setup-confirm').value='';ownerBaseline=mode==='owner'?research4():'';render();save();syncHeaderHeight();focusView4();}
-$('owner-login').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('owner-user').value.trim(),password=$('owner-pass').value;if(!username||!password){message('Enter username and password.');return;}setBusy(true);message('Unlocking your research backup…',true);try{secureCrypto();let response=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error(response.status===404?'backup.json not found. Prepare and upload the encrypted file beside index.html.':'Backup could not be loaded (HTTP '+response.status+').');let v=await response.json(),{salt}=validateVault(v);let key=await deriveOwnerKey(password,salt),payload=await unlockWithKey(v,key,username);ownerKey=key;ownerSalt=v.salt;ownerUsername=username;enterWorkspace('owner',validatedLibrary(payload.backup));message();}catch(err){message(err.message||'Unable to unlock backup.');$('owner-pass').value='';}finally{password='';setBusy(false);}});
+$('owner-login').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('owner-user').value.trim(),password=$('owner-pass').value;if(!username||!password){message('Enter username and password.');return;}setBusy(true);message('Unlocking your research backup…',true);try{secureCrypto();
+if(cloud4.privateMode()){
+  const result=await cloud4.login(username,password);
+  ownerKey=result.key;ownerSalt=result.salt;ownerUsername=username;
+  enterWorkspace('owner',result.library);message();return;
+}
+let response=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error(response.status===404?'backup.json not found. Prepare and upload the encrypted file beside index.html.':'Backup could not be loaded (HTTP '+response.status+').');let v=await response.json(),{salt}=validateVault(v);let key=await deriveOwnerKey(password,salt),payload=await unlockWithKey(v,key,username);ownerKey=key;ownerSalt=v.salt;ownerUsername=username;enterWorkspace('owner',validatedLibrary(payload.backup));message();}catch(err){if(accessMode!=='owner'&&cloud4.connected())cloud4.end();message(err.message||'Unable to unlock backup.');$('owner-pass').value='';}finally{password='';setBusy(false);}});
 
 $('setup-open').onclick=()=>{$('access-login').hidden=true;$('access-setup').hidden=false;message();$('setup-file').focus();};$('setup-back').onclick=()=>{$('access-setup').hidden=true;$('access-login').hidden=false;message();$('owner-user').focus();};
 $('setup-form').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('setup-user').value.trim(),password=$('setup-pass').value;let f=$('setup-file').files[0];if(!f||!username||password.length<16||password!==$('setup-confirm').value){message('Choose a file and username, and matching passwords of at least 16 characters.');return;}setBusy(true);message('Encrypting backup locally…',true);try{let backup=JSON.parse(await f.text());validatedLibrary(backup);let salt=secureCrypto().getRandomValues(new Uint8Array(16)),key=await deriveOwnerKey(password,salt),v=await makeVault(backup,username,key,b64(salt));download('backup.json',JSON.stringify(v,null,2),'application/json');$('owner-user').value=username;$('setup-form').reset();message('Encrypted backup.json download requested. Upload it beside index.html on GitHub, then sign in with your chosen credentials.',true);}catch(err){message(err.message||'Unable to encrypt backup.');}finally{password='';setBusy(false);}});
 /* Sign-out protection compares research data. The selected stage and theme are navigation preferences. */
 let downloaded4='',confirmed4='',checking4=false;
+// The token never leaves this closure except in a request header to the fixed GitHub API.
+const cloud4=(()=>{
+  const name='Captainiq/Panapetty-Backups';
+  const endpoint='https://api.github.com/repos/'+name;
+  const trusted=()=>window.top===window.self&&location.origin==='https://captainiq.github.io'&&/^\/Company_Analysis\/(index\.html)?$/.test(location.pathname);
+  const maxBytes=900*1024;
+  let active=null,privateMode=false;
+  function mode(privateChoice){
+    if(accessBusy)return;
+    privateMode=privateChoice&&trusted();
+    $('vaultModes').hidden=!trusted();
+    $('modeCloud').setAttribute('aria-pressed',String(privateMode));
+    $('modeManual').setAttribute('aria-pressed',String(!privateMode));
+    $('cloudEntry').hidden=!privateMode;
+    $('manualLead').hidden=$('setup-open').hidden=$('manualNote').hidden=privateMode;
+    $('cloudToken').value=$('cloudSeed').value='';
+    $('owner-submit').textContent=privateMode?'Unlock and enable autosave':'Unlock manual backup';
+    message();
+  }
+  class SaveError extends Error{
+    constructor(message,kind='stop'){super(message);this.kind=kind}
+  }
+  function failed(status){
+    if(status===409||status===422||status===412)return new SaveError('The cloud file changed or GitHub rejected the update. Export your edits, then reopen the private copy.','conflict');
+    if(status===401||status===403)return new SaveError('GitHub denied access. Check token expiry, repository selection and Contents read and write permission.');
+    if(status===404)return new SaveError('Check access to Captainiq/Panapetty-Backups. Create it as a private repository with a README.');
+    if(status>=500||status===429)return new SaveError('GitHub is temporarily unavailable.','retry');
+    return new SaveError('GitHub could not confirm the backup. Check the repository and token.');
+  }
+  function checkVault(v){
+    if(!v||Object.keys(v).sort().join(',')!=='ciphertext,format,iterations,iv,salt')throw new SaveError('Expected an encrypted Panapetty backup.');
+    validateVault(v);
+    if(JSON.stringify(v).length>maxBytes)throw new SaveError('The backup exceeds the 900 KB autosave limit. Use Export backup.');
+    return v;
+  }
+  const same=(a,b)=>a&&b&&['format','iterations','iv','salt','ciphertext'].every(k=>a[k]===b[k]);
+  function repository(secret){
+    if(!trusted()||!/^github_pat_[a-zA-Z0-9_]{25,240}$/.test(secret))throw new SaveError('Enter a fine-grained GitHub token restricted to Panapetty-Backups.');
+    let id,branch;
+    async function request(path,body,allowMissing=false){
+      if(!secret||!trusted())throw new SaveError('Cloud session ended. Sign in again.');
+      const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+secret};
+      if(body)headers['Content-Type']='application/json';
+      let response;
+      try{
+        response=await fetch(endpoint+path,{method:body?'PUT':'GET',headers,body:body?JSON.stringify(body):undefined,
+          credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+      }catch{throw new SaveError('Connection interrupted. Keep this tab open.','retry')}
+      if(allowMissing&&response.status===404)return null;
+      if(!response.ok)throw failed(response.status);
+      try{return await response.json()}catch{throw new SaveError('GitHub returned an unreadable response.','retry')}
+    }
+    async function metadata(){
+      const info=await request('');
+      if(info.private!==true||info.visibility!=='private'||info.full_name?.toLowerCase()!==name.toLowerCase()||!Number.isSafeInteger(info.id)||info.archived||info.fork||info.disabled||!info.default_branch)
+        throw new SaveError('Saving requires a private, active Captainiq/Panapetty-Backups repository. For safety, no data was sent.');
+      if(id&&(id!==info.id||branch!==info.default_branch))throw new SaveError('The repository or its default branch changed. Export your edits and check the repository.','conflict');
+      id=info.id;branch=info.default_branch;
+    }
+    const ref=()=>'?ref='+encodeURIComponent(branch);
+    async function read(first=false){
+      await metadata();
+      const file=await request('/contents/backup.json'+ref(),null,first);
+      if(!file){
+        const entries=await request('/contents'+ref());
+        if(!Array.isArray(entries)||entries.some(e=>e.name?.toLowerCase()==='backup.json'))throw new SaveError('The private backup could not be verified. Check its name and token permissions.');
+        return null;
+      }
+      if(file.type!=='file'||file.path!=='backup.json'||file.encoding!=='base64'||file.size>maxBytes||!/^[0-9a-f]{40}$/.test(file.sha))
+        throw new SaveError('Cannot open this private backup. Check the file type and the 900 KB limit.');
+      try{
+        const vault=checkVault(JSON.parse(dec.decode(unb64(file.content.replace(/\s/g,'')))));
+        return {vault,sha:file.sha};
+      }catch{throw new SaveError('The private file is not a valid encrypted backup. It has been left unchanged.')}
+    }
+    async function write(vault,sha){
+      checkVault(vault);
+      await metadata();
+      const body={branch,message:'Save encrypted Panapetty backup',content:b64(enc.encode(JSON.stringify(vault)))};
+      if(sha)body.sha=sha;
+      const result=await request('/contents/backup.json',body);
+      const copy=await read();
+      if(!same(copy.vault,vault)||copy.sha!==result?.content?.sha)
+        throw new SaveError('The cloud copy could not be confirmed. Check again before leaving.','retry');
+      return copy.sha;
+    }
+    return {read,write,close(){secret=''}};
+  }
+  async function login(username,password){
+    let repo,auth;
+    const seed=$('cloudSeed').files?.[0];
+    try{
+      auth=$('cloudToken').value.trim();
+      $('cloudToken').value='';
+      repo=repository(auth);auth='';
+      message('Checking the private repository…',true);
+      const saved=await repo.read(true);
+      if(saved&&seed)throw new SaveError('A private copy already exists. Clear the file selection and sign in first. Use Import only if you intend to replace it.');
+      let vault=saved?.vault;
+      if(!saved){
+        if(seed){
+          if(seed.size>maxBytes)throw new SaveError('Choose an encrypted backup under 900 KB.');
+          vault=checkVault(JSON.parse(await seed.text()));
+        }else{
+          const r=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+          if(!r.ok)throw new SaveError('No starting backup found. Choose your encrypted file in the setup instructions.');
+          vault=checkVault(await r.json());
+        }
+      }
+      const {salt}=validateVault(vault);
+      const key=await deriveOwnerKey(password,salt);
+      const {backup}=await unlockWithKey(vault,key,username);
+      const library=validatedLibrary(backup);
+      let sha=saved?.sha;
+      if(!saved){
+        if(!confirm('Start private autosave with '+(seed?'the selected encrypted file':'the current hosted backup')+' ('+library.stocks.length+' companies)? Check that this is your latest copy. The existing hosted file will stay unchanged.'))throw new SaveError('Setup cancelled. No backup was created.');
+        message('Creating and verifying your private backup…',true);
+        sha=await repo.write(vault,null);
+      }
+      active={repo,sha,job:null,pending:null,uncertain:null,error:null,attempt:0,timer:null,last:''};
+      return {key,library,salt:vault.salt};
+    }catch(error){
+      repo?.close();
+      if(error instanceof SaveError)throw error;
+      throw new SaveError('Unable to unlock the encrypted backup. Check your Panapetty sign-in and starting file.');
+    }finally{auth='';$('cloudToken').value=''}
+  }
+  function busy(){return !!(active&&(active.job||active.pending||active.uncertain||active.error))}
+  function paint(){
+    const c=active;
+    const badge=$('cloudBadge'),bar=$('ownerBar4');
+    const show=!!c&&accessMode==='owner'&&!previewSession;
+    badge.hidden=!show;
+    document.querySelector('.header').classList.toggle('cloud-on',show);
+    $('cloudRetry').hidden=true;
+    if(!show)return false;
+    const level=c.error?'error':busy()||editing?'pending':'saved';
+    badge.dataset.state=level;
+    badge.textContent=c.error?'Autosave paused':busy()?'Saving encrypted copy…':editing?'Editing draft':c.last?'Cloud saved · '+c.last:'Private cloud ready';
+    badge.title='Encrypted backup in '+name;
+    $('save').dataset.state=level;
+    $('save').textContent=badge.textContent;
+    bar.hidden=editing||!c.error;
+    bar.classList.remove('checked4');
+    if(!bar.hidden){
+      $('ownerState4').textContent='Autosave paused';
+      $('ownerNext4').textContent=c.error.message+(c.timer?' Retrying automatically.':' Export a backup before leaving.');
+      $('checkHosted4').hidden=true;
+      $('verify4').hidden=downloaded4!==research4()||confirmed4===research4();
+      $('cloudRetry').hidden=c.error.kind==='conflict';
+    }
+    syncHeaderHeight();
+    return true;
+  }
+  function queue(){
+    const c=active;
+    if(!c||accessMode!=='owner'||previewSession||editing)return;
+    const mark=research4();
+    if(mark===(c.job?.mark??ownerBaseline)&&!c.uncertain&&!c.error){
+      c.pending=null;
+      clearTimeout(c.timer);c.timer=null;
+    }else if(mark!==c.pending?.mark){
+      c.pending={mark,snapshot:JSON.stringify({version:5,...state})};
+      if(!c.job&&!c.error)schedule(c,1000);
+    }
+    paint();
+  }
+  function schedule(c,delay){
+    clearTimeout(c.timer);
+    c.timer=setTimeout(()=>flush(c),delay);
+  }
+  function acknowledge(c,sha,mark){
+    c.sha=sha;
+    c.uncertain=null;
+    ownerBaseline=mark;
+    c.last=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata',hour12:false})+' IST';
+  }
+  async function flush(c){
+    if(!c||c!==active||c.job||!c.pending||c.error?.kind==='conflict')return;
+    clearTimeout(c.timer);c.timer=null;
+    const job=c.job=c.pending;c.pending=null;
+    c.error=null;paint();
+    try{
+      // A dropped reply can mean the previous write succeeded. Check it before retrying.
+      if(c.uncertain){
+        const remote=await c.repo.read();
+        if(same(remote.vault,c.uncertain.vault))acknowledge(c,remote.sha,c.uncertain.mark);
+        else if(remote.sha!==c.sha)throw failed(409);
+        else c.uncertain=null;
+      }
+      if(job.mark!==ownerBaseline){
+        const vault=await makeVault(JSON.parse(job.snapshot),ownerUsername,ownerKey,ownerSalt);
+        if(c!==active)return;
+        c.uncertain={vault,mark:job.mark};
+        const sha=await c.repo.write(vault,c.sha);
+        if(c!==active)return;
+        acknowledge(c,sha,job.mark);
+      }
+      c.attempt=0;
+    }catch(err){
+      if(c!==active)return;
+      c.pending=c.pending||job;
+      c.error=err instanceof SaveError?err:new SaveError('Encryption or verification failed.');
+      if(c.error.kind==='retry'&&c.attempt<3)schedule(c,[5000,15000,30000][c.attempt++]);
+    }finally{
+      c.job=null;
+      if(c===active){
+        if(!c.error&&c.pending)schedule(c,200);
+        paint();
+      }
+    }
+  }
+  function retry(){
+    if(!active?.error||active.job||active.error.kind==='conflict')return;
+    active.attempt=0;flush(active);
+  }
+  function end(){
+    if(active){clearTimeout(active.timer);active.repo.close();active=null}
+    $('cloudToken').value=$('cloudSeed').value='';
+    paint();
+  }
+  $('modeManual').onclick=()=>mode(false);
+  $('modeCloud').onclick=()=>mode(true);
+  $('cloudRetry').onclick=retry;
+  window.addEventListener('online',()=>{if(active?.error?.kind==='retry')retry()});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&active?.pending&&!active.error)flush(active);
+  });
+  window.addEventListener('pagehide',e=>{if(e.persisted&&active)end()});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&accessMode==='owner')location.reload()});
+  mode(true);
+  return {login,privateMode:()=>privateMode,connected:()=>!!active,paint,queue,busy,end,
+    leaving(){
+      if(active?.job){toast('Please wait for the cloud save to finish.');return false}
+      if(active?.pending&&!active.error){flush(active);toast('Saving before sign-out. Sign out once the save is confirmed.');return false}
+      return true;
+    }};
+})();
+
 function research4(library=state){
   const stocks=library.stocks.map(({step,done,...research})=>research);
   return JSON.stringify({stocks,macro:library.macro});
 }
 function ownerDirty(){
+  if(accessMode==='owner'&&cloud4.busy())return true;
   return accessMode==='owner'&&(editing||research4()!==ownerBaseline&&research4()!==confirmed4);
 }
 function ownerStatus4(){
+  if(cloud4.paint())return;
   const bar=$('ownerBar4');
   if(accessMode!=='owner'||previewSession||editing){bar.hidden=true;return}
   const currentKey=research4(),changed=currentKey!==ownerBaseline,verified=currentKey===confirmed4,requested=currentKey===downloaded4;
@@ -1506,7 +1793,7 @@ async function exportOwner(){
   finally{button.disabled=$('export4').disabled=false;}
 }
 async function verifyBackup4(file){
-  if(!ownerKey||accessMode!=='owner'||checking4||editing||previewSession)return;
+  if(!ownerKey||accessMode!=='owner'||checking4||editing||previewSession||(!file&&cloud4.connected()))return;
   checking4=true;
   const key=ownerKey;
   try{
@@ -1537,7 +1824,7 @@ $('checkFile4').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)
 $('checkHosted4').onclick=()=>verifyBackup4(null);
 
 window.addEventListener('beforeunload',e=>{if(ownerDirty()){e.preventDefault();e.returnValue='';}});
-$('logout').onclick=()=>{if(ownerDirty()&&!confirm('A backup of your current changes has not been verified. Sign out and discard session changes?'))return;if(accessMode==='owner'&&confirmed4===research4()&&confirmed4!==ownerBaseline&&!confirm('Your local file is verified. The hosted copy has not been confirmed. Sign out?'))return;ownerBaseline=downloaded4=confirmed4='';accessMode=null;ownerKey=null;ownerSalt=null;ownerUsername='';state=emptyLibrary();view='watchlist';step=0;document.documentElement.classList.add('access-locked');$('readview').replaceChildren();$('main').replaceChildren();$('sidebar').replaceChildren();history.replaceState(null,'',location.pathname+location.search);location.reload();};
+$('logout').onclick=()=>{if(!cloud4.leaving())return;if(ownerDirty()&&!confirm('A backup of your current changes has not been verified. Sign out and discard session changes?'))return;if(!cloud4.connected()&&accessMode==='owner'&&confirmed4===research4()&&confirmed4!==ownerBaseline&&!confirm('Your local file is verified. The hosted copy has not been confirmed. Sign out?'))return;cloud4.end();ownerBaseline=downloaded4=confirmed4='';accessMode=null;ownerKey=null;ownerSalt=null;ownerUsername='';state=emptyLibrary();view='watchlist';step=0;document.documentElement.classList.add('access-locked');$('readview').replaceChildren();$('main').replaceChildren();$('sidebar').replaceChildren();history.replaceState(null,'',location.pathname+location.search);location.reload();};
 
 function syncMobileStage(){let bar=$('mobileStage'),sel=$('mobileStageSelect'),visible=!!accessMode&&view==='workflow'&&!!current()&&!editing;bar.hidden=!visible;if(!visible)return;if(!sel.options.length)sel.innerHTML=stages.map(([n,t],i)=>`<option value="${i}">Stage ${n} · ${esc(t)}</option>`).join('');let changed=bar.dataset.stage!==String(step);sel.value=String(step);bar.dataset.stage=String(step);if(changed){bar.classList.remove('stage-flash');void bar.offsetWidth;bar.classList.add('stage-flash');}}
 $('mobileStageSelect').addEventListener('change',e=>{if(!editing&&view==='workflow')goto(Number(e.target.value));});
@@ -1703,11 +1990,11 @@ async function route4(){
   }finally{routing4=false}
   focusView4(hash==='#watchlist');
 }
-$('ownerOpen4').onclick=()=>{$('ownerDialog4').showModal();$('owner-user').focus()};
+$('ownerOpen4').onclick=()=>{$('ownerDialog4').showModal();$(cloud4.privateMode()?'cloudToken':'owner-user').focus()};
 $('ownerClose4').onclick=()=>$('ownerDialog4').close();
 $('ownerDialog4').addEventListener('cancel',e=>{if(accessBusy)e.preventDefault()});
 $('ownerDialog4').addEventListener('close',()=>{
-  $('owner-pass').value='';$('setup-form').reset();message();
+  $('owner-pass').value=$('cloudToken').value=$('cloudSeed').value='';$('setup-form').reset();message();
   $('access-login').hidden=false;$('access-setup').hidden=true;
   if(location.hash==='#owner')history.replaceState(null,'',location.pathname+location.search);
 });
