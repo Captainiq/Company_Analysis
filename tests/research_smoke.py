@@ -51,6 +51,16 @@ CHECKS = r"""
      phase='stage-'+i;goto(i);
      check(view==='workflow'&&step===i&&visible($('readview')),'stage');
      check(!$('readview').querySelector('[data-read-action]'),'guest-edit');
+     const stage=$('readview');
+     check(stage.dataset.stage===String(i+1),'stage-layout');
+     stage.querySelectorAll('details').forEach(d=>d.open=true);
+     check(!stage.querySelector('.yn-option input:disabled, .check input:disabled'),'readable-answers');
+     if(i===6)check(stage.querySelectorAll('.recovery-row').length===3,'trade-checks');
+     for(const table of stage.querySelectorAll('.scrap-table,.guidance-table')){
+       if(!visible(table))continue;
+       check(table.parentElement.scrollWidth<=table.parentElement.clientWidth+1,'table-fit');
+       check(!table.querySelector('tbody td:not(:first-child):not([data-label])'),'mobile-labels');
+     }
      if(i===4){
        const calendar=$('readview');
        check(!calendar.textContent.includes('Stage 03 rerating thesis'),'no-repeated-thesis');
@@ -68,6 +78,9 @@ CHECKS = r"""
   check(!accessMode,'home');
   const sample={...blank(),company:'Example Industries',sector:'Test',id:'test-industry',
    reratingCatalyst:'Valuation-only scenario',
+   catalystAvailability:{'Management guidance':'Available'},
+   monitors:[{...monitorRow(),type:'Management guidance',item:'Capacity',guidancePeriod:'FY28',revisedGuidance:'Test figure'}],
+   kpis:[{...kpiRow(),name:'Test sales',direction:'Higher',unit:'Cr',v4:'28',v5:'32'}],
    catalysts:[{name:'New facility',filingDate:'2025-05-12',confidence:'High',confirm:'In progress',notes:'Phase one'}]};
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const pass=crypto.randomUUID();
@@ -80,6 +93,28 @@ CHECKS = r"""
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
   check(!ownerDirty(),'clean-start');
+  // Open a real editor from each reading view, then cancel without changing data.
+  for(const [stage,selector] of [
+    [0,'[data-read-action="edit-section"]'],
+    [1,'[data-read-action="edit-section"]'],
+    [2,'[data-read-action="edit-section"]'],
+    [3,'[data-read-action="edit-record"][data-array="kpis"]'],
+    [5,'[data-read-action="edit-guidance"]'],
+    [6,'[data-read-action="edit-section"]']
+  ]){
+    phase='owner-stage-'+(stage+1);
+    goto(stage);
+    const action=$('readview').querySelector(selector);
+    check(action,'edit-action');
+    const panel=action.closest('details');
+    if(panel)panel.open=true;
+    check(visible(action),'visible-action');
+    action.click();
+    check(editing&&visible($('editorSave')),'editor');
+    check($('editorBody').scrollWidth<=$('editorBody').clientWidth+1,'editor-width');
+    $('editorCancel').click();
+    check(!editing&&!ownerDirty(),'clean-after-cancel');
+  }
   goto(2);
   check($('readview').textContent.includes(sample.reratingCatalyst),'valuation-thesis');
   phase='calendar';
