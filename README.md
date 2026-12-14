@@ -1,3 +1,24 @@
+# Panapetty 4.0 · VFTC Research
+
+[Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
+
+- Guests can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
+- Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
+- The owner workspace retains the same storage, encrypted file format, calculation rules, market feed and guest data format. No re-publication or password change is required for this release.
+
+## Keep edits safe
+
+1. Apply edits. A reminder marks changes held in this session. Stage selection, theme and navigation do not count as research changes.
+2. Use **Export backup** and **Check file**. Select the newly downloaded encrypted file. The check compares its research with this session in your browser without importing or uploading anything.
+3. Retain a recovery copy. Replace the repository's encrypted `backup.json` with the new encrypted file, then wait for Pages to finish deploying. Choose **Check hosted copy** to verify it before switching devices. A local download cannot update GitHub automatically.
+4. **Preview public research** is a separate publication step. Review every field before exporting and publishing `public-data.json`. Never publish a plaintext owner export.
+
+## Check the interface
+
+Run `python3 tests/research_smoke.py` from a checkout with Python 3, Chrome and matching ChromeDriver available on PATH. Tests run against a temporary site, use public research and a synthetic owner account, and do not load the original encrypted backup.
+
+---
+
 # Panapetty VFTC Research v3.1 — Research Experience Update
 
 ## Upgrade an existing GitHub Pages installation
