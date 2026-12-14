@@ -52,18 +52,23 @@ CHECKS = r"""
   trigger.click();
   check($('companyRequest').open&&visible($('requestedName')),'request-dialog');
   check($('companyRequest').scrollWidth<=$('companyRequest').clientWidth+1,'request-fits');
-  const normalOpen=window.open;
-  const requests=[];
-  window.open=(...args)=>requests.push(args);
+  const requestFetch=window.fetch, requests=[];
+  window.fetch=async (url,options)=>{
+    if(url!==requestEndpoint)return requestFetch(url,options);
+    requests.push(options);
+    return Response.json({ok:requests.length>1},{status:requests.length===1?503:200});
+  };
   $('requestedName').value='   ';$('requestNext').click();
   check(!requests.length,'invalid-request');
   $('requestedName').value='M&M Industries';$('requestedName').dispatchEvent(new Event('input'));
   $('requestNext').click();
-  window.open=normalOpen;
-  check(requests.length===1&&requests[0][1]==='_blank'&&requests[0][2].includes('noopener'),'safe-request');
-  const requestURL=new URL(requests[0][0]);
-  check(requestURL.origin==='https://github.com'&&requestURL.pathname==='/Captainiq/Company_Analysis/issues/new','request-destination');
-  check(requestURL.searchParams.get('title')==='[Company request] M&M Industries'&&!state.stocks.length,'company-only');
+  await wait(()=>!$('requestError').hidden);
+  check($('requestReceipt').hidden&&$('requestedName').value==='M&M Industries','retry-preserves-value');
+  $('requestNext').click();
+  await wait(()=>!$('requestReceipt').hidden);
+  window.fetch=requestFetch;
+  check(requests.length===2&&requests[0].credentials==='omit'&&requests[0].method==='POST','safe-request');
+  check(requests[1].body==='M&M Industries'&&!state.stocks.length,'company-only');
   $('requestCancel').click();
   await new Promise(r=>setTimeout(r,30));
   if(publicData?.details?.[0]){
@@ -201,6 +206,13 @@ CHECKS = r"""
   check(selectedReasons(record).join('')==='Structural industry disruption'&&correctionGate(record)==='Avoid','no-index-shift');
   const nine={...sample,majorGovernance:'No',majorDebt:'No',majorStructural:'No',reasonNotes0:'Evidence'};
   for(let i=0;i<10;i++)if(i!==8)nine['reasonYes'+i]=i?'No':'Yes';
+  const conflict=normalize({...nine,correctionChecklistVersion:2,reasonYes8:'Yes',reasonNotes8:'Archive only'});
+  check(!completion(conflict)[1]&&correctionGate(conflict)==='Needs review','governance-disagreement');
+  const review={...sample,tradeNotes:'NEVER PUBLISH THIS',decisionNote:'Evidence',reviewTrigger:'Next quarter',decisionSource:'https://example.org/report'};
+  const output=publicResearch(review);
+  check(!JSON.stringify(output).includes('NEVER PUBLISH THIS')&&validateResearch(output,0).decisionNote==='Evidence','public-rationale-only');
+  check(!evidenceLink('javascript:alert(1)')&&num('  ')===null&&num('0')===0,'file-and-value-checks');
+  check(kpiStats({name:'Net loss',direction:'Lower',unit:'%',v4:'-114',v5:'-83'}).trend==='—','unconfirmed-loss');
   check(completion(nine)[1]&&correctionGate(nine)==='Watch for recovery','removed-answer-not-required');
   goto(1);
   const editReasons=$('readview').querySelector('[data-section="1"][data-read-action="edit-section"]');
@@ -246,6 +258,10 @@ CHECKS = r"""
   const row=$('readview').querySelector('[data-event-record="0"]');
   row.querySelector('summary').click();
   check(row.querySelector('summary').textContent.includes('New facility')&&row.innerText.includes('Phase one'),'event-content');
+  const focused=row.querySelector('summary');
+  focused.focus();const position=scrollY;
+  refreshReading41();window.dispatchEvent(new Event('focus'));
+  check(focused.isConnected&&document.activeElement===focused&&row.querySelector('details').open&&Math.abs(position-scrollY)<2,'reading-position');
   check(!ownerDirty(),'navigation');
   row.querySelector('[data-read-action="edit-record"]').click();
   check(editing&&$('main').querySelector('[data-array="catalysts"][data-field="name"]').value==='New facility','event-editor');

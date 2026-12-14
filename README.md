@@ -1,4 +1,4 @@
-# Panapetty 4.0 · VFTC Research
+# Panapetty 4.1 · VFTC Research
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 
@@ -10,13 +10,31 @@
 
 Visitors can browse published research, search the watchlist and read macro data without signing in. Creating, editing, importing, deleting and exporting companies require an unlocked owner workspace. Old personal-library links go to the published watchlist. Previous browser-local records are left untouched.
 
-**Request a company** checks the entered name or ticker against existing studies. Exact matches open the study. Otherwise the visitor can review a prefilled public GitHub issue. Posting requires a GitHub account and a separate confirmation on GitHub. Do not enter personal or financial information. No request automatically adds a company. Review [open company requests](https://github.com/Captainiq/Company_Analysis/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20%22Company%20request%22) from the owner watchlist.
+**Request a company** opens a private submission form on the watchlist and home page. An existing company match goes directly to the published study. Only the requested name or symbol goes in the request body. Visitors need no GitHub account and cannot edit research.
+
+Open the [private request inbox](https://panapetty-requests.centeredchair8.chatgpt.site/inbox) with the ChatGPT account that owns the request service. The owner watchlist also links to earlier GitHub issues. Review suggestions manually. Marking one reviewed removes it from the queue. Repeated suggestions for the same normalized name merge. Requests expire from the inbox after 90 days. A daily rate limit uses a hashed network identifier. Expired rows are cleared on later submissions.
+
+The submission endpoint is a separate Sites worker with owner-only read and review actions. Keep its owner setting server-side. A domain change must also update the allowed form origin, CSP and owner cloud origin check. The public service has no access to the private backup or research workspace.
 
 ## Read the seven research stages
 
 Each stage opens with a question about the selected company. Stage 02 keeps one governance check under major risks. Nine possible causes count toward completion. Structural disruption is now displayed as item 09 and retains its original storage key. Earlier positive answers to the duplicate item are archived in the owner file. When the primary governance answer was also positive, its notes include the previous evidence. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
 
 In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
+
+### Before publishing a study
+
+1. Show the result against the strict market-cap cutoff of ₹5,000 crore and a valid research date. Include the screening source.
+2. Review conflicts with any retired governance answer. An unresolved disagreement blocks publication. A positive major flag continues to trigger Avoid. The screen is separate from the analyst’s status.
+3. Link the valuation model, date it and explain assumptions, the manual rating and its sensitivity. Supply downside and upside estimates if available. Liquidation value still uses the asset recovery calculation.
+4. Confirm the sign convention before scoring a negative loss series. Keep unavailable observations blank. Include the filing URL and verify zero histories.
+5. Add a filing URL to each event and edit that entry directly in the event log.
+6. For each commitment, record the statement date, review date, filing, outcome and actual result. Overdue means a review is due. It does not establish that guidance was missed.
+7. Record the public rationale and what would change the view. Name the decisive KPI if recovery is checked. The new coverage count uses these fields. Trade notes and the archive object stay private. Check merged evidence on positive governance flags before publishing. Only enter public information into publication fields, then inspect the preview and exported JSON.
+
+### Price distribution is paused
+
+The deployed market file intentionally contains zero quotes pending verification of written permission for public bulk redistribution. The current publication guard in `scripts/update_market_data.py` takes precedence over older workflow flags and the historical setup instructions below. It prevents fetching and publishing an NSE report to the Pages output path. Published studies retain their previously recorded prices. Review display, access, storage and commercial rights for those prices separately against the agreement and [NSE data policy, section 7.3](https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Data_Sharing%26Usage_Policy.pdf). Do not publish a replacement data file without confirming its permitted scope.
 
 ## Automatic encrypted saving
 
@@ -192,7 +210,7 @@ Version 1.8 removes Monthly sales, Capacity utilization, Regulatory approval and
 2. Extract the ZIP. Upload `index.html`, `market-data.json`, `scripts/update_market_data.py` and `.github/workflows/vftc-pages.yml` to the root of your existing repository, preserving directory names (including the hidden `.github` folder). The workflow assumes your default branch is `main`; edit the push branch if yours differs.
 3. In GitHub repository **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**. This workflow deploys the dashboard, market-data JSON, and an optional encrypted backup envelope; if your repository hosts other pages/assets, add their explicit public paths to the Prepare public website step before changing deployment. Do not publish unencrypted backups, API keys, or private research. Disable any competing Pages deployment workflows if necessary.
 4. **Data authorization is required.** This updater is supplied as an optional NSE report adapter. NSE publishes market-cap and closing-price fields in its daily MCAP report. Availability of a downloadable file does not grant redistribution rights. Review [NSE terms](https://www.nseindia.com/static/nse-terms-of-use) and [data policy](https://www.nseindia.in/static/market-data/nse-data-policy). Enable the NSE adapter only when you have authorization covering automated use and the intended publication of the feed. GitHub Pages and its JSON may be public, even if research data is local. If not authorized, leave the adapter disabled and supply a properly licensed data feed in the schema below or use manual entry.
-5. If authorized, go to **Settings → Secrets and variables → Actions → Variables → New repository variable**. Set `VFTC_ENABLE_NSE_FEED` to `true` (lowercase). In **Actions → VFTC Pages and end-of-day data → Run workflow**, run the workflow. If deployment permissions or environment approval are required, follow GitHub's prompts.
+5. Public bulk distribution is paused. Changing the existing feed variable alone will not restore the adapter. Reassess the publication guard only once rights are documented.
 6. Open the website, select a company and check Stage 01 and 03. Enter the exact NSE ticker in Edit company details (e.g., HINDZINC, PIIND). The app also attempts an exact, unique normalized company-name match when the ticker is empty. It never guesses an ambiguous match. Suffix `.NS` or prefix `NSE:` is accepted. Explicit BSE ticker prefixes/suffixes or six-digit BSE codes require a separately supplied BSE feed; the included NSE adapter does not provide BSE-only prices.
 
 ## Schedule and behavior
