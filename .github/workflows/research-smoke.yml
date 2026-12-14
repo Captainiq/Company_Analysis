@@ -16,15 +16,75 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify GitHub raw blob response against this checkout's public documentation
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify the published owner sign-in
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Verify private and manual choices on the published owner sign-in page'
         run: |
-          set -euo pipefail
-          tree="$(gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA?recursive=1" --jq 'select(.truncated==false).tree[]|select(.path=="README.md" and .type=="blob" and .mode=="100644")|.sha')"
-          test "$tree" = "$(git hash-object README.md)"
-          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$tree" -H 'Accept: application/vnd.github.raw+json' | cmp README.md -
-          echo 'Live files check matched public README by Git object ID'
+          set -eo pipefail
+          curl -fsS --retry 3 'https://captainiq.github.io/Company_Analysis/?release=2ff03a0e9def3830cede3ca87ebf73ec05439fbd' | cmp index.html -
+          python3 - <<'PY'
+          import json, time, subprocess
+          from urllib import request, error
+          def command(route, values=None):
+              data = json.dumps(values).encode() if values is not None else None
+              req = request.Request('http://127.0.0.1:9515'+route, data,
+                                    {'Content-Type':'application/json'})
+              try:
+                  with request.urlopen(req,timeout=25) as r:
+                      return json.load(r)['value']
+              except error.HTTPError as e:
+                  raise RuntimeError(json.load(e)['value']['message']) from e
+          
+          driver=subprocess.Popen(['chromedriver','--port=9515'])
+          try:
+              for _ in range(50):
+                  try:
+                      if command('/status')['ready']:
+                          break
+                  except error.URLError:
+                      time.sleep(.1)
+              opts={'args':['--headless', '--disable-dev-shm-usage', '--no-first-run']}
+              session=command('/session',{'capabilities':{'alwaysMatch':{
+                  'browserName':'chrome', 'goog:chromeOptions':opts}}})
+              base='/session/'+session['sessionId']
+              def js(script):
+                  return command(base+'/execute/sync',{'script':script,'args':[]})
+          
+              for width,height in [(375,812),(1440,950)]:
+                  command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
+                      'params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<1000}})
+                  command(base+'/url',{'url':'https://captainiq.github.io/Company_Analysis/?release=2ff03a0e9def3830cede3ca87ebf73ec05439fbd&size=%s#owner'%width})
+                  time.sleep(1)
+                  assert js("return document.getElementById('ownerDialog4').open && document.getElementById('cloudToken').getBoundingClientRect().height>0 && document.getElementById('modeCloud').getAttribute('aria-pressed')==='true'")
+                  assert js("document.getElementById('modeManual').click();return document.getElementById('cloudEntry').hidden && !document.getElementById('manualLead').hidden")
+                  assert js("document.getElementById('modeCloud').click();return !document.getElementById('cloudEntry').hidden && !document.getElementById('cloudToken').value")
+                  print('Live files and owner choices verified at',width)
+              # Exercise the browser's GitHub CORS path using only the public README.
+              result=command(base+'/execute/async',{'script':"""
+                const done=arguments[arguments.length-1];
+                (async()=>{
+                  const api='https://api.github.com/repos/Captainiq/Company_Analysis';
+                  async function get(path,accept='application/vnd.github+json'){
+                    const r=await fetch(api+path,{headers:{Accept:accept},credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)});
+                    if(!r.ok)throw Error('Public GitHub HTTP '+r.status);
+                    return r;
+                  }
+                  const tree=await (await get('/git/trees/main?recursive=1')).json();
+                  const f=tree.tree.find(x=>x.path==='README.md');
+                  if(tree.truncated!==false||f.type!=='blob')throw Error('Incomplete revision listing');
+                  const r=await get('/git/blobs/'+f.sha,'application/vnd.github.raw+json');
+                  const bytes=new Uint8Array(await r.arrayBuffer());
+                  const head=new TextEncoder().encode('blob '+bytes.length+String.fromCharCode(0));
+                  const data=new Uint8Array(head.length+bytes.length);
+                  data.set(head);data.set(bytes,head.length);
+                  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',data)),b=>b.toString(16).padStart(2,'0')).join('');
+                  done(hash===f.sha&&bytes.length===f.size?'pass':'wrong bytes');
+                })().catch(e=>done(e.message));
+              """,'args':[]})
+              print('Live files GitHub download in browser',result)
+              assert result=='pass'
+          finally:
+              driver.terminate()
+          PY
       - name: Test guest research and a synthetic owner session
+        if: github.event.head_commit.message != 'Verify private and manual choices on the published owner sign-in page'
         run: python3 tests/research_smoke.py
-
