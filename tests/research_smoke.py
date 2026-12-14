@@ -61,6 +61,7 @@ CHECKS = r"""
        check(table.parentElement.scrollWidth<=table.parentElement.clientWidth+1,'table-fit');
        check(!table.querySelector('tbody td:not(:first-child):not([data-label])'),'mobile-labels');
      }
+     check(visible(stage.querySelector('.chapter h2')),'stage-heading');
      if(i===4){
        const calendar=$('readview');
        check(!calendar.textContent.includes('Stage 03 rerating thesis'),'no-repeated-thesis');
@@ -68,10 +69,57 @@ CHECKS = r"""
      }
      noOverflow(phase);
    }
+   function checkIndicators(stage){
+     if(!current().kpis.length){
+       check(!stage.querySelector('.trend-line')&&stage.textContent.includes('No indicators'),'empty-indicators');
+       return;
+     }
+     const focus=stage.querySelector('.trend-focus');
+     check(visible(focus)&&stage.querySelectorAll('.trend-line').length===1,'one-chart');
+     for(let j=0;j<current().kpis.length;j++){
+       const picker=$('trend-pick');
+       if(visible(picker)){picker.value=String(j);picker.dispatchEvent(new Event('change',{bubbles:true}))}
+       else stage.querySelector('[data-kpi-pick="'+j+'"]').click();
+       const row=current().kpis[j];
+       check(focus.querySelector('h3').textContent===kpiLabel(row,j),'selected-title');
+       check(focus.querySelectorAll('tbody tr').length===6,'table');
+       let count=Array.from({length:6},(_,n)=>num(row['v'+n])).filter(x=>x!=null).length;
+       check(focus.querySelectorAll('.trend-dot').length===count,'correct-points');
+       const chart=focus.querySelector('svg');
+       if(chart){
+         const bounds=chart.getBoundingClientRect();
+         const labels=[...chart.querySelectorAll('text')].map(t=>t.getBoundingClientRect());
+         for(let n=0;n<labels.length;n++){
+           const a=labels[n];
+           check(a.left>=bounds.left-2&&a.right<=bounds.right+2,'visible-chart-label');
+           for(const b of labels.slice(n+1)){
+             check(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom,'non-overlapping-labels');
+           }
+         }
+       }
+       const dot=focus.querySelector('.trend-dot');
+       if(dot){
+         dot.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+         check(focus.querySelector('.trend-inspect').textContent===dot.getAttribute('aria-label'),'inspect');
+       }
+       focus.querySelector('details').open=true;
+       noOverflow('chart');
+     }
+   }
    phase='restore';
    let deep=location.hash;
    viewTo('public');history.replaceState(null,'',deep);await route4();
    check(publishedDetail()&&step===6,'deep-link');
+   const seen=new Set();
+   for(const [index,study] of publicData.details.entries()){
+     if(!study)continue;
+     phase='indicators-'+index;
+     openPublished(index);goto(3);
+     check(!seen.has(trendKey()),'separate-chart-choice');
+     seen.add(trendKey());
+     checkIndicators($('readview'));
+     noOverflow(phase);
+   }
   }
   phase='owner';
   history.replaceState(null,'','#home');await route4();
@@ -115,6 +163,14 @@ CHECKS = r"""
     $('editorCancel').click();
     check(!editing&&!ownerDirty(),'clean-after-cancel');
   }
+  phase='owner-indicators';
+  goto(3);
+  check($('readview').querySelectorAll('.trend-dot').length===2,'empty-data-gaps');
+  check($('readview').querySelector('.trend-dot[data-pos="5"] text')?.textContent==='32','latest-value-label');
+  $('readview').querySelector('[data-read-action="add-array"][data-array="kpis"]').click();
+  check(editing&&current().kpis.length===2,'add-kpi');
+  $('editorCancel').click();
+  check(!editing&&!ownerDirty()&&current().kpis.length===1,'cancel-add-kpi');
   goto(2);
   check($('readview').textContent.includes(sample.reratingCatalyst),'valuation-thesis');
   phase='calendar';

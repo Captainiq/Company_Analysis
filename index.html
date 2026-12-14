@@ -672,7 +672,103 @@ body.public4 .pubhead4 .actions{display:flex}
 }
 
 </style>
-</head><body><section id="access-gate" aria-labelledby="access-title">
+<style>
+/* Typography and artwork for each research stage */
+#readview[data-stage]>.chapter{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;margin:0 0 14px;background:radial-gradient(ellipse at 90% -20%,#16545c,transparent 64%),linear-gradient(112deg,#0c2638,#0c3943);color:#f7fcff;gap:10px;border:1px solid #184756;border-radius:15px;padding:clamp(18px,2.1vw,32px)}
+.chapter-art{position:absolute;z-index:-1;right:0;bottom:0;color:#72dac3;opacity:.34;width:44%;height:100%;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000)}
+.chapter-copy{min-width:0}
+#readview[data-stage]>.chapter .eyebrow{display:flex;align-items:center;gap:10px;color:#77e6c9;letter-spacing:.125em;line-height:1.5;font-size:12px}
+.chapter .eyebrow svg{width:21px;height:21px;flex:none}
+.chapter .eyebrow i{width:1px;height:15px;background:#68919b;margin:0 3px}
+.chapter .eyebrow span{letter-spacing:.01em;color:#d5e8ef;text-transform:none;font-weight:500;font-size:14px;min-width:0;flex:1}
+#readview[data-stage]>.chapter h2{color:white;font-size:clamp(29px,2.55vw,41px);font-weight:700;letter-spacing:-.035em;line-height:1.13;margin:14px 0 7px}
+#readview[data-stage]>.chapter p{font-size:clamp(15px,1.15vw,18px);color:#dceef2;font-weight:400;line-height:1.5}
+#readview[data-stage]>.chapter button{position:relative;color:white;border-color:#8fbdb8;background:#123847;font-size:14px;min-height:44px}
+#readview[data-stage]>.card>h3,#readview[data-stage] .event-tools31 h3,#readview[data-stage] .trend-top h3{display:flex;align-items:center;gap:10px;font-size:clamp(18px,1.4vw,21px);font-weight:670;letter-spacing:-.025em;line-height:1.3;color:var(--ink)}
+#readview[data-stage]>.card>h3:before,#readview[data-stage] .event-tools31 h3:before{content:'';width:4px;flex:none;height:1.05em;border-radius:3px;background:var(--accent)}
+#readview[data-stage] .card .record h3,#readview[data-stage] :is(.research-disclosure,.timeline-panel)>summary strong{font-size:16px;font-weight:650}
+#readview[data-stage] :is(.hint,.note,.market-info,.muted:not(.metric-value),.research-disclosure>summary small,.timeline-frequency,.timeline-count,.field>label,.metric-label,.summary-grid31 small,.resultline){font-size:14px}
+#readview[data-stage] .record .field.wide .readonly-value,#readview[data-stage] .question-detail .readonly-value,#readview[data-stage] .why31 li>.hint,#readview[data-stage] .event-body5 dd,#readview[data-stage] .recovery-row{font-size:15px;font-weight:400;line-height:1.65}
+#readview[data-stage] :is(.metric-value,.signal-input .readonly-value){font-size:clamp(21px,1.7vw,27px);font-weight:700;line-height:1.3}
+#readview[data-stage] .metric small{font-size:13px}
+#readview[data-stage] .answer-read{padding:5px 11px;font-weight:650}
+#readview[data-stage="2"] .why31 ul:last-child li strong{font-size:16px;font-weight:650}
+#readview[data-stage="3"] .card:has(.research-disclosure) summary strong{font-size:18px}
+#readview[data-stage] .metric.focus .metric-value{color:var(--accent)}
+#readview[data-stage] .event31 summary strong,#readview[data-stage] .guidance-table td{font-size:15px}
+#readview[data-stage="4"]>.trend-panel{padding:0;display:grid;grid-template-columns:minmax(250px,29%) minmax(0,1fr);overflow:hidden}
+.trend-index{min-width:0;padding:22px 16px;border-right:1px solid var(--line)}
+.trend-focus{min-width:0;padding:clamp(20px,2vw,32px)}
+.trend-top>div,.trend-figures>div,.trend-buttons,.trend-buttons button,.trend-chooser{min-width:0}
+.trend-focus,.trend-figures,.trend-index{overflow-wrap:anywhere}
+.trend-top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.trend-top button{flex-shrink:0}
+.trend-top h3 small{font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);padding:2px 8px;border-radius:7px}
+.trend-overview{color:var(--muted);font-size:13px;margin:6px 0 16px;line-height:1.55}
+.trend-buttons{display:grid;gap:7px}
+#readview .trend-buttons button{display:block;line-height:1.35;white-space:normal;font-weight:600;letter-spacing:-.01em;width:100%;text-align:left;overflow-wrap:anywhere;padding:14px 13px;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--ink);font-size:15px}
+#readview .trend-buttons button:hover{background:var(--bg);border-color:var(--line)}
+#readview .trend-buttons button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.trend-buttons small{margin-top:8px;display:flex;align-items:center;gap:5px 10px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
+.trend-label{font-weight:650;color:var(--accent);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+#readview[data-stage] .trend-focus .trend-top h3{font-size:clamp(22px,1.8vw,29px);display:block;line-height:1.2;margin:0}
+.trend-figures{margin:22px 0 14px;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.trend-figures>div+div{border-left:1px solid var(--line);padding-left:clamp(12px,1.6vw,24px)}
+.trend-figures small,.trend-caption{color:var(--muted);font-size:14px;line-height:1.5}
+.trend-figures :is(strong,b){display:block;font-size:clamp(21px,1.7vw,25px);letter-spacing:-.025em;margin-top:4px;font-weight:650;line-height:1.25}
+.trend-figures b{font-size:clamp(23px,1.9vw,29px)}
+.trend-line svg{font-size:13px;overflow:visible;display:block}
+.trend-dot text{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.trend-dot{cursor:pointer;outline:none}
+.trend-dot:is(.selected,:focus) .pointer{r:6px;fill:var(--accent);stroke:var(--surface);stroke-width:2;filter:drop-shadow(0 0 3px var(--accent))}
+.trend-dot:focus-visible .pointer{stroke:var(--ink);stroke-width:2.5}
+.trend-inspect{min-height:42px;padding:11px 14px;border-radius:8px;background:var(--bg);font-size:14px;font-weight:600;margin-top:12px}
+.trend-inspect:empty{display:none}
+.trend-caption{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px 0}
+.trend-source{font-size:14px;line-height:1.65;white-space:pre-wrap;margin-bottom:16px}
+.trend-source strong{display:block}
+.trend-history{border-top:1px solid var(--line)}
+.trend-history summary{min-height:44px;padding:14px 0 2px;color:var(--accent);font-size:14px;font-weight:600;cursor:pointer}
+#readview .trend-history table{margin:12px 0;width:100%;min-width:0;table-layout:fixed}
+#readview .trend-history :is(td,th){white-space:normal;padding:10px 6px;font-size:14px;line-height:1.5;text-align:right;vertical-align:middle;overflow-wrap:anywhere;position:static}
+#readview .trend-history th:first-child{text-align:left}
+.trend-chooser{display:none}
+@media(max-width:1160px){
+ #readview[data-stage="4"]>.trend-panel{grid-template-columns:minmax(0,1fr)}
+ .trend-index{padding:18px 20px;border:0;border-bottom:1px solid var(--line)}
+ .trend-chooser{display:block;margin:0}
+ .trend-chooser select{width:100%;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;min-height:46px;color:var(--ink);font-weight:600}
+ .trend-buttons{display:none}
+ .trend-overview{margin:0 0 12px}
+}
+@media(max-width:720px){
+ #readview[data-stage]>.chapter{padding:18px;display:block}
+ #readview[data-stage]>.chapter .eyebrow{flex-wrap:wrap;gap:6px 9px}
+ .chapter .eyebrow span{flex:1 1 100%;font-size:13px}
+ .chapter .eyebrow i{display:none}
+ .chapter-art{width:70%;opacity:.18}
+ #readview[data-stage]>.chapter h2{font-size:27px;margin:10px 0 6px}
+ #readview[data-stage]>.chapter p{font-size:15px}
+ #readview[data-stage]>.chapter button{margin-top:12px}
+ #readview[data-stage] :is(.metric-value,.signal-input .readonly-value){font-size:19px}
+ #readview[data-stage] .metric-label,#readview[data-stage] .timeline-frequency,#readview[data-stage] .timeline-count{font-size:13px}
+ #readview[data-stage="3"] .card:has(.research-disclosure) summary strong{font-size:16px}
+ .trend-focus,.trend-index{padding:16px}
+ .trend-figures{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 12px}
+ .trend-figures>div:first-child{grid-column:1/-1}
+ .trend-figures>div:nth-child(2){border:0;padding:0}
+ .trend-figures b{font-size:26px}
+ .trend-figures strong{font-size:19px}
+ .trend-line svg{font-size:12px}
+ #readview .trend-history :is(td,th){font-size:13px;padding:9px 3px}
+}
+@media(max-width:370px){
+ #readview[data-stage] :is(.metric-value,.signal-input .readonly-value){font-size:16px}
+ .trend-figures small{font-size:13px}
+ .trend-focus,.trend-index{padding:13px}
+}
+
+</style></head><body><section id="access-gate" aria-labelledby="access-title">
 <div class="hero4">
 <nav class="cap4" aria-label="Main">
 <a class="word4" href="#home" aria-label="Panapetty home"><div class="mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17 49V16h20a12 12 0 0 1 0 24H27" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="m27 33 9-9 7 4 10-10" stroke="#71E5C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 18h7v7" stroke="#71E5C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>Pana<b>petty</b></span></a>
@@ -1060,7 +1156,7 @@ function renderBase(){
     if(view==='workflow'&&current())root.dataset.stage=String(step+1);
     else delete root.dataset.stage;
   }
-  document.body.classList.toggle('dark',state.theme==='dark');sidebar();let s=current();if(view==='public'){ $('main').innerHTML=publicWatchlist();filterPublic();return;}if(view==='watchlist'){$('main').innerHTML=watchlist();put('nStocks',state.stocks.length);put('nPass',state.stocks.filter(x=>correctionGate(x)==='Watch for recovery').length);put('nOver',state.stocks.filter(x=>signal(x)!=null).length);filterWatch();return;}if(view==='macro'){$('main').innerHTML=macroview(s);update();return;}if(view==='overview'&&s){$('main').innerHTML=overview31(s);return;}if(view==='intro'||view==='edit'||!s){$('main').innerHTML=intro(view==='edit'&&!!s);return;}let [n,t,d]=stages[step];$('main').innerHTML=`<div class="hero"><div><div class="eyebrow">Stage ${n} of ${String(stages.length).padStart(2,'0')}</div><h2>${esc(t)}</h2>${step===0&&!publishedDetail()?`<div class="company-context"><strong>${esc(s.company)}</strong><span>Sector: ${esc(s.sector||'Not specified')}</span>${s.category?`<span>Category: ${esc(s.category)}</span>`:''}<button data-view="edit" class="ghost">Edit details</button></div>`:`<p>${esc(s.company)} · ${esc(s.sector)}${s.category?' · '+esc(s.category):''} — ${esc(d)}</p>`}</div></div><div class="progress"><div class="track"><span id="bar" style="width:${status(s)/stages.length*100}%"></span></div><small id="progressText">${status(s)} of ${stages.length} completed</small></div>${[screeningView,riskview,valview,fundamental,eventView,timelineview,tradeview][step](s)}<div class="footer"><button data-prev ${step===0?'disabled':''}>← Back</button><small id="stageCompletion" class="muted">${s.done[step]?'Stage complete ✓':'Complete required fields to finish stage'}</small><button class="primary" data-next>${step===stages.length-1?'Save & view watchlist':'Save & next →'}</button></div>`;update();}
+  document.body.classList.toggle('dark',state.theme==='dark');sidebar();let s=current();if(view==='public'){ $('main').innerHTML=publicWatchlist();filterPublic();return;}if(view==='watchlist'){$('main').innerHTML=watchlist();put('nStocks',state.stocks.length);put('nPass',state.stocks.filter(x=>correctionGate(x)==='Watch for recovery').length);put('nOver',state.stocks.filter(x=>signal(x)!=null).length);filterWatch();return;}if(view==='macro'){$('main').innerHTML=macroview(s);update();return;}if(view==='overview'&&s){$('main').innerHTML=overview31(s);return;}if(view==='intro'||view==='edit'||!s){$('main').innerHTML=intro(view==='edit'&&!!s);return;}let [n,t,d]=stages[step];$('main').innerHTML=`${stageBanner(s,n,t)}<div class="progress"><div class="track"><span id="bar" style="width:${status(s)/stages.length*100}%"></span></div><small id="progressText">${status(s)} of ${stages.length} completed</small></div>${[screeningView,riskview,valview,fundamental,eventView,timelineview,tradeview][step](s)}<div class="footer"><button data-prev ${step===0?'disabled':''}>← Back</button><small id="stageCompletion" class="muted">${s.done[step]?'Stage complete ✓':'Complete required fields to finish stage'}</small><button class="primary" data-next>${step===stages.length-1?'Save & view watchlist':'Save & next →'}</button></div>`;update();}
 function updateMacro(s){let macro=macroSummary(s);put('currentRateDisplay',currentMacroValue(s,'Rate'));put('currentCpiDisplay',currentMacroValue(s,'Cpi'));put('currentGdpDisplay',currentMacroValue(s,'Gdp'));put('currentRealRateDisplay',realPolicyRateDisplay(s));put('currentRealRateNote',realPolicyRateNote(s));put('macroInflation',macro.inflation);put('macroGrowth',macro.growth);put('macroPolicy',macro.policy);put('macroQuadrant',macro.asset);if($('macroDiagram'))$('macroDiagram').innerHTML=macroDiagram(s);if($('macroHistoryCharts'))$('macroHistoryCharts').innerHTML=macroHistoryCharts(s);}
 function update(){if(view==='macro'){updateMacro((accessMode==='guest'||previewSession)?(publicData?.macro||cleanSharedMacro()):state.macro);return;}let s=current();if(!s)return;if(view!=='workflow')return;updateCorrection(s);let v=valuation(s),d=signal(s),c=latestFiling(s),elapsed=days(s.signalDate,s.reversalDate);put('elapsed',d==null?'—':d+' days');put('dateHint',s.signalDate&&d==null?'Select a valid date no later than today.':'Enter or update the research date manually.');put('original',fmt(num(s.signalRsi)));put('screening',qualifies(s)?'Market cap qualified':d==null?'Pending':num(s.cap)==null?'Cap pending':'Not qualified');put('revDays',d!=null&&elapsed!=null&&elapsed>=0&&days(s.reversalDate,today())>=0?elapsed+' days':'—');put('quality',quality(s));put('flags',recoveryProfile(s));put('correctionGate',correctionGate(s));put('selectedReason',s.fallType);if($('quality'))$('quality').dataset.level=quality(s);if($('correctionGate'))$('correctionGate').dataset.level=correctionGate(s);document.querySelectorAll('[data-reason-row]').forEach(r=>r.classList.toggle('selected-reason',r.dataset.reasonRow===s.fallType));put('valuationCmp',rs(num(s.price)));put('fair',rs(v.base));put('valuationRatingScore',valuationRatingText(s));put('upside',pct(v.up));put('mos',pct(v.mos));updateScrap(s);let improving=0,tracked=0,filled=0,comparable=0;s.kpis.forEach((r,i)=>{let selected=!!String(r.name??'').trim();put('kpiTitle_'+i,String(r.name??'').trim()||'New KPI');let stat=kpiStats(r);if(selected){tracked++;filled+=Array.from({length:6},(_,j)=>num(r['v'+j])).filter(v=>v!=null).length;if(r.period&&stat.trend!=='—'){comparable++;if(stat.trend==='Improving')improving++;}}put('q_'+i,r.period&&selected?stat.q:'—');put('y_'+i,r.period&&selected?stat.y:'—');put('trend_'+i,r.period&&selected?stat.trend:'—');if($('trend_'+i))$('trend_'+i).dataset.level=r.period&&selected?stat.trend:'';if($('kchart_'+i))$('kchart_'+i).innerHTML=kpiChart(r);});put('kpiCount',tracked);put('improving',improving+'/'+comparable);put('kpiFilled',filled+'/'+(tracked*6));put('nextName',c?.name||'—');put('latestFilingDate',c?.filingDate?date4(c.filingDate):'—');put('eventCount',s.catalysts.length);s.catalysts.forEach((r,i)=>put('catalystTitle_'+i,catalystTitle(r)));if(editing&&editScope?.array==='catalysts'&&s.catalysts[editScope.index])put('editorTitle',catalystTitle(s.catalysts[editScope.index]));if(stageMonitorNames[step])updateTimeline(s);status(s);put('stageCompletion',s.done[step]?'Stage complete ✓':'Complete required fields to finish stage');sidebar();put('progressText',status(s)+' of '+stages.length+' completed');if($('bar'))$('bar').style.width=(status(s)/stages.length*100)+'%';}
 function goto(i){let s=current();if(!s)return;step=Math.max(0,Math.min(stages.length-1,i));if(publishedDetail()){view='workflow';render();focusView4();return;}s.step=step;view='workflow';save();render();if(!editing)focusView4();}
@@ -1101,6 +1197,120 @@ function researchDisclosures(clone){if(view!=='workflow'||![2,4].includes(step))
  }
 }
 // Format only the reading copy. The original editor inputs and their data bindings stay in #main.
+const stageQuestions=[
+  'Does the company meet the screening criteria?',
+  'Which setbacks could reverse, and which risks could persist?',
+  'How does the recorded price compare with estimated value?',
+  'Which operating indicators are improving?',
+  'What changed in the latest filings?',
+  'Which milestones could change the outlook?',
+  'What supports the position, and what would change it?'
+];
+const stageIcons=[
+  'M4 5h16M4 12h9M4 19h7M15 18l2 2 4-5','M3 5l7 7 4-4 7 10M14 18h7v-7',
+  'M12 3v17M6 21h12M3 7l9-2 9 2M5 7l-3 8h6L5 7m14 0-3 8h6l-3-8',
+  'M3 19h18M5 15l5-6 4 3 6-8M15 4h5v5','M6 3h9l4 4v14H5V3h1M14 3v6h5M9 13h6M9 17h4',
+  'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h2M14 14h2M8 17h2',
+  'M5 21V4c6-5 9 5 15 0v11c-6 5-9-5-15 0'
+];
+function stageBanner(s,n,t){
+  const context=[s.company||s.ticker,s.sector,s.category].filter(Boolean).map(esc).join(' · ');
+  const lines=Array.from({length:17},(_,i)=>`<path d="M0 ${130+i*3} C100 ${130-i*9} 156 ${310-i*10} 274 ${130-i*6} S395 ${10+i*5} 530 ${12+i*7}"/>`).join('');
+  return `<div class="hero chapter"><svg aria-hidden="true" class="chapter-art" viewBox="0 0 500 168" preserveAspectRatio="none" fill="none" stroke="currentColor">${lines}</svg>
+    <div class="chapter-copy"><div class="eyebrow"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${stageIcons[step]}"/></svg> Stage ${n} of 07 <i></i><span>${context}</span></div>
+    <h2>${esc(t)}</h2><p>${stageQuestions[step]}</p></div>
+    ${step===0&&!publishedDetail()?'<button data-view="edit">Edit details</button>':''}</div>`;
+}
+const chosenIndicators=new Map();
+function trendKey(){return publishedDetail()?'public:'+publicIndex+':'+current().ticker:'local:'+current().id}
+function selectedKpi(s){return Math.min(chosenIndicators.get(trendKey())||0,Math.max(0,s.kpis.length-1))}
+function kpiLabel(r,i){return String(r.name||'').trim()||'Indicator '+(i+1)}
+function qLabel(r,i){return quarterLabel(periodShift(r.period,i-5))||'Period '+(i+1)}
+function recordedValue(r,i){
+  const v=num(r['v'+i]);
+  return v==null?'—':v.toLocaleString('en-IN',{maximumFractionDigits:10})+(r.unit?.trim()==='%'?'%':r.unit?' '+r.unit:'');
+}
+function trendDetail(s,i){
+  const r=s.kpis[i],stats=kpiStats(r),direction=stats.trend==='—'?'No comparison':stats.trend;
+  const cells=Array.from({length:6},(_,j)=>`<tr><th scope="row">${esc(qLabel(r,j))}</th><td>${esc(recordedValue(r,j))}</td><td>${j?esc(change(r['v'+j],r['v'+(j-1)],r.unit||'')):'—'}</td></tr>`).join('');
+  return `<div class="trend-top"><div><div class="trend-label">${esc(qLabel(r,0))} – ${esc(qLabel(r,5))}</div><h3>${esc(kpiLabel(r,i))}</h3></div>
+    ${publishedDetail()?'':`<button type="button" data-read-action="edit-record" data-array="kpis" data-index="${i}">Edit KPI</button>`}</div>
+    <div class="trend-figures"><div><small>Latest · ${esc(qLabel(r,5))}</small><b>${esc(recordedValue(r,5))}</b></div><div><small>Quarterly change</small><strong>${esc(stats.q)}</strong></div><div><small>Yearly change</small><strong>${esc(stats.y)}</strong></div></div>
+    <div class="trend-line"></div><div class="trend-inspect" role="status"></div>
+    <div class="trend-caption"><strong class="kpi-trend" data-level="${esc(direction)}">${esc(direction)}</strong><span>${r.direction==='Lower'?'Lower':'Higher'} is better${r.unit?.trim()==='%'?' · Changes in percentage points':''}</span></div>
+    ${r.legacyQuarter&&!r.period?`<p class="hint">Original period ${esc(r.legacyQuarter)}. Confirm the dates before comparing quarters.</p>`:''}
+    ${r.notes?`<p class="trend-source"><strong>Source / notes</strong> ${esc(r.notes)}</p>`:''}
+    <details class="trend-history"><summary>Quarterly values and changes</summary><table><thead><tr><th scope="col">Quarter</th><th scope="col">Value</th><th scope="col">Change</th></tr></thead><tbody>${cells}</tbody></table>
+    <p class="hint">India’s fiscal year runs from April to March. A dash means a reading or comparison is unavailable. Relative change uses the absolute prior value.</p></details>`;
+}
+function kpiStage(s){
+  const n=s.kpis.length,i=selectedKpi(s),p=pulseStats31(s);
+  const add=publishedDetail()?'':'<button type="button" data-read-action="add-array" data-array="kpis">+ Add KPI</button>';
+  if(!n)return `<section class="card"><h3>Quarterly indicators</h3><p class="hint">${publishedDetail()?'No indicators have been published yet.':'Add an indicator to track up to six quarters of results.'}</p>${add}</section>`;
+  const rows=s.kpis.map((r,j)=>{
+    const {trend,q}=kpiStats(r);
+    return `<button type="button" data-kpi-pick="${j}" aria-pressed="${i===j}"><span>${esc(kpiLabel(r,j))}</span><small><span>${esc(q)} QoQ</span><span class="kpi-trend" data-level="${trend}">${trend==='—'?'No comparison':trend}</span></small></button>`;
+  }).join('');
+  return `<section class="card trend-panel">
+    <div class="trend-index"><div class="trend-top"><h3>Indicators <small>${n}</small></h3>${add}</div>
+    <div class="trend-overview">${p.up} improving · ${p.down} deteriorating${p.flat?' · '+p.flat+' stable':''}${p.unknown?' · '+p.unknown+' pending':''}</div>
+    <label class="trend-chooser"><span class="sr-only">Select an indicator</span><select id="trend-pick" aria-label="Select an indicator">${s.kpis.map((r,j)=>`<option value="${j}" ${i===j?'selected':''}>${esc(kpiLabel(r,j))}</option>`).join('')}</select></label>
+    <div class="trend-buttons">${rows}</div></div><div class="trend-focus">${trendDetail(s,i)}</div></section>`;
+}
+let trendObserver;
+function watchTrend(){
+  trendObserver?.disconnect();
+  const el=$('readview').querySelector('.trend-line');
+  if(!el||editing||step!==3||view!=='workflow')return;
+  const s=current(),r=s.kpis[selectedKpi(s)];
+  let w=0;
+  function draw(){
+    const width=Math.floor(el.clientWidth);
+    if(!width||width===w)return;
+    w=width;
+    const vals=Array.from({length:6},(_,i)=>num(r['v'+i])),valid=vals.filter(v=>v!=null),status=el.nextElementSibling;
+    if(!valid.length){el.innerHTML='<p class="empty">No quarterly readings yet.</p>';status.textContent='';return}
+    const h=w<440?214:256,lo=Math.min(...valid),hi=Math.max(...valid),pad=(hi-lo)*.15||Math.abs(hi)*.1||1;
+    const margin=w<450?22:40,dx=(w-2*margin)/5;
+    const x=i=>margin+i*dx,y=v=>16+(hi+pad-v)/(hi-lo+pad*2)*(h-70);
+    const grid=Array.from({length:5},(_,i)=>`<line x1="${margin}" x2="${w-margin}" y1="${16+i*(h-70)/4}" y2="${16+i*(h-70)/4}" stroke="var(--line)" stroke-dasharray="3 5"/>`).join('');
+    let lines='',dots='',labels='',area='';
+    const info=i=>qLabel(r,i)+' · '+recordedValue(r,i)+(i&&vals[i-1]!=null?' · QoQ '+change(vals[i],vals[i-1],r.unit||''):'');
+    vals.forEach((v,i)=>{
+      const period=qLabel(r,i), parts=period.startsWith('Period ')?['P'+(i+1)]:period.split(' ');
+      labels+=`<text text-anchor="middle" x="${x(i)}" y="${h-23}" fill="var(--muted)">${esc(parts[0])}<tspan x="${x(i)}" dy="15">${esc(parts.slice(1).join(' '))}</tspan></text>`;
+      if(v==null)return;
+      if(i&&vals[i-1]!=null){
+        const seg=`M${x(i-1)} ${y(vals[i-1])} L${x(i)} ${y(v)}`;
+        lines+=seg;area+=seg+`L${x(i)} ${h-54}L${x(i-1)} ${h-54}Z`;
+      }
+      const short=fmt(v), labelWidth=short.length*8;
+      const endpoint=i===0||i===5;
+      const show=labelWidth<(w>540?Math.min(dx-12,margin*2):endpoint?Math.min(w/3,dx+margin-6):0);
+      const anchor=labelWidth<=margin*2?'middle':i===0?'start':'end';
+      dots+=`<g role="button" tabindex="0" class="trend-dot" data-pos="${i}" aria-label="${esc(info(i))}"><circle cx="${x(i)}" cy="${y(v)}" r="${Math.min(dx/2,23)}" fill="transparent"/><circle class="pointer" cx="${x(i)}" cy="${y(v)}" r="5.3" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.7"/>${show?`<text text-anchor="${anchor}" x="${x(i)}" y="${y(v)-14}" fill="var(--ink)" font-weight="600">${esc(short)}</text>`:''}</g>`;
+    });
+    el.innerHTML=`<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Six-quarter ${esc(r.name)} chart"><defs><linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--accent)" stop-opacity=".17"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".01"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#trend-fill)"/><path d="${lines}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>${labels}${dots}</svg>`;
+    const points=[...el.querySelectorAll('.trend-dot')];
+    const pick=point=>{points.forEach(q=>q.classList.toggle('selected',q===point));status.textContent=info(+point.dataset.pos)};
+    points.forEach(point=>{
+      for(const evt of ['pointerenter','focus','click'])point.addEventListener(evt,()=>pick(point));
+      point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(point)}});
+    });
+    pick(points[points.length-1]);
+  }
+  draw();if(typeof ResizeObserver!=='undefined'){trendObserver=new ResizeObserver(draw);trendObserver.observe(el)}
+}
+function chooseTrend(i){
+  const s=current(),root=$('readview'),focus=root.querySelector('.trend-focus');
+  if(!focus||!s?.kpis[i])return;
+  chosenIndicators.set(trendKey(),i);
+  root.querySelectorAll('[data-kpi-pick]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.kpiPick===i)));
+  $('trend-pick').value=String(i);focus.innerHTML=trendDetail(s,i);watchTrend();
+}
+$('readview').addEventListener('click',e=>{const b=e.target.closest('[data-kpi-pick]');if(b)chooseTrend(Number(b.dataset.kpiPick))});
+$('readview').addEventListener('change',e=>{if(e.target.id==='trend-pick')chooseTrend(Number(e.target.value))});
+
 function formatStageReading(clone){
   if(view!=='workflow')return;
   const published=publishedDetail();
@@ -1150,15 +1360,6 @@ function formatStageReading(clone){
       if(instructions?.textContent.startsWith('Use ₹ crore'))instructions.textContent='All amounts are in ₹ crore.';
     }
   }
-  if(step===3){
-    clone.querySelectorAll('.record:has(.kpi-six)').forEach(record=>{
-      const fields=record.querySelectorAll('.grid.three>.field');
-      // The title above the chart already contains the KPI name.
-      fields[0]?.remove();
-      const unit=fields[2]?.querySelector('label');
-      if(unit)unit.textContent='Unit';
-    });
-  }
   if(step===6){
     clone.querySelectorAll('label.check:has(input[type=checkbox]:disabled)').forEach(label=>{
       const checked=label.querySelector('input').checked;
@@ -1186,9 +1387,9 @@ function mountReadClone(rv,clone){if(publishedDetail()){
     else if(t==='Latest available close')el.textContent=current()?.asOf?date4(current().asOf):'Price date pending';
   });
 }
-researchDisclosures(clone);enhanceRead31(clone);formatStageReading(clone);rv.replaceChildren(...clone.childNodes);}
+researchDisclosures(clone);enhanceRead31(clone);formatStageReading(clone);rv.replaceChildren(...clone.childNodes);watchTrend();}
 $('readview').addEventListener('toggle',e=>{let d=e.target;if(d.matches?.('details[data-disclosure-key]')&&d.isConnected)disclosureOpen.set(d.dataset.disclosureKey,d.open);},true);
-function readOnlyMirror(){let main=$('main'),rv=$('readview');if(editing)return;if(view==='watchlist'||view==='public'||view==='overview'){main.hidden=false;rv.hidden=true;rv.replaceChildren();return;}main.hidden=true;rv.hidden=false;let clone=main.cloneNode(true);clone.hidden=false;let previousOpen=new Map([...rv.querySelectorAll('.timeline-panel')].map(p=>[p.dataset.company+'|'+p.dataset.panel,p.open]));clone.querySelectorAll('.timeline-panel').forEach(p=>{let k=p.dataset.company+'|'+p.dataset.panel;if(previousOpen.has(k))p.open=previousOpen.get(k);});
+function readOnlyMirror(){trendObserver?.disconnect();let main=$('main'),rv=$('readview');if(editing)return;if(view==='watchlist'||view==='public'||view==='overview'){main.hidden=false;rv.hidden=true;rv.replaceChildren();return;}main.hidden=true;rv.hidden=false;let clone=main.cloneNode(true);clone.hidden=false;let previousOpen=new Map([...rv.querySelectorAll('.timeline-panel')].map(p=>[p.dataset.company+'|'+p.dataset.panel,p.open]));clone.querySelectorAll('.timeline-panel').forEach(p=>{let k=p.dataset.company+'|'+p.dataset.panel;if(previousOpen.has(k))p.open=previousOpen.get(k);});
   // cloneNode keeps current input values in current Chromium; explicitly copy them for other browsers.
   let originals=[...main.querySelectorAll('input,select,textarea')],copies=[...clone.querySelectorAll('input,select,textarea')];copies.forEach((el,i)=>{let src=originals[i];if(!src)return;if(el.type==='radio'||el.type==='checkbox'){el.checked=src.checked;el.disabled=!el.hasAttribute('data-availability');if(el.hasAttribute('data-availability'))el.name='visible_'+src.name;else el.removeAttribute('name');el.removeAttribute('data-key');el.removeAttribute('data-array');return;}let text=src.tagName==='SELECT'?(src.selectedOptions[0]?.textContent||''):src.value;let span=document.createElement('span');span.className='readonly-value'+(!src.value?' is-empty':'');span.textContent=src.value?(src.dataset.key==='cap'?fmt(num(src.value),0):text):'—';if(src.dataset.key==='cap'&&src.value)span.title='Unrounded market cap: '+src.value+' crore';el.replaceWith(span);});
   if(view==='workflow'&&step===5){let group=clone.querySelector('.guidance-group');if(group)group.outerHTML=guidanceReadTable(current().monitors.filter(r=>r.type==='Management guidance'));}
@@ -1230,7 +1431,7 @@ function openEditor(opts={}){if(previewSession||publishedDetail()||editing||view
   let opens=s?timelineOpen.get(s.id):null;if(opens)root.querySelectorAll('.timeline-panel').forEach(p=>p.open=opens.has(p.dataset.panel));editScope=opts.guidance?{guidance:true}:opts.focusArray!=null?{array:opts.focusArray,index:opts.focusIndex}:opts.section!=null?{section:opts.section}:opts.review?{review:true}:null;$('editorBody').append(root);root.hidden=false;renderBase();scopeEditor();let target=root.querySelector('.scope-target'),title=view==='macro'?'Edit macroeconomic history':view==='workflow'?(editScope?.review?'Review status':target?.closest('[data-panel]')?.dataset.panel||target?.querySelector('h3')?.textContent||(step===0&&editScope?.section==='0'?'Screening':editScope?.array==='commodities'?'Relevant macro/economic activity for this company':stages[step][1])):view==='edit'?'Edit company details':'New company';$('editorTitle').textContent=title;$('editorFoot').hidden=false; $('editorSave').textContent=['intro','edit'].includes(view)?'Apply company details':'Apply changes';$('editor').showModal();syncEditorViewport();$('editorBody').scrollTop=0;$('editor').scrollTop=0;$('save').textContent='Editing draft';
   if(opts.focusArray!=null){let controls=[...root.querySelectorAll('[data-array]')],target=controls.find(el=>el.dataset.array===opts.focusArray&&el.dataset.index===String(opts.focusIndex));let rec=target?.closest('.record');if(rec){let panel=rec.closest('details');if(panel)panel.open=true;rec.scrollIntoView({block:'start'});if(!matchMedia('(max-width:700px)').matches)target.focus({preventScroll:true});}}
 }
-function finishEditor(commit){if(!editing)return;let origin=editOrigin,anchor=editReturn;editReturn=null;captureTimelinePanels();if(!commit){state=JSON.parse(editSnapshot);view=origin.view;step=origin.step;}editing=false;editSnapshot=null;editOrigin=null;editScope=null;$('editor').close();let root=$('main');root.classList.remove('scope-hidden');$('readview').before(root);root.hidden=false;save();render();restoreEditorPosition(anchor);if(commit)toast(accessMode==='owner'?'Changes applied to owner session — export encrypted backup':$('save').dataset.state==='saved'?'Changes saved locally':'Changes kept in memory — export a backup');}
+function finishEditor(commit){if(!editing)return;if(commit&&view==='workflow'&&step===3&&editScope?.array==='kpis'&&current())chosenIndicators.set(trendKey(),Number(editScope.index));let origin=editOrigin,anchor=editReturn;editReturn=null;captureTimelinePanels();if(!commit){state=JSON.parse(editSnapshot);view=origin.view;step=origin.step;}editing=false;editSnapshot=null;editOrigin=null;editScope=null;$('editor').close();let root=$('main');root.classList.remove('scope-hidden');$('readview').before(root);root.hidden=false;save();render();restoreEditorPosition(anchor);if(commit)toast(accessMode==='owner'?'Changes applied to owner session — export encrypted backup':$('save').dataset.state==='saved'?'Changes saved locally':'Changes kept in memory — export a backup');}
 $('editorClose').onclick=()=>finishEditor(false);$('editorCancel').onclick=()=>finishEditor(false);$('editorSave').onclick=()=>{if(['intro','edit'].includes(view)){ $('profile')?.requestSubmit();return;}let invalid=[...$('main').querySelectorAll('input,select,textarea')].find(el=>!el.disabled&&!el.closest('[hidden],.scope-hidden')&&!el.checkValidity());if(invalid){let panel=invalid.closest('details');if(panel)panel.open=true;invalid.reportValidity();return;}finishEditor(true);};$('editor').addEventListener('cancel',e=>{e.preventDefault();finishEditor(false);});
 $('main').addEventListener('submit',e=>{if(editing&&e.target.id==='profile'&&view==='workflow')finishEditor(true);});
 $('readview').addEventListener('change',e=>{let el=e.target,s=current();if(publishedDetail()||editing||!s||view!=='workflow'||!stageMonitorNames[step]||!el.dataset.availability||!el.checked)return;s.catalystAvailability??={};s.catalystAvailability[el.dataset.availability]=el.value;save();render();});
@@ -1347,7 +1548,6 @@ let sort31={watchlist:'original',public:'progress'},eventFilter31='all',lastPubl
 const label31=v=>esc(String(v??'').trim()||'—');
 function tile31(label,value,cls=''){return `<div class="tile31"><small>${esc(label)}</small><strong class="${cls}">${label31(value)}</strong></div>`;}
 function pulseStats31(s){let rows=s.kpis.filter(r=>String(r.name||'').trim()).map(r=>({r,...kpiStats(r)}));return {rows,up:rows.filter(r=>r.trend==='Improving').length,flat:rows.filter(r=>r.trend==='Flat').length,down:rows.filter(r=>r.trend==='Deteriorating').length,unknown:rows.filter(r=>r.trend==='—').length};}
-function pulse31(s){let p=pulseStats31(s);return `<section class="card pulse31"><h3>KPI summary</h3><p class="hint">Latest quarter versus previous quarter · direction set for each KPI</p><div class="pulse-grid31">${tile31('Improving',p.up,'positive31')}${tile31('Stable',p.flat)}${tile31('Deteriorating',p.down,'negative31')}${tile31('Missing comparison',p.unknown)}</div><div class="pulse-list31">${p.rows.length?'<div class="pulse-row31 pulse-head"><span>Indicator</span><span>Quarterly change</span><span>Direction</span></div>':''}${p.rows.map(({r,trend,q})=>`<div class="pulse-row31"><span><strong>${label31(r.name)}</strong><small>${label31(quarterLabel(r.period)||'Period not recorded')}</small></span><span>${label31(q)}</span><span class="${trend==='Improving'?'positive31':trend==='Deteriorating'?'negative31':''}">${label31(trend==='—'?'Insufficient data':trend)}</span></div>`).join('')||'<p class="muted">Add KPIs below to build the pulse.</p>'}</div><p class="hint">Each KPI counts once. Consider seasonality and the importance of each indicator when interpreting the changes.</p></section>`;}
 function reasons31(s){let selected=reasonNames.map((r,i)=>({r,i})).filter(({i})=>s['reasonYes'+i]==='Yes');let yes=riskChecks.filter(([k])=>s[k]==='Yes'),pending=riskChecks.filter(([k])=>!['Yes','No'].includes(s[k]));let answered=reasonNames.filter((_,i)=>['Yes','No'].includes(s['reasonYes'+i])).length;return `<section class="card why31"><h3>Correction summary</h3><div class="summary-grid31"><div><small>Correction priority</small><strong>${label31(quality(s))}</strong></div><div><small>Recovery assessment</small><strong>${label31(correctionGate(s))}</strong></div><div><small>Major risk flags</small><strong class="${yes.length||s.legacyRedFlag?'negative31':''}">${yes.length?yes.length+' recorded':s.legacyRedFlag?'Legacy flag requires review':pending.length?'Assessment pending':'None recorded'}</strong></div><div><small>Reasons assessed</small><strong>${answered}/${reasonNames.length}</strong></div></div>${yes.length?'<ul>'+yes.map(([,t])=>`<li class="negative31">${esc(t)}</li>`).join('')+'</ul>':''}<h3>Identified reasons</h3>${selected.length?'<ul>'+selected.map(({r,i})=>`<li><strong>${esc(r)}</strong>${s['reasonNotes'+i]?`<div class="hint" style="white-space:pre-wrap">${esc(s['reasonNotes'+i])}</div>`:''}</li>`).join('')+'</ul>':'<p class="muted">No reasons selected yet.</p>'}</section>`;}
 function eventRecords31(s){let list=s.catalysts.map((r,i)=>({type:'Filing',title:catalystTitle(r),date:r.filingDate||'',detail:[r.confirm,r.notes].filter(Boolean).join('\n'),index:i}));for(let [i,r] of s.monitors.entries()){if(!['Major order wins','Credit Rating','Promoter Action'].includes(r.type))continue;let title='',detail='',date='';if(r.type==='Credit Rating'){title=[r.creditAgency,r.creditRatingAction].filter(Boolean).join(' · ');date=r.creditEventDate||'';detail=r.creditStatusTrigger||'';}else if(r.type==='Major order wins'){title=r.item||'Order contribution';let o=orderStats(r);detail=[r.orderValue&&'Order value: ₹'+r.orderValue+' Cr',r.executionYears&&'Execution: '+r.executionYears+' years',r.orderMargin&&'Expected margin: '+r.orderMargin+'%',o.profit!=null&&'Estimated annual operating profit: ₹'+fmt(o.profit,2)+' Cr'].filter(Boolean).join('\n');}else{title=[r.promoterName,r.ownershipAction].filter(Boolean).join(' · ');detail=r.ownershipPct?'Ownership change: '+r.ownershipPct+'%':'';}list.push({type:r.type,title:title||r.type,date,detail,index:i,availability:availability(s,r.type)});}return list.sort((a,b)=>b.date.localeCompare(a.date));}
 function event31(s){let list=eventRecords31(s);return `<section class="card event31"><div class="event-tools31"><div><h3>Event history</h3><p class="hint">Latest first. Undated events appear last.</p></div><select aria-label="Filter event type" class="event-filter31">${['all','Filing','Major order wins','Credit Rating','Promoter Action'].map(t=>`<option value="${esc(t)}" ${eventFilter31===t?'selected':''}>${t==='all'?'All events':esc(t)}</option>`).join('')}</select></div><div class="event-list31">${list.map(e=>`<details class="event-item31" data-event-type31="${esc(e.type)}" ${eventFilter31!=='all'&&eventFilter31!==e.type?'hidden':''}><summary><small>${e.date?date4(e.date):'Undated'}</small><strong>${label31(e.title)}</strong><small>${esc(e.type)}</small></summary><p>${label31(e.detail||'No details recorded.')}</p>${e.availability&&e.availability!=='Available'?`<small>Availability: ${esc(e.availability)} · retained record</small>`:''}</details>`).join('')}</div><p class="muted event-empty31" ${list.some(e=>eventFilter31==='all'||eventFilter31===e.type)?'hidden':''}>No events in this category.</p></section>`;}
@@ -1393,7 +1593,11 @@ function overview31(s){
     <h3>Research details</h3><div class="summary-grid31">${summary.map(([title,value])=>`<div><small>${title}</small><strong>${label31(value)}</strong></div>`).join('')}</div>
     <p class="fine4">The assessment reflects the recorded trade status. Model estimates are uncertain. Completion measures coverage only. <button type="button" class="text4" data-method4>Methodology &amp; risks</button></p></div></section>`;
 }
-function enhanceRead31(clone){if(view==='workflow'){let s=current();if(!s)return;if(step===1){let cards=[...clone.children].filter(x=>x.matches('.card'));let reasons=cards[1];if(reasons){let rows=[...reasons.querySelectorAll('.question-row')],more=document.createElement('details');more.className='why-more31';let hidden=rows.filter((el,i)=>s['reasonYes'+i]!=='Yes');if(hidden.length){let summary=document.createElement('summary');summary.textContent='Other assessed / pending reasons ('+hidden.length+')';more.append(summary,...hidden);reasons.append(more);}}cards[0]?.insertAdjacentHTML('beforebegin',reasons31(s));}if(step===3)clone.querySelector('.card')?.insertAdjacentHTML('beforebegin',pulse31(s));if(step===4){let cards=[...clone.children].filter(x=>x.matches('.card'));cards[0]?.insertAdjacentHTML('beforebegin',event31(s));let records=[...clone.querySelectorAll('[data-event-record]')];if(records.length){let parent=records[0].parentElement;let sorted=records.sort((a,b)=>(s.catalysts[Number(b.dataset.eventRecord)]?.filingDate||'').localeCompare(s.catalysts[Number(a.dataset.eventRecord)]?.filingDate||''));let marker=document.createComment('event order');parent.insertBefore(marker,records[0]);for(let r of sorted)parent.insertBefore(r,marker);marker.remove();}}}
+function enhanceRead31(clone){if(view==='workflow'){let s=current();if(!s)return;if(step===1){let cards=[...clone.children].filter(x=>x.matches('.card'));let reasons=cards[1];if(reasons){let rows=[...reasons.querySelectorAll('.question-row')],more=document.createElement('details');more.className='why-more31';let hidden=rows.filter((el,i)=>s['reasonYes'+i]!=='Yes');if(hidden.length){let summary=document.createElement('summary');summary.textContent='Other assessed / pending reasons ('+hidden.length+')';more.append(summary,...hidden);reasons.append(more);}}cards[0]?.insertAdjacentHTML('beforebegin',reasons31(s));}if(step===3){
+    const records=clone.querySelector('.card');
+    clone.querySelector(':scope > .metrics')?.remove();
+    records.outerHTML=kpiStage(s);
+  }if(step===4){let cards=[...clone.children].filter(x=>x.matches('.card'));cards[0]?.insertAdjacentHTML('beforebegin',event31(s));let records=[...clone.querySelectorAll('[data-event-record]')];if(records.length){let parent=records[0].parentElement;let sorted=records.sort((a,b)=>(s.catalysts[Number(b.dataset.eventRecord)]?.filingDate||'').localeCompare(s.catalysts[Number(a.dataset.eventRecord)]?.filingDate||''));let marker=document.createComment('event order');parent.insertBefore(marker,records[0]);for(let r of sorted)parent.insertBefore(r,marker);marker.remove();}}}
  if(view==='macro'){let m=(accessMode==='guest'||previewSession)?publicData?.macro||cleanSharedMacro():state.macro,summary=macroSummary(m),tracker=clone.querySelector('.macro-tracker');if(!tracker)return;let current=tracker.querySelector('.macro-current'),results=tracker.querySelector('.macro-results');if(!current||!results)return;let status=document.createElement('section');status.className='macro-status31';status.innerHTML=`<h3>Current Economy Status</h3><div class="summary-grid31"><div><small>Growth momentum</small><strong>${label31(summary.growth)}</strong></div><div><small>Inflation pressure</small><strong>${label31(summary.inflation)}</strong></div><div><small>Monetary policy direction</small><strong>${label31(summary.policy)}</strong></div><div><small>Illustrative asset regime</small><strong>${label31(summary.asset)}</strong></div></div><p class="hint">${esc(summary.growth)} · ${esc(summary.inflation)}. ${summary.quadrant==='Mixed'?'No clear quadrant from the latest contiguous readings.':'The displayed asset regime is a historical heuristic, not an investment signal.'} Readings are manually entered and may refer to different periods.</p>`;current.after(status);results.querySelector('.metrics')?.remove();let old=results.querySelector(':scope > .metric');old?.remove();let histories=[...tracker.querySelectorAll('.macro-history')];if(histories.length){let d=document.createElement('details');d.className='history31';let title=document.createElement('summary');title.textContent='Historical readings · View all 15 values';d.append(title,...histories);results.after(d);}let heading=tracker.querySelector('h3');if(heading)heading.textContent='India Macro Pulse';}}
 function sortWatch31(){if(!['watchlist','public'].includes(view))return;let root=$('main'),mode=view,sort=sort31[mode],isPub=mode==='public';let get=el=>{if(isPub){let i=Number(el.dataset.publicIndex),r=publicData.watchlist[i],d=publicData.details?.[i];return {n:r.company,u:r.upside,age:r.researchDate?days(r.researchDate,today()):null,p:r.progress,price:num(d?.price),trade:d?.tradeStatus||'',order:i};}let i=state.stocks.findIndex(s=>s.id===el.dataset.watchId),s=state.stocks[i];return {n:s.company,u:valuation(s).up,age:signal(s),p:status(s),price:num(s.price),trade:s.tradeStatus,order:i};};let compare=(a,b)=>{let x=get(a),y=get(b);if(sort==='name')return x.n.localeCompare(y.n);if(sort==='original')return x.order-y.order;let k=sort==='upside'?'u':sort==='age'?'age':'p';return (y[k]??-Infinity)-(x[k]??-Infinity)||(sort==='progress'?x.order-y.order:x.n.localeCompare(y.n));};for(let parent of root.querySelectorAll('.watchlist-table tbody,.mobile-watch-list')){let rows=[...parent.children].filter(e=>e.matches('[data-watch-id],[data-public-index]'));rows.sort(compare).forEach(el=>parent.append(el));}for(let el of root.querySelectorAll('.mobile-watch-item')){let x=get(el),body=el.querySelector('.mobile-watch-card');if(!body.querySelector('.watch-card-extra31'))body.insertAdjacentHTML('beforeend',`<span class="watch-card-extra31"><span>CMP <b>${label31(rs(x.price))}</b></span><span>${label31(x.trade||'Status not selected')} · ${x.age==null?'Age unknown':esc(x.age+' days')}</span></span>`);let actions=el.querySelector('.mobile-watch-actions');if(actions&&!actions.querySelector('details')){let d=document.createElement('details'),q=document.createElement('summary');q.textContent='Company options';d.append(q,...actions.childNodes);actions.append(d);}}}
 function overviewOpen31(){if(editing||!current())return;view='overview';render();focusView4();}
