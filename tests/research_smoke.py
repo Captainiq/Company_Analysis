@@ -51,6 +51,11 @@ CHECKS = r"""
      phase='stage-'+i;goto(i);
      check(view==='workflow'&&step===i&&visible($('readview')),'stage');
      check(!$('readview').querySelector('[data-read-action]'),'guest-edit');
+     if(i===4){
+       const calendar=$('readview');
+       check(!calendar.textContent.includes('Stage 03 rerating thesis'),'no-repeated-thesis');
+       check(calendar.querySelectorAll('[data-event-record]').length===current().catalysts.length,'event-count');
+     }
      noOverflow(phase);
    }
    phase='restore';
@@ -61,7 +66,9 @@ CHECKS = r"""
   phase='owner';
   history.replaceState(null,'','#home');await route4();
   check(!accessMode,'home');
-  const sample={...blank(),company:'Example Industries',sector:'Test',id:'test-industry'};
+  const sample={...blank(),company:'Example Industries',sector:'Test',id:'test-industry',
+   reratingCatalyst:'Valuation-only scenario',
+   catalysts:[{name:'New facility',filingDate:'2025-05-12',confidence:'High',confirm:'In progress',notes:'Phase one'}]};
   const salt=crypto.getRandomValues(new Uint8Array(16));
   const pass=crypto.randomUUID();
   const key=await deriveOwnerKey(pass,salt);
@@ -73,7 +80,20 @@ CHECKS = r"""
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
   check(!ownerDirty(),'clean-start');
-  goto(2);check(!ownerDirty(),'navigation');
+  goto(2);
+  check($('readview').textContent.includes(sample.reratingCatalyst),'valuation-thesis');
+  phase='calendar';
+  goto(4);
+  check(!$('readview').textContent.includes(sample.reratingCatalyst),'valuation-only');
+  const row=$('readview').querySelector('[data-event-record="0"]');
+  row.querySelector('summary').click();
+  check(row.querySelector('summary').textContent.includes('New facility')&&row.innerText.includes('Phase one'),'event-content');
+  check(!ownerDirty(),'navigation');
+  row.querySelector('[data-read-action="edit-record"]').click();
+  check(editing&&$('main').querySelector('[data-array="catalysts"][data-field="name"]').value==='New facility','event-editor');
+  $('editorCancel').click();
+  check(!editing&&!ownerDirty(),'event-cancel');
+  phase='owner';
   overviewOpen31();
   $('main').querySelector('[data-view="edit"]').click();
   check(editing,'editing');
