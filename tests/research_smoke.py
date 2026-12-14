@@ -123,6 +123,25 @@ with tempfile.TemporaryDirectory() as tmp:
         base='/session/'+session['sessionId']
         def js(script):
             return command(base+'/execute/sync',{'script':script,'args':[]})
+        # Diagnostic thumbnails of the public UI only, before the isolated owner tests.
+        (dest/'preview.html').write_text(page)
+        def snapshot(label, width, height, route, scale):
+            command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
+                'params':{'width':width,'height':height,'deviceScaleFactor':scale,'mobile':width<1000}})
+            command(base+'/url',{'url':'http://127.0.0.1:%d/preview.html%s'%(server.server_port,route)})
+            time.sleep(.42)
+            assert js("return accessMode!=='owner' && !previewSession")
+            data=command(base+'/goog/cdp/execute',{'cmd':'Page.captureScreenshot','params':{'format':'jpeg','quality':69}})['data']
+            print("::group::Public layout "+label,flush=True)
+            for pos in range(0,len(data),6400):
+                print("LAYOUT-"+label+'-'+str(pos)+' '+data[pos:pos+6400],flush=True)
+            print("::endgroup::",flush=True)
+        snapshot('home',1440,900,'',.75)
+        snapshot('mobile',375,720,'',1)
+        snapshot('watch',375,720,'#watchlist',1)
+        snapshot('overview',1440,940,'#research/PIIND',.7)
+        snapshot('small',390,844,'#research/PIIND',1)
+        snapshot('desktop',1280,800,'#watchlist',.7)
         failed=[]
         for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024)]:
             command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
