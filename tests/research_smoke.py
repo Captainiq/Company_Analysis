@@ -21,6 +21,10 @@ CHECKS = r"""
   check(visible($('guest-enter')),'guest-action');
   check(document.querySelector('.hero4').offsetWidth>=document.documentElement.clientWidth-1,'hero-width');
   check($('guest-enter').getBoundingClientRect().bottom<=innerHeight,'action-below-fold');
+  if(innerWidth<365){
+   const heading=$('access-title');
+   check(heading.offsetHeight<=parseFloat(getComputedStyle(heading).lineHeight)*3+1,'mobile-headline');
+  }
   $('ownerOpen4').click();
   check(visible($('owner-login')),'login');
   $('ownerClose4').click();
@@ -86,6 +90,10 @@ CHECKS = r"""
   check(!ownerDirty()&&!!confirmed4,'verified');
   await verifyBackup4(null);
   check(visible($('ownerBar4')),'old-host');
+  const newHosted=await exported.text();
+  window.fetch=(url,...args)=>url==='./backup.json'?Promise.resolve(new Response(newHosted)):network(url,...args);
+  await verifyBackup4(null);
+  check(!visible($('ownerBar4'))&&ownerBaseline===research4(),'host-matches');
   publishGuestData();
   check(!!previewSession&&view==='public','preview');
   closeGuestPreview();
@@ -127,25 +135,6 @@ with tempfile.TemporaryDirectory() as tmp:
         base='/session/'+session['sessionId']
         def js(script):
             return command(base+'/execute/sync',{'script':script,'args':[]})
-        # Diagnostic thumbnails of the public UI only, before the isolated owner tests.
-        (dest/'preview.html').write_text(page)
-        def snapshot(label, width, height, route, scale):
-            command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
-                'params':{'width':width,'height':height,'deviceScaleFactor':scale,'mobile':width<1000}})
-            command(base+'/url',{'url':'http://127.0.0.1:%d/preview.html%s'%(server.server_port,route)})
-            time.sleep(.42)
-            assert js("return accessMode!=='owner' && !previewSession")
-            data=command(base+'/goog/cdp/execute',{'cmd':'Page.captureScreenshot','params':{'format':'jpeg','quality':69}})['data']
-            print("::group::Public layout "+label,flush=True)
-            for pos in range(0,len(data),6400):
-                print("LAYOUT-"+label+'-'+str(pos)+' '+data[pos:pos+6400],flush=True)
-            print("::endgroup::",flush=True)
-        snapshot('home',1440,900,'',.75)
-        snapshot('mobile',320,568,'',1)
-        snapshot('tablet',768,1024,'',.75)
-        snapshot('overview',1440,940,'#research/PIIND',.7)
-        snapshot('small',390,1160,'#research/PIIND',1)
-        snapshot('owner',390,844,'#owner',1)
         failed=[]
         for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024),(1024,768)]:
             command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
