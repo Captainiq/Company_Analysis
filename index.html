@@ -1493,7 +1493,7 @@ syncHeaderHeight();if('ResizeObserver' in window)new ResizeObserver(syncHeaderHe
 const VAULT_FORMAT='panapetty-vftc-encrypted-v1',VAULT_ROUNDS=600000;
 const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
 function b64(bytes){let out='';for(let i=0;i<bytes.length;i+=16384)out+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(out);}
-function unb64(value){if(typeof value!=='string')throw Error('Invalid encrypted backup');return Uint8Array.from(atob(value),c=>c.charCodeAt(0));}
+function unb64(value){if(typeof value!=='string')throw Error('Invalid encrypted backup');const raw=atob(value),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}
 function secureCrypto(){if(!globalThis.crypto?.subtle)throw Error('Encryption requires HTTPS or localhost. Open the GitHub Pages website.');return crypto;}
 async function deriveOwnerKey(password,salt){let c=secureCrypto();let base=await c.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);return c.subtle.deriveKey({name:'PBKDF2',salt,iterations:VAULT_ROUNDS,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
 function validateVault(v){if(!v||v.format!==VAULT_FORMAT||v.iterations!==VAULT_ROUNDS)throw Error('backup.json is not an encrypted Panapetty backup. Use Prepare encrypted owner backup first.');let salt=unb64(v.salt),iv=unb64(v.iv),cipher=unb64(v.ciphertext);if(salt.length!==16||iv.length!==12||cipher.length<16)throw Error('Invalid encrypted backup');return {salt,iv,cipher};}
@@ -1519,7 +1519,7 @@ const cloud4=(()=>{
   const name='Captainiq/Panapetty-Backups';
   const endpoint='https://api.github.com/repos/'+name;
   const trusted=()=>window.top===window.self&&location.origin==='https://captainiq.github.io'&&/^\/Company_Analysis\/(index\.html)?$/.test(location.pathname);
-  const maxBytes=900*1024;
+  const maxBytes=10*1024*1024;
   let active=null,privateMode=false;
   function mode(privateChoice){
     if(accessBusy)return;
@@ -1546,24 +1546,39 @@ const cloud4=(()=>{
   function checkVault(v){
     if(!v||Object.keys(v).sort().join(',')!=='ciphertext,format,iterations,iv,salt')throw new SaveError('Expected an encrypted Panapetty backup.');
     validateVault(v);
-    if(JSON.stringify(v).length>maxBytes)throw new SaveError('The backup exceeds the 900 KB autosave limit. Use Export backup.');
+    if(JSON.stringify(v).length>maxBytes)throw new SaveError('The backup exceeds the 10 MiB autosave limit. Use Export backup.');
     return v;
   }
   const same=(a,b)=>a&&b&&['format','iterations','iv','salt','ciphertext'].every(k=>a[k]===b[k]);
   function repository(secret){
     if(!trusted()||!/^github_pat_[a-zA-Z0-9_]{25,240}$/.test(secret))throw new SaveError('Enter a fine-grained GitHub token restricted to Panapetty-Backups.');
     let id,branch;
-    async function request(path,body,allowMissing=false){
+    async function request(path,body,blob=false){
       if(!secret||!trusted())throw new SaveError('Cloud session ended. Sign in again.');
-      const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+secret};
+      const headers={Accept:blob?'application/vnd.github.raw+json':'application/vnd.github+json',Authorization:'Bearer '+secret};
       if(body)headers['Content-Type']='application/json';
       let response;
       try{
         response=await fetch(endpoint+path,{method:body?'PUT':'GET',headers,body:body?JSON.stringify(body):undefined,
-          credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+          credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(blob||body?60000:20000)});
       }catch{throw new SaveError('Connection interrupted. Keep this tab open.','retry')}
-      if(allowMissing&&response.status===404)return null;
+      if(path.startsWith('/git/trees/')&&(response.status===409||response.status===404))
+        return null;
+      if(blob&&response.status===404)throw new SaveError('GitHub could not find the selected file revision. Try again.','retry');
+      if(body&&unborn&&!response.ok&&[404,409,422].includes(response.status))throw new SaveError('GitHub could not create the first commit. Add a README to the empty private repository and sign in again.','conflict');
       if(!response.ok)throw failed(response.status);
+      if(blob){
+        try{
+          const bytes=new Uint8Array(await response.arrayBuffer());
+          // Some API clients supply GitHub's JSON representation even for a raw request.
+          if(bytes.length&&bytes[0]===123&&response.headers.get('content-type')?.includes('json')){
+            const result=JSON.parse(dec.decode(bytes));
+            if(result?.encoding==='base64'&&result.sha===path.split('/').pop()&&typeof result.content==='string')
+              return unb64(result.content);
+          }
+          return bytes;
+        }catch{throw new SaveError('The file download was interrupted or unreadable. Try again.','retry')}
+      }
       try{return await response.json()}catch{throw new SaveError('GitHub returned an unreadable response.','retry')}
     }
     async function metadata(){
@@ -1573,34 +1588,80 @@ const cloud4=(()=>{
       if(id&&(id!==info.id||branch!==info.default_branch))throw new SaveError('The repository or its default branch changed. Export your edits and check the repository.','conflict');
       id=info.id;branch=info.default_branch;
     }
-    const ref=()=>'?ref='+encodeURIComponent(branch);
+    // A Contents response can omit inline file data. Read the Git entry and
+    // its immutable blob separately, including when the blob exceeds 1 MiB.
+    let path='',unborn=false;
+    const validId=sha=>typeof sha==='string'&&/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(sha);
+    function locate(list){
+      const roots=list.filter(f=>/^backup\.json$/i.test(f.path));
+      if(roots.length>1)throw new SaveError('More than one backup.json was found with different capitalization. Keep one at the top level of the private repository.');
+      const root=roots[0];
+      if(!root){
+        if(list.some(f=>f.type==='blob'&&/\.json$/i.test(f.path)))
+          throw new SaveError('There is a JSON file in the repository but no top-level backup.json. Check its name and location before starting a new backup.');
+        return {path:'backup.json'};
+      }
+      if(root.type!=='tree')return {file:root,path:root.path};
+      const nested=list.filter(f=>/^backup\.json\/backup\.json$/i.test(f.path));
+      if(nested.length===1)return {file:nested[0],path:nested[0].path};
+      if(nested.length||list.some(f=>f.type==='blob'&&/\.json$/i.test(f.path)))
+        throw new SaveError('backup.json is a folder. Place your encrypted file at backup.json/backup.json or move it to the top level as backup.json.');
+      return {path:root.path+'/backup.json'};
+    }
     async function read(first=false){
       await metadata();
-      const file=await request('/contents/backup.json'+ref(),null,first);
-      if(!file){
-        const entries=await request('/contents'+ref());
-        if(!Array.isArray(entries)||entries.some(e=>e.name?.toLowerCase()==='backup.json'))throw new SaveError('The private backup could not be verified. Check its name and token permissions.');
+      const tree=await request('/git/trees/'+encodeURIComponent(branch)+'?recursive=1');
+      if(tree===null){
+        if(!first)throw new SaveError('The private branch disappeared. Keep your local export and check GitHub.','conflict');
+        const branches=await request('/branches?per_page=1');
+        if(!Array.isArray(branches)||branches.length!==0)
+          throw new SaveError('GitHub could not confirm that the default branch exists. Check the default branch and Contents permission before retrying.');
+        unborn=true;path='backup.json';
         return null;
       }
-      if(file.type!=='file'||file.path!=='backup.json'||file.encoding!=='base64'||file.size>maxBytes||!/^[0-9a-f]{40}$/.test(file.sha))
-        throw new SaveError('Cannot open this private backup. Check the file type and the 900 KB limit.');
-      try{
-        const vault=checkVault(JSON.parse(dec.decode(unb64(file.content.replace(/\s/g,'')))));
-        return {vault,sha:file.sha};
-      }catch{throw new SaveError('The private file is not a valid encrypted backup. It has been left unchanged.')}
+      unborn=false;
+      if(!Array.isArray(tree?.tree)||tree.truncated!==false)
+        throw new SaveError('GitHub returned an incomplete file list. No backup was selected. Try again.','retry');
+      const found=locate(tree.tree),file=found.file;
+      if(path&&path!==found.path)throw new SaveError('The location of the private backup changed. Export your changes and sign in again.','conflict');
+      path=found.path;
+      if(!file){
+        if(!first)throw new SaveError('The private file is missing. Export your edits before reopening the repository.','conflict');
+        return null;
+      }
+      if(file.type!=='blob'||!['100644','100755'].includes(file.mode))
+        throw new SaveError('The backup path is a folder, link or special entry. Use a regular encrypted JSON file.');
+      if(!validId(file.sha)||!Number.isSafeInteger(file.size)||file.size<0)
+        throw new SaveError('GitHub did not identify this file revision. No changes were made. Try again.','retry');
+      if(file.size===0)throw new SaveError('The private backup is empty. Restore the last working encrypted version from GitHub history or upload a valid encrypted backup.json.');
+      if(file.size>maxBytes)throw new SaveError('The private backup is '+(file.size/1048576).toFixed(2)+' MiB. The limit is 10 MiB. Keep the file and use a smaller encrypted export.');
+      const bytes=await request('/git/blobs/'+file.sha,null,true);
+      if(bytes.byteLength!==file.size)throw new SaveError('GitHub returned a different file size. Retry the download.','retry');
+      const header=enc.encode('blob '+bytes.byteLength+'\0');
+      const raw=new Uint8Array(header.length+bytes.byteLength);
+      raw.set(header);raw.set(bytes,header.length);
+      const digest=await secureCrypto().subtle.digest(file.sha.length===40?'SHA-1':'SHA-256',raw);
+      const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+      if(hash!==file.sha)throw new SaveError('Downloaded bytes do not match the selected GitHub revision. Retry before editing.','retry');
+      let text;
+      try{text=dec.decode(bytes)}catch{throw new SaveError('The private file is not UTF-8 text. Use an encrypted Panapetty JSON export.')}
+      if(text.startsWith('version https://git-lfs.github.com/spec/'))throw new SaveError('This file is a Git LFS pointer. Store the encrypted backup directly in GitHub.');
+      try{return {vault:checkVault(JSON.parse(text)),sha:file.sha}}
+      catch{throw new SaveError('The private file is not a valid encrypted Panapetty backup. Restore a working encrypted export from GitHub history. The file is unchanged.')}
     }
     async function write(vault,sha){
       checkVault(vault);
       await metadata();
       const body={branch,message:'Save encrypted Panapetty backup',content:b64(enc.encode(JSON.stringify(vault)))};
       if(sha)body.sha=sha;
-      const result=await request('/contents/backup.json',body);
+      if(unborn)delete body.branch;
+      const result=await request('/contents/'+path,body);
       const copy=await read();
       if(!same(copy.vault,vault)||copy.sha!==result?.content?.sha)
         throw new SaveError('The cloud copy could not be confirmed. Check again before leaving.','retry');
       return copy.sha;
     }
-    return {read,write,close(){secret=''}};
+    return {read,write,location:()=>path,close(){secret=''}};
   }
   async function login(username,password){
     let repo,auth;
@@ -1615,7 +1676,7 @@ const cloud4=(()=>{
       let vault=saved?.vault;
       if(!saved){
         if(seed){
-          if(seed.size>maxBytes)throw new SaveError('Choose an encrypted backup under 900 KB.');
+          if(seed.size>maxBytes)throw new SaveError('Choose an encrypted backup under 10 MiB.');
           vault=checkVault(JSON.parse(await seed.text()));
         }else{
           const r=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -1629,7 +1690,7 @@ const cloud4=(()=>{
       const library=validatedLibrary(backup);
       let sha=saved?.sha;
       if(!saved){
-        if(!confirm('Start private autosave with '+(seed?'the selected encrypted file':'the current hosted backup')+' ('+library.stocks.length+' companies)? Check that this is your latest copy. The existing hosted file will stay unchanged.'))throw new SaveError('Setup cancelled. No backup was created.');
+        if(!confirm('Start private autosave at '+repo.location()+' with '+(seed?'the selected encrypted file':'the current hosted backup')+' ('+library.stocks.length+' companies)? Check that this is your latest copy. The existing hosted file will stay unchanged.'))throw new SaveError('Setup cancelled. No backup was created.');
         message('Creating and verifying your private backup…',true);
         sha=await repo.write(vault,null);
       }

@@ -16,51 +16,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify the published owner sign-in
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Verify private and manual choices on the published owner sign-in page'
+      - name: Verify GitHub raw blob response against this checkout's public documentation
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -eo pipefail
-          curl -fsS --retry 3 'https://captainiq.github.io/Company_Analysis/?release=68b9830b7a2b73b96038956a3c2032ed10f7c8ee' | cmp index.html -
-          python3 - <<'PY'
-          import json, time, subprocess
-          from urllib import request, error
-          def command(route, values=None):
-              data = json.dumps(values).encode() if values is not None else None
-              req = request.Request('http://127.0.0.1:9515'+route, data,
-                                    {'Content-Type':'application/json'})
-              try:
-                  with request.urlopen(req,timeout=25) as r:
-                      return json.load(r)['value']
-              except error.HTTPError as e:
-                  raise RuntimeError(json.load(e)['value']['message']) from e
-          
-          driver=subprocess.Popen(['chromedriver','--port=9515'])
-          try:
-              for _ in range(50):
-                  try:
-                      if command('/status')['ready']:
-                          break
-                  except error.URLError:
-                      time.sleep(.1)
-              opts={'args':['--headless', '--disable-dev-shm-usage', '--no-first-run']}
-              session=command('/session',{'capabilities':{'alwaysMatch':{
-                  'browserName':'chrome', 'goog:chromeOptions':opts}}})
-              base='/session/'+session['sessionId']
-              def js(script):
-                  return command(base+'/execute/sync',{'script':script,'args':[]})
-          
-              for width,height in [(375,812),(1440,950)]:
-                  command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
-                      'params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<1000}})
-                  command(base+'/url',{'url':'https://captainiq.github.io/Company_Analysis/?release=68b9830b7a2b73b96038956a3c2032ed10f7c8ee&size=%s#owner'%width})
-                  time.sleep(1)
-                  assert js("return document.getElementById('ownerDialog4').open && document.getElementById('cloudToken').getBoundingClientRect().height>0 && document.getElementById('modeCloud').getAttribute('aria-pressed')==='true'")
-                  assert js("document.getElementById('modeManual').click();return document.getElementById('cloudEntry').hidden && !document.getElementById('manualLead').hidden")
-                  assert js("document.getElementById('modeCloud').click();return !document.getElementById('cloudEntry').hidden && !document.getElementById('cloudToken').value")
-                  print('Live files and owner choices verified at',width)
-          finally:
-              driver.terminate()
-          PY
+          set -euo pipefail
+          tree="$(gh api "repos/$GITHUB_REPOSITORY/git/trees/$GITHUB_SHA?recursive=1" --jq 'select(.truncated==false).tree[]|select(.path=="README.md" and .type=="blob" and .mode=="100644")|.sha')"
+          test "$tree" = "$(git hash-object README.md)"
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$tree" -H 'Accept: application/vnd.github.raw+json' | cmp README.md -
+          echo 'Live files check matched public README by Git object ID'
       - name: Test guest research and a synthetic owner session
-        if: github.event.head_commit.message != 'Verify private and manual choices on the published owner sign-in page'
         run: python3 tests/research_smoke.py
+

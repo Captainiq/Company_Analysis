@@ -26,7 +26,7 @@ Open [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner) and se
 
 - **Autosave paused** means the latest edits may still be in this tab. Keep it open. After a network failure, let the app retry or choose **Retry save**. If access has expired, export an encrypted copy before leaving, then sign in with a fresh token.
 - **Concurrent edits** stop the upload. Export your local edits, reopen the latest private copy and reconcile differences manually. Import replaces the library and saves the replacement when cloud saving is enabled. Retain both backups beforehand.
-- Keep independent encrypted exports and your password safe. If needed, download an earlier encrypted file from the private repository's history. Autosave supports encrypted JSON files up to 900 KB. A lost password cannot be recovered.
+- Keep independent encrypted exports and your password safe. If needed, download an earlier encrypted file from the private repository's history. Autosave supports encrypted JSON files up to 10 MiB. Each download is checked against the file length and Git object ID for the selected revision, then decrypted in the browser. If an earlier setup reported a read error after creating a file, sign in again with the optional starting file left blank. The private copy is opened without a new setup commit. A lost password cannot be recovered.
 - Private saving leaves the existing hosted encrypted backup and public research unchanged. The original encrypted file and any previous revisions in the public repository remain publicly downloadable. Only publish the approved guest snapshot.
 
 ## Manual backup
