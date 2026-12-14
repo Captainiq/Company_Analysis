@@ -217,6 +217,14 @@ CHECKS = r"""
   const token='github_pat_'+crypto.randomUUID().replaceAll('-','')+'test';
   const urlBase='https://api.github.com/repos/Captainiq/Panapetty-Backups';
   let isPrivate=false,stored=null,sha=null,puts=0,hostReads=0,lost=false,stale=false,delay=null,writeCount=0;
+  let tooBig=false,corrupt=false,incomplete=false,wrapped=innerWidth===390;
+  const emptyRepo=innerWidth===768;
+  async function blobId(text){
+    const bytes=enc.encode(text);
+    const data=enc.encode('blob '+bytes.length+'\0'+text);
+    const result=await crypto.subtle.digest('SHA-1',data);
+    return [...new Uint8Array(result)].map(n=>n.toString(16).padStart(2,'0')).join('');
+  }
   let badRequest=false,approvals=0,metadataReads=0;
   const json=(v,status=200)=>new Response(JSON.stringify(v),{status});
   window.confirm=()=>{approvals++;return true};
@@ -231,22 +239,33 @@ CHECKS = r"""
       return json({id:77,full_name:'Captainiq/Panapetty-Backups',default_branch:'main',
         private:isPrivate,visibility:isPrivate?'private':'public'});
     }
-    if(url===urlBase+'/contents?ref=main')return json([{name:'README.md'}]);
-    if(url===urlBase+'/contents/backup.json?ref=main'&&options.method==='GET'){
-      return stored?json({type:'file',path:'backup.json',sha,encoding:'base64',size:stored.length,
-        content:b64(enc.encode(stored)).replace(/(.{60})/g,'$1\n')}):json({},404);
+    if(url===urlBase+'/git/trees/main?recursive=1'){
+      if(emptyRepo&&!stored&&!incomplete)return json({},409);
+      const tree=[{path:'README.md',type:'blob',mode:'100644',size:210,sha:'1'.repeat(40)}];
+      if(stored){
+        tree.push({type:'blob',path:'backup.json',mode:'100644',sha,size:tooBig?11*1048576:enc.encode(stored).length});
+      }
+      return json({truncated:incomplete,tree});
+    }
+    if(url===urlBase+'/branches?per_page=1')return json(emptyRepo?[]:[{name:'main'}]);
+    if(stored&&url===urlBase+'/git/blobs/'+sha&&options.method==='GET'){
+      if(options.headers.Accept!=='application/vnd.github.raw+json')badRequest=true;
+      if(corrupt)return new Response('X'+stored.substring(1));
+      if(wrapped)return new Response(JSON.stringify({sha,encoding:'base64',size:stored.length,
+        content:b64(enc.encode(stored)).replace(/(.{60})/g,'$1\n')}),{headers:{'Content-Type':'application/json'}});
+      return new Response(stored,{headers:{'Content-Type':'application/octet-stream'}});
     }
     if(url!==urlBase+'/contents/backup.json'||options.method!=='PUT'){badRequest=true;return json({},400)}
     puts++;
     const data=JSON.parse(options.body);
-    if((data.sha??null)!==sha||data.branch!=='main'||!isPrivate||options.body.includes(token)){badRequest=true;return json({},400)}
+    if((data.sha??null)!==sha||(emptyRepo&&!stored?data.branch!==undefined:data.branch!=='main')||!isPrivate||options.body.includes(token)){badRequest=true;return json({},400)}
     if(stale)return json({},409);
     if(delay)await delay;
     const next=dec.decode(unb64(data.content));
     if(next.includes('Example')||next.includes(token)||next.includes(pass)||Object.keys(JSON.parse(next)).sort().join(',')!=='ciphertext,format,iterations,iv,salt'){
       badRequest=true;return json({},400);
     }
-    stored=next;sha=(++writeCount).toString(16).padStart(40,'0');
+    stored=next;writeCount++;sha=await blobId(stored);
     if(lost){lost=false;throw Error('Lost reply')}
     return json({content:{sha}},puts===1?201:200);
   };
@@ -268,6 +287,29 @@ CHECKS = r"""
   await signIn();
   check(!cloud4.connected()&&metadataReads===1&&!puts&&!hostReads,'reject-public');
   isPrivate=true;
+  // An existing file must never be mistaken for an uninitialized repository.
+  phase='cloud-readback-failure';
+  incomplete=true;await signIn();
+  check(!cloud4.connected()&&!puts&&!hostReads,'incomplete-tree-stops-setup');
+  incomplete=false;
+  stored=JSON.stringify(vault);sha=await blobId(stored);corrupt=true;
+  await signIn();
+  check(!cloud4.connected()&&!puts&&!hostReads&&$('access-message').textContent.includes('revision'),'reject-mismatched-blob');
+  corrupt=false;tooBig=true;await signIn();
+  check(!cloud4.connected()&&!puts&&!hostReads&&$('access-message').textContent.includes('10 MiB'),'size-error-specific');
+  tooBig=false;
+  if(innerWidth===1440){
+    phase='large-encrypted-backup';
+    const large={...sample,company:'Test Industries',testPadding:'x'.repeat(850000)};
+    stored=JSON.stringify(await makeVault({version:5,stocks:[large],selected:sample.id},'Test',key,b64(salt)));
+    sha=await blobId(stored);
+    check(stored.length>1048576,'oversize-fixture');
+    await signIn();
+    check(cloud4.connected()&&current().company==='Test Industries'&&!puts&&!hostReads&&!approvals,'open-large-backup-no-write');
+    cloud4.end();accessMode=null;ownerKey=null;state=emptyLibrary();
+  }
+  stored=sha=null;
+  phase='cloud-new-repository';
   await signIn(token,'wrong-password');
   check(!cloud4.connected()&&!puts&&!approvals,'reject-password');
   await signIn();
@@ -291,7 +333,7 @@ CHECKS = r"""
   check(first.iv!==vault.iv&&opened.backup.stocks[0].company==='Example Final','decrypt-cloud');
   check(![localStorage,sessionStorage].some(s=>JSON.stringify(s).includes(token))&&!document.body.innerText.includes(token),'secret-in-memory-only');
   phase='cloud-reopen';
-  cloud4.end();accessMode=null;ownerKey=null;state=emptyLibrary();await signIn();
+  cloud4.end();accessMode=null;ownerKey=null;state=emptyLibrary();wrapped=!wrapped;await signIn();
   check(current()?.company==='Example Final'&&hostReads===reads&&approvals===1&&puts===2,'private-first');
   phase='cloud-retry';
   lost=true;current().company='Example dropped reply';save();
