@@ -137,6 +137,7 @@ CHECKS = r"""
   let network=window.fetch;
   window.fetch=(url,...args)=>url==='./backup.json'?Promise.resolve(new Response(JSON.stringify(vault))):network(url,...args);
   $('ownerOpen4').click();
+  $('modeManual').click();
   $('owner-user').value='Test';$('owner-pass').value=pass;
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
@@ -209,6 +210,126 @@ CHECKS = r"""
   check(!!previewSession&&view==='public','preview');
   closeGuestPreview();
   check(!previewSession&&current().company==='Example Revised','preview-return');
+  phase='cloud-entry';
+  // Start a fresh signed-out session against a local, synthetic GitHub Contents API.
+  accessMode=null;ownerKey=ownerSalt=null;ownerUsername=ownerBaseline=confirmed4=downloaded4='';
+  state=emptyLibrary();$('access-gate').hidden=false;
+  const token='github_pat_'+crypto.randomUUID().replaceAll('-','')+'test';
+  const urlBase='https://api.github.com/repos/Captainiq/Panapetty-Backups';
+  let isPrivate=false,stored=null,sha=null,puts=0,hostReads=0,lost=false,stale=false,delay=null,writeCount=0;
+  let badRequest=false,approvals=0,metadataReads=0;
+  const json=(v,status=200)=>new Response(JSON.stringify(v),{status});
+  window.confirm=()=>{approvals++;return true};
+  window.fetch=async(url,options={})=>{
+    if(url==='./backup.json'){hostReads++;return json(vault)}
+    if(url==='./market-data.json'||url==='./public-data.json')return network(url,options);
+    if(!url.startsWith(urlBase)||options.headers?.Authorization!=='Bearer '+token||options.redirect!=='error'||options.credentials!=='omit'||options.cache!=='no-store'||url.includes(token)){
+      badRequest=true;return json({},403);
+    }
+    if(url===urlBase){
+      metadataReads++;
+      return json({id:77,full_name:'Captainiq/Panapetty-Backups',default_branch:'main',
+        private:isPrivate,visibility:isPrivate?'private':'public'});
+    }
+    if(url===urlBase+'/contents?ref=main')return json([{name:'README.md'}]);
+    if(url===urlBase+'/contents/backup.json?ref=main'&&options.method==='GET'){
+      return stored?json({type:'file',path:'backup.json',sha,encoding:'base64',size:stored.length,
+        content:b64(enc.encode(stored)).replace(/(.{60})/g,'$1\n')}):json({},404);
+    }
+    if(url!==urlBase+'/contents/backup.json'||options.method!=='PUT'){badRequest=true;return json({},400)}
+    puts++;
+    const data=JSON.parse(options.body);
+    if((data.sha??null)!==sha||data.branch!=='main'||!isPrivate||options.body.includes(token)){badRequest=true;return json({},400)}
+    if(stale)return json({},409);
+    if(delay)await delay;
+    const next=dec.decode(unb64(data.content));
+    if(next.includes('Example')||next.includes(token)||next.includes(pass)||Object.keys(JSON.parse(next)).sort().join(',')!=='ciphertext,format,iterations,iv,salt'){
+      badRequest=true;return json({},400);
+    }
+    stored=next;sha=(++writeCount).toString(16).padStart(40,'0');
+    if(lost){lost=false;throw Error('Lost reply')}
+    return json({content:{sha}},puts===1?201:200);
+  };
+  const signIn=async(secret=token,pwd=pass)=>{
+    if(!$('ownerDialog4').open)$('ownerOpen4').click();
+    $('modeCloud').click();
+    check(visible($('cloudToken')),'token-input');
+    $('cloudToken').value=secret;$('owner-user').value='Test';$('owner-pass').value=pwd;
+    $('owner-submit').click();await wait(()=>!accessBusy);
+    check(!$('cloudToken').value,'cleared-token');
+  };
+  $('ownerOpen4').click();$('modeCloud').click();
+  $('cloudGuide').open=true;
+  check($('ownerDialog4').scrollWidth<=$('ownerDialog4').clientWidth+1,'guide-width');
+  $('cloudGuide').open=false;
+  await signIn('invalid');
+  check(!cloud4.connected()&&!metadataReads,'reject-invalid-token');
+  check($('access-message').textContent.includes('fine-grained'),'help-on-auth-error');
+  await signIn();
+  check(!cloud4.connected()&&metadataReads===1&&!puts&&!hostReads,'reject-public');
+  isPrivate=true;
+  await signIn(token,'wrong-password');
+  check(!cloud4.connected()&&!puts&&!approvals,'reject-password');
+  await signIn();
+  check(cloud4.connected()&&accessMode==='owner'&&puts===1&&approvals===1&&!ownerDirty(),'bootstrap');
+  check(visible($('cloudBadge'))&&!visible($('ownerBar4')),'connected-badge');
+  check($('cloudBadge').getBoundingClientRect().bottom<=innerHeight,'visible-badge');
+  noOverflow('cloud');
+  phase='cloud-save';
+  const reads=hostReads;
+  goto(3);overviewOpen31();$('main').querySelector('[data-view="edit"]').click();
+  $('company').value='Cancelled';$('editorCancel').click();
+  check(!ownerDirty()&&puts===1,'no-cancel-save');
+  $('main').querySelector('[data-view="edit"]').click();
+  $('company').value='Example updated';$('editorSave').click();
+  check(cloud4.busy()&&ownerDirty(),'applied-edit-queued');
+  current().company='Example Final';save();
+  await wait(()=>!cloud4.busy());
+  check(puts===2&&!ownerDirty()&&ownerBaseline===research4(),'coalesced');
+  const first=JSON.parse(stored);
+  const opened=await unlockWithKey(first,key,'Test');
+  check(first.iv!==vault.iv&&opened.backup.stocks[0].company==='Example Final','decrypt-cloud');
+  check(![localStorage,sessionStorage].some(s=>JSON.stringify(s).includes(token))&&!document.body.innerText.includes(token),'secret-in-memory-only');
+  phase='cloud-reopen';
+  cloud4.end();accessMode=null;ownerKey=null;state=emptyLibrary();await signIn();
+  check(current()?.company==='Example Final'&&hostReads===reads&&approvals===1&&puts===2,'private-first');
+  phase='cloud-retry';
+  lost=true;current().company='Example dropped reply';save();
+  await wait(()=>visible($('cloudRetry')));
+  check(ownerDirty()&&puts===3,'retry-offered');
+  $('cloudRetry').click();await wait(()=>!cloud4.busy());
+  check(puts===3&&!ownerDirty(),'recover-without-rewriting');
+  if(innerWidth===1440||innerWidth===375){
+    phase='cloud-serialization';
+    let release;
+    delay=new Promise(resolve=>release=resolve);
+    current().company='Example in flight';save();
+    await wait(()=>puts===4);
+    current().company='Example dropped reply';save();
+    delay=null;release();
+    await wait(()=>!cloud4.busy());
+    check(puts===5&&(await unlockWithKey(JSON.parse(stored),key,'Test')).backup.stocks[0].company==='Example dropped reply','inflight-revert');
+  }
+  phase='cloud-privacy';
+  const priorPuts=puts;
+  isPrivate=false;
+  current().company='Example private only';save();
+  await wait(()=>visible($('cloudRetry')));
+  check(ownerDirty()&&puts===priorPuts,'visibility-change-halts-save');
+  isPrivate=true;$('cloudRetry').click();
+  await wait(()=>!cloud4.busy());
+  check(puts===priorPuts+1&&!ownerDirty(),'visibility-restored');
+  phase='cloud-conflict';
+  const previous=stored;
+  stale=true;current().company='Example local edits';save();
+  await wait(()=>visible($('ownerBar4')));
+  check(ownerDirty()&&stored===previous&&!visible($('cloudRetry'))&&visible($('export4')),'pause-on-conflict');
+  noOverflow('save-conflict');
+  exported=null;await exportOwner();
+  check(!!exported&&!badRequest&&hostReads===reads,'manual-recovery');
+  const recovered=await unlockWithKey(JSON.parse(await exported.text()),key,'Test');
+  check(recovered.backup.stocks[0].company==='Example local edits','conflict-preserves-edits');
+  cloud4.end();
   mark('pass')
  }catch(e){mark(phase+' '+e.message.slice(0,100))}
 })();
@@ -217,6 +338,11 @@ CHECKS = r"""
 with tempfile.TemporaryDirectory() as tmp:
     dest=Path(tmp)
     page=(ROOT/'index.html').read_text()
+    # Permit the test-only origin, block all external network calls, and mock GitHub in CHECKS.
+    start=page.index("  const trusted=()=>window.top===")
+    end=page.index("\n",start)
+    page=page[:start]+"  const trusted=()=>location.hostname==='127.0.0.1';"+page[end:]
+    page=page.replace("connect-src 'self' https://api.github.com", "connect-src 'self'")
     (dest/'index.html').write_text(page.replace('</body>',CHECKS+'</body>'))
     shutil.copy(ROOT/'public-data.json',dest)
     (dest/'market-data.json').write_text('{"schema":1,"quotes":{}}')
@@ -251,7 +377,7 @@ with tempfile.TemporaryDirectory() as tmp:
             command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
                 'params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<1000}})
             command(base+'/url',{'url':'http://127.0.0.1:%d/'%server.server_port})
-            for _ in range(130):
+            for _ in range(200):
                 result=js('return document.documentElement.dataset.testResult')
                 if result and result!='starting':break
                 time.sleep(.16)
