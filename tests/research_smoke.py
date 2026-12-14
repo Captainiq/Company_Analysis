@@ -1,5 +1,6 @@
 """Run headless Chrome against a temporary copy. No hosted files or credentials needed."""
-import os, shutil, subprocess, tempfile, threading
+import json, shutil, subprocess, tempfile, threading, time
+from urllib import request, error
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
@@ -13,7 +14,7 @@ CHECKS = r"""
  const wait=async fn=>{for(let n=0;n<180;n++){if(fn())return;await new Promise(r=>setTimeout(r,100))}throw Error('timeout')};
  const noOverflow=name=>check(document.documentElement.scrollWidth<=innerWidth+1,name+'-overflow');
  const visible=el=>el&&el.getBoundingClientRect().height>0;
- let phase="home";try{
+ let phase="home";mark("starting");try{
   await fetching4;
   check(!!publicData,'data');
   noOverflow(phase);
@@ -98,17 +99,45 @@ with tempfile.TemporaryDirectory() as tmp:
     (dest/'market-data.json').write_text('{"schema":1,"quotes":{}}')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=tmp))
     threading.Thread(target=server.serve_forever,daemon=True).start()
+    def command(route, values=None):
+        data = json.dumps(values).encode() if values is not None else None
+        req = request.Request('http://127.0.0.1:9515'+route, data,
+                              {'Content-Type':'application/json'})
+        try:
+            with request.urlopen(req,timeout=25) as r:
+                return json.load(r)['value']
+        except error.HTTPError as e:
+            raise RuntimeError(json.load(e)['value']['message']) from e
+
+    driver=subprocess.Popen(['chromedriver','--port=9515'])
     try:
-        chrome=os.getenv("CHROME") or shutil.which("google-chrome") or shutil.which("chromium")
-        assert chrome, 'Chrome is required'
-        for width,height in [(375,667),(390,844),(1440,900)]:
-            result=subprocess.run([chrome,'--headless','--disable-gpu','--disable-dev-shm-usage',
-                '--no-first-run','--disable-background-networking','--user-data-dir='+tmp+'/profile'+str(width),
-                '--window-size=%s,%s'%(width,height),'--virtual-time-budget=55000','--dump-dom',
-                'http://127.0.0.1:%d/'%server.server_port],capture_output=True,text=True,timeout=90)
-            print(width,result.returncode,flush=True)
-            if 'data-test-result="pass"' not in result.stdout[:550]:
-                print(result.stdout[:380],result.stderr[-380:],flush=True)
-                raise SystemExit('Browser checks failed')
+        for _ in range(50):
+            try:
+                if command('/status')['ready']:
+                    break
+            except error.URLError:
+                time.sleep(.1)
+        opts={'args':['--headless', '--disable-dev-shm-usage', '--no-first-run']}
+        session=command('/session',{'capabilities':{'alwaysMatch':{
+            'browserName':'chrome', 'goog:chromeOptions':opts}}})
+        base='/session/'+session['sessionId']
+        def js(script):
+            return command(base+'/execute/sync',{'script':script,'args':[]})
+        failed=[]
+        for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024)]:
+            command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
+                'params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<1000}})
+            command(base+'/url',{'url':'http://127.0.0.1:%d/'%server.server_port})
+            for _ in range(130):
+                result=js('return document.documentElement.dataset.testResult')
+                if result and result!='starting':break
+                time.sleep(.16)
+            print('Viewport',width,height,result,flush=True)
+            if result!='pass':
+                failed.append(width)
+                print('State',js("return [innerWidth,innerHeight,document.title,location.hash,document.getElementById('access-message').textContent]"))
+                print('Script errors', [l['message'][:240] for l in command(base+'/se/log',{'type':'browser'}) if l['level']=='SEVERE'][:4])
+        if failed: raise SystemExit('Browser checks failed at '+str(failed))
     finally:
+        driver.terminate()
         server.shutdown()
