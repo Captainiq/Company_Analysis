@@ -93,6 +93,7 @@ CHECKS = r"""
    check(!$('main').querySelector('.assessment4')&&!/Trade & Exit|Research assessment|Valuation rating/i.test($('main').innerText),'simplified-overview');
    const overviewCorrection=$('main').querySelector('.correction43');
    check(visible(overviewCorrection)&&!overviewCorrection.querySelector('button[data-read-action]'),'guest-correction');
+   check(overviewCorrection.querySelectorAll('.correction-facts43 > div').length===2&&!/Correction priority/i.test(overviewCorrection.textContent),'two-overview-metrics');
    const overviewText=overviewCorrection.querySelector('.recovery43 p').textContent;
    check(overviewText===(recoveryText(current())||'Not entered'),'guest-recovery');
    check($('main').querySelector('[data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
@@ -122,6 +123,8 @@ CHECKS = r"""
      }
      check(visible(stage.querySelector('.chapter h2')),'stage-heading');
      if(i===1){
+       check(!stage.querySelector('.priority-pill')&&!/correction priority/i.test(stage.textContent),'no-correction-priority');
+       check(stage.querySelectorAll('.correction-facts43 > div').length===2&&stage.textContent.includes('Major risk flags'),'two-stage-metrics');
        const questions=[...stage.querySelectorAll('.question-row:not(.risk-check) h3')];
        check(questions.length===9&&questions.some(h=>h.textContent.includes('09. Structural industry disruption')),'nine-decline-reasons');
        check(!stage.textContent.includes('Accounting or governance issues')&&stage.querySelectorAll('.risk-check').length===3,'one-governance-check');
@@ -238,6 +241,21 @@ CHECKS = r"""
   phase='owner-create';
   check(canManage()&&!$('new').hidden&&$('request4').hidden,'owner-controls');
   viewTo('watchlist');
+  const comparison=$('main').querySelector('.watchlist-table');
+  check(comparison.tHead.rows[0].cells.length===10&&comparison.tBodies[0].rows[0].cells.length===10&&!/correction priority/i.test(comparison.textContent),'comparison-columns');
+  const originalDownload=download;
+  let csvText='';
+  try{download=(name,data)=>{csvText=data};csv()}finally{download=originalDownload}
+  const [headCSV,rowCSV]=csvText.split(/\r?\n/);
+  check(!/correction priority/i.test(headCSV)&&headCSV.includes('Recovery assessment')&&headCSV.split('","').length===rowCSV.split('","').length,'csv-columns');
+  const nextStudy=createPublicSnapshot(state);
+  check(!Object.hasOwn(nextStudy.watchlist[0],'priority'),'no-priority-in-snapshot');
+  nextStudy.watchlist[0].priority='High';
+  check(!Object.hasOwn(validatePublicData(nextStudy).watchlist[0],'priority'),'load-older-snapshot');
+  nextStudy.watchlist[0].priority={};
+  let rejectedOldField=false;
+  try{validatePublicData(nextStudy)}catch{rejectedOldField=true}
+  check(rejectedOldField,'reject-malformed-legacy-priority');
   check(document.querySelector('a.requests-inbox')?.href.includes('Company_Analysis/issues'),'review-requests');
   $('new').click();check(editing&&!!$('company'),'owner-can-create');
   $('editorCancel').click();

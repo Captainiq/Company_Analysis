@@ -6,11 +6,15 @@
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
 
+## Correction summary
+
+Company Overview and Stage 2 show major risk flags, the number of reasons assessed and your recovery assessment. Open **Identified reasons** for the supporting notes. The watchlist, CSV and new public snapshots omit the former correction priority. Earlier snapshots still load.
+
 ## Recovery assessment
 
 1. Sign in as the owner. Open a company and find **Correction summary** in Company Overview or Stage 2.
 2. Choose **Add assessment** or **Edit assessment**, enter the outlook in your own words, and select **Apply changes**. Clear the text and apply to remove it. Cancelling keeps the previous assessment.
-3. Both views share one entry per company. A blank entry shows **Not entered**. The checklist determines risk flags and correction priority separately. An assessment is optional and does not change stage completion.
+3. Both views share one entry per company. A blank entry shows **Not entered**. The checklist determines risk flags separately. An assessment is optional and does not change stage completion.
 4. Save the encrypted backup as usual. Review this field before publishing a research snapshot. Publishing includes the assessment for public readers. The encrypted backup alone does not publish changes.
 
 Desktop typography uses [Geist](https://github.com/vercel/geist-font) under the SIL Open Font License 1.1. The variable font and its license are embedded in `index.html`, so readers do not contact an external font service.

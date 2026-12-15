@@ -9,12 +9,14 @@ assert legacy or x.get("format")=="panapetty-vftc-public-v2"
 assert set(x)=={"format","publishedAt","watchlist","macro"}|(set() if legacy else {"details"})
 datetime.fromisoformat(x["publishedAt"].replace("Z","+00:00"))
 assert isinstance(x["watchlist"],list)
-texts={"company","ticker","sector","category","researchDate","priority","method","filingDate"}
+texts={"company","ticker","sector","category","researchDate","method","filingDate"}
 nums={"fair","mos","upside"}
 def numeric(v): return v is None or (type(v) in (float,int) and math.isfinite(v))
 for r in x["watchlist"]:
-    assert set(r)==texts|nums|{"progress","recovery"}
-    assert all(isinstance(r[k],str) for k in texts)
+    # Older snapshots included this field. New snapshots omit it.
+    extras = {"priority"} if "priority" in r else set()
+    assert set(r)==texts|nums|{"progress","recovery"}|extras
+    assert all(isinstance(r[k],str) for k in (texts|extras))
     assert all(numeric(r[k]) for k in nums)
     assert type(r["progress"]) is int and 0<=r["progress"]<=7
     assert type(r["recovery"]) is bool
