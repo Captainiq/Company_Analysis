@@ -42,6 +42,14 @@ Stage 02 keeps one governance check under major risks. Nine possible causes coun
 
 In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
 
+### Stock Cycle Assessment in Stage 07
+
+Use **Edit** above the company macro note to record price phase, business phase, valuation view and macro impact independently. Each choice is optional. Select **Not assessed** to clear a choice. **Apply changes** uses your current encrypted save or backup workflow. **Cancel** discards the draft. The assessment has no effect on stage completion.
+
+Only the selected price phase is highlighted. When you enter both phases, one sentence summarises them. A price base can coexist with deteriorating earnings. The collapsed **Phase guide** separates optional price clues from business evidence. Stage 03 supplies the recorded close, date, fair value and implied percentage. **Edit in Stage 02** opens the same recovery assessment used in Company Overview.
+
+**Preview public research** starts with every stock cycle assessment excluded. Check a company to include its selections in that frozen preview and export. The next preview starts with every box unchecked again. The existing recovery assessment, company macro note and valuation figures keep their usual public visibility. Earlier backups and snapshots need no conversion.
+
 ### Before publishing a study
 
 1. Enter the research date, market cap and equity share count in Screening. Quarterly earnings now belong to Stage 07.

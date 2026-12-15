@@ -399,6 +399,112 @@ CHECKS = r"""
   check(!!previewSession&&view==='public','preview');
   closeGuestPreview();
   check(!previewSession&&current().company==='Example Revised','preview-return');
+  phase='stock-cycle';
+  // The pre-feature vault has no assessment, even with legacy trading and valuation fields.
+  const oldStudy=normalize({...sample,ticker:'EXA',price:'100',asOf:'2026-01-02',method:'DCF',
+    manualBase:'125',valuationLevelRating:'High',recoveryAssessment:'Await <two> quarters of evidence.',
+    companyMacroActivity:'Freight rates',catalystAvailability:{'Quarterly earnings':'Available'},
+    monitors:[{type:'Quarterly earnings',lastQuarter:'2025-12',revenueYoY:'20',operatingProfitYoY:'25'}]});
+  state=validatedLibrary({stocks:[oldStudy],selected:oldStudy.id});
+  ownerBaseline=research4();
+  const priorCompletion=completion(current()).join(),oldSnapshot=createPublicSnapshot(state);
+  check(!Object.hasOwn(validatePublicData(oldSnapshot).details[0],'stockCycle'),'old-snapshot');
+  const cyclePanel=()=>$('readview').querySelector('.cycle-card');
+  const cycleDraft=(choices={})=>{
+    cyclePanel().querySelector('[data-read-action="edit-cycle"]').click();
+    check(editing&&$('main').querySelectorAll('[data-cycle-choice]').length===4,'four-cycle-fields');
+    check(!$('main').querySelector('textarea,input'),'no-second-note');
+    for(const [name,value] of Object.entries(choices)){
+      const select=$('main').querySelector('[data-cycle-choice="'+name+'"]');
+      select.value=value;
+      check(select.value===value,'cycle-option-'+name);
+      select.dispatchEvent(new Event('input',{bubbles:true}));
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    check($('editorBody').scrollWidth<=$('editorBody').clientWidth+1,'cycle-editor-width');
+  };
+  goto(6);
+  const rv=$('readview'),visibleChoices=()=>[...cyclePanel().querySelectorAll('.cycle-choices dd')].map(el=>el.textContent);
+  const emptyCard=document.createElement('div');
+  emptyCard.innerHTML=cycleCard(blank());
+  check([...emptyCard.querySelectorAll('dd,.cycle-evidence p')].length===9&&
+    [...emptyCard.querySelectorAll('dd,.cycle-evidence p')].every(e=>e.textContent==='Not assessed'),'unset-source-fields');
+  for(const phaseName of PUBLIC_SCHEMA.stockCycle.pricePhase){
+    emptyCard.innerHTML=cycleCard({...oldStudy,stockCycle:{pricePhase:phaseName}});
+    check(emptyCard.querySelectorAll('.is-selected').length===1&&!emptyCard.querySelector('.cycle-sentence'),'price-alone');
+  }
+  check(visible(cyclePanel())&&rv.querySelector('.card')===cyclePanel()&&!cyclePanel().querySelector('input,select,textarea'),'cycle-first-read-only');
+  check(cyclePanel().nextElementSibling.textContent.includes('Freight rates')&&rv.textContent.includes('Quarterly earnings review'),'existing-sections');
+  check(!cyclePanel().querySelector('details').open&&cyclePanel().querySelector('svg[role="img"]'),'collapsed-accessible-guide');
+  check(visibleChoices().every(v=>v==='Not assessed')&&!cyclePanel().querySelector('.is-selected,.cycle-sentence'),'unset-no-inference');
+  const refs=[...cyclePanel().querySelectorAll('.cycle-valuation dd')].map(el=>el.textContent);
+  check(refs.join('|')===[rs(100),date4(oldStudy.asOf),rs(valuation(current()).base),difference4(valuation(current()).up)].join('|'),'valuation-linked');
+  check(cyclePanel().querySelector('.cycle-evidence p').textContent===oldStudy.recoveryAssessment,'recovery-original');
+  cyclePanel().querySelector('[data-read-action="cycle-evidence"]').click();
+  check(editing&&step===1&&$('recoveryDraft43').value===oldStudy.recoveryAssessment,'edit-at-source');
+  $('editorCancel').click();goto(6);
+  const sampleCycle={pricePhase:'Recovery or Base',businessPhase:'Deteriorating',valuationView:'Overvalued',macroImpact:'Tailwind'};
+  cycleDraft(sampleCycle);
+  check(!current().stockCycle,'uncommitted-cycle');
+  $('editorCancel').click();
+  check(!ownerDirty()&&!current().stockCycle,'cancel-cycle');
+  cycleDraft({businessPhase:'Deteriorating'});$('editorSave').click();
+  check(!cyclePanel().querySelector('.is-selected,.cycle-sentence')&&visibleChoices()[0]==='Not assessed','business-only');
+  cycleDraft(sampleCycle);$('editorSave').click();
+  check(ownerDirty()&&visibleChoices().join()===Object.values(sampleCycle).join(),'cycle-applied');
+  check(cyclePanel().querySelectorAll('.is-selected').length===1&&cyclePanel().querySelector('.is-selected').textContent.trim()==='Recovery / Base','only-price-highlighted');
+  check(cyclePanel().querySelectorAll('.cycle-sentence').length===1&&cyclePanel().querySelector('.cycle-sentence').textContent.includes('deteriorating'),'neutral-summary');
+  check(current().monitors.length===1&&current().monitors[0].revenueYoY==='20','quarterly-data-preserved');
+  check(completion(current()).join()===priorCompletion&&current().recoveryAssessment===oldStudy.recoveryAssessment&&current().companyMacroActivity===oldStudy.companyMacroActivity,'existing-data-preserved');
+  cyclePanel().querySelector('details').open=true;
+  noOverflow('cycle');
+  check(cyclePanel().scrollWidth<=cyclePanel().clientWidth+1,'cycle-inner-width');
+  await exportOwner();
+  const restored=validatedLibrary((await unlockWithKey(JSON.parse(await exported.text()),key,'Test')).backup);
+  check(JSON.stringify(restored.stocks[0].stockCycle)===JSON.stringify(sampleCycle),'encrypted-cycle');
+  cycleDraft({pricePhase:'',businessPhase:'',valuationView:'',macroImpact:''});$('editorSave').click();
+  check(!current().stockCycle&&completion(current()).join()===priorCompletion,'clear-cycle');
+  state=restored;
+  const partial=publicResearch({...current(),stockCycle:{macroImpact:'Neutral'}},true);
+  check(JSON.stringify(validateResearch(partial,0).stockCycle)==='{"macroImpact":"Neutral"}','partial-cycle-export');
+  state.stocks.push(normalize({...oldStudy,id:'second',ticker:'EXB',company:'Example B',stockCycle:{pricePhase:'Distribution'}}));
+  goto(6);
+  const oldConfirm=window.confirm;
+  window.confirm=()=>true;
+  const startPreview=()=>{
+    $('publish').click();
+    check($('cycleSharing').open&&!$('cycleSharing').querySelector(':checked'),'opt-in-default');
+    check($('cycleSharing').scrollWidth<=$('cycleSharing').clientWidth+1,'share-dialog-width');
+  };
+  startPreview();$('cycleShareCancel').click();
+  check(!previewSession&&!$('cycleSharing').open,'cancel-cycle-preview');
+  for(const include of [false,true,false]){
+    startPreview();
+    if(include)$('cycleCompanies').querySelector('input').click();
+    $('cycleSharePreview').click();
+    check(!!previewSession,'cycle-preview');
+    const raw=previewSession.raw,snap=JSON.parse(raw);
+    check(!!snap.details[0].stockCycle===include&&!snap.details[1].stockCycle,'explicit-per-company');
+    check(!snap.watchlist.some(w=>w.stockCycle),'private-watchlist');
+    if(!include)check(!raw.includes('"stockCycle"'),'no-cycle-fields');
+    else {
+      for(const bad of [{pricePhase:'Rise'},{other:'hidden'},[],null,{}]){
+        let corrupt=JSON.parse(raw);corrupt.details[0].stockCycle=bad;
+        let rejected=false;try{validatePublicData(corrupt)}catch{rejected=true}
+        check(rejected,'reject-invalid-cycle');
+      }
+    }
+    openPublished(0);goto(6);
+    check(!canManage()&&!!cyclePanel()===include&&!rv.querySelector('[data-read-action]'),'guest-cycle-visibility');
+    if(include)check(visibleChoices().join()===Object.values(sampleCycle).join(),'guest-cycle-values');
+    noOverflow('cycle-preview');
+    state.stocks[0].stockCycle.pricePhase='Down';
+    $('previewExport').click();
+    check(await exported.text()===raw,'frozen-cycle-export');
+    state.stocks[0].stockCycle.pricePhase=sampleCycle.pricePhase;
+    closeGuestPreview();
+  }
+  window.confirm=oldConfirm;
   phase='cloud-entry';
   // Start a fresh signed-out session against a local, synthetic GitHub Contents API.
   accessMode=null;ownerKey=ownerSalt=null;ownerUsername=ownerBaseline=confirmed4=downloaded4='';
@@ -514,6 +620,7 @@ CHECKS = r"""
   $('main').querySelector('[data-view="edit"]').click();
   $('company').value='Example updated';$('editorSave').click();
   check(cloud4.busy()&&ownerDirty(),'applied-edit-queued');
+  goto(6);cycleDraft(sampleCycle);$('editorSave').click();
   current().company='Example Final';save();
   await wait(()=>!cloud4.busy());
   check(puts===2&&!ownerDirty()&&ownerBaseline===research4(),'coalesced');
@@ -524,6 +631,7 @@ CHECKS = r"""
   phase='cloud-reopen';
   cloud4.end();accessMode=null;ownerKey=null;state=emptyLibrary();wrapped=!wrapped;await signIn();
   check(current()?.company==='Example Final'&&hostReads===reads&&approvals===1&&puts===2,'private-first');
+  check(current().stockCycle?.businessPhase==='Deteriorating'&&current().stockCycle.pricePhase==='Recovery or Base','cloud-cycle-restore');
   phase='cloud-retry';
   lost=true;current().company='Example dropped reply';save();
   await wait(()=>visible($('cloudRetry')));
