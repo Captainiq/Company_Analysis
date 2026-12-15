@@ -94,8 +94,19 @@ CHECKS = r"""
    const overviewCorrection=$('main').querySelector('.correction43');
    check(visible(overviewCorrection)&&!overviewCorrection.querySelector('button[data-read-action]'),'guest-correction');
    check(overviewCorrection.querySelectorAll('.correction-facts43 > div').length===2&&!/Correction priority/i.test(overviewCorrection.textContent),'two-overview-metrics');
-   const overviewText=overviewCorrection.querySelector('.recovery43 p').textContent;
-   check(overviewText===(recoveryText(current())||'Not entered'),'guest-recovery');
+   const overviewText=overviewCorrection.querySelector('.recovery43 p')?.textContent||'';
+   check(overviewText===recoveryText(current())&&!!overviewCorrection.querySelector('.recovery43')===!!overviewText,'guest-recovery');
+   const visibleAssessment={...current(),recoveryAssessment:'Published <note>'};
+   check(overview31(visibleAssessment).includes('Published &lt;note&gt;')&&reasons31(visibleAssessment).includes('Published &lt;note&gt;'),'published-assessment-preserved');
+   check(!document.querySelector('.header .release')&&!/Version [0-9]/.test($('sidebar').innerText),'clean-branding');
+   if(innerWidth<=1000){
+     const nav=$('mobileStageSelect');
+     check(visible(nav)&&nav.value==='overview','mobile-overview');
+     nav.value='3';nav.dispatchEvent(new Event('change',{bubbles:true}));
+     check(step===3&&view==='workflow'&&visible($('readview').querySelector('.chapter h2')),'mobile-stage');
+     nav.value='overview';nav.dispatchEvent(new Event('change',{bubbles:true}));
+     check(view==='overview','mobile-return');
+   }
    check($('main').querySelector('[data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
    noOverflow(phase);
    const trend=document.querySelector('.plots4 .line');
@@ -128,7 +139,7 @@ CHECKS = r"""
        const questions=[...stage.querySelectorAll('.question-row:not(.risk-check) h3')];
        check(questions.length===9&&questions.some(h=>h.textContent.includes('09. Structural industry disruption')),'nine-decline-reasons');
        check(!stage.textContent.includes('Accounting or governance issues')&&stage.querySelectorAll('.risk-check').length===3,'one-governance-check');
-       check(stage.querySelector('.recovery43 p').textContent===overviewText,'shared-guest-recovery');
+       check((stage.querySelector('.recovery43 p')?.textContent||'')===overviewText&&!!stage.querySelector('.recovery43')===!!overviewText,'shared-guest-recovery');
        check(stage.querySelector('.summary-grid31').textContent.includes('/9'),'reasons-count');
      }
      if(i===4){
@@ -150,7 +161,8 @@ CHECKS = r"""
        if(visible(picker)){picker.value=String(j);picker.dispatchEvent(new Event('change',{bubbles:true}))}
        else stage.querySelector('[data-kpi-pick="'+j+'"]').click();
        const row=current().kpis[j];
-       check(focus.querySelector('h3').textContent===kpiLabel(row,j),'selected-title');
+       check(focus.querySelector('h3').textContent===kpiLabel(row,j)&&stage.querySelector('.choice44').textContent===kpiLabel(row,j),'selected-title');
+       check(focus.querySelectorAll('.period44').length===3,'comparison-periods');
        check(focus.querySelectorAll('tbody tr').length===6,'table');
        let count=Array.from({length:6},(_,n)=>num(row['v'+n])).filter(x=>x!=null).length;
        check(focus.querySelectorAll('.trend-dot').length===count,'correct-points');
@@ -211,6 +223,21 @@ CHECKS = r"""
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
   check(!ownerDirty(),'clean-start');
+  phase='workspace-tools';
+  if(innerWidth>1000){
+    check(visible($('more44'))&&!visible($('backup'))&&!visible($('help')),'more-closed');
+    $('more44').click();
+    check(visible($('backup'))&&visible($('import'))&&visible($('help')),'more-open');
+    $('backup').focus();
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    check(!visible($('import'))&&document.activeElement===$('more44'),'escape-more');
+    $('more44').click();document.body.click();
+    check(!visible($('backup')),'outside-more');
+  }else{
+    $('mobileMenu31').click();
+    check(!visible($('more44'))&&visible($('backup'))&&visible($('help'))&&visible($('import')),'mobile-utilities');
+    $('mobileMenu31').click();
+  }
   phase='recovery';
   openCompany(sample.id);
   check(visible($('main').querySelector('.correction43 .edit43')),'overview-assessment-action');
@@ -242,7 +269,15 @@ CHECKS = r"""
   check(canManage()&&!$('new').hidden&&$('request4').hidden,'owner-controls');
   viewTo('watchlist');
   const comparison=$('main').querySelector('.watchlist-table');
-  check(comparison.tHead.rows[0].cells.length===10&&comparison.tBodies[0].rows[0].cells.length===10&&!/correction priority/i.test(comparison.textContent),'comparison-columns');
+  check(!!comparison.querySelector('.spark44 svg')&&!!document.querySelector('.mobile-watch-card .spark44'),'owner-sparkline');
+  const gapChart=watchTrend44({kpis:[{name:'Sample',period:'2026-06',v0:'12',v1:'11',v4:'16',v5:'14'}]});
+  check(gapChart.includes('Sample')&&gapChart.match(/<path d="([^"]*)"/)[1].split('M').length===3,'sparkline-gaps');
+  const flagged44={name:'Pending verification',period:'2026-06',v0:'0',v1:'0',v2:'0',v3:'0',v4:'20',v5:'19'};
+  check(!watchTrend44({kpis:[flagged44]}).includes('<svg')&&watchTrend44({kpis:[flagged44,...current().kpis]}).includes('Test sales'),'skip-review-needed-series');
+  check(!watchTrend44({kpis:[]}).includes('<svg'),'sparkline-empty');
+  check(comparison44({direction:'Lower',v5:5,v4:6,period:'2026-09'},4,'Quarterly','-1%').includes('Improving'),'lower-is-better');
+  check(comparison44({direction:'Higher',v5:5,v4:6,period:'2026-09'},4,'Quarterly','-1%').includes('Deteriorating'),'higher-is-better');
+  check(comparison.tHead.rows[0].cells.length===9&&comparison.tBodies[0].rows[0].cells.length===9&&!/correction priority/i.test(comparison.textContent),'comparison-columns');
   const originalDownload=download;
   let csvText='';
   try{download=(name,data)=>{csvText=data};csv()}finally{download=originalDownload}

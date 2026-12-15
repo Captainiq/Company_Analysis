@@ -1,10 +1,17 @@
-# Panapetty 4.3 · VFTC Research
+# Panapetty 4.4 · VFTC Research
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 
 - Public view is read-only. Visitors can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
+
+## Workspace navigation
+
+- On smaller screens, use the company and stage selectors at the top. Select **Company Overview** from the stage list to return to the summary.
+- On desktop, owners can open **More** for **Export encrypted backup**, **Import** and **Help**. Press Escape to close the menu. The mobile menu keeps those actions together.
+- Each watchlist trend names its operating KPI and covers six quarters. The chart uses the first named series with six readings, falling back to the first with at least two observations. Missing quarters leave gaps. Series flagged for four initial zeroes are excluded until reviewed. Compare the shape of the trends within each company because the scales and units differ.
+- In **KPI Trends**, the quarterly and yearly changes show the comparison periods. Green indicates improvement and red indicates deterioration, using the direction set for that KPI. Chart points and the quarterly table provide the underlying values.
 
 ## Correction summary
 
@@ -14,7 +21,7 @@ Company Overview and Stage 2 show major risk flags, the number of reasons assess
 
 1. Sign in as the owner. Open a company and find **Correction summary** in Company Overview or Stage 2.
 2. Choose **Add assessment** or **Edit assessment**, enter the outlook in your own words, and select **Apply changes**. Clear the text and apply to remove it. Cancelling keeps the previous assessment.
-3. Both views share one entry per company. A blank entry shows **Not entered**. The checklist determines risk flags separately. An assessment is optional and does not change stage completion.
+3. Both views share one entry per company. Only owners see **Not entered** for a blank assessment. Public views hide the empty section. The checklist determines risk flags separately. An assessment is optional and does not change stage completion.
 4. Save the encrypted backup as usual. Review this field before publishing a research snapshot. Publishing includes the assessment for public readers. The encrypted backup alone does not publish changes.
 
 Desktop typography uses [Geist](https://github.com/vercel/geist-font) under the SIL Open Font License 1.1. The variable font and its license are embedded in `index.html`, so readers do not contact an external font service.
@@ -31,7 +38,7 @@ The submission endpoint is a separate Sites worker with owner-only read and revi
 
 ## Read the seven research stages
 
-Each stage opens with a question about the selected company. Stage 02 keeps one governance check under major risks. Nine possible causes count toward completion. Structural disruption is now displayed as item 09 and retains its original storage key. Earlier positive answers to the duplicate item are archived in the owner file. When the primary governance answer was also positive, its notes include the previous evidence. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
+Stage 02 keeps one governance check under major risks. Nine possible causes count toward completion. Structural disruption is now displayed as item 09 and retains its original storage key. Earlier positive answers to the duplicate item are archived in the owner file. When the primary governance answer was also positive, its notes include the previous evidence. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
 
 In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
 
