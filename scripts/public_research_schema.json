@@ -176,5 +176,30 @@
     "orders": [
       "orderDate"
     ]
+  },
+  "stockCycle": {
+    "pricePhase": [
+      "Down",
+      "Recovery or Base",
+      "Up",
+      "Distribution"
+    ],
+    "businessPhase": [
+      "Deteriorating",
+      "Stabilising",
+      "Recovering",
+      "Expanding",
+      "Decelerating"
+    ],
+    "valuationView": [
+      "Undervalued",
+      "Fairly valued",
+      "Overvalued"
+    ],
+    "macroImpact": [
+      "Headwind",
+      "Neutral",
+      "Tailwind"
+    ]
   }
 }

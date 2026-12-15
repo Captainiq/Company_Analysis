@@ -9,12 +9,14 @@ assert legacy or x.get("format")=="panapetty-vftc-public-v2"
 assert set(x)=={"format","publishedAt","watchlist","macro"}|(set() if legacy else {"details"})
 datetime.fromisoformat(x["publishedAt"].replace("Z","+00:00"))
 assert isinstance(x["watchlist"],list)
-texts={"company","ticker","sector","category","researchDate","priority","method","filingDate"}
+texts={"company","ticker","sector","category","researchDate","method","filingDate"}
 nums={"fair","mos","upside"}
 def numeric(v): return v is None or (type(v) in (float,int) and math.isfinite(v))
 for r in x["watchlist"]:
-    assert set(r)==texts|nums|{"progress","recovery"}
-    assert all(isinstance(r[k],str) for k in texts)
+    # Older snapshots included this field. New snapshots omit it.
+    extras = {"priority"} if "priority" in r else set()
+    assert set(r)==texts|nums|{"progress","recovery"}|extras
+    assert all(isinstance(r[k],str) for k in (texts|extras))
     assert all(numeric(r[k]) for k in nums)
     assert type(r["progress"]) is int and 0<=r["progress"]<=7
     assert type(r["recovery"]) is bool
@@ -49,7 +51,14 @@ if not legacy:
         text_keys = p['strings'] if 'equityShares' in d else ['liquidity' if k=='equityShares' else k for k in p['strings']]
         text_keys=extended(d,text_keys,'strings')
         assert not d.get('tradeNotes'), 'Keep internal trade notes out of public snapshots'
-        assert set(d)==set(text_keys+p['bools']+['kpis','catalysts','monitors','catalystAvailability','marketQuote'])
+        optional = []
+        if 'stockCycle' in d:
+            cycle = d['stockCycle']
+            assert isinstance(cycle, dict) and cycle, 'Invalid stock cycle assessment'
+            assert all(key in p['stockCycle'] and value in p['stockCycle'][key]
+                       for key, value in cycle.items()), 'Unknown stock cycle field or selection'
+            optional.append('stockCycle')
+        assert set(d)==set(text_keys+p['bools']+optional+['kpis','catalysts','monitors','catalystAvailability','marketQuote'])
         assert all(isinstance(d[k],str) for k in text_keys) and all(type(d[k]) is bool for k in p['bools'])
         assert all(d[k]==w[k] or (k=='company' and not d[k] and d['ticker']==w[k]) for k in ('company','ticker','sector','category'))
         for key in ('kpis','catalysts'):
