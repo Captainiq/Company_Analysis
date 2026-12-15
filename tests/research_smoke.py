@@ -78,16 +78,63 @@ CHECKS = r"""
     $('requestNext').click();await wait(()=>publishedDetail());
     viewTo('public');
   }
+  phase='watchlist-sectors';
+  const savedData=publicData;
+  const sectorStudies=[
+    ['Zinc Example','ZEX','Metals / Mining'],
+    ['Unknown Example','UNEX',''],
+    ['Copper Example','CEX','Metals & Mining'],
+    ['Chem Example','CHEX','Chemicals']
+  ].map(([company,ticker,sector])=>({...blank(),company,ticker,sector,asOf:'2026-12-11',signalDate:'2026-12-08'}));
+  publicData=validatePublicData(createPublicSnapshot(validatedLibrary({stocks:sectorStudies})));
+  publicData.watchlist[0].progress=7;
+  const originalRows=JSON.stringify(publicData.watchlist);
+  render();
+  const watchOrder=()=>[...$('main').querySelectorAll('tr[data-public-index]:not([hidden])')].map(r=>r.dataset.publicIndex).join();
+  const selectWatch=(el,value)=>{el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}))};
+  const queryWatch=value=>{$('publicQuery').value=value;$('publicQuery').dispatchEvent(new Event('input',{bubbles:true}))};
+  check(watchOrder()==='3,2,0,1'&&$('sortBox4').querySelector('[data-sort31]').value==='sector','default-sector-then-company');
+  check($('publicSector').options.length===4&&$('publicSector').options[2].textContent==='Metals & Mining (2)','sector-counts');
+  check(!$('main').querySelector('.thesis-tag')&&!$('main').textContent.includes('11 Dec 2026')&&$('main').textContent.includes('8 Dec 2026'),'only-research-date');
+  check($('main').querySelector('tr[data-public-index="2"] .sector-icon')?.getAttribute('aria-hidden')==='true','decorative-icons');
+  const watchTitle=$('main').querySelector('.watch-title h2');
+  check(watchTitle.offsetHeight<=parseFloat(getComputedStyle(watchTitle).lineHeight)+1,'watchlist-title-fits');
+  noOverflow('sectors');
+  const metalButton=$('main').querySelector('[data-sector="metals & mining"]');
+  if(visible(metalButton))metalButton.click();else selectWatch($('publicSector'),'metals & mining');
+  check(watchOrder()==='2,0'&&metalButton.getAttribute('aria-pressed')==='true'&&$('publicSector').value==='metals & mining','sector-toggle');
+  queryWatch('ZEX');check(watchOrder()==='0','sector-and-ticker');
+  queryWatch('Metals / Mining');check(watchOrder()==='2,0','sector-alias-search');
+  queryWatch('');
+  selectWatch($('publicFilter'),'complete');
+  check(watchOrder()==='0'&&$('publicCount').textContent==='1 of 4 companies','sector-and-progress');
+  selectWatch($('publicFilter'),'all');
+  const pickSort=mode=>selectWatch($('sortBox4').querySelector('[data-sort31]'),mode);
+  pickSort('original');check(watchOrder()==='0,2','original-order');
+  pickSort('progress');check(watchOrder()==='0,2','progress-order');
+  pickSort('name');check(watchOrder()==='2,0','name-order');
+  pickSort('sector');
+  check(JSON.stringify(publicData.watchlist)===originalRows,'preserve-snapshot-order');
+  $('main').querySelector('tr[data-public-index]:not([hidden]) .study4').click();
+  check(publicIndex===2&&current().ticker==='CEX'&&current().asOf==='2026-12-11','open-sorted-study');
+  viewTo('public');
+  check(watchOrder()==='2,0','retain-sector-on-return');
+  queryWatch('CHEX');
+  check(visible($('publicNoMatch'))&&watchOrder()==='','sector-empty');
+  $('clear4').click();
+  check(watchOrder()==='3,2,0,1'&&publicSector===''&&document.activeElement===$('publicQuery'),'reset-sectors');
+  publicData=savedData;render();
   let items=[...document.querySelectorAll('#main [data-public-open].study4')];
   if(items.length){
    check(visible(items[0]),'first-item');
    if(innerWidth<700&&innerHeight>=650)check(items[0].closest('tr').getBoundingClientRect().top<innerHeight-60,'first-card-below-fold');
    const table=$('main').querySelector('.table4');
    check(table.scrollWidth<=table.clientWidth+1,'table-overflow');
-   $('filters4').click();
+   if(visible($('filters4')))$('filters4').click();
    check(visible($('publicFilter'))&&visible($('sortBox4').querySelector('select')),'filters');
    noOverflow('filters');
-   $('filters4').click();items[0].click();
+   if(visible($('filters4')))$('filters4').click();
+   items[0].click();
    phase='overview';
    check(publishedDetail()&&view==='overview','detail');
    check(!$('main').querySelector('.assessment4')&&!/Trade & Exit|Research assessment|Valuation rating/i.test($('main').innerText),'simplified-overview');
@@ -533,6 +580,9 @@ CHECKS = r"""
     if(include)$('cycleCompanies').querySelector('input').click();
     $('cycleSharePreview').click();
     check(!!previewSession,'cycle-preview');
+    check(watchOrder()==='1,0'&&$('publicSector').value===''&&sort31.public==='sector','preview-sector-order');
+    selectWatch($('publicSector'),'test');
+    check(watchOrder()==='1,0','preview-sector-filter');
     const raw=previewSession.raw,snap=JSON.parse(raw);
     check(!!snap.details[0].stockCycle===include&&!snap.details[1].stockCycle,'explicit-per-company');
     check(!snap.watchlist.some(w=>w.stockCycle),'private-watchlist');

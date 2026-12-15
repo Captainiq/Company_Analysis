@@ -2,7 +2,7 @@
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 
-- Public view is read-only. Visitors can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
+- Public view is read-only. Visitors can open a published company from the homepage. The public Watchlist sorts by sector and then company name, with unclassified companies last. Choose a sector to narrow the list, or change **Sort by** for another order. Open a study to find its recorded closing date. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
 
