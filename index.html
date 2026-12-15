@@ -1873,14 +1873,45 @@ async function makeVault(backup,username,key,salt){let c=secureCrypto(),iv=c.get
 async function unlockWithKey(v,key,username){let {iv,cipher}=validateVault(v),payload;try{let clear=await secureCrypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode(VAULT_FORMAT)},key,cipher);payload=JSON.parse(dec.decode(clear));}catch{throw Error('Incorrect username or password, or damaged backup.');}if(payload.username!==username)throw Error('Incorrect username or password, or damaged backup.');validatedLibrary(payload.backup);return payload;}
 function message(text='',ok=false){$('access-message').textContent=text;$('access-message').classList.toggle('ok',ok);}
 function setBusy(v){accessBusy=v;for(let id of ['modeCloud','modeManual','cloudToken','cloudSeed','owner-submit','guest-enter','setup-open','setup-submit','setup-back','ownerClose4'])$(id).disabled=v;}
-function enterWorkspace(mode,library){if($('ownerDialog4').open)$('ownerDialog4').close();accessMode=mode;state=mode==='guest'?emptyLibrary():library;view=mode==='guest'?'public':current()?'overview':'watchlist';step=current()?.step||0;$('access-gate').hidden=true;document.documentElement.classList.remove('access-locked');$('session-mode').textContent=mode==='owner'?'OWNER':'PUBLIC VIEW';$('publish').hidden=mode!=='owner';$('backup').textContent=mode==='owner'?'Export encrypted backup':'Backup';$('logout').textContent=mode==='owner'?'Sign out':'Home';$('owner-pass').value='';$('setup-pass').value='';$('setup-confirm').value='';ownerBaseline=mode==='owner'?research4():'';render();save();syncHeaderHeight();focusView4();}
+// One-time owner correction for the two inactive Stage 5 entries reported together.
+// Match the saved company and order locally without putting the private order title in the page.
+// Only an exact, unambiguous pair is eligible. A future entry can reuse the same title.
+async function correctEventPair(library){
+  const stocks=library.stocks.filter(s=>s.ticker==='PIIND');
+  if(stocks.length!==1)return false;
+  const stock=stocks[0];
+  if(stock.correctedEventPair43||availability(stock,'Major order wins')!=='Not Available'||
+     availability(stock,'Promoter Action')!=='Not Available')return false;
+  const entries=eventRecords31(stock);
+  const actions=entries.filter(e=>e.type==='Promoter Action'&&!e.date&&e.title==='Promoter Action');
+  if(actions.length!==1)return false;
+  const orders=[];
+  for(const e of entries){
+    if(e.type!=='Major order wins'||e.date||filled(stock.monitors[e.index].orderDate))continue;
+    const identity=JSON.stringify([stock.ticker,String(stock.company).trim(),String(e.title).trim()]);
+    const digest=await secureCrypto().subtle.digest('SHA-256',enc.encode(identity));
+    if(b64(new Uint8Array(digest))==='k8MUJRM+QIm4RgYBgsgxo6k8rPOYcNLIaJdDE2rkkbg=')orders.push(e.index);
+  }
+  if(orders.length!==1)return false;
+  stock.monitors=stock.monitors.filter((_,i)=>i!==orders[0]&&i!==actions[0].index);
+  stock.correctedEventPair43=true;
+  return true;
+}
+async function enterOwnerLibrary(library){
+  // Compare against the unlocked snapshot so the normal encrypted save handles the correction.
+  const baseline=research4(library);
+  const corrected=await correctEventPair(library);
+  enterWorkspace('owner',library,baseline);
+  if(corrected)toast('Removed two incorrect P I Industries events.'+(cloud4.connected()?'':' Export an encrypted backup to keep this change.'));
+}
+function enterWorkspace(mode,library,baseline){if($('ownerDialog4').open)$('ownerDialog4').close();accessMode=mode;state=mode==='guest'?emptyLibrary():library;view=mode==='guest'?'public':current()?'overview':'watchlist';step=current()?.step||0;$('access-gate').hidden=true;document.documentElement.classList.remove('access-locked');$('session-mode').textContent=mode==='owner'?'OWNER':'PUBLIC VIEW';$('publish').hidden=mode!=='owner';$('backup').textContent=mode==='owner'?'Export encrypted backup':'Backup';$('logout').textContent=mode==='owner'?'Sign out':'Home';$('owner-pass').value='';$('setup-pass').value='';$('setup-confirm').value='';ownerBaseline=mode==='owner'?baseline:'';render();save();syncHeaderHeight();focusView4();}
 $('owner-login').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('owner-user').value.trim(),password=$('owner-pass').value;if(!username||!password){message('Enter username and password.');return;}setBusy(true);message('Unlocking your research backup…',true);try{secureCrypto();
 if(cloud4.privateMode()){
   const result=await cloud4.login(username,password);
   ownerKey=result.key;ownerSalt=result.salt;ownerUsername=username;
-  enterWorkspace('owner',result.library);message();return;
+  await enterOwnerLibrary(result.library);message();return;
 }
-let response=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error(response.status===404?'backup.json not found. Prepare and upload the encrypted file beside index.html.':'Backup could not be loaded (HTTP '+response.status+').');let v=await response.json(),{salt}=validateVault(v);let key=await deriveOwnerKey(password,salt),payload=await unlockWithKey(v,key,username);ownerKey=key;ownerSalt=v.salt;ownerUsername=username;enterWorkspace('owner',validatedLibrary(payload.backup));message();}catch(err){if(accessMode!=='owner'&&cloud4.connected())cloud4.end();message(err.message||'Unable to unlock backup.');$('owner-pass').value='';}finally{password='';setBusy(false);}});
+let response=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error(response.status===404?'backup.json not found. Prepare and upload the encrypted file beside index.html.':'Backup could not be loaded (HTTP '+response.status+').');let v=await response.json(),{salt}=validateVault(v);let key=await deriveOwnerKey(password,salt),payload=await unlockWithKey(v,key,username);ownerKey=key;ownerSalt=v.salt;ownerUsername=username;await enterOwnerLibrary(validatedLibrary(payload.backup));message();}catch(err){if(accessMode!=='owner'&&cloud4.connected())cloud4.end();message(err.message||'Unable to unlock backup.');$('owner-pass').value='';}finally{password='';setBusy(false);}});
 
 $('setup-open').onclick=()=>{$('access-login').hidden=true;$('access-setup').hidden=false;message();$('setup-file').focus();};$('setup-back').onclick=()=>{$('access-setup').hidden=true;$('access-login').hidden=false;message();$('owner-user').focus();};
 $('setup-form').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('setup-user').value.trim(),password=$('setup-pass').value;let f=$('setup-file').files[0];if(!f||!username||password.length<16||password!==$('setup-confirm').value){message('Choose a file and username, and matching passwords of at least 16 characters.');return;}setBusy(true);message('Encrypting backup locally…',true);try{let backup=JSON.parse(await f.text());validatedLibrary(backup);let salt=secureCrypto().getRandomValues(new Uint8Array(16)),key=await deriveOwnerKey(password,salt),v=await makeVault(backup,username,key,b64(salt));download('backup.json',JSON.stringify(v,null,2),'application/json');$('owner-user').value=username;$('setup-form').reset();message('Encrypted backup.json download requested. Upload it beside index.html on GitHub, then sign in with your chosen credentials.',true);}catch(err){message(err.message||'Unable to encrypt backup.');}finally{password='';setBusy(false);}});
