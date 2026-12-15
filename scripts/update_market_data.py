@@ -72,6 +72,13 @@ def fetch(day):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',default='market-data.json');p.add_argument('--csv',type=Path,help='Use a local authorized MCAP CSV instead');p.add_argument('--date',help='ISO trade date required with --csv');args=p.parse_args()
+    # Site distribution is suspended pending written public bulk redistribution rights.
+    # A scheduled build must replace any stale file, even if the old feed flag is on.
+    if Path(args.output).resolve() == (Path(__file__).resolve().parents[1] / '_site' / 'market-data.json'):
+        Path(args.output).write_text(json.dumps({'schema':1, 'reportDate':None, 'quotes':{},
+            'source':'Public bulk distribution paused pending permissions review'})+'\n',encoding='utf-8')
+        print('Public bulk NSE distribution paused. No report requested.')
+        return
     if args.csv:
         if not args.date:p.error('--date is required with --csv')
         feed=parse_report(args.csv.read_bytes(),args.date)

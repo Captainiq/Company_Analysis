@@ -1,16 +1,51 @@
-# Panapetty 4.0 · VFTC Research
+# Panapetty 4.3 · VFTC Research
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 
-- Guests can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
+- Public view is read-only. Visitors can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
 
+## Recovery assessment
+
+1. Sign in as the owner. Open a company and find **Correction summary** in Company Overview or Stage 2.
+2. Choose **Add assessment** or **Edit assessment**, enter the outlook in your own words, and select **Apply changes**. Clear the text and apply to remove it. Cancelling keeps the previous assessment.
+3. Both views share one entry per company. A blank entry shows **Not entered**. The checklist determines risk flags and correction priority separately. An assessment is optional and does not change stage completion.
+4. Save the encrypted backup as usual. Review this field before publishing a research snapshot. Publishing includes the assessment for public readers. The encrypted backup alone does not publish changes.
+
+Desktop typography uses [Geist](https://github.com/vercel/geist-font) under the SIL Open Font License 1.1. The variable font and its license are embedded in `index.html`, so readers do not contact an external font service.
+
+## Public view and company requests
+
+Visitors can browse published research, search the watchlist and read macro data without signing in. Creating, editing, importing, deleting and exporting companies require an unlocked owner workspace. Old personal-library links go to the published watchlist. Previous browser-local records are left untouched.
+
+**Request a company** opens a private submission form on the watchlist and home page. An existing company match goes directly to the published study. Only the requested name or symbol goes in the request body. Visitors need no GitHub account and cannot edit research.
+
+Open the [private request inbox](https://panapetty-requests.centeredchair8.chatgpt.site/inbox) with the ChatGPT account that owns the request service. The owner watchlist also links to earlier GitHub issues. Review suggestions manually. Marking one reviewed removes it from the queue. Repeated suggestions for the same normalized name merge. Requests expire from the inbox after 90 days. A daily rate limit uses a hashed network identifier. Expired rows are cleared on later submissions.
+
+The submission endpoint is a separate Sites worker with owner-only read and review actions. Keep its owner setting server-side. A domain change must also update the allowed form origin, CSP and owner cloud origin check. The public service has no access to the private backup or research workspace.
+
 ## Read the seven research stages
 
-Each stage opens with a question about the selected company. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
+Each stage opens with a question about the selected company. Stage 02 keeps one governance check under major risks. Nine possible causes count toward completion. Structural disruption is now displayed as item 09 and retains its original storage key. Earlier positive answers to the duplicate item are archived in the owner file. When the primary governance answer was also positive, its notes include the previous evidence. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
 
 In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
+
+### Before publishing a study
+
+1. Enter the research date, market cap and equity share count in Screening. Quarterly earnings now belong to Stage 07.
+2. Review the causes of the decline and the three major risk checks. Resolve conflicting older governance answers before publishing.
+3. Set the valuation method, recorded close and price date. The base estimate supplies fair value unless the liquidation calculation applies. Downside and upside scenarios are optional.
+4. Check KPI direction and any apparent gaps. Leave unreported observations blank.
+5. Add order dates under Major order wins. Event history places dated orders in chronological context, newest first. Older orders remain undated until you enter their dates.
+6. Record management guidance by category, timeline, value and outcome.
+7. Use **Earnings & Macro** for the company’s economic context and quarterly earnings review. Existing earnings records carry over. Choose Available and complete the quarter and both year-over-year changes, or mark the data Not Available. The macro note remains optional.
+
+Historical trading, rating, evidence and guidance fields remain in existing owner records. New public exports omit their values. Inspect the preview and the exported JSON before publishing. Older public snapshots can still contain previously published values.
+
+### Price distribution is paused
+
+The deployed market file intentionally contains zero quotes pending verification of written permission for public bulk redistribution. The current publication guard in `scripts/update_market_data.py` takes precedence over older workflow flags and the historical setup instructions below. It prevents fetching and publishing an NSE report to the Pages output path. Published studies retain their previously recorded prices. Review display, access, storage and commercial rights for those prices separately against the agreement and [NSE data policy, section 7.3](https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Data_Sharing%26Usage_Policy.pdf). Do not publish a replacement data file without confirming its permitted scope.
 
 ## Automatic encrypted saving
 
@@ -42,6 +77,10 @@ Run `python3 tests/research_smoke.py` from a checkout with Python 3, Chrome and 
 
 ---
 
+## Previous releases
+
+The sections below describe older versions. See the current access and backup instructions above.
+
 # Panapetty VFTC Research v3.1 — Research Experience Update
 
 ## Upgrade an existing GitHub Pages installation
@@ -54,9 +93,9 @@ For new installations, use the accompanying scripts and workflow and follow the 
 
 ## What's new
 - Compact mobile header, workspace bottom navigation and menu. Desktop sidebar retained. Single sticky stage selector on mobile. Company Overview accessible from company cards and the Research navigation; it is not an eighth stage.
-- Company Overview computes valuation metrics, research age, correction assessment, KPI counts, recorded event date, management guidance count, risk status, and stage completion from existing data. Selected-company market refresh works from Overview as well as research stages.
-- Watchlist sorting by upside, research age, progress or company name, plus original order. Mobile cards add CMP, research age and trade status. Delete is inside Company options. Desktop table retained.
-- Stage 02 displays selected causes and risk assessment first; other questions are collapsed. Existing individual edit controls remain. Stage 01 screening label clarifies that it verifies market cap, not the RSI condition.
+- Company Overview displays valuation metrics, research age, the Stage 2 correction summary, KPI trends, latest event date, guidance count and stage completion. Selected-company market refresh works from Overview as well as research stages.
+- Watchlist sorting by upside, research age, progress or company name, plus original order. Mobile cards show CMP and research age. Delete is inside Company options. Desktop table retained.
+- Stage 02 shows the correction summary first. Expand **Identified reasons** to review the evidence. Other questions are collapsed. Existing individual edit controls remain. Stage 01 screening label clarifies that it verifies market cap, not the RSI condition.
 - Stage 04 KPI Pulse counts improving, stable, deteriorating and missing comparisons; individual charts and notes unchanged. Not an automatic buy/sell signal.
 - Stage 05 combines recorded filings, major order wins, credit ratings and promoter actions in a filterable timeline. Undated records appear last (orders/promoter actions have no date fields in the existing schema). Existing data editors remain below.
 - Macro Pulse combines current indicators and Current Economy Status. Charts, quadrant and historical data retained. Historical rows collapse in the read-only view. Asset regime is a heuristic, not a forecast.
@@ -131,7 +170,7 @@ Upgrade from v2.3: replace only `index.html`. Stage labels and descriptions are 
 
 Upgrade from v2.2: replace `index.html`, `scripts/validate_public_data.py`, and add `scripts/public_research_schema.json` (or use the complete release; keep your populated market-data.json, encrypted backup.json and existing settings). The workflow is unchanged and calls the updated validator. After deployment sign in, click **Preview as Guest**, then **Download public-data.json**, review the generated `public-data.json`, upload it beside `index.html` and redeploy. Guests can select published companies and browse all seven stages, including charts and saved notes, without editing or deleting owner records. The guest's independent workspace remains separate. Macroeconomic stays owner-only for edits. Sector is free text. Old v2.2 summary files still load but need republication to enable detail views.
 
-**Public means public:** the new export includes visible company research notes, valuation assumptions, catalyst details and trade journal. Remove confidential information before publishing. Anyone may download or copy the public snapshot; read-only means no editing of owner records, not DRM or authentication. Hidden/archived fields, unavailable catalyst records, private shared macro notes and credentials are excluded. The encrypted owner backup remains separate and unchanged. The guest view shows the last published snapshot, not live synchronized owner edits. Never upload a plaintext owner backup. To stop publishing details, remove the public snapshot and redeploy (previous public copies or Git history may persist).
+**Public means public:** the new export includes visible company research notes, valuation scenarios, earnings and catalyst details. Remove confidential information before publishing. Anyone may download or copy the public snapshot; read-only means no editing of owner records, not DRM or authentication. Hidden/archived fields, unavailable catalyst records, private shared macro notes and credentials are excluded. The encrypted owner backup remains separate and unchanged. The guest view shows the last published snapshot, not live synchronized owner edits. Never upload a plaintext owner backup. To stop publishing details, remove the public snapshot and redeploy (previous public copies or Git history may persist).
 
 ## Installation and data updates
 
@@ -182,7 +221,7 @@ Version 1.8 removes Monthly sales, Capacity utilization, Regulatory approval and
 2. Extract the ZIP. Upload `index.html`, `market-data.json`, `scripts/update_market_data.py` and `.github/workflows/vftc-pages.yml` to the root of your existing repository, preserving directory names (including the hidden `.github` folder). The workflow assumes your default branch is `main`; edit the push branch if yours differs.
 3. In GitHub repository **Settings → Pages → Build and deployment → Source**, select **GitHub Actions**. This workflow deploys the dashboard, market-data JSON, and an optional encrypted backup envelope; if your repository hosts other pages/assets, add their explicit public paths to the Prepare public website step before changing deployment. Do not publish unencrypted backups, API keys, or private research. Disable any competing Pages deployment workflows if necessary.
 4. **Data authorization is required.** This updater is supplied as an optional NSE report adapter. NSE publishes market-cap and closing-price fields in its daily MCAP report. Availability of a downloadable file does not grant redistribution rights. Review [NSE terms](https://www.nseindia.com/static/nse-terms-of-use) and [data policy](https://www.nseindia.in/static/market-data/nse-data-policy). Enable the NSE adapter only when you have authorization covering automated use and the intended publication of the feed. GitHub Pages and its JSON may be public, even if research data is local. If not authorized, leave the adapter disabled and supply a properly licensed data feed in the schema below or use manual entry.
-5. If authorized, go to **Settings → Secrets and variables → Actions → Variables → New repository variable**. Set `VFTC_ENABLE_NSE_FEED` to `true` (lowercase). In **Actions → VFTC Pages and end-of-day data → Run workflow**, run the workflow. If deployment permissions or environment approval are required, follow GitHub's prompts.
+5. Public bulk distribution is paused. Changing the existing feed variable alone will not restore the adapter. Reassess the publication guard only once rights are documented.
 6. Open the website, select a company and check Stage 01 and 03. Enter the exact NSE ticker in Edit company details (e.g., HINDZINC, PIIND). The app also attempts an exact, unique normalized company-name match when the ticker is empty. It never guesses an ambiguous match. Suffix `.NS` or prefix `NSE:` is accepted. Explicit BSE ticker prefixes/suffixes or six-digit BSE codes require a separately supplied BSE feed; the included NSE adapter does not provide BSE-only prices.
 
 ## Schedule and behavior

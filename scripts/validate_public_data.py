@@ -24,17 +24,37 @@ print("Public snapshot schema validated")
 
 if not legacy:
     p=json.loads(Path(__file__).with_name('public_research_schema.json').read_text(encoding='utf-8'))
-    def text(r,keys):
+    from datetime import date
+    def valid_monitor(r):
+        if not isinstance(r,dict):
+            return False
+        name=r.get('type')
+        fields=['type']+p['monitors'][name] if name in p['monitors'] else p['other']
+        group={'Management guidance':'guidance','Major order wins':'orders'}.get(name,'')
+        if not text(r,fields,group):
+            return False
+        if group=='orders' and r.get('orderDate'):
+            try:
+                return date.fromisoformat(r['orderDate']).isoformat()==r['orderDate']
+            except ValueError:
+                return False
+        return True
+    def extended(r,keys,group):
+        return keys+[k for k in p['extensions'].get(group,[]) if k in r]
+    def text(r,keys,group):
+        keys=extended(r,keys,group)
         return isinstance(r,dict) and set(r)==set(keys) and all(isinstance(v,str) for v in r.values())
     assert isinstance(x['details'],list) and len(x['details'])==len(x['watchlist'])
     for d,w in zip(x['details'],x['watchlist']):
         text_keys = p['strings'] if 'equityShares' in d else ['liquidity' if k=='equityShares' else k for k in p['strings']]
+        text_keys=extended(d,text_keys,'strings')
+        assert not d.get('tradeNotes'), 'Keep internal trade notes out of public snapshots'
         assert set(d)==set(text_keys+p['bools']+['kpis','catalysts','monitors','catalystAvailability','marketQuote'])
         assert all(isinstance(d[k],str) for k in text_keys) and all(type(d[k]) is bool for k in p['bools'])
         assert all(d[k]==w[k] or (k=='company' and not d[k] and d['ticker']==w[k]) for k in ('company','ticker','sector','category'))
         for key in ('kpis','catalysts'):
-            assert isinstance(d[key],list) and all(text(r,p[key]) for r in d[key])
-        assert isinstance(d['monitors'],list) and all(text(r,['type']+p['monitors'][r['type']] if r['type'] in p['monitors'] else p['other']) for r in d['monitors'])
+            assert isinstance(d[key],list) and all(text(r,p[key],key) for r in d[key])
+        assert isinstance(d['monitors'],list) and all(valid_monitor(r) for r in d['monitors'])
         a=d['catalystAvailability'];assert set(a)==set(p['availability']) and all(v in ('','Available','Not Available') for v in a.values())
         q=d['marketQuote']
         if q is not None:

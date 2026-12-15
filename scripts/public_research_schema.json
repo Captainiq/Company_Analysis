@@ -142,5 +142,39 @@
     "Promoter Action",
     "Credit Rating",
     "Other / imported catalysts"
-  ]
+  ],
+  "extensions": {
+    "strings": [
+      "screenSource",
+      "assessmentSource",
+      "bearValue",
+      "bullValue",
+      "modelDate",
+      "valuationSource",
+      "sensitivity",
+      "decisionNote",
+      "decisionKpi",
+      "reviewTrigger",
+      "reviewDate",
+      "decisionSource",
+      "recoveryAssessment"
+    ],
+    "kpis": [
+      "sourceUrl",
+      "signReviewed"
+    ],
+    "catalysts": [
+      "sourceUrl"
+    ],
+    "guidance": [
+      "announced",
+      "due",
+      "outcome",
+      "sourceUrl",
+      "actual"
+    ],
+    "orders": [
+      "orderDate"
+    ]
+  }
 }
