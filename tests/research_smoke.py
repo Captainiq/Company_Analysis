@@ -90,6 +90,8 @@ CHECKS = r"""
    $('filters4').click();items[0].click();
    phase='overview';
    check(publishedDetail()&&view==='overview','detail');
+   check(!$('main').querySelector('.assessment4')&&!/Trade & Exit|Research assessment|Valuation rating/i.test($('main').innerText),'simplified-overview');
+   check($('main').querySelector('[data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
    noOverflow(phase);
    const trend=document.querySelector('.plots4 .line');
    if(trend)check(getComputedStyle(trend).stroke!=='none','trend-line');
@@ -101,7 +103,14 @@ CHECKS = r"""
      check(stage.dataset.stage===String(i+1),'stage-layout');
      stage.querySelectorAll('details').forEach(d=>d.open=true);
      check(!stage.querySelector('.yn-option input:disabled, .check input:disabled'),'readable-answers');
-     if(i===6)check(stage.querySelectorAll('.recovery-row').length===3,'trade-checks');
+     check(!/Screening rule|Screening evidence|Risk screen|Risk evidence|Valuation Rating|Public filing URL|Analyst assessment|Trade status|Execution & exit/i.test(stage.textContent),'retired-panels');
+     check(!!stage.querySelector('[data-panel="Quarterly earnings"]')===(i===6),'earnings-in-stage-seven');
+     if(i===2)check(stage.querySelectorAll('.scenarios41 > div').length===3,'three-estimates');
+     if(i===5)check(!/Statement date pending|Review by|Actual result or update|Announced|Filing URL/.test(stage.textContent),'guidance-fields');
+     if(i===6){
+       check(stage.querySelector('.chapter h2').textContent==='Earnings & Macro','earnings-heading');
+       check(stage.textContent.includes('Relevant macro/economic activity for this company')&&stage.textContent.includes('Quarterly earnings review'),'earnings-and-macro');
+     }
      for(const table of stage.querySelectorAll('.scrap-table,.guidance-table')){
        if(!visible(table))continue;
        check(table.parentElement.scrollWidth<=table.parentElement.clientWidth+1,'table-fit');
@@ -208,10 +217,21 @@ CHECKS = r"""
   for(let i=0;i<10;i++)if(i!==8)nine['reasonYes'+i]=i?'No':'Yes';
   const conflict=normalize({...nine,correctionChecklistVersion:2,reasonYes8:'Yes',reasonNotes8:'Archive only'});
   check(!completion(conflict)[1]&&correctionGate(conflict)==='Needs review','governance-disagreement');
-  const review={...sample,tradeNotes:'NEVER PUBLISH THIS',decisionNote:'Evidence',reviewTrigger:'Next quarter',decisionSource:'https://example.org/report'};
-  const output=publicResearch(review);
-  check(!JSON.stringify(output).includes('NEVER PUBLISH THIS')&&validateResearch(output,0).decisionNote==='Evidence','public-rationale-only');
-  check(!evidenceLink('javascript:alert(1)')&&num('  ')===null&&num('0')===0,'file-and-value-checks');
+  const old={...sample,tradeNotes:'PRIVATE42',decisionNote:'PRIVATE42',valuationNotes:'PRIVATE42',reviewTrigger:'PRIVATE42',
+   method:'DCF',manualBase:'120',price:'100',asOf:'2026-01-05',scrapEnabled:'No',signalDate:'2026-01-05',cap:'6000',equityShares:'50000000',
+   catalystAvailability:{'Quarterly earnings':'Available','Major order wins':'Available','Management guidance':'Available'},
+   monitors:[{...sample.monitors[0],announced:'PRIVATE42',actual:'PRIVATE42',outcome:'Met'},
+     {type:'Major order wins',orderDate:'2026-01-05',orderValue:'40',orderMargin:'10',executionYears:'2'}]};
+  check(completion(old)[0]&&completion(old)[2]&&!completion(old)[6],'earnings-independent-of-screening-and-valuation');
+  old.monitors.push({type:'Quarterly earnings',lastQuarter:'2025-12',revenueYoY:'20',operatingProfitYoY:'25'});
+  check(completion(old)[6]&&earningsMacroView(old).includes('Quarterly earnings review'),'earnings-complete');
+  const output=publicResearch(old);
+  const read=validateResearch(output,0);
+  check(!JSON.stringify(output).includes('PRIVATE42')&&old.decisionNote==='PRIVATE42'&&read.monitors[0].outcome==='Met','retired-fields-private');
+  check(eventRecords31(read).some(r=>r.type==='Major order wins'&&r.date==='2026-01-05'),'dated-order-history');
+  delete output.monitors[1].orderDate;
+  check(validateResearch(output,0).monitors[1].type==='Major order wins','undated-order-compatibility');
+  check(!validOrderDate('2026-02-30')&&validOrderDate('2024-02-29')&&num('  ')===null&&num('0')===0,'date-and-value-checks');
   check(kpiStats({name:'Net loss',direction:'Lower',unit:'%',v4:'-114',v5:'-83'}).trend==='—','unconfirmed-loss');
   check(completion(nine)[1]&&correctionGate(nine)==='Watch for recovery','removed-answer-not-required');
   goto(1);
@@ -238,6 +258,8 @@ CHECKS = r"""
     check(visible(action),'visible-action');
     action.click();
     check(editing&&visible($('editorSave')),'editor');
+    check(!$('main').querySelector('[data-key="tradeStatus"],[data-key="valuationLevelRating"],[data-field="sourceUrl"],[data-field="announced"],[data-field="due"],[data-field="actual"]'),'retired-inputs');
+    if(stage===5)check(!!$('main').querySelector('[data-field="outcome"]'),'outcome-retained');
     check($('editorBody').scrollWidth<=$('editorBody').clientWidth+1,'editor-width');
     $('editorCancel').click();
     check(!editing&&!ownerDirty(),'clean-after-cancel');
@@ -466,7 +488,7 @@ with tempfile.TemporaryDirectory() as tmp:
     start=page.index("  const trusted=()=>window.top===")
     end=page.index("\n",start)
     page=page[:start]+"  const trusted=()=>location.hostname==='127.0.0.1';"+page[end:]
-    page=page.replace("connect-src 'self' https://api.github.com", "connect-src 'self'")
+    page=page.replace("connect-src 'self' https://api.github.com https://panapetty-requests.centeredchair8.chatgpt.site", "connect-src 'self'")
     (dest/'index.html').write_text(page.replace('</body>',CHECKS+'</body>'))
     shutil.copy(ROOT/'public-data.json',dest)
     (dest/'market-data.json').write_text('{"schema":1,"quotes":{}}')

@@ -24,6 +24,21 @@ print("Public snapshot schema validated")
 
 if not legacy:
     p=json.loads(Path(__file__).with_name('public_research_schema.json').read_text(encoding='utf-8'))
+    from datetime import date
+    def valid_monitor(r):
+        if not isinstance(r,dict):
+            return False
+        name=r.get('type')
+        fields=['type']+p['monitors'][name] if name in p['monitors'] else p['other']
+        group={'Management guidance':'guidance','Major order wins':'orders'}.get(name,'')
+        if not text(r,fields,group):
+            return False
+        if group=='orders' and r.get('orderDate'):
+            try:
+                return date.fromisoformat(r['orderDate']).isoformat()==r['orderDate']
+            except ValueError:
+                return False
+        return True
     def extended(r,keys,group):
         return keys+[k for k in p['extensions'].get(group,[]) if k in r]
     def text(r,keys,group):
@@ -39,7 +54,7 @@ if not legacy:
         assert all(d[k]==w[k] or (k=='company' and not d[k] and d['ticker']==w[k]) for k in ('company','ticker','sector','category'))
         for key in ('kpis','catalysts'):
             assert isinstance(d[key],list) and all(text(r,p[key],key) for r in d[key])
-        assert isinstance(d['monitors'],list) and all(text(r,['type']+p['monitors'][r['type']] if r['type'] in p['monitors'] else p['other'], 'guidance' if r['type']=='Management guidance' else '') for r in d['monitors'])
+        assert isinstance(d['monitors'],list) and all(valid_monitor(r) for r in d['monitors'])
         a=d['catalystAvailability'];assert set(a)==set(p['availability']) and all(v in ('','Available','Not Available') for v in a.values())
         q=d['marketQuote']
         if q is not None:

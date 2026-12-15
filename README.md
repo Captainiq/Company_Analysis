@@ -1,4 +1,4 @@
-# Panapetty 4.1 · VFTC Research
+# Panapetty 4.2 · VFTC Research
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 
@@ -24,13 +24,15 @@ In Stage 04, KPI Trends, choose an indicator from the list or use the selector o
 
 ### Before publishing a study
 
-1. Show the result against the strict market-cap cutoff of ₹5,000 crore and a valid research date. Include the screening source.
-2. Review conflicts with any retired governance answer. An unresolved disagreement blocks publication. A positive major flag continues to trigger Avoid. The screen is separate from the analyst’s status.
-3. Link the valuation model, date it and explain assumptions, the manual rating and its sensitivity. Supply downside and upside estimates if available. Liquidation value still uses the asset recovery calculation.
-4. Confirm the sign convention before scoring a negative loss series. Keep unavailable observations blank. Include the filing URL and verify zero histories.
-5. Add a filing URL to each event and edit that entry directly in the event log.
-6. For each commitment, record the statement date, review date, filing, outcome and actual result. Overdue means a review is due. It does not establish that guidance was missed.
-7. Record the public rationale and what would change the view. Name the decisive KPI if recovery is checked. The new coverage count uses these fields. Trade notes and the archive object stay private. Check merged evidence on positive governance flags before publishing. Only enter public information into publication fields, then inspect the preview and exported JSON.
+1. Enter the research date, market cap and equity share count in Screening. Quarterly earnings now belong to Stage 07.
+2. Review the causes of the decline and the three major risk checks. Resolve conflicting older governance answers before publishing.
+3. Set the valuation method, recorded close and price date. The base estimate supplies fair value unless the liquidation calculation applies. Downside and upside scenarios are optional.
+4. Check KPI direction and any apparent gaps. Leave unreported observations blank.
+5. Add order dates under Major order wins. Event history places dated orders in chronological context, newest first. Older orders remain undated until you enter their dates.
+6. Record management guidance by category, timeline, value and outcome.
+7. Use **Earnings & Macro** for the company’s economic context and quarterly earnings review. Existing earnings records carry over. Choose Available and complete the quarter and both year-over-year changes, or mark the data Not Available. The macro note remains optional.
+
+Historical trading, rating, evidence and guidance fields remain in existing owner records. New public exports omit their values. Inspect the preview and the exported JSON before publishing. Older public snapshots can still contain previously published values.
 
 ### Price distribution is paused
 
@@ -83,7 +85,7 @@ For new installations, use the accompanying scripts and workflow and follow the 
 ## What's new
 - Compact mobile header, workspace bottom navigation and menu. Desktop sidebar retained. Single sticky stage selector on mobile. Company Overview accessible from company cards and the Research navigation; it is not an eighth stage.
 - Company Overview computes valuation metrics, research age, correction assessment, KPI counts, recorded event date, management guidance count, risk status, and stage completion from existing data. Selected-company market refresh works from Overview as well as research stages.
-- Watchlist sorting by upside, research age, progress or company name, plus original order. Mobile cards add CMP, research age and trade status. Delete is inside Company options. Desktop table retained.
+- Watchlist sorting by upside, research age, progress or company name, plus original order. Mobile cards show CMP and research age. Delete is inside Company options. Desktop table retained.
 - Stage 02 displays selected causes and risk assessment first; other questions are collapsed. Existing individual edit controls remain. Stage 01 screening label clarifies that it verifies market cap, not the RSI condition.
 - Stage 04 KPI Pulse counts improving, stable, deteriorating and missing comparisons; individual charts and notes unchanged. Not an automatic buy/sell signal.
 - Stage 05 combines recorded filings, major order wins, credit ratings and promoter actions in a filterable timeline. Undated records appear last (orders/promoter actions have no date fields in the existing schema). Existing data editors remain below.
@@ -159,7 +161,7 @@ Upgrade from v2.3: replace only `index.html`. Stage labels and descriptions are 
 
 Upgrade from v2.2: replace `index.html`, `scripts/validate_public_data.py`, and add `scripts/public_research_schema.json` (or use the complete release; keep your populated market-data.json, encrypted backup.json and existing settings). The workflow is unchanged and calls the updated validator. After deployment sign in, click **Preview as Guest**, then **Download public-data.json**, review the generated `public-data.json`, upload it beside `index.html` and redeploy. Guests can select published companies and browse all seven stages, including charts and saved notes, without editing or deleting owner records. The guest's independent workspace remains separate. Macroeconomic stays owner-only for edits. Sector is free text. Old v2.2 summary files still load but need republication to enable detail views.
 
-**Public means public:** the new export includes visible company research notes, valuation assumptions, catalyst details and trade journal. Remove confidential information before publishing. Anyone may download or copy the public snapshot; read-only means no editing of owner records, not DRM or authentication. Hidden/archived fields, unavailable catalyst records, private shared macro notes and credentials are excluded. The encrypted owner backup remains separate and unchanged. The guest view shows the last published snapshot, not live synchronized owner edits. Never upload a plaintext owner backup. To stop publishing details, remove the public snapshot and redeploy (previous public copies or Git history may persist).
+**Public means public:** the new export includes visible company research notes, valuation scenarios, earnings and catalyst details. Remove confidential information before publishing. Anyone may download or copy the public snapshot; read-only means no editing of owner records, not DRM or authentication. Hidden/archived fields, unavailable catalyst records, private shared macro notes and credentials are excluded. The encrypted owner backup remains separate and unchanged. The guest view shows the last published snapshot, not live synchronized owner edits. Never upload a plaintext owner backup. To stop publishing details, remove the public snapshot and redeploy (previous public copies or Git history may persist).
 
 ## Installation and data updates
 
