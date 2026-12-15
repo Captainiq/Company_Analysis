@@ -107,7 +107,9 @@ CHECKS = r"""
      nav.value='overview';nav.dispatchEvent(new Event('change',{bubbles:true}));
      check(view==='overview','mobile-return');
    }
-   check($('main').querySelector('[data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
+   check($('main').querySelector('.overview-stages31 [data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
+   check(!!$('main').querySelector('.overview-thesis')===filled(current().reratingCatalyst),'guest-thesis-presence');
+   check(!!$('main').querySelector('.overview-highlights .cycle-card')===!!current().stockCycle,'guest-published-cycle-only');
    noOverflow(phase);
    const trend=document.querySelector('.plots4 .line');
    if(trend)check(getComputedStyle(trend).stroke!=='none','trend-line');
@@ -121,6 +123,7 @@ CHECKS = r"""
      check(!stage.querySelector('.yn-option input:disabled, .check input:disabled'),'readable-answers');
      check(!/Screening rule|Screening evidence|Risk screen|Risk evidence|Valuation Rating|Public filing URL|Analyst assessment|Trade status|Execution & exit/i.test(stage.textContent),'retired-panels');
      check(!!stage.querySelector('[data-panel="Quarterly earnings"]')===(i===6),'earnings-in-stage-seven');
+     check(!!stage.querySelector('[data-disclosure-key$=":rerating"]')===(i===5),'guest-thesis-in-six');
      if(i===2)check(stage.querySelectorAll('.scenarios41 > div').length===3,'three-estimates');
      if(i===5)check(!/Statement date pending|Review by|Actual result or update|Announced|Filing URL/.test(stage.textContent),'guidance-fields');
      if(i===6){
@@ -206,7 +209,7 @@ CHECKS = r"""
   history.replaceState(null,'','#home');await route4();
   check(!accessMode,'home');
   const sample={...blank(),company:'Example Industries',sector:'Test',id:'test-industry',
-   reratingCatalyst:'Valuation-only scenario',
+   reratingCatalyst:'Example catalyst from the original study',
    catalystAvailability:{'Management guidance':'Available'},
    monitors:[{...monitorRow(),type:'Management guidance',item:'Capacity',guidancePeriod:'FY28',revisedGuidance:'Test figure'}],
    kpis:[{...kpiRow(),name:'Test sales',direction:'Higher',unit:'Cr',v4:'28',v5:'32'}],
@@ -357,11 +360,52 @@ CHECKS = r"""
   check(editing&&current().kpis.length===2,'add-kpi');
   $('editorCancel').click();
   check(!editing&&!ownerDirty()&&current().kpis.length===1,'cancel-add-kpi');
+  phase='rerating-thesis';
   goto(2);
-  check($('readview').textContent.includes(sample.reratingCatalyst),'valuation-thesis');
+  const thesisDisclosure=()=>$('readview').querySelector('[data-disclosure-key$=":rerating"]');
+  check(!thesisDisclosure()&&!$('readview').textContent.includes(sample.reratingCatalyst),'thesis-left-valuation');
+  const scrapPanel=$('readview').querySelector('[data-disclosure-key$=":scrap"]');
+  check(scrapPanel&&scrapPanel.querySelector('.scrap-table'),'valuation-keeps-scrap');
+  scrapPanel.open=true;
+  scrapPanel.querySelector('[data-read-action="edit-section"]').click();
+  check(editing&&$('main').querySelector('.scope-target .scrap-table'),'scrap-editor');
+  $('editorCancel').click();
+  const completeTimeline={...old,catalystAvailability:{'Management guidance':'Not Available'}};
+  const noThesis=completion({...completeTimeline,reratingCatalyst:'  '});
+  check(noThesis[2]&&!noThesis[5]&&completion(completeTimeline)[5],'thesis-required-only-in-six');
+  const openThesis=()=>{
+    overviewOpen31();
+    const button=$('main').querySelector('.overview-thesis [data-open-thesis]');
+    check(visible(button),'thesis-shortcut');
+    button.click();
+    check(step===5&&thesisDisclosure()?.open&&document.activeElement===thesisDisclosure().querySelector('summary'),'thesis-expanded');
+  };
+  const editThesis=value=>{
+    thesisDisclosure().querySelector('[data-read-action="edit-section"]').click();
+    const field=$('main').querySelector('.scope-target [data-key="reratingCatalyst"]');
+    check(editing&&visible(field),'thesis-editor');
+    field.value=value;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  openThesis();
+  check(thesisDisclosure().textContent.includes(sample.reratingCatalyst),'existing-thesis-in-six');
+  editThesis('Cancelled catalyst');
+  $('editorCancel').click();
+  check(!ownerDirty()&&current().reratingCatalyst===sample.reratingCatalyst,'cancel-thesis');
+  const newThesis='01. Improve <test> margins\n02. Recover demand & volumes';
+  editThesis(newThesis);$('editorSave').click();
+  overviewOpen31();
+  const points=$('main').querySelectorAll('.thesis-points li');
+  check(points.length===2&&points[0].querySelector('span').textContent==='01.'&&points[0].textContent.includes('<test>')&&!points[0].querySelector('test'),'numbered-safe-thesis');
+  check(publicResearch(current()).reratingCatalyst===newThesis,'shared-thesis-text');
+  check($('main').querySelectorAll('.cycle-unset').length===4&&!$('main').querySelector('.cycle-card .is-selected'),'blank-overview-cycle');
+  noOverflow('thesis-overview');
+  openThesis();
+  editThesis(sample.reratingCatalyst);$('editorSave').click();
+  check(!ownerDirty(),'thesis-round-trip');
   phase='calendar';
   goto(4);
-  check(!$('readview').textContent.includes(sample.reratingCatalyst),'valuation-only');
+  check(!$('readview').textContent.includes(sample.reratingCatalyst),'no-thesis-in-event-log');
   const row=$('readview').querySelector('[data-event-record="0"]');
   row.querySelector('summary').click();
   check(row.querySelector('summary').textContent.includes('New facility')&&row.innerText.includes('Phase one'),'event-content');
@@ -452,6 +496,12 @@ CHECKS = r"""
   check(!cyclePanel().querySelector('.is-selected,.cycle-sentence')&&visibleChoices()[0]==='Not assessed','business-only');
   cycleDraft(sampleCycle);$('editorSave').click();
   check(ownerDirty()&&visibleChoices().join()===Object.values(sampleCycle).join(),'cycle-applied');
+  overviewOpen31();
+  const overviewChoices=()=>[...$('main').querySelectorAll('.overview-highlights .cycle-choices dd')].map(el=>el.textContent);
+  check(overviewChoices().join()===Object.values(sampleCycle).join(),'owner-overview-cycle');
+  check($('main').querySelectorAll('.cycle-card .is-selected').length===1&&!$('main').querySelector('.cycle-card select,.cycle-card [data-read-action]'),'overview-cycle-read-only');
+  $('main').querySelector('.cycle-card [data-step="6"]').click();
+  check(step===6&&view==='workflow'&&visible(cyclePanel()),'cycle-shortcut');
   check(cyclePanel().querySelectorAll('.is-selected').length===1&&cyclePanel().querySelector('.is-selected').textContent.trim()==='Recovery / Base','only-price-highlighted');
   check(cyclePanel().querySelectorAll('.cycle-sentence').length===1&&cyclePanel().querySelector('.cycle-sentence').textContent.includes('deteriorating'),'neutral-summary');
   check(current().monitors.length===1&&current().monitors[0].revenueYoY==='20','quarterly-data-preserved');
@@ -494,7 +544,15 @@ CHECKS = r"""
         check(rejected,'reject-invalid-cycle');
       }
     }
-    openPublished(0);goto(6);
+    openPublished(0);
+    check(!!$('main').querySelector('.overview-highlights .cycle-card')===include,'preview-overview-privacy');
+    check(!$('main').querySelector('.overview-highlights [data-read-action]'),'preview-overview-read-only');
+    check($('main').querySelector('.overview-thesis').textContent.includes(oldStudy.reratingCatalyst),'preview-thesis');
+    if(include)check(overviewChoices().join()===Object.values(sampleCycle).join(),'preview-overview-shared-values');
+    noOverflow('cycle-overview-preview');
+    $('main').querySelector('[data-open-thesis]').click();
+    check(step===5&&thesisDisclosure().open&&!thesisDisclosure().querySelector('button'),'preview-thesis-link');
+    goto(6);
     check(!canManage()&&!!cyclePanel()===include&&!rv.querySelector('[data-read-action]'),'guest-cycle-visibility');
     if(include)check(visibleChoices().join()===Object.values(sampleCycle).join(),'guest-cycle-values');
     noOverflow('cycle-preview');

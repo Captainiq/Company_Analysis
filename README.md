@@ -38,9 +38,15 @@ The submission endpoint is a separate Sites worker with owner-only read and revi
 
 ## Read the seven research stages
 
-Stage 02 keeps one governance check under major risks. Nine possible causes count toward completion. Structural disruption is now displayed as item 09 and retains its original storage key. Earlier positive answers to the duplicate item are archived in the owner file. When the primary governance answer was also positive, its notes include the previous evidence. The rerating thesis lives in Stage 03, Valuation. Stage 05 shows the event log.
+Stage 02 keeps one governance check under major risks. Nine possible causes count toward completion. Structural disruption is now displayed as item 09 and retains its original storage key. Earlier positive answers to the duplicate item are archived in the owner file. When the primary governance answer was also positive, its notes include the previous evidence. Stage 03 covers valuation and Stage 05 shows the event log.
 
 In Stage 04, KPI Trends, choose an indicator from the list or use the selector on smaller screens. The chart covers six quarters. Tap, hover over or focus a point to read its value and quarterly change. Open **Quarterly values and changes** for the underlying figures. Gaps indicate missing data. A decline can count as an improvement when lower values are preferable.
+
+### Highlights in Company Overview
+
+Open **Stage 06** beside **What catalyst will trigger the rerating?** to see the rerating thesis in Catalyst Timeline. Owners can select **Edit** there. Previously saved catalysts appear automatically. The thesis now counts toward completion of Stage 06 instead of Stage 03.
+
+The **Stock Cycle Assessment** shows the same four selections and price cycle as Stage 07. Open **Stage 07** for the full assessment and phase guide. Guests see this summary only when the owner includes it in the published snapshot.
 
 ### Stock Cycle Assessment in Stage 07
 
@@ -57,7 +63,7 @@ Only the selected price phase is highlighted. When you enter both phases, one se
 3. Set the valuation method, recorded close and price date. The base estimate supplies fair value unless the liquidation calculation applies. Downside and upside scenarios are optional.
 4. Check KPI direction and any apparent gaps. Leave unreported observations blank.
 5. Add order dates under Major order wins. Event history places dated orders in chronological context, newest first. Older orders remain undated until you enter their dates.
-6. Record management guidance by category, timeline, value and outcome.
+6. Record the rerating thesis and review management guidance by category, timeline, value and outcome.
 7. Use **Earnings & Macro** for the company’s economic context and quarterly earnings review. Existing earnings records carry over. Choose Available and complete the quarter and both year-over-year changes, or mark the data Not Available. The macro note remains optional.
 
 Historical trading, rating, evidence and guidance fields remain in existing owner records. New public exports omit their values. Inspect the preview and the exported JSON before publishing. Older public snapshots can still contain previously published values.
