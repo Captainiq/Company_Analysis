@@ -91,6 +91,10 @@ CHECKS = r"""
    phase='overview';
    check(publishedDetail()&&view==='overview','detail');
    check(!$('main').querySelector('.assessment4')&&!/Trade & Exit|Research assessment|Valuation rating/i.test($('main').innerText),'simplified-overview');
+   const overviewCorrection=$('main').querySelector('.correction43');
+   check(visible(overviewCorrection)&&!overviewCorrection.querySelector('button[data-read-action]'),'guest-correction');
+   const overviewText=overviewCorrection.querySelector('.recovery43 p').textContent;
+   check(overviewText===(recoveryText(current())||'Not entered'),'guest-recovery');
    check($('main').querySelector('[data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
    noOverflow(phase);
    const trend=document.querySelector('.plots4 .line');
@@ -121,6 +125,7 @@ CHECKS = r"""
        const questions=[...stage.querySelectorAll('.question-row:not(.risk-check) h3')];
        check(questions.length===9&&questions.some(h=>h.textContent.includes('09. Structural industry disruption')),'nine-decline-reasons');
        check(!stage.textContent.includes('Accounting or governance issues')&&stage.querySelectorAll('.risk-check').length===3,'one-governance-check');
+       check(stage.querySelector('.recovery43 p').textContent===overviewText,'shared-guest-recovery');
        check(stage.querySelector('.summary-grid31').textContent.includes('/9'),'reasons-count');
      }
      if(i===4){
@@ -203,6 +208,33 @@ CHECKS = r"""
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
   check(!ownerDirty(),'clean-start');
+  phase='recovery';
+  openCompany(sample.id);
+  check(visible($('main').querySelector('.correction43 .edit43')),'overview-assessment-action');
+  check($('main').querySelector('.recovery43 p').textContent==='Not entered','no-generated-assessment');
+  const originalRisk=correctionGate(current()), note43='Monitor operating margins & debt.\nCheck <orders>.';
+  $('main').querySelector('.correction43 .edit43').click();
+  check(editing&&document.activeElement===$('recoveryDraft43'),'assessment-focus');
+  $('recoveryDraft43').value=note43;
+  $('editorSave').click();
+  check(!editing&&ownerDirty()&&current().recoveryAssessment===note43,'assessment-commit');
+  check(document.activeElement===$('main').querySelector('.edit43'),'return-assessment-focus');
+  check($('main').querySelector('.recovery43 p').textContent===note43,'overview-manual-text');
+  check(correctionGate(current())===originalRisk,'independent-risk-check');
+  check(validateResearch(publicResearch(current()),0).recoveryAssessment===note43,'publish-assessment');
+  noOverflow('overview-summary');
+  $('main').querySelector('.stage-link43').click();
+  check(view==='workflow'&&step===1&&$('readview').querySelector('.recovery43 p').textContent===note43,'shared-stage-two');
+  $('readview').querySelector('.edit43').click();
+  check(visible($('recoveryDraft43'))&&$('recoveryDraft43').value===note43,'edit-stage-two');
+  $('recoveryDraft43').value='cancel this change';
+  $('editorCancel').click();
+  check(!editing&&recoveryText(current())===note43,'cancel-assessment');
+  $('readview').querySelector('.edit43').click();
+  $('recoveryDraft43').value='  ';
+  $('editorSave').click();
+  check(!ownerDirty()&&!Object.hasOwn(publicResearch(current()),'recoveryAssessment'),'clear-assessment');
+  noOverflow('cleared-assessment');
   phase='owner-create';
   check(canManage()&&!$('new').hidden&&$('request4').hidden,'owner-controls');
   viewTo('watchlist');

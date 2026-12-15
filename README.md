@@ -1,10 +1,19 @@
-# Panapetty 4.2 · VFTC Research
+# Panapetty 4.3 · VFTC Research
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 
 - Public view is read-only. Visitors can open a published company from the homepage. The watchlist sorts by coverage first. Search covers company name, ticker, sector and category. Stages and companies have shareable links. After changing a ticker, check any bookmarks that used it.
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
+
+## Recovery assessment
+
+1. Sign in as the owner. Open a company and find **Correction summary** in Company Overview or Stage 2.
+2. Choose **Add assessment** or **Edit assessment**, enter the outlook in your own words, and select **Apply changes**. Clear the text and apply to remove it. Cancelling keeps the previous assessment.
+3. Both views share one entry per company. A blank entry shows **Not entered**. The checklist determines risk flags and correction priority separately. An assessment is optional and does not change stage completion.
+4. Save the encrypted backup as usual. Review this field before publishing a research snapshot. Publishing includes the assessment for public readers. The encrypted backup alone does not publish changes.
+
+Desktop typography uses [Geist](https://github.com/vercel/geist-font) under the SIL Open Font License 1.1. The variable font and its license are embedded in `index.html`, so readers do not contact an external font service.
 
 ## Public view and company requests
 
@@ -84,9 +93,9 @@ For new installations, use the accompanying scripts and workflow and follow the 
 
 ## What's new
 - Compact mobile header, workspace bottom navigation and menu. Desktop sidebar retained. Single sticky stage selector on mobile. Company Overview accessible from company cards and the Research navigation; it is not an eighth stage.
-- Company Overview computes valuation metrics, research age, correction assessment, KPI counts, recorded event date, management guidance count, risk status, and stage completion from existing data. Selected-company market refresh works from Overview as well as research stages.
+- Company Overview displays valuation metrics, research age, the Stage 2 correction summary, KPI trends, latest event date, guidance count and stage completion. Selected-company market refresh works from Overview as well as research stages.
 - Watchlist sorting by upside, research age, progress or company name, plus original order. Mobile cards show CMP and research age. Delete is inside Company options. Desktop table retained.
-- Stage 02 displays selected causes and risk assessment first; other questions are collapsed. Existing individual edit controls remain. Stage 01 screening label clarifies that it verifies market cap, not the RSI condition.
+- Stage 02 shows the correction summary first. Expand **Identified reasons** to review the evidence. Other questions are collapsed. Existing individual edit controls remain. Stage 01 screening label clarifies that it verifies market cap, not the RSI condition.
 - Stage 04 KPI Pulse counts improving, stable, deteriorating and missing comparisons; individual charts and notes unchanged. Not an automatic buy/sell signal.
 - Stage 05 combines recorded filings, major order wins, credit ratings and promoter actions in a filterable timeline. Undated records appear last (orders/promoter actions have no date fields in the existing schema). Existing data editors remain below.
 - Macro Pulse combines current indicators and Current Economy Status. Charts, quadrant and historical data retained. Historical rows collapse in the read-only view. Asset regime is a heuristic, not a forecast.

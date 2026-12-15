@@ -156,7 +156,8 @@
       "decisionKpi",
       "reviewTrigger",
       "reviewDate",
-      "decisionSource"
+      "decisionSource",
+      "recoveryAssessment"
     ],
     "kpis": [
       "sourceUrl",
