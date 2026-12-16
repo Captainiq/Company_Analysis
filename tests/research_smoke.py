@@ -548,6 +548,73 @@ CHECKS = r"""
   check(!!previewSession&&view==='public','preview');
   closeGuestPreview();
   check(!previewSession&&current().company==='Example Revised','preview-return');
+  phase='closing-data';
+  {
+    await marketFetch;
+    const previousFetch=window.fetch;
+    const example=normalize({...sample,ticker:'EXA',price:'100',asOf:'2025-01-02',cap:'1000',manualBase:'125',
+      marketQuote:{symbol:'NSE:EXA',date:'2025-01-02',source:'Example data',close:100,capCr:1000}});
+    state=validatedLibrary({stocks:[example],selected:example.id});
+    ownerBaseline=research4();
+    openCompany(example.id);
+    let attempts=0,response;
+    window.fetch=(url,...args)=>{
+      if(url!=='./market-data.json')return previousFetch(url,...args);
+      attempts++;
+      return Promise.resolve(response);
+    };
+    const simulate=async feed=>{
+      response=feed?new Response(JSON.stringify(feed)):new Response('',{status:503});
+      marketFeed=null;
+      await refreshMarketData(true);
+    };
+    const info=()=>(view==='overview'?$('main'):$('readview')).querySelector('.market-info');
+    const editPrices=()=>info().querySelector('[data-read-action="edit-market"]').click();
+    await simulate({source:'Example data',quotes:{'NSE:EXA':{close:105,capCr:1100,date:'2025-01-03'}}});
+    check(current().price==='105'&&current().cap==='1100'&&current().asOf==='2025-01-03','configured-quote');
+    await simulate(null);
+    check(info().textContent.includes('unavailable')&&visible(info().querySelector('[data-market-refresh]')),'outage-retry');
+    await simulate({quotes:{}});
+    check(info().textContent.includes('No quotes')&&visible(info().querySelector('[data-market-refresh]')),'empty-quote-response');
+    await simulate({quotes:{},source:'Public bulk distribution paused pending permissions review'});
+    check(!info().querySelector('[data-market-refresh]')&&info().textContent.includes('paused'),'previous-pause-format');
+    check(current().price==='105'&&current().cap==='1100','prices-retained');
+    ownerBaseline=research4();
+    await simulate({status:'paused',quotes:{'NSE:EXA':{close:999,capCr:9000,date:'2025-02-11'}}});
+    const pausedRequests=attempts;
+    await refreshMarketData(true);
+    check(attempts===pausedRequests&&current().price==='105'&&current().cap==='1100'&&!ownerDirty(),'paused-no-update');
+    check(info().textContent.includes('paused')&&!info().querySelector('[data-market-refresh]'),'paused-status');
+    editPrices();
+    check(editing&&document.activeElement===$('marketPrice')&&$('marketCap').value==='1100','edit-close');
+    $('marketPrice').value='104';
+    $('editorCancel').click();
+    check(!ownerDirty()&&current().price==='105'&&current().marketQuote&&document.activeElement?.dataset.readAction==='edit-market','cancel-close');
+    editPrices();
+    $('marketPrice').value='0';$('editorSave').click();
+    check(editing&&current().price==='105','bad-price');
+    $('marketPrice').value='110.75';$('marketDate').value='';$('editorSave').click();
+    check(editing&&current().price==='105','missing-closing-date');
+    $('marketDate').value='2999-01-01';$('editorSave').click();
+    check(editing&&current().asOf==='2025-01-03','future-closing-date');
+    $('marketDate').value='2025-02-11';$('marketCap').value='1234.56';
+    check($('editorBody').scrollWidth<=$('editorBody').clientWidth+1,'closing-editor-width');
+    $('editorSave').click();
+    check(!editing&&ownerDirty()&&!current().marketQuote&&current().price==='110.75'&&current().cap==='1234.56'&&current().asOf==='2025-02-11','apply-close');
+    const sealed=await makeVault(state,'Test',key,b64(salt));
+    const restored=(await unlockWithKey(sealed,key,'Test')).backup.stocks[0];
+    check(restored.cap==='1234.56'&&restored.price==='110.75'&&restored.asOf==='2025-02-11','restored-close');
+    goto(0);
+    check($('f_cap').value==='1234.56'&&info().textContent.includes('paused'),'screening-cap');
+    editPrices();$('marketCap').value='1350';$('editorSave').click();
+    check($('f_cap').value==='1350'&&current().price==='110.75','cap-only');
+    goto(2);
+    check($('f_price').value==='110.75'&&$('f_asOf').value==='2025-02-11','valuation-close');
+    editPrices();$('marketPrice').value='130';$('editorCancel').click();
+    check(current().price==='110.75'&&current().cap==='1350'&&attempts===pausedRequests,'valuation-cancel');
+    noOverflow('market-note');
+    window.fetch=previousFetch;
+  }
   phase='stock-cycle';
   // The pre-feature vault has no assessment, even with legacy trading and valuation fields.
   const oldStudy=normalize({...sample,ticker:'EXA',price:'100',asOf:'2026-01-02',method:'DCF',
@@ -578,8 +645,17 @@ CHECKS = r"""
   emptyCard.innerHTML=cycleCard(blank());
   check([...emptyCard.querySelectorAll('dd,.cycle-evidence p')].length===9&&
     [...emptyCard.querySelectorAll('dd,.cycle-evidence p')].every(e=>e.textContent==='Not assessed'),'unset-source-fields');
+  const checkCycleChart=(root,chosen)=>{
+    const plot=root.querySelector('.cycle-plot');
+    check(plot&&plot.querySelectorAll('.cycle-line').length===4&&plot.querySelector('.cycle-graphic').getAttribute('aria-label').includes(chosen||'not assessed'),'cycle-description');
+    const positions=['Recovery or Base','Up','Distribution','Down'];
+    check(plot.querySelectorAll('.cycle-marker').length===(chosen?1:0)&&plot.querySelectorAll('.cycle-current').length===(chosen?1:0),'manual-marker');
+    if(chosen)check(plot.querySelectorAll('svg g')[positions.indexOf(chosen)].classList.contains('cycle-current'),'selected-segment');
+  };
+  checkCycleChart(emptyCard);
   for(const phaseName of PUBLIC_SCHEMA.stockCycle.pricePhase){
     emptyCard.innerHTML=cycleCard({...oldStudy,stockCycle:{pricePhase:phaseName}});
+    checkCycleChart(emptyCard,phaseName);
     check(emptyCard.querySelectorAll('.is-selected').length===1&&!emptyCard.querySelector('.cycle-sentence'),'price-alone');
   }
   check(visible(cyclePanel())&&rv.querySelector('.card')===cyclePanel()&&!cyclePanel().querySelector('input,select,textarea'),'cycle-first-read-only');
@@ -594,8 +670,10 @@ CHECKS = r"""
   $('editorCancel').click();goto(6);
   const sampleCycle={pricePhase:'Recovery or Base',businessPhase:'Deteriorating',valuationView:'Overvalued',macroImpact:'Tailwind'};
   cycleDraft(sampleCycle);
+  checkCycleChart($('main'),sampleCycle.pricePhase);
   check(!current().stockCycle,'uncommitted-cycle');
   $('editorCancel').click();
+  checkCycleChart(cyclePanel());
   check(!ownerDirty()&&!current().stockCycle,'cancel-cycle');
   cycleDraft({businessPhase:'Deteriorating'});$('editorSave').click();
   check(!cyclePanel().querySelector('.is-selected,.cycle-sentence')&&visibleChoices()[0]==='Not assessed','business-only');
@@ -603,6 +681,7 @@ CHECKS = r"""
   check(ownerDirty()&&visibleChoices().join()===Object.values(sampleCycle).join(),'cycle-applied');
   overviewOpen31();
   const overviewChoices=()=>[...$('main').querySelectorAll('.overview-highlights .cycle-choices dd')].map(el=>el.textContent);
+  checkCycleChart($('main'),sampleCycle.pricePhase);
   check(overviewChoices().join()===Object.values(sampleCycle).join(),'owner-overview-cycle');
   check($('main').querySelectorAll('.cycle-card .is-selected').length===1&&!$('main').querySelector('.cycle-card select,.cycle-card [data-read-action]'),'overview-cycle-read-only');
   $('main').querySelector('.cycle-card [data-step="6"]').click();
@@ -663,7 +742,10 @@ CHECKS = r"""
     goto(6);
     check(!canManage()&&!!cyclePanel()===include&&!rv.querySelector('[data-read-action]'),'guest-cycle-visibility');
     if(include)check(visibleChoices().join()===Object.values(sampleCycle).join(),'guest-cycle-values');
+    if(include)checkCycleChart(cyclePanel(),sampleCycle.pricePhase);
     noOverflow('cycle-preview');
+    goto(2);
+    check(!rv.querySelector('[data-read-action="edit-market"],[data-market-refresh]'),'guest-no-market-actions');
     state.stocks[0].stockCycle.pricePhase='Down';
     $('previewExport').click();
     check(await exported.text()===raw,'frozen-cycle-export');

@@ -75,7 +75,7 @@ def main():
     # Site distribution is suspended pending written public bulk redistribution rights.
     # A scheduled build must replace any stale file, even if the old feed flag is on.
     if Path(args.output).resolve() == (Path(__file__).resolve().parents[1] / '_site' / 'market-data.json'):
-        Path(args.output).write_text(json.dumps({'schema':1, 'reportDate':None, 'quotes':{},
+        Path(args.output).write_text(json.dumps({'schema':1, 'status':'paused', 'reportDate':None, 'quotes':{},
             'source':'Public bulk distribution paused pending permissions review'})+'\n',encoding='utf-8')
         print('Public bulk NSE distribution paused. No report requested.')
         return

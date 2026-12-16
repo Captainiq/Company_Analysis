@@ -1310,17 +1310,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 
 
+/* Signed-in closing data */
+.market-info .market-info-text{font-size:13px;line-height:1.55}
+.market-info button{min-height:40px;font-size:14px}
+.market-editor .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:16px;margin:18px 0}
+.market-editor label{display:grid;min-width:0;gap:6px;font-size:14px;font-weight:590}
+.market-editor input{font-size:16px;min-width:0;width:100%;min-height:44px;font-weight:450}
+@media(max-width:480px){.market-info button{min-height:44px;width:100%}}
+
 /* Stage 07 · independent, optional research judgments */
 .cycle-heading,.cycle-evidence>div,.cycle-reference,.cycle-share-actions{display:flex;align-items:center;gap:8px 16px}
 .cycle-heading,.cycle-evidence>div{justify-content:space-between;flex-wrap:wrap}
 #readview .cycle-heading h3{margin:0}
 .cycle-heading button{min-height:38px;padding:6px 15px;font-size:14px}
-.cycle-main{display:grid;align-items:center;grid-template-columns:minmax(244px,26%) minmax(0,1fr);gap:clamp(18px,2.5vw,40px);margin:10px 0 14px}
-.cycle-graphic{display:block;margin:auto;width:100%;max-width:264px;height:auto}
-.cycle-node rect{fill:var(--bg);stroke:var(--line)}
-.cycle-node text{fill:var(--ink);font-size:12.5px;font-weight:500}
-.cycle-node.is-selected rect{fill:var(--soft);stroke:var(--accent);stroke-width:2.2}
-.cycle-node.is-selected text{fill:var(--ink);font-weight:750}
+.cycle-card{container-type:inline-size}
+.cycle-main{display:grid;align-items:center;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(20px,3cqi,44px);margin:12px 0 16px}
+.cycle-plot{margin:0;min-width:0;container-type:inline-size;--cycle-ink:var(--accent)}
+.cycle-plot figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;margin-bottom:9px;color:var(--muted);font-size:13px;font-weight:530;line-height:1.4}
+.cycle-plot figcaption span{font-size:12px;font-weight:500}
+.cycle-plot:has(.cycle-current) figcaption span{display:inline-flex;align-items:center;gap:6px;color:var(--cycle-ink)}
+.cycle-plot:has(.cycle-current) figcaption span:before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+.cycle-path{position:relative;isolation:isolate}
+.cycle-graphic{display:block;width:100%;height:clamp(88px,22cqi,126px);background:color-mix(in srgb,var(--bg) 68%,var(--surface));border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.cycle-graphic path{vector-effect:non-scaling-stroke}
+.cycle-grid{fill:none;stroke:var(--line);stroke-dasharray:3 4}
+.cycle-area{fill:var(--muted);opacity:.055}
+.cycle-line{fill:none;stroke:var(--muted);stroke-width:2;opacity:.78}
+.cycle-current .cycle-area{fill:var(--cycle-ink);opacity:.17}
+.cycle-current .cycle-line{stroke:var(--cycle-ink);stroke-width:3.5;opacity:1}
+.cycle-marker{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border:2px solid var(--surface);border-radius:50%;background:var(--cycle-ink);box-shadow:0 0 0 5px color-mix(in srgb,var(--cycle-ink) 19%,transparent)}
+.cycle-axis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));color:var(--muted);font-size:clamp(12px,2.65cqi,14px);text-align:center;font-weight:500;line-height:1.32}
+.cycle-axis span{padding-top:7px;overflow-wrap:anywhere}
+.cycle-axis .is-selected{color:var(--cycle-ink);font-weight:720;box-shadow:inset 0 2px var(--cycle-ink)}
+.cycle-editor .cycle-plot{max-width:620px;margin:16px auto}
+@container (max-width:380px){
+  .cycle-axis span:nth-child(3){display:flex;justify-content:center;white-space:nowrap}
+}
+@container (max-width:264px){
+  .cycle-plot figcaption span{display:none!important}
+  .cycle-axis{font-size:11px}
+}
+@container (max-width:715px){
+  .cycle-main{grid-template-columns:minmax(0,1fr);gap:15px}
+}
 .cycle-card dl{display:grid;min-width:0;margin:0;gap:10px 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cycle-card dt,.cycle-evidence strong{font-size:13px;color:var(--muted);font-weight:520;line-height:1.45}
 .cycle-card dd{margin:2px 0 0;font-size:16px;font-weight:620;line-height:1.35;overflow-wrap:anywhere}
@@ -1355,8 +1387,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .cycle-choices>div{padding-inline-start:17px;border-left:1px solid var(--line)}
 }
 @media(max-width:720px){
- .cycle-main{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:6px}
- .cycle-graphic{max-width:236px}
  .cycle-heading button,.cycle-card .cycle-link{min-height:44px}
  #readview[data-stage] .cycle-heading h3{font-size:17px;flex:1}
  .cycle-card .cycle-valuation{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1385,16 +1415,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .thesis-points{list-style:none;padding:0;display:grid;gap:10px}
 .thesis-points li{display:grid;grid-template-columns:3ch minmax(0,1fr);gap:8px}
 .thesis-points li span{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
-.overview-highlights .cycle-main{grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
-.overview-highlights .cycle-graphic{max-width:244px}
 .overview-highlights .cycle-choices>div{padding:0;border-left:0}
 .overview-highlights .cycle-choices dd{font-size:15px}
 .overview-highlights .cycle-sentence{margin:12px 0 0}
 @media(min-width:1160px){
   .overview-highlights:has(> :nth-child(2)){grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
-}
-@container (min-width:610px){
-  .overview-highlights .cycle-main{grid-template-columns:244px minmax(0,1fr);gap:22px}
 }
 @media(max-width:720px){
   .overview-highlights{gap:12px;margin-top:12px}
@@ -1913,9 +1938,113 @@ const marketName=v=>String(v||'').toUpperCase().replace(/\b(LIMITED|LTD)\b/g,'')
 function resolveMarket(s,feed){if(!s||!feed?.quotes)return null;let symbol=marketSymbol(s.ticker);if(symbol)return Object.hasOwn(feed.quotes,symbol)?[symbol,feed.quotes[symbol]]:null;let name=marketName(s.company);if(!name)return null;let matches=Object.entries(feed.quotes).filter(([k,q])=>k.startsWith('NSE:')&&(marketName(q.name)===name||marketName(k.slice(4))===name));return matches.length===1?matches[0]:null;}
 function validMarketQuote(k,q){return typeof k==='string'&&/^(NSE|BSE):[A-Z0-9&._-]+$/.test(k)&&q&&typeof q.close==='number'&&Number.isFinite(q.close)&&q.close>0&&typeof q.capCr==='number'&&Number.isFinite(q.capCr)&&q.capCr>0&&typeof q.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(q.date)&&q.date<=today()&&Number.isFinite(Date.parse(q.date));}
 function applyMarketQuote(s,feed){let found=resolveMarket(s,feed);if(!found||!validMarketQuote(...found))return false;let [symbol,q]=found;let previous=s.marketQuote;if(previous?.symbol===symbol&&previous.date>q.date)return false;if(s.asOf&&s.asOf>q.date)return false;let close=String(q.close),cap=String(q.capCr),source=String(feed.source||'Market data feed');if(previous?.symbol===symbol&&previous.date===q.date&&previous.source===source&&s.price===close&&s.cap===cap&&s.asOf===q.date)return false;s.price=close;s.cap=cap;s.asOf=q.date;s.marketQuote={symbol,date:q.date,reportDate:feed.reportDate||q.date,source,close:q.close,capCr:q.capCr};return true;}
-function marketInfo(s){if(publishedDetail())return `<div class="market-info"><span>Published closing data · ${s.asOf?date4(s.asOf):'Date not recorded'}${s.marketQuote?' · '+esc(s.marketQuote.source):''}</span></div>`;let q=s.marketQuote;let found=resolveMarket(s,marketFeed);let matches=q&&(!s.ticker||q.symbol===marketSymbol(s.ticker))&&Number(s.price)===q.close&&Number(s.cap)===q.capCr&&s.asOf===q.date;let text;if(matches){text=`${q.symbol} · Close: ${q.date} · ${q.source}`;if(days(q.date,today())>4)text+=' · Older data — verify';if(marketProblem)text+=' · '+marketProblem;else if(marketFeed&&!found)text+=' · Symbol not in latest feed';else if(marketFeed?.reportDate>q.date)text+=' · No newer traded close for this stock';}else if(marketProblem)text=marketProblem+' · Manual values retained';else if(marketFeed&&!found)text='No matching ticker in feed. Set the NSE ticker in Edit company details; manual values retained.';else text='Automatic end-of-day data when feed is available. Manual entry remains available.';return `<div class="market-info"><span class="market-info-text">${esc(text)}</span><button type="button" class="ghost market-refresh" data-market-refresh="1" ${editing?'disabled':''}>↻ Refresh market data</button></div>`;}
-function updateMarketInfo(){if(publishedDetail())return;let s=current();if(!s||view!=='workflow'||![0,2].includes(step)||editing)return;for(let root of [$('main'),$('readview')]){let el=root.querySelector('.market-info');if(el&&!el.contains(document.activeElement)&&el.outerHTML!==marketInfo(s))el.outerHTML=marketInfo(s);}}
-async function refreshMarketData(force=false){if(previewSession||publishedDetail()||!accessMode||editing||!current()||!['workflow','overview'].includes(view))return;if(!marketFetch&&(force||Date.now()-marketLastAttempt>300000)){marketLastAttempt=Date.now();marketFetch=(async()=>{try{let r=await fetch('./market-data.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);let feed=await r.json();if(!feed||typeof feed.quotes!=='object'||!feed.quotes||Array.isArray(feed.quotes))throw Error('Invalid feed');marketFeed=feed;marketProblem=Object.keys(feed.quotes).length?'':'Market feed not configured';}catch(e){marketProblem='Market feed unavailable';}finally{marketFetch=null;}})();}if(marketFetch)await marketFetch;if(previewSession||publishedDetail()||editing||!['workflow','overview'].includes(view))return;let s=current();if(!s)return;let changed=marketFeed&&applyMarketQuote(s,marketFeed);if(changed){save();if(view==='overview'||[0,2].includes(step))preserveResearch41(render);else update();}else updateMarketInfo();if(force)toast(changed?'Closing price and market cap updated':marketProblem|| (resolveMarket(s,marketFeed)?'No newer closing data available':'Ticker not found in market feed'));}
+function marketInfo(s){
+  if(publishedDetail())return `<div class="market-info"><span>Published closing data · ${s.asOf?date4(s.asOf):'Date not recorded'}${s.marketQuote?' · '+esc(s.marketQuote.source):''}</span></div>`;
+  if(!canManage())return '';
+  const q=s.marketQuote,paused=marketFeed?.status==='paused';
+  const matches=q&&(!s.ticker||q.symbol===marketSymbol(s.ticker))&&Number(s.price)===q.close&&Number(s.cap)===q.capCr&&s.asOf===q.date;
+  const info=[];
+  if(matches){
+    info.push(q.symbol+' · '+date4(q.date)+' · '+q.source);
+    if(days(q.date,today())>4)info.push('Check the age of this quote.');
+  }
+  if(paused)info.push('Automatic updates are paused pending permission to redistribute market data.');
+  else if(marketProblem)info.push(marketProblem);
+  else if(!marketFeed)info.push('Checking closing data…');
+  else if(!resolveMarket(s,marketFeed))info.push('No matching quote. Check the ticker in Edit profile.');
+  else if(matches&&marketFeed.reportDate>q.date)info.push('No newer close for this company.');
+  else if(!matches)info.push('Using recorded values.');
+  const retry=!paused&&(marketFeed||marketProblem);
+  const actions=editing?'':`
+    <button type="button" class="ghost" data-read-action="edit-market">Update closing data</button>
+    ${retry?`<button type="button" class="ghost market-refresh" data-market-refresh="1">${marketProblem?'Retry':'Refresh market data'}</button>`:''}`;
+  return `<div class="market-info"><span class="market-info-text" role="status">${esc(info.join(' '))}</span>${actions}</div>`;
+}
+function updateMarketInfo(){
+  const s=current();
+  if(!canManage()||publishedDetail()||editing||!s||!(view==='overview'||(view==='workflow'&&[0,2].includes(step))))return;
+  for(const root of [$('main'),$('readview')]){
+    const el=root.querySelector('.market-info');
+    if(!el)continue;
+    const markup=marketInfo(s);
+    if(el.outerHTML===markup)continue;
+    const focused=el.contains(document.activeElement);
+    const focus=document.activeElement?.hasAttribute('data-market-refresh')?'[data-market-refresh]':'[data-read-action="edit-market"]';
+    el.outerHTML=markup;
+    if(focused)(root.querySelector(focus)||root.querySelector('[data-read-action="edit-market"]'))?.focus({preventScroll:true});
+  }
+}
+function canRefreshMarket(){
+  return canManage()&&!publishedDetail()&&!editing&&current()&&['workflow','overview'].includes(view);
+}
+async function refreshMarketData(force=false){
+  if(!canRefreshMarket()||marketFeed?.status==='paused')return;
+  if(!marketFetch&&(force||Date.now()-marketLastAttempt>300000)){
+    marketLastAttempt=Date.now();
+    marketFetch=(async()=>{
+      try{
+        const r=await fetch('./market-data.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+        if(!r.ok)throw Error('HTTP '+r.status);
+        const feed=await r.json();
+        if(!feed?.quotes||typeof feed.quotes!=='object'||Array.isArray(feed.quotes))throw Error('Invalid feed');
+        // Recognise earlier releases of both the checked-in stub and the Pages guard.
+        const empty=!Object.keys(feed.quotes).length;
+        if(feed.status==='paused'||(empty&&['Public bulk distribution paused pending permissions review','Market feed not configured'].includes(feed.source))){
+          marketFeed={status:'paused',quotes:{}};
+          marketProblem='';
+        }else{
+          marketFeed=feed;
+          marketProblem=empty?'No quotes were supplied. Recorded values are unchanged.':'';
+        }
+      }catch{
+        marketFeed=null;
+        marketProblem='Closing data unavailable. Recorded values are unchanged.';
+      }finally{marketFetch=null}
+    })();
+  }
+  if(marketFetch)await marketFetch;
+  if(!canRefreshMarket())return;
+  if(marketFeed?.status==='paused'){updateMarketInfo();return}
+  const s=current(),changed=marketFeed&&applyMarketQuote(s,marketFeed);
+  if(changed){
+    save();
+    if(view==='overview'||[0,2].includes(step))preserveResearch41(render);
+    else update();
+  }else updateMarketInfo();
+  if(force)toast(changed?'Closing price and market cap updated':marketProblem||(resolveMarket(s,marketFeed)?'No newer closing data available':'Ticker not found in market feed'));
+}
+// The dialog edits the existing Stage 01 and 03 fields. Keep its draft out of the saved record.
+function marketEditor(s){
+  return `<section class="card market-editor">
+    <p class="hint">Enter the closing price and date together for ${esc(s.company||s.ticker)}. You can update market cap separately.</p>
+    <div class="grid">
+      <label>Closing price (₹)<input id="marketPrice" type="number" inputmode="decimal" step="any" min="0" value="${esc(s.price)}"></label>
+      <label>Closing date<input id="marketDate" type="date" max="${today()}" value="${esc(s.asOf)}"></label>
+      <label>Market cap (₹ crore)<input id="marketCap" type="number" inputmode="decimal" step="any" min="0" value="${esc(s.cap)}"></label>
+    </div>
+    <p class="hint">These values are shared with Stage 01 Screening and Stage 03 Valuation.</p>
+  </section>`;
+}
+function applyMarketDraft(){
+  const s=current();
+  if(!canManage()||publishedDetail()||!s)return false;
+  const price=$('marketPrice'),date=$('marketDate'),cap=$('marketCap');
+  const invalid=(input,message)=>{
+    input.setCustomValidity(message);
+    input.reportValidity();
+    input.setCustomValidity('');
+    return false;
+  };
+  const changeClose=price.value!==String(s.price??'')||date.value!==String(s.asOf??'');
+  const changeCap=cap.value!==String(s.cap??'');
+  if(changeClose&&!pos(price.value))return invalid(price,'Enter a positive closing price.');
+  if(changeClose&&!date.value)return invalid(date,'Choose the closing date.');
+  if(changeCap&&!pos(cap.value))return invalid(cap,'Enter a positive market cap.');
+  if(changeClose){s.price=price.value;s.asOf=date.value}
+  if(changeCap)s.cap=cap.value;
+  if(changeClose||changeCap)delete s.marketQuote;
+  return true;
+}
 function queueMarketRefresh(){queueMicrotask(()=>{if(accessMode&&!editing&&['workflow','overview'].includes(view))refreshMarketData();});}
 
 function save(){
@@ -2109,22 +2238,38 @@ function cycleSentence({pricePhase,businessPhase}){
   };
   return price[pricePhase]+', while business performance is '+businessPhase.toLowerCase()+'.';
 }
+// A qualitative illustration of four price phases, independent of the business assessment.
+const cycleSegments=[
+  {phase:'Recovery or Base',label:'Recovery / Base',y:81,line:'M0 63 C15 80 27 87 50 81 S79 90 100 73'},
+  {phase:'Up',label:'Up',y:47,line:'M100 73 C117 59 133 67 150 47 S180 21 200 19'},
+  {phase:'Distribution',label:'Distribution',y:16,line:'M200 19 C218 17 226 9 250 16 S281 10 300 24'},
+  {phase:'Down',label:'Down',y:54,line:'M300 24 C321 39 330 34 350 54 S378 70 400 84'}
+];
 function cycleGraphic(phase){
-  const nodes=[
-    ['Recovery or Base','Recovery / Base',2,2],['Up','Up',148,2],
-    ['Distribution','Distribution',148,58],['Down','Down',2,58]
-  ];
-  const label='Price cycle: recovery or base, up, distribution, down. '+(phase?'Selected phase: '+phase+'.':'No phase selected.');
-  return `<svg class="cycle-graphic" role="img" aria-label="${esc(label)}" viewBox="0 0 264 90" width="264" height="90">
-    <g fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M121 17h21m-5-5 5 5-5 5 M205 37v16m-5-5 5 5 5-5 M143 73h-21m5-5-5 5 5 5 M59 53V37m-5 5 5-5 5 5"/>
-    </g>
-    ${nodes.map(([value,title,x,y])=>`<g class="cycle-node${phase===value?' is-selected':''}" transform="translate(${x} ${y})">
-      <rect x="0" y="0" width="114" height="30" rx="7"/>
-      <text x="57" y="19.5" text-anchor="middle">${title}</text>
-    </g>`).join('')}
-  </svg>`;
+  const active=cycleSegments.findIndex(s=>s.phase===phase);
+  const description='Illustrative price cycle from recovery or base to up, distribution and down. '+
+    (active<0?'Price phase not assessed.':'Manually selected phase: '+phase+'.');
+  return `<figure class="cycle-plot">
+    <figcaption>Illustrative price cycle<span>${active<0?'Not assessed':'Selected phase'}</span></figcaption>
+    <div class="cycle-path">
+      <svg class="cycle-graphic" role="img" aria-label="${esc(description)}" viewBox="0 0 400 100" preserveAspectRatio="none">
+        <path class="cycle-grid" d="M0 25H400 M0 50H400 M0 75H400 M100 0V100 M200 0V100 M300 0V100"/>
+        ${cycleSegments.map(({line},i)=>`<g${i===active?' class="cycle-current"':''}>
+          <path class="cycle-area" d="${line} L${(i+1)*100} 100 H${i*100} Z"/>
+          <path class="cycle-line" d="${line}"/>
+        </g>`).join('')}
+      </svg>
+      ${active<0?'':`<i aria-hidden="true" class="cycle-marker" style="left:${12.5+active*25}%;top:${cycleSegments[active].y}%"></i>`}
+    </div>
+    <div class="cycle-axis" aria-hidden="true">
+      ${cycleSegments.map(({label},i)=>`<span${i===active?' class="is-selected"':''}>${label}</span>`).join('')}
+    </div>
+  </figure>`;
 }
+$('main').addEventListener('change',event=>{
+  if(!editing||!editScope?.cycle||event.target.dataset.cycleChoice!=='pricePhase')return;
+  $('main').querySelector('.cycle-editor .cycle-plot').outerHTML=cycleGraphic(event.target.value);
+});
 function cycleCard(s,overview=false){
   const choices=cycleValues(s),owner=canManage()&&!publishedDetail();
   if(!owner&&!Object.keys(choices).length)return '';
@@ -2178,6 +2323,7 @@ function cycleEditor(s){
   const currentValues=cycleValues(s);
   return `<section class="card cycle-editor">
     <p class="hint">Choose each view independently for ${esc(s.company||s.ticker)}. All four are optional.</p>
+    ${cycleGraphic(currentValues.pricePhase)}
     <div class="cycle-selects">${Object.entries(cycleLabels).map(([key,label])=>
       `<label>${label}<select data-cycle-choice="${key}">
         <option value="">Not assessed</option>
@@ -2615,6 +2761,10 @@ function macroview(s){return `<div class="hero"><div><div class="eyebrow">Macro 
 function renderBase(){
   if(!accessMode){$('main').replaceChildren();$('sidebar').replaceChildren();return}
   if(!canManage()&&!publishedDetail()&&!['public','macro'].includes(view)){publicIndex=null;view='public'}
+  if(editing&&editScope?.market&&canManage()&&!publishedDetail()&&current()){
+    $('main').innerHTML=marketEditor(current());
+    return;
+  }
   if(editing&&editScope?.cycle&&canManage()&&!publishedDetail()&&current()){
     $('main').innerHTML=cycleEditor(current());
     return;
@@ -2647,7 +2797,7 @@ $('main').addEventListener('input',e=>{if(!canManage())return;let el=e.target,s=
 
 $('sidebar').addEventListener('change',e=>{if(e.target.id==='publicStockSelect'){openPublished(Number(e.target.value));return;}if(canManage()&&e.target.id==='stockselect'&&e.target.value){if(view==='macro'&&state.stocks.some(s=>s.id===e.target.value)){state.selected=e.target.value;step=current().step||0;save();render();}else openCompany(e.target.value);}});
 function openPublished(i){if((accessMode!=='guest'&&!previewSession)||!Number.isInteger(i)||!publicData?.details?.[i]||editing)return;if(view==='public')lastY4=window.scrollY;publicIndex=i;lastPublished31=i;lastResearch31='published';view='overview';step=0;render();focusView4();}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(previewSession&&!b.hasAttribute('data-public-open')&&!b.hasAttribute('data-step')&&!b.hasAttribute('data-prev')&&!b.hasAttribute('data-next')&&!['public','macro'].includes(b.dataset.view))return;if(b.hasAttribute('data-public-open')){openPublished(Number(b.dataset.publicOpen));return;}if(publishedDetail()){if(b.hasAttribute('data-step'))followStageLink(b);else if(['public','watchlist','macro'].includes(b.dataset.view))viewTo(b.dataset.view);else if(b.hasAttribute('data-prev'))goto(step-1);else if(b.hasAttribute('data-next')){if(step===stages.length-1)viewTo('public');else goto(step+1);}return;}if(!canManage()){if(['public','macro'].includes(b.dataset.view))viewTo(b.dataset.view);return;}let s=current();if(b.dataset.readAction==='edit-review'&&view==='overview'){openEditor({trigger:b,review:true});return}if(b.hasAttribute('data-step'))followStageLink(b);else if(b.dataset.view)viewTo(b.dataset.view);else if(b.dataset.open)openCompany(b.dataset.open);else if(b.dataset.delete){if(confirm('Delete this company and all its research?')){state.stocks=state.stocks.filter(x=>x.id!==b.dataset.delete);if(!current())state.selected=state.stocks[0]?.id||null;save();render();}}else if(b.hasAttribute('data-prev'))goto(step-1);else if(b.hasAttribute('data-next')){if(step===stages.length-1){save();viewTo('watchlist');}else goto(step+1);}else if(b.hasAttribute('data-guidance-add')&&s&&editing&&editScope?.guidance){s.monitors.push({...monitorRow(),type:'Management guidance'});render();let fields=$('main').querySelectorAll('.guidance-edit-row [data-field="item"]');fields[fields.length-1]?.focus();}else if(b.dataset.monitorType&&s){s.monitors.push({...monitorRow(),type:b.dataset.monitorType});save();render();}else if(b.dataset.add&&s){let k=b.dataset.add;s[k].push(k==='kpis'?kpiRow():k==='monitors'?monitorRow():k==='commodities'?commodityRow():{name:'',filingDate:'',confidence:'Unknown',notes:'',confirm:''});save();render();}else if(b.dataset.remove&&s){if(b.dataset.index.startsWith('draft'))return;if(confirm('Remove this record?')){s[b.dataset.remove].splice(Number(b.dataset.index),1);if(editing&&editScope?.array){finishEditor(true);}else{save();render();}}}else if(b.id==='csv')csv();});
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(previewSession&&!b.hasAttribute('data-public-open')&&!b.hasAttribute('data-step')&&!b.hasAttribute('data-prev')&&!b.hasAttribute('data-next')&&!['public','macro'].includes(b.dataset.view))return;if(b.hasAttribute('data-public-open')){openPublished(Number(b.dataset.publicOpen));return;}if(publishedDetail()){if(b.hasAttribute('data-step'))followStageLink(b);else if(['public','watchlist','macro'].includes(b.dataset.view))viewTo(b.dataset.view);else if(b.hasAttribute('data-prev'))goto(step-1);else if(b.hasAttribute('data-next')){if(step===stages.length-1)viewTo('public');else goto(step+1);}return;}if(!canManage()){if(['public','macro'].includes(b.dataset.view))viewTo(b.dataset.view);return;}let s=current();if(b.dataset.readAction==='edit-market'&&view==='overview'){openEditor({trigger:b,market:true});return;}if(b.dataset.readAction==='edit-review'&&view==='overview'){openEditor({trigger:b,review:true});return}if(b.hasAttribute('data-step'))followStageLink(b);else if(b.dataset.view)viewTo(b.dataset.view);else if(b.dataset.open)openCompany(b.dataset.open);else if(b.dataset.delete){if(confirm('Delete this company and all its research?')){state.stocks=state.stocks.filter(x=>x.id!==b.dataset.delete);if(!current())state.selected=state.stocks[0]?.id||null;save();render();}}else if(b.hasAttribute('data-prev'))goto(step-1);else if(b.hasAttribute('data-next')){if(step===stages.length-1){save();viewTo('watchlist');}else goto(step+1);}else if(b.hasAttribute('data-guidance-add')&&s&&editing&&editScope?.guidance){s.monitors.push({...monitorRow(),type:'Management guidance'});render();let fields=$('main').querySelectorAll('.guidance-edit-row [data-field="item"]');fields[fields.length-1]?.focus();}else if(b.dataset.monitorType&&s){s.monitors.push({...monitorRow(),type:b.dataset.monitorType});save();render();}else if(b.dataset.add&&s){let k=b.dataset.add;s[k].push(k==='kpis'?kpiRow():k==='monitors'?monitorRow():k==='commodities'?commodityRow():{name:'',filingDate:'',confidence:'Unknown',notes:'',confirm:''});save();render();}else if(b.dataset.remove&&s){if(b.dataset.index.startsWith('draft'))return;if(confirm('Remove this record?')){s[b.dataset.remove].splice(Number(b.dataset.index),1);if(editing&&editScope?.array){finishEditor(true);}else{save();render();}}}else if(b.id==='csv')csv();});
 function download(name,data,type){let url=URL.createObjectURL(new Blob([data],{type}));let a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function csv(){let q=x=>'"'+String(x??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';let rows=[['Company','Ticker','Sector','Category','Research Date','Days since update','Market cap Cr','No. Eq. Shares (Cr)','Correction reason','Recovery assessment','Rule-based risk check','KPIs tracked','Valuation method','Current price','Base fair value','Margin of safety %','Upside %','Rerating catalyst','Latest filing date','Relevant macro/economic activity','Completed stages','Scrap enabled','Net scrap value Cr','Scrap value per share','Scrap discount %'],...state.stocks.map(s=>[s.company,s.ticker,s.sector,s.category,s.signalDate,signal(s),s.cap,sharesInCrore(s.equityShares),s.fallType,recoveryText(s),correctionGate(s),s.kpis.filter(r=>filled(r.name)).length,s.method,s.price,valuation(s).base,valuation(s).mos,valuation(s).up,s.reratingCatalyst,latestFiling(s)?.filingDate,s.companyMacroActivity,status(s),scrapEligible(s),scrap(s).net,scrap(s).perShare,scrap(s).discount])];download('VFTC_watchlist_'+today()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');}
 
@@ -2912,20 +3062,22 @@ function readOnlyMirror(){trendObserver?.disconnect();let main=$('main'),rv=$('r
 
   }else{let form=clone.querySelector('form');if(form){let holder=document.createElement('div');holder.className='card';holder.append(actionButton(view==='edit'?'Edit company':'Start new company','edit'));form.replaceWith(holder);}}
   mountReadClone(rv,clone);}
-function scopeEditor(){let root=$('main');root.querySelectorAll('.scope-hidden,.scope-path,.scope-target').forEach(e=>e.classList.remove('scope-hidden','scope-path','scope-target'));if(!editScope||!['workflow','macro'].includes(view))return;let target=null;if(editScope.guidance){target=root.querySelector('.guidance-group');}else if(editScope.array){let b=[...root.querySelectorAll('button[data-remove]')].find(e=>e.dataset.remove===editScope.array&&e.dataset.index===String(editScope.index));target=b?.closest('.record');}else if(editScope.section!=null){target=[...root.children].filter(e=>e.matches('.card'))[Number(editScope.section)];}else if(editScope.cycle){target=root.querySelector('.cycle-editor');}else if(editScope.review){target=root.querySelector('.recovery-editor43');}if(!target){root.classList.add('scope-hidden');return;}root.classList.remove('scope-hidden');target.classList.add('scope-target');for(let el=target;el!==root;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true;for(let sib of el.parentElement.children){if(sib!==el)sib.classList.add('scope-hidden');}if(el!==target)el.classList.add('scope-path');}let panel=target.closest('details');if(panel)panel.open=true;}
+function scopeEditor(){let root=$('main');root.querySelectorAll('.scope-hidden,.scope-path,.scope-target').forEach(e=>e.classList.remove('scope-hidden','scope-path','scope-target'));if(!editScope||!['workflow','macro'].includes(view))return;let target=null;if(editScope.guidance){target=root.querySelector('.guidance-group');}else if(editScope.array){let b=[...root.querySelectorAll('button[data-remove]')].find(e=>e.dataset.remove===editScope.array&&e.dataset.index===String(editScope.index));target=b?.closest('.record');}else if(editScope.section!=null){target=[...root.children].filter(e=>e.matches('.card'))[Number(editScope.section)];}else if(editScope.market){target=root.querySelector('.market-editor');}else if(editScope.cycle){target=root.querySelector('.cycle-editor');}else if(editScope.review){target=root.querySelector('.recovery-editor43');}if(!target){root.classList.add('scope-hidden');return;}root.classList.remove('scope-hidden');target.classList.add('scope-target');for(let el=target;el!==root;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true;for(let sib of el.parentElement.children){if(sib!==el)sib.classList.add('scope-hidden');}if(el!==target)el.classList.add('scope-path');}let panel=target.closest('details');if(panel)panel.open=true;}
 function render(){renderBase();if(editing)scopeEditor();else{readOnlyMirror();queueMarketRefresh();}syncMobileStage();enhance31();updateView4();}
 let editReturn=null;
-function editorAnchor(button){if(!button)return null;let card=button.closest('.record,.card,.timeline-panel')||button;let details=button.closest('[data-disclosure-key]');return {view,step,scroll:window.scrollY,top:card.getBoundingClientRect().top,action:{...button.dataset},disclosure:details?.dataset.disclosureKey||'',cardIndex:[...$('readview').children].indexOf(button.closest('.card'))};}
-function restoreEditorPosition(anchor){if(!anchor||anchor.view!==view||anchor.step!==step)return;let rv=view==='overview'?$('main'):$('readview');let button=[...rv.querySelectorAll('button[data-read-action]')].find(b=>Object.entries(anchor.action).every(([k,v])=>b.dataset[k]===v));let target=button?.closest('.record,.card,.timeline-panel')||[...rv.querySelectorAll('[data-disclosure-key]')].find(d=>d.dataset.disclosureKey===anchor.disclosure)||rv.children[anchor.cardIndex];if(target){let y=window.scrollY+target.getBoundingClientRect().top-anchor.top;window.scrollTo({top:Math.max(0,y),behavior:'instant'});button?.focus({preventScroll:true});}else window.scrollTo({top:anchor.scroll,behavior:'instant'});}
+function editorAnchor(button){if(!button)return null;let card=button.closest('.record,.card,.timeline-panel,.market-info')||button;let details=button.closest('[data-disclosure-key]');return {view,step,scroll:window.scrollY,top:card.getBoundingClientRect().top,action:{...button.dataset},disclosure:details?.dataset.disclosureKey||'',cardIndex:[...$('readview').children].indexOf(button.closest('.card'))};}
+function restoreEditorPosition(anchor){if(!anchor||anchor.view!==view||anchor.step!==step)return;let rv=view==='overview'?$('main'):$('readview');let button=[...rv.querySelectorAll('button[data-read-action]')].find(b=>Object.entries(anchor.action).every(([k,v])=>b.dataset[k]===v));let target=button?.closest('.record,.card,.timeline-panel,.market-info')||[...rv.querySelectorAll('[data-disclosure-key]')].find(d=>d.dataset.disclosureKey===anchor.disclosure)||rv.children[anchor.cardIndex];if(target){let y=window.scrollY+target.getBoundingClientRect().top-anchor.top;window.scrollTo({top:Math.max(0,y),behavior:'instant'});button?.focus({preventScroll:true});}else window.scrollTo({top:anchor.scroll,behavior:'instant'});}
 function syncEditorViewport(){let d=$('editor');if(!d.open)return;let v=window.visualViewport;d.style.setProperty('--editor-vh',(v?.height||window.innerHeight)+'px');d.style.setProperty('--editor-vw',(v?.width||window.innerWidth)+'px');d.style.setProperty('--editor-vtop',(v?.offsetTop||0)+'px');d.style.setProperty('--editor-vleft',(v?.offsetLeft||0)+'px');}
 window.visualViewport?.addEventListener('resize',syncEditorViewport);window.visualViewport?.addEventListener('scroll',syncEditorViewport);window.addEventListener('resize',syncEditorViewport);
-function openEditor(opts={}){if(!canManage()||publishedDetail()||editing||view==='public'||(view==='macro'&&accessMode!=='owner'))return;if(opts.cycle&&(!current()||view!=='workflow'||step!==6))return;if(opts.review&&(!current()||!(view==='overview'||(view==='workflow'&&step===1))))return;let root=$('main'),rv=$('readview');editReturn=editorAnchor(opts.trigger);editOrigin=opts.origin||{view,step};editSnapshot=JSON.stringify(state);captureTimelinePanels();editing=true;let s=current();if(view==='workflow'&&s){if(opts.guidance&&!s.monitors.some(r=>r.type==='Management guidance'))s.monitors.push({...monitorRow(),type:'Management guidance'});if(opts.array){let k=opts.array;if(['kpis','monitors','commodities','catalysts'].includes(k)){s[k].push(k==='kpis'?kpiRow():k==='monitors'?monitorRow():k==='commodities'?commodityRow():{name:'',filingDate:'',confidence:'Unknown',notes:'',confirm:''});opts.focusArray=k;opts.focusIndex=s[k].length-1;}}if(opts.type){s.monitors.push({...monitorRow(),type:opts.type});opts.focusArray='monitors';opts.focusIndex=s.monitors.length-1;let set=timelineOpen.get(s.id)||new Set();set.add(opts.type);timelineOpen.set(s.id,set);}}
-  let opens=s?timelineOpen.get(s.id):null;if(opens)root.querySelectorAll('.timeline-panel').forEach(p=>p.open=opens.has(p.dataset.panel));editScope=opts.guidance?{guidance:true}:opts.focusArray!=null?{array:opts.focusArray,index:opts.focusIndex}:opts.section!=null?{section:opts.section}:opts.cycle?{cycle:true}:opts.review?{review:true}:null;$('editorBody').append(root);root.hidden=false;renderBase();scopeEditor();let target=root.querySelector('.scope-target'),title=editScope?.cycle?'Stock Cycle Assessment':editScope?.review?'Recovery assessment':view==='macro'?'Edit macroeconomic history':view==='workflow'?(target?.closest('[data-panel]')?.dataset.panel||target?.querySelector('h3')?.textContent||(step===0&&editScope?.section==='0'?'Screening':editScope?.array==='commodities'?'Relevant macro/economic activity for this company':stages[step][1])):view==='edit'?'Edit company details':'New company';$('editorTitle').textContent=title;$('editorTitle').nextElementSibling.textContent=cloud4.connected()?'Apply changes to save an encrypted copy to GitHub.':'Apply changes to keep them in this session.';$('editorFoot').hidden=false; $('editorSave').textContent=['intro','edit'].includes(view)?'Apply company details':'Apply changes';$('editor').showModal();syncEditorViewport();$('editorBody').scrollTop=0;$('editor').scrollTop=0;$('save').textContent='Editing draft';
+function openEditor(opts={}){if(!canManage()||publishedDetail()||editing||view==='public'||(view==='macro'&&accessMode!=='owner'))return;if(opts.market&&(!current()||!(view==='overview'||(view==='workflow'&&[0,2].includes(step)))))return;if(opts.cycle&&(!current()||view!=='workflow'||step!==6))return;if(opts.review&&(!current()||!(view==='overview'||(view==='workflow'&&step===1))))return;let root=$('main'),rv=$('readview');editReturn=editorAnchor(opts.trigger);editOrigin=opts.origin||{view,step};editSnapshot=JSON.stringify(state);captureTimelinePanels();editing=true;let s=current();if(view==='workflow'&&s){if(opts.guidance&&!s.monitors.some(r=>r.type==='Management guidance'))s.monitors.push({...monitorRow(),type:'Management guidance'});if(opts.array){let k=opts.array;if(['kpis','monitors','commodities','catalysts'].includes(k)){s[k].push(k==='kpis'?kpiRow():k==='monitors'?monitorRow():k==='commodities'?commodityRow():{name:'',filingDate:'',confidence:'Unknown',notes:'',confirm:''});opts.focusArray=k;opts.focusIndex=s[k].length-1;}}if(opts.type){s.monitors.push({...monitorRow(),type:opts.type});opts.focusArray='monitors';opts.focusIndex=s.monitors.length-1;let set=timelineOpen.get(s.id)||new Set();set.add(opts.type);timelineOpen.set(s.id,set);}}
+  let opens=s?timelineOpen.get(s.id):null;if(opens)root.querySelectorAll('.timeline-panel').forEach(p=>p.open=opens.has(p.dataset.panel));editScope=opts.guidance?{guidance:true}:opts.focusArray!=null?{array:opts.focusArray,index:opts.focusIndex}:opts.section!=null?{section:opts.section}:opts.market?{market:true}:opts.cycle?{cycle:true}:opts.review?{review:true}:null;$('editorBody').append(root);root.hidden=false;renderBase();scopeEditor();let target=root.querySelector('.scope-target'),title=editScope?.market?'Update closing data':editScope?.cycle?'Stock Cycle Assessment':editScope?.review?'Recovery assessment':view==='macro'?'Edit macroeconomic history':view==='workflow'?(target?.closest('[data-panel]')?.dataset.panel||target?.querySelector('h3')?.textContent||(step===0&&editScope?.section==='0'?'Screening':editScope?.array==='commodities'?'Relevant macro/economic activity for this company':stages[step][1])):view==='edit'?'Edit company details':'New company';$('editorTitle').textContent=title;$('editorTitle').nextElementSibling.textContent=cloud4.connected()?'Apply changes to save an encrypted copy to GitHub.':'Apply changes to keep them in this session.';$('editorFoot').hidden=false; $('editorSave').textContent=['intro','edit'].includes(view)?'Apply company details':'Apply changes';$('editor').showModal();syncEditorViewport();$('editorBody').scrollTop=0;$('editor').scrollTop=0;$('save').textContent='Editing draft';
+  if(editScope?.market)$('marketPrice')?.focus({preventScroll:true});
   if(editScope?.cycle)root.querySelector('[data-cycle-choice]')?.focus({preventScroll:true});
   if(editScope?.review)$('recoveryDraft43')?.focus({preventScroll:true});
   if(opts.focusArray!=null){let controls=[...root.querySelectorAll('[data-array]')],target=controls.find(el=>el.dataset.array===opts.focusArray&&el.dataset.index===String(opts.focusIndex));let rec=target?.closest('.record');if(rec){let panel=rec.closest('details');if(panel)panel.open=true;rec.scrollIntoView({block:'start'});if(!matchMedia('(max-width:700px)').matches)target.focus({preventScroll:true});}}
 }
 function finishEditor(commit){if(!editing)return;
+  if(commit&&editScope?.market&&!applyMarketDraft())return;
   if(commit&&editScope?.cycle&&!applyCycleDraft())return;
   if(commit&&editScope?.review){
     const field=$('recoveryDraft43');
@@ -2937,6 +3089,7 @@ $('editorClose').onclick=()=>finishEditor(false);$('editorCancel').onclick=()=>f
 $('main').addEventListener('submit',e=>{if(editing&&e.target.id==='profile'&&view==='workflow')finishEditor(true);});
 $('readview').addEventListener('change',e=>{let el=e.target,s=current();if(!canManage()||publishedDetail()||editing||!s||view!=='workflow'||!stageMonitorNames[step]||!el.dataset.availability||!el.checked)return;s.catalystAvailability??={};s.catalystAvailability[el.dataset.availability]=el.value;save();render();});
 $('readview').addEventListener('click',e=>{let b=e.target.closest('button[data-read-action]');if(!b)return;e.preventDefault();e.stopPropagation();let a=b.dataset.readAction;
+  if(a==='edit-market'){openEditor({trigger:b,market:true});return}
   if(a==='edit-cycle'){openEditor({trigger:b,cycle:true});return}
   if(a==='cycle-evidence'){
     if(!canManage()||publishedDetail()||editing)return;

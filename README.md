@@ -58,7 +58,7 @@ The **Stock Cycle Assessment** shows the same four selections and price cycle as
 
 Use **Edit** above the company macro note to record price phase, business phase, valuation view and macro impact independently. Each choice is optional. Select **Not assessed** to clear a choice. **Apply changes** uses your current encrypted save or backup workflow. **Cancel** discards the draft. The assessment has no effect on stage completion.
 
-Only the selected price phase is highlighted. When you enter both phases, one sentence summarises them. A price base can coexist with deteriorating earnings. The collapsed **Phase guide** separates optional price clues from business evidence. Stage 03 supplies the recorded close, date, fair value and implied percentage. **Edit in Stage 02** opens the same recovery assessment used in Company Overview.
+The chart in Stage 07 and Company Overview illustrates the four price phases. Its shape does not represent recorded prices, a timeline or a forecast. Only the manually selected price segment has a marker. The chart previews your draft as you edit it. When you enter both phases, one sentence summarises them. A price base can coexist with deteriorating earnings. The collapsed **Phase guide** separates optional price clues from business evidence. Stage 03 supplies the recorded close, date, fair value and implied percentage. **Edit in Stage 02** opens the same recovery assessment used in Company Overview.
 
 **Preview public research** starts with every stock cycle assessment excluded. Check a company to include its selections in that frozen preview and export. The next preview starts with every box unchecked again. The existing recovery assessment, company macro note and valuation figures keep their usual public visibility. Earlier backups and snapshots need no conversion.
 
@@ -74,7 +74,11 @@ Only the selected price phase is highlighted. When you enter both phases, one se
 
 Historical trading, rating, evidence and guidance fields remain in existing owner records. New public exports omit their values. Inspect the preview and the exported JSON before publishing. Older public snapshots can still contain previously published values.
 
-### Price distribution is paused
+### Updating closing data while price distribution is paused
+
+Owners can choose **Update closing data** in Company Overview, Stage 01 or Stage 03. Enter a positive closing price with its date, a positive market cap in ₹ crore, or both. Apply updates the same fields used in Screening and Valuation. Cancel discards the draft. Changing a value manually clears the previous automatic quote attribution. The existing encrypted backup and public preview controls still apply.
+
+A paused feed leaves saved values in place and stops scheduled refreshes in the browser for the session. A temporary connection error or an empty response without a pause status allows retry.
 
 The deployed market file intentionally contains zero quotes pending verification of written permission for public bulk redistribution. The current publication guard in `scripts/update_market_data.py` takes precedence over older workflow flags and the historical setup instructions below. It prevents fetching and publishing an NSE report to the Pages output path. Published studies retain their previously recorded prices. Review display, access, storage and commercial rights for those prices separately against the agreement and [NSE data policy, section 7.3](https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Data_Sharing%26Usage_Policy.pdf). Do not publish a replacement data file without confirming its permitted scope.
 
