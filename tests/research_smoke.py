@@ -254,6 +254,8 @@ CHECKS = r"""
        const calendar=$('readview');
        check(!calendar.textContent.includes('Stage 03 rerating thesis'),'no-repeated-thesis');
        check(calendar.querySelectorAll('[data-event-record]').length===current().catalysts.length,'event-count');
+       check(!calendar.querySelector('.event31 :is(button,select),.company-events button,.filing-edit'),'guest-events-read-only');
+       check(calendar.querySelectorAll('.event31 [data-event-type31]').length===eventRecords31(current()).length,'guest-all-events');
      }
      noOverflow(phase);
    }
@@ -517,12 +519,20 @@ CHECKS = r"""
   const focused=row.querySelector('summary');
   focused.focus();const position=scrollY;
   refreshReading41();window.dispatchEvent(new Event('focus'));
-  check(focused.isConnected&&document.activeElement===focused&&row.querySelector('details').open&&Math.abs(position-scrollY)<2,'reading-position');
+  check(focused.isConnected&&document.activeElement===focused&&row.open&&Math.abs(position-scrollY)<2,'reading-position');
   check(!ownerDirty(),'navigation');
-  row.querySelector('[data-read-action="edit-record"]').click();
+  const addCatalyst=()=>$('readview').querySelector('.company-events [data-read-action="add-array"][data-array="catalysts"]');
+  const filings=()=>$('readview').querySelector('.company-events [data-panel="Catalyst filings"]');
+  check(visible(addCatalyst())&&!$('readview').querySelector('.event31 :is(button,select,input)'),'company-actions-only');
+  addCatalyst().click();
+  check(editing&&current().catalysts.length===2,'new-catalyst');
+  $('editorCancel').click();
+  check(!editing&&!ownerDirty()&&current().catalysts.length===1&&document.activeElement===addCatalyst(),'cancel-new-catalyst');
+  filings().open=true;
+  filings().querySelector('[data-read-action="edit-record"]').click();
   check(editing&&$('main').querySelector('[data-array="catalysts"][data-field="name"]').value==='New facility','event-editor');
   $('editorCancel').click();
-  check(!editing&&!ownerDirty(),'event-cancel');
+  check(!editing&&!ownerDirty()&&filings().open&&document.activeElement===filings().querySelector('button'),'event-cancel');
   phase='owner';
   overviewOpen31();
   $('main').querySelector('[data-view="edit"]').click();
@@ -548,6 +558,38 @@ CHECKS = r"""
   check(!!previewSession&&view==='public','preview');
   closeGuestPreview();
   check(!previewSession&&current().company==='Example Revised','preview-return');
+  phase='company-events';
+  {
+    const example=normalize({...sample,id:'events-example',catalysts:[],monitors:[]});
+    state=validatedLibrary({stocks:[example],selected:example.id});
+    ownerBaseline=research4();
+    openCompany(example.id);goto(4);
+    const eventRows=()=>[...$('readview').querySelectorAll('.event31 [data-event-type31]')];
+    check(visible(addCatalyst())&&!filings()&&!eventRows().length&&visible($('readview').querySelector('.event-empty31')),'empty-events');
+    const addFiling=(name,date)=>{
+      addCatalyst().click();
+      for(const [field,value] of Object.entries({name,filingDate:date,confidence:'High',confirm:'Filed',notes:'Details <test>'})){
+        const el=$('main').querySelector('.scope-target [data-field="'+field+'"]');
+        el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      $('editorSave').click();
+    };
+    addFiling('Earlier filing','2025-03-01');
+    check(ownerDirty()&&eventRows().length===1&&document.activeElement===addCatalyst(),'apply-first-catalyst');
+    addFiling('Later filing','2025-07-01');
+    current().monitors.push({type:'Major order wins',orderDate:'2025-06-20',item:'Order'},
+      {type:'Promoter Action',promoterName:'Example promoter'},
+      {type:'Credit Rating',creditEventDate:'2025-04-01',creditAgency:'Example agency'});
+    render();
+    const rows=eventRows();
+    check(rows.map(e=>e.dataset.eventType31).join('|')==='Filing|Major order wins|Credit Rating|Filing|Promoter Action'&&
+      rows.every(visible)&&rows[4].innerText.includes('Undated'),'show-all-events-newest-first');
+    check(rows[0].innerText.includes('Later filing')&&rows[0].textContent.includes('Details <test>')&&!rows[0].querySelector('test'),'filing-text');
+    filings().open=true;rows.forEach(e=>e.open=true);noOverflow(phase);
+    filings().querySelector('button').click();
+    check(editing&&$('main').querySelector('.scope-target [data-field="name"]').value==='Later filing','edit-sorted-filing');
+    $('editorCancel').click();
+  }
   phase='closing-data';
   {
     await marketFetch;
@@ -745,6 +787,8 @@ CHECKS = r"""
     noOverflow('cycle-overview-preview');
     $('main').querySelector('[data-open-thesis]').click();
     check(step===5&&thesisDisclosure().open&&!thesisDisclosure().querySelector('button'),'preview-thesis-link');
+    goto(4);
+    check(!addCatalyst()&&!filings()&&!rv.querySelector('.event31 :is(button,select)')&&rv.querySelector('.event31 [data-event-record]'),'preview-events-read-only');
     goto(6);
     check(!canManage()&&!!cyclePanel()===include&&!rv.querySelector('[data-read-action]'),'guest-cycle-visibility');
     if(include)check(visibleChoices().join()===Object.values(sampleCycle).join(),'guest-cycle-values');

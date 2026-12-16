@@ -285,48 +285,44 @@ html.access-locked #bottom31{display:none!important}
 #readview[data-stage="7"] .card>.field.wide{margin-top:10px}
 
 
-/* Event history and the catalyst calendar */
-
-.event31 .hint,.calendar5 .hint{font-size:13px;line-height:1.55;margin:4px 0 0;color:var(--muted)}
-.event31 .event-tools31{justify-content:space-between;gap:12px}
-.event31 .event-tools31 h3{margin:0}
-.event31 .event-filter31{max-width:205px;width:100%;border-radius:8px;min-height:42px;color:var(--ink);font:inherit;font-size:14px}
-.event31 .event-list31{gap:0;margin-top:16px}
+/* Stage 05 · event history and company event controls */
+.event31 .hint{line-height:1.55;margin:4px 0 0;color:var(--muted)}
+.event-tools31{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-bottom:16px}
+.event-tools31 h3{margin:0}
+.filing-edit{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.filing-edit+.filing-edit{border-top:1px solid var(--line)}
+.filing-edit strong,.filing-edit small{display:block;overflow-wrap:anywhere}
+.filing-edit small{color:var(--muted);margin-top:3px}
+.filing-edit button{flex:none}
+.event31 .event-list31{margin-top:16px}
 .event31 .event-item31{padding:0;border:0;border-top:1px solid var(--line);border-radius:0}
-.event31 .event-item31[hidden]{display:none}
-.event31 .event-item31 summary{display:grid;grid-template-columns:106px minmax(0,1fr) auto 14px;gap:14px;min-height:56px;padding:11px 5px;list-style:none;line-height:1.45}
+.event31 .event-item31 summary{display:grid;align-items:center;cursor:pointer;grid-template-columns:106px minmax(0,1fr) auto 14px;gap:14px;min-height:56px;padding:11px 5px;list-style:none;line-height:1.45}
 .event31 .event-item31 summary::-webkit-details-marker{display:none}
-.event31 .event-item31 summary strong{font-size:15px;font-weight:650;line-height:1.45;letter-spacing:-.01em;color:var(--ink)}
+.event31 .event-item31 summary strong{font-size:15px;font-weight:650;line-height:1.45;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .event31 .event-item31 summary small{font-size:13px;font-weight:400;color:var(--muted)}
 .event31 .event-item31 summary::after{content:"";width:7px;height:7px;font-size:0;border-right:1.7px solid var(--accent);border-bottom:1.7px solid var(--accent);transform:rotate(-45deg);margin-right:4px}
 .event31 .event-item31[open]>summary::after{transform:rotate(45deg)}
-.event31 .event-item31 p,.calendar5 .event-body5{color:var(--ink);line-height:1.65;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
-.event31 .event-item31 p{padding:12px 16px;border-radius:8px;background:var(--bg);margin:0 0 14px}
+.event31 .event-item31 p,.event31 .event-body5{color:var(--ink);line-height:1.65;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap;padding:12px 16px;border-radius:8px;background:var(--bg);margin:0 0 14px}
 .event31 .event-item31>small{display:block;margin:0 0 12px}
-.event31 .event-empty31{padding:10px 0}
-#readview .calendar5 .record[data-event-record]{margin:14px 0 0;border:1px solid var(--line);border-radius:11px;padding:0;background:var(--surface)}
-.calendar5 .event-body5{display:grid;grid-template-columns:105px minmax(0,1fr);gap:12px 16px;margin:0}
-.calendar5 .event-body5 dt{font-weight:600;color:var(--muted);font-size:13px}
-.calendar5 .event-body5 dd{margin:0;min-width:0}
-.calendar5 .edit-record{margin-top:14px;min-height:44px}
-.calendar5>[data-read-action="add-array"]{margin-top:14px;min-height:44px}
+.event31 .event-empty31{margin:12px 0 0}
+.event31 .event-body5{display:grid;grid-template-columns:105px minmax(0,1fr);gap:12px 16px}
+.event31 .event-body5 dt{font-weight:600;color:var(--muted);font-size:13px}
+.event31 .event-body5 dd{margin:0;min-width:0}
 .event31 summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(hover:hover){
   .event31 .event-item31 summary:hover strong{color:var(--accent)}
-  .calendar5 [data-event-record]:has(summary:hover){border-color:var(--accent)}
 }
 @media(max-width:720px){
   .event31 .event-item31 summary{grid-template-columns:auto minmax(0,1fr) 14px;gap:5px 12px;padding:14px 2px}
   .event31 .event-item31 summary strong{grid-row:1;grid-column:1/3}
   .event31 .event-item31 summary::after{grid-column:3;grid-row:1/3}
   .event31 .event-item31 summary small:last-child{border-left:1px solid var(--line);padding-left:12px}
-  .event31 .event-filter31{min-height:44px;font-size:16px}
   .event31 .event-item31 summary small{font-size:12px;overflow-wrap:anywhere}
-  .calendar5 .event-body5{grid-template-columns:minmax(0,1fr);gap:3px}
-  .calendar5 .event-body5 dt:not(:first-child){margin-top:10px}
+  .event31 .event-body5{grid-template-columns:minmax(0,1fr);gap:3px}
+  .event31 .event-body5 dt:not(:first-child){margin-top:10px}
 }
 @media(max-width:530px){
-  .event31 .event-filter31{max-width:none}
+  .event-tools31 button{width:100%}
 }
 
 @media(max-width:950px),(min-width:1001px) and (max-width:1200px){
@@ -810,10 +806,6 @@ body.public4 .pubhead4 button.compact-request{display:none}
 .scenarios41 b{font-size:1.14rem}.scenarios41 small{font-size:.86rem;color:var(--muted)}
 
 .recorded-gap{color:var(--ink);font-variant-numeric:tabular-nums}
-.event-list31 .filing41{margin:5px 0;padding:0;border:1px solid var(--line);border-radius:10px}
-.filing41>details>summary{min-height:50px;padding:14px}
-.event31>button{margin-top:14px}
-
 
 #companyForm[aria-busy="true"] button.primary{opacity:.68}
 #requestReceipt{line-height:1.55;margin:1rem 0;color:var(--ink)}
@@ -827,7 +819,6 @@ body.public4 .pubhead4 button.compact-request{display:none}
 
 }
 
-.event31 .event-body5 dd{white-space:pre-line}
 #companyForm [hidden]{display:none!important}
 #companyForm input{font-size:1rem}
 
@@ -1156,10 +1147,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #readview[data-stage] .timeline-panel>summary{border:0;border-radius:0;padding-block:14px}
 #readview[data-stage] .timeline-panel[open]>summary{background:var(--bg);border-radius:7px}
 #readview[data-stage] .timeline-panel>.timeline-body{border:0;padding-block:12px}
-#readview[data-stage] .event-list31 .record{padding:0}
-#readview[data-stage] .event-list31 details[data-event-record]{border-radius:0;border:none;border-top:1px solid var(--line);box-shadow:none}
-#readview[data-stage] .event-list31 details[data-event-record]>summary{padding-inline:5px}
-#readview[data-stage] .event-list31 details[data-event-record] .record{padding:12px 5px}
 #readview[data-stage] .trend-panel{border-radius:13px}
 .trend-figures{gap:0;margin:18px 0 12px}
 .trend-figures>div{min-width:0;padding:0 12px 0 0}
@@ -2172,15 +2159,11 @@ function updateScrap(s){let sc=scrap(s);if($('scrapEnabledPanel'))$('scrapEnable
 function arrayfield(k,i,r,name,label,type='text',opts=[]){let v=r[name]??'';return `<div class="field"><label>${esc(label)}</label>${type==='select'?`<select aria-label="${esc(label)}" data-array="${k}" data-index="${i}" data-field="${name}">${[...new Set([...opts,...(v&&!opts.includes(v)?[v]:[])])].map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x||(name==='approvalImpact'?'Select rating':name==='ownershipAction'?'Select action':'Select…'))}</option>`).join('')}</select>`:type==='textarea'?`<textarea aria-label="${esc(label)}" data-array="${k}" data-index="${i}" data-field="${name}">${esc(v)}</textarea>`:`<input aria-label="${esc(label)}" type="${type}" ${type==='number'?'step="any"'+(name==='ownershipPct'?' min="0" max="100"':''):''} data-array="${k}" data-index="${i}" data-field="${name}" ${name==='filingDate'?`max="${today()}"`:''} value="${esc(v)}">`}</div>`;}
 
 function catalystTitle(r){return String(r.name??'').trim()||'New catalyst';}
-function catview(s){
+function catview(s,events){
   const summary=metrics(metric('Latest filed catalyst','nextName','',true),metric('Latest filing date','latestFilingDate'),metric('Catalysts recorded','eventCount'));
+  if(!editing)return summary+event31(s,events);
   const records=s.catalysts.map((r,i)=>`<div class="record" data-event-record="${i}"><div class="row"><h3 id="catalystTitle_${i}" class="catalyst-record-title">${esc(catalystTitle(r))}</h3><button class="remove" data-remove="catalysts" data-index="${i}">Remove</button></div><div class="grid" style="margin-top:12px">${arrayfield('catalysts',i,r,'name','Event / catalyst')}${arrayfield('catalysts',i,r,'filingDate','Filing date','date')}<div class="wide" style="grid-column:1/-1">${arrayfield('catalysts',i,r,'confidence','Confidence','select',['Unknown','Low','Medium','High'])}</div>${arrayfield('catalysts',i,r,'confirm','Status','textarea')}${arrayfield('catalysts',i,r,'notes','Details','textarea')}</div></div>`).join('');
-  return summary+`<section class="card calendar5">
-    <h3>Catalyst calendar</h3>
-    <p class="hint">Results, margin recovery, orders, capacity ramp-up, regulation and macro tailwinds.</p>
-    ${records||'<div class="empty">No catalysts recorded yet.</div>'}
-    <button data-add="catalysts">+ Add catalyst</button>
-  </section>`;
+  return summary+`<section class="card">${records}</section>`;
 }
 const monitorGuide={
 'Quarterly earnings':['Quarterly','Very high'],
@@ -2259,9 +2242,34 @@ function timelinePanel(s,name,g,records,k){let open=timelineOpen.get(s.id)?.has(
 
 // Single, optional company-specific macro research field.
 function macroActivityPanel(s){return card('Relevant macro/economic activity for this company','',f(s,'companyMacroActivity','Macro / economic activity','textarea',[],true,'e.g. Falling crude oil prices, rural demand recovery, policy support'));}
-function monitorGroup(s,i){let indexed=s.monitors.map((r,j)=>[r,j]),names=monitorNamesForStage(s,i),guide=`<div class="timeline-table-head"><span>${i===6?'Report':'Catalyst'}</span><span>Monitoring frequency</span><span>Priority</span><span>Records</span><span></span></div><div class="timeline-panels">${names.map(name=>timelinePanel(s,name,monitorGuide[name]||['Manual','Unclassified'],indexed.filter(([r])=>name==='Other / imported catalysts'?!Object.hasOwn(monitorGuide,r.type):r.type===name),Object.keys(monitorGuide).indexOf(name)===-1?'other':Object.keys(monitorGuide).indexOf(name))).join('')}</div>`;return card(i===6?'Quarterly earnings review':i===4?'Recorded company events':'Guidance and milestones','Select Available or Not Available. Use Add or Edit to record relevant data.',guide);}
+// Owners manage filings alongside the other event types. Keep original array indices for edits.
+function filingPanel(s,events){
+  const rows=events.filter(e=>e.type==='Filing');
+  if(!rows.length)return '';
+  return `<details class="timeline-panel" data-company="${esc(s.id)}" data-panel="Catalyst filings" ${timelineOpen.get(s.id)?.has('Catalyst filings')?'open':''}>
+    <summary><strong class="timeline-title">Catalyst filings</strong><span class="timeline-frequency">Event-based</span><span class="timeline-priority">—</span><span class="timeline-count">${rows.length} saved</span><span class="timeline-arrow" aria-hidden="true">›</span></summary>
+    <div class="timeline-body">${rows.map(({title,date,index})=>`<div class="filing-edit">
+      <div><strong>${esc(title)}</strong><small>${date?date4(date):'Undated'}</small></div>
+      <button type="button" data-read-action="edit-record" data-array="catalysts" data-index="${index}" aria-label="Edit catalyst · ${esc(title)}${date?' · '+date4(date):''}">Edit</button>
+    </div>`).join('')}</div>
+  </details>`;
+}
+function monitorGroup(s,i,events=[]){
+  const indexed=s.monitors.map((r,j)=>[r,j]),names=monitorNamesForStage(s,i);
+  const manageEvents=i===4&&canManage()&&!editing;
+  const panels=names.map(name=>timelinePanel(s,name,monitorGuide[name]||['Manual','Unclassified'],indexed.filter(([r])=>name==='Other / imported catalysts'?!Object.hasOwn(monitorGuide,r.type):r.type===name),Object.keys(monitorGuide).indexOf(name)===-1?'other':Object.keys(monitorGuide).indexOf(name))).join('');
+  const guide=`<div class="timeline-table-head"><span>${i===6?'Report':i===4?'Event type':'Catalyst'}</span><span>Monitoring frequency</span><span>Priority</span><span>Records</span><span></span></div>
+    <div class="timeline-panels">${manageEvents?filingPanel(s,events):''}${panels}</div>`;
+  if(i===4)return `<section class="card company-events">
+    <div class="event-tools31"><h3>Recorded company events</h3>${manageEvents?'<button type="button" class="primary" data-add="catalysts">+ Add catalyst</button>':''}</div>
+    ${guide}</section>`;
+  return card(i===6?'Quarterly earnings review':'Guidance and milestones','Select Available or Not Available. Use Add or Edit to record relevant data.',guide);
+}
 function screeningView(s){return oversold(s);}
-function eventView(s){return catview(s)+monitorGroup(s,4);}
+function eventView(s){
+  const events=editing?[]:eventRecords31(s);
+  return catview(s,events)+monitorGroup(s,4,events);
+}
 function reratingThesis(s){
   return card('What catalyst will trigger the rerating?','Describe what could change how the market values this company. Put each catalyst on its own line.',grid(f(s,'reratingCatalyst','Expected rerating catalyst','textarea',[],true,'e.g. margin recovery, earnings upgrade, demand recovery or capacity ramp-up')));
 }
@@ -2861,34 +2869,13 @@ function csv(){let q=x=>'"'+String(x??'').replace(/^[=+\-@\t\r]/,"'$&").replace(
 
 function actionButton(label,action,data={}){let b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.readAction=action;Object.assign(b.dataset,data);return b;}
 const disclosureOpen=new Map();
-function researchDisclosures(clone){if(view!=='workflow'||![2,4,5].includes(step))return;let s=current();if(!s)return;let prefix=(publishedDetail()?'published:'+publicIndex:'local:'+s.id)+':'+step+':';
+function researchDisclosures(clone){if(view!=='workflow'||![2,5].includes(step))return;let s=current();if(!s)return;let prefix=(publishedDetail()?'published:'+publicIndex:'local:'+s.id)+':'+step+':';
  function wrap(el,key,title,sub){if(!el)return;let detail=document.createElement('details');detail.className='research-disclosure';detail.dataset.disclosureKey=prefix+key;detail.open=disclosureOpen.get(detail.dataset.disclosureKey)===true;let summary=document.createElement('summary'),text=document.createElement('span'),strong=document.createElement('strong');strong.textContent=title;text.append(strong);if(sub){let small=document.createElement('small');small.textContent=sub;text.append(small);}summary.append(text);let arrow=document.createElement('span');arrow.className='disclosure-arrow';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');summary.append(arrow);let content=document.createElement('div');content.className='disclosure-content';content.append(...el.childNodes);detail.append(summary,content);el.append(detail);}
  if(step===2){let cards=[...clone.children].filter(el=>el.matches('.card'));wrap(cards[0],'assumptions','Valuation method',s.method||'Method pending');wrap(cards[1],'scrap','Scrap Math & Cigar Butt Investing',s.scrapEnabled==='Yes'?'Enabled':s.scrapEnabled==='No'?'Not used':'Not assessed');}
  if(step===5){
    const thesis=clone.querySelector(':scope > .card');
    wrap(thesis,'rerating','Rerating thesis',filled(s.reratingCatalyst)?'Research recorded':'No thesis recorded');
    if(publishedDetail())thesis.querySelector('.disclosure-content > .hint')?.remove();
- }
- if(step===4){
-   clone.querySelectorAll('[data-event-record]').forEach(el=>{
-     const i=Number(el.dataset.eventRecord),r=s.catalysts[i];
-     if(!r)return;
-     const edit=el.querySelector('[data-read-action="edit-record"]');
-     const body=document.createElement('dl');
-     body.className='event-body5';
-     for(const [label,value] of [['Status',r.confirm],['Details',r.notes]]){
-       const term=document.createElement('dt'),description=document.createElement('dd');
-       term.textContent=label;
-       description.textContent=String(value??'').trim()||'Not recorded';
-       body.append(term,description);
-     }
-     el.replaceChildren(body);
-
-     if(edit){edit.textContent='Edit catalyst';el.append(edit)}
-     const date=r.filingDate?date4(r.filingDate):'Date not recorded';
-     const confidence=r.confidence&&r.confidence!=='Unknown'?r.confidence+' confidence':'Confidence unknown';
-     wrap(el,'event:'+i,catalystTitle(r),'Filing · '+date+' · '+confidence);
-   });
  }
 }
 // Format only the reading copy. The original editor inputs and their data bindings stay in #main.
@@ -3634,7 +3621,7 @@ $('mobileStageSelect').addEventListener('change',e=>{
 function inspectPoint(point){let chart=point.closest('.inspect-chart');if(!chart)return;chart.querySelectorAll('.inspect-point').forEach(p=>p.classList.toggle('inspected',p===point));chart.querySelector('.chart-inspect').textContent=point.dataset.chartInfo;}
 document.addEventListener('click',e=>{let p=e.target.closest('.inspect-point');if(p)inspectPoint(p);});document.addEventListener('keydown',e=>{let p=e.target.closest?.('.inspect-point');if(p&&['Enter',' '].includes(e.key)){e.preventDefault();inspectPoint(p);}});
 /* v3.1 presentation enhancements: no persisted fields or public schema changes. */
-let sort31={watchlist:'original',public:'sector'},eventFilter31='all',lastPublished31=null,lastResearch31='local';
+let sort31={watchlist:'original',public:'sector'},lastPublished31=null,lastResearch31='local';
 const label31=v=>esc(String(v??'').trim()||'—');
 function tile31(label,value,cls=''){return `<div class="tile31"><small>${esc(label)}</small><strong class="${cls}">${label31(value)}</strong></div>`;}
 function pulseStats31(s){let rows=s.kpis.filter(r=>String(r.name||'').trim()).map(r=>({r,...kpiStats(r)}));return {rows,up:rows.filter(r=>r.trend==='Improving').length,flat:rows.filter(r=>r.trend==='Flat').length,down:rows.filter(r=>r.trend==='Deteriorating').length,unknown:rows.filter(r=>r.trend==='—').length};}
@@ -3733,8 +3720,23 @@ function reasons31(s,overview=false){
       '<p class="'+(assessment?'':'not-entered43')+'">'+esc(assessment||'Not entered')+'</p></div>'+editor+'</div>':'')+
     causes+'</section>';
 }
-function eventRecords31(s){let list=s.catalysts.map((r,i)=>({type:'Filing',title:catalystTitle(r),date:r.filingDate||'',detail:[r.confirm,r.notes].filter(Boolean).join('\n'),index:i}));for(let [i,r] of s.monitors.entries()){if(!['Major order wins','Credit Rating','Promoter Action'].includes(r.type))continue;let title='',detail='',date='';if(r.type==='Credit Rating'){title=[r.creditAgency,r.creditRatingAction].filter(Boolean).join(' · ');date=r.creditEventDate||'';detail=r.creditStatusTrigger||'';}else if(r.type==='Major order wins'){date=validOrderDate(r.orderDate)?r.orderDate:'';title=r.item||'Order contribution';let o=orderStats(r);detail=[r.orderValue&&'Order value: ₹'+r.orderValue+' Cr',r.executionYears&&'Execution: '+r.executionYears+' years',r.orderMargin&&'Expected margin: '+r.orderMargin+'%',o.profit!=null&&'Estimated annual operating profit: ₹'+fmt(o.profit,2)+' Cr'].filter(Boolean).join('\n');}else{title=[r.promoterName,r.ownershipAction].filter(Boolean).join(' · ');detail=r.ownershipPct?'Ownership change: '+r.ownershipPct+'%':'';}list.push({type:r.type,title:title||r.type,date,detail,index:i,availability:availability(s,r.type)});}return list.sort((a,b)=>b.date.localeCompare(a.date));}
-function event31(s){let list=eventRecords31(s);return `<section class="card event31"><div class="event-tools31"><div><h3>Event history</h3><p class="hint">Latest first. Undated events appear last.</p></div><select aria-label="Filter event type" class="event-filter31">${['all','Filing','Major order wins','Credit Rating','Promoter Action'].map(t=>`<option value="${esc(t)}" ${eventFilter31===t?'selected':''}>${t==='all'?'All events':esc(t)}</option>`).join('')}</select></div><div class="event-list31">${list.map(e=>e.type==='Filing'?'<div data-filing-slot="'+e.index+'"></div>':`<details class="event-item31" data-event-type31="${esc(e.type)}" ${eventFilter31!=='all'&&eventFilter31!==e.type?'hidden':''}><summary><small>${e.date?date4(e.date):'Undated'}</small><strong>${label31(e.title)}</strong><small>${esc(e.type)}</small></summary><p>${label31(e.detail||'No details recorded.')}</p>${e.availability&&e.availability!=='Available'?`<small>Availability: ${esc(e.availability)} · retained record</small>`:''}</details>`).join('')}</div><p class="muted event-empty31" ${list.some(e=>eventFilter31==='all'||eventFilter31===e.type)?'hidden':''}>No events in this category.</p></section>`;}
+function eventRecords31(s){let list=s.catalysts.map((r,i)=>({type:'Filing',title:catalystTitle(r),date:r.filingDate||'',detail:[r.confirm,r.notes].filter(Boolean).join('\n'),index:i}));for(let [i,r] of s.monitors.entries()){if(!stageMonitorNames[4].includes(r.type))continue;let title='',detail='',date='';if(r.type==='Credit Rating'){title=[r.creditAgency,r.creditRatingAction].filter(Boolean).join(' · ');date=r.creditEventDate||'';detail=r.creditStatusTrigger||'';}else if(r.type==='Major order wins'){date=validOrderDate(r.orderDate)?r.orderDate:'';title=r.item||'Order contribution';let o=orderStats(r);detail=[r.orderValue&&'Order value: ₹'+r.orderValue+' Cr',r.executionYears&&'Execution: '+r.executionYears+' years',r.orderMargin&&'Expected margin: '+r.orderMargin+'%',o.profit!=null&&'Estimated annual operating profit: ₹'+fmt(o.profit,2)+' Cr'].filter(Boolean).join('\n');}else{title=[r.promoterName,r.ownershipAction].filter(Boolean).join(' · ');detail=r.ownershipPct?'Ownership change: '+r.ownershipPct+'%':'';}list.push({type:r.type,title:title||r.type,date,detail,index:i,availability:availability(s,r.type)});}return list.sort((a,b)=>b.date.localeCompare(a.date));}
+function event31(s,events){
+  const prefix=(publishedDetail()?'published:'+publicIndex:'local:'+s.id)+':4:';
+  const rows=events.map(e=>{
+    const key=prefix+e.type+':'+e.index;
+    const r=e.type==='Filing'?s.catalysts[e.index]:null;
+    const confidence=r&&(r.confidence&&r.confidence!=='Unknown'?r.confidence+' confidence':'Confidence unknown');
+    const body=r?`<dl class="event-body5"><dt>Status</dt><dd>${esc(String(r.confirm??'').trim()||'Not recorded')}</dd><dt>Details</dt><dd>${esc(String(r.notes??'').trim()||'Not recorded')}</dd></dl>`
+      :`<p>${label31(e.detail||'No details recorded.')}</p>${e.availability&&e.availability!=='Available'?`<small>Availability: ${esc(e.availability)} · retained record</small>`:''}`;
+    return `<details class="event-item31" data-event-type31="${esc(e.type)}" ${r?`data-event-record="${e.index}"`:''} data-disclosure-key="${esc(key)}" ${disclosureOpen.get(key)?'open':''}>
+      <summary><small>${e.date?date4(e.date):'Undated'}</small><strong>${label31(e.title)}</strong><small>${esc(e.type)}${r?' · '+esc(confidence):''}</small></summary>${body}
+    </details>`;
+  }).join('');
+  return `<section class="card event31"><h3>Event history</h3>${events.length?
+    `<p class="hint">Newest first. Undated events appear last.</p><div class="event-list31">${rows}</div>`:
+    '<p class="muted event-empty31">No events recorded yet.</p>'}</section>`;
+}
 function direction4(p){
   const total=p.rows.length;
   const groups=[['improving',p.up,'var(--accent)'],['deteriorating',p.down,'#da715b'],['stable',p.flat,'#7895ba'],['pending review',p.unknown,'var(--line)']].filter(x=>x[1]);
@@ -3804,21 +3806,6 @@ function enhanceRead31(clone){if(view==='workflow'){let s=current();if(!s)return
     clone.querySelector(':scope > .metrics')?.remove();
     records.outerHTML=kpiStage(s);
   }
-  if(step===4){
-    const calendar=clone.querySelector('.calendar5');
-    calendar.insertAdjacentHTML('beforebegin',event31(s));
-    for(const record of calendar.querySelectorAll('[data-event-record]')){
-      const slot=clone.querySelector('[data-filing-slot="'+record.dataset.eventRecord+'"]');
-      if(!slot)continue;
-      record.dataset.eventType31='Filing';
-      record.hidden=eventFilter31!=='all'&&eventFilter31!=='Filing';
-      record.classList.add('filing41');
-      slot.replaceWith(record);
-    }
-    const add=calendar.querySelector('button[data-read-action="add-array"]');
-    if(add)clone.querySelector('.event31').append(add);
-    calendar.remove();
-  }
 }
  if(view==='macro'){let m=(accessMode==='guest'||previewSession)?publicData?.macro||cleanSharedMacro():state.macro,summary=macroSummary(m),tracker=clone.querySelector('.macro-tracker');if(!tracker)return;let current=tracker.querySelector('.macro-current'),results=tracker.querySelector('.macro-results');if(!current||!results)return;let status=document.createElement('section');status.className='macro-status31';status.innerHTML=`<h3>Current Economy Status</h3><div class="summary-grid31"><div><small>Growth momentum</small><strong>${label31(summary.growth)}</strong></div><div><small>Inflation pressure</small><strong>${label31(summary.inflation)}</strong></div><div><small>Monetary policy direction</small><strong>${label31(summary.policy)}</strong></div><div><small>Illustrative asset regime</small><strong>${label31(summary.asset)}</strong></div></div><p class="hint">${esc(summary.growth)} · ${esc(summary.inflation)}. ${summary.quadrant==='Mixed'?'No clear quadrant from the latest contiguous readings.':'The displayed asset regime is a historical heuristic, not an investment signal.'} Readings are manually entered and may refer to different periods.</p>`;current.after(status);results.querySelector('.metrics')?.remove();let old=results.querySelector(':scope > .metric');old?.remove();let histories=[...tracker.querySelectorAll('.macro-history')];if(histories.length){let d=document.createElement('details');d.className='history31';let title=document.createElement('summary');title.textContent='Historical readings · View all 15 values';d.append(title,...histories);results.after(d);}let heading=tracker.querySelector('h3');if(heading)heading.textContent='India Macro Pulse';}}
 function sortWatch31(){if(!['watchlist','public'].includes(view))return;let root=$('main'),mode=view,sort=sort31[mode],isPub=mode==='public';let get=el=>{if(isPub){let i=Number(el.dataset.publicIndex),r=publicData.watchlist[i],d=publicData.details?.[i];return {n:r.company||r.ticker,sector:sectorKey(r.sector),u:r.upside,age:r.researchDate?days(r.researchDate,today()):null,p:r.progress,price:num(d?.price),order:i};}let i=state.stocks.findIndex(s=>s.id===el.dataset.watchId),s=state.stocks[i];return {n:s.company,u:valuation(s).up,age:signal(s),p:status(s),price:num(s.price),order:i};};let compare=(a,b)=>{let x=get(a),y=get(b);
@@ -3853,7 +3840,7 @@ function menu31(force){if(previewSession)force=false;let h=document.querySelecto
 function enhance31(){if(!accessMode)return;if(previewSession)menu31(false);document.body.classList.toggle('watch31',['watchlist','public'].includes(view));let research=['workflow','overview'].includes(view)&&!!current();document.body.classList.toggle('research31',!!accessMode&&research&&!editing);$('bottom31').hidden=!accessMode||editing;let active=research?'research':view==='macro'?'macro':'watch';$('bottom31').querySelectorAll('button').forEach(b=>{if(b.dataset.nav31===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(editing){menu31(false);return;}if(research){let side=$('sidebar'),anchor=side.querySelector('.stockselect');if(anchor&&!side.querySelector('.overview-link31')){let b=document.createElement('button');b.type='button';b.className='side-button overview-link31'+(view==='overview'?' active':'');b.dataset.overview31='';b.textContent='Company Overview';anchor.after(b);}}if(['watchlist','public'].includes(view)){let tools=$('main').querySelector('.watch-tools');if(tools&&!tools.querySelector('.watch-sort31')){let label=document.createElement('label');label.className='watch-sort31 field';label.innerHTML=`<span>Sort by</span><select aria-label="Sort watchlist" data-sort31>${[...(view==='public'?[['sector','Sector (A–Z)']]:[]),['original','Original order'],['upside','Highest upside'],['age','Oldest research'],['progress','Research progress'],['name','Company name']].map(([v,t])=>`<option value="${v}" ${sort31[view]===v?'selected':''}>${t}</option>`).join('')}</select>`;(view==='public'?$('sortBox4'):tools).append(label);}sortWatch31();}}
 $('mobileMenu31').addEventListener('click',()=>menu31());
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-overview31')){overviewOpen31();return;}if(b.hasAttribute('data-nav31')){let t=b.dataset.nav31;if(t==='more'){if(previewSession){$('previewToolbar').scrollIntoView({block:'start'});}else menu31();return;}menu31(false);if(t==='watch')viewTo(accessMode==='guest'||previewSession?'public':'watchlist');else if(t==='macro')viewTo('macro');else if(t==='research'){if(publishedDetail())overviewOpen31();else if((previewSession||accessMode==='guest'&&lastResearch31==='published')&&lastPublished31!==null&&publicData?.details?.[lastPublished31])openPublished(lastPublished31);else if(current()&&!previewSession)overviewOpen31();else{viewTo(accessMode==='guest'||previewSession?'public':'watchlist');const q=$('publicQuery')||$('watchQuery');if(q){q.focus();toast('Select a company to open its research.')}else toast('Add or select a company to start.');}}return;}if(b.closest('.header .actions'))menu31(false);});
-document.addEventListener('change',e=>{if(e.target.hasAttribute('data-sort31')){sort31[view]=e.target.value;sortWatch31();}if(e.target.matches('.event-filter31')){eventFilter31=e.target.value;let section=e.target.closest('.event31'),count=0;section.querySelectorAll('[data-event-type31]').forEach(el=>{el.hidden=eventFilter31!=='all'&&el.dataset.eventType31!==eventFilter31;if(!el.hidden)count++;});section.querySelector('.event-empty31').hidden=!!count;}});
+document.addEventListener('change',e=>{if(e.target.hasAttribute('data-sort31')){sort31[view]=e.target.value;sortWatch31();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu31(false);});
 
 /* Public routes contain a published company identifier and optional stage only. */

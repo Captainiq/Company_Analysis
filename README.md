@@ -68,7 +68,7 @@ The chart in Stage 07 and Company Overview illustrates the four price phases. It
 2. Review the causes of the decline and the three major risk checks. Resolve conflicting older governance answers before publishing.
 3. Set the valuation method, recorded close and price date. The base estimate supplies fair value unless the liquidation calculation applies. Downside and upside scenarios are optional.
 4. Check KPI direction and any apparent gaps. Leave unreported observations blank.
-5. Add order dates under Major order wins. Event history places dated orders in chronological context, newest first. Older orders remain undated until you enter their dates.
+5. In **Recorded company events**, use **+ Add catalyst** to enter a filing or expand **Catalyst filings** to edit a saved entry. Enter order dates under **Major order wins**. **Event history** shows all Stage 05 filings, order wins, credit ratings and promoter actions together, newest first, with undated records last.
 6. Record the rerating thesis and review management guidance by category, timeline, value and outcome.
 7. Use **Earnings & Macro** for the company’s economic context and quarterly earnings review. Existing earnings records carry over. Choose Available and complete the quarter and both year-over-year changes, or mark the data Not Available. The macro note remains optional.
 
