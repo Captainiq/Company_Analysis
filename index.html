@@ -798,7 +798,7 @@ body.public4 .pubhead4 button.compact-request{display:none}
 }
 
 /* Valuation scenarios and guidance */
-.brief41,.thesis-tag{overflow-wrap:anywhere;min-width:0}
+.brief41{overflow-wrap:anywhere;min-width:0}
 .brief41{padding:1.1rem 1.2rem;margin:1rem 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:inset 3px 0 var(--accent);color:var(--ink);line-height:1.58}
 
 .brief41 h3{margin:.25rem 0 .4rem;font-size:1.15rem;line-height:1.35}
@@ -808,7 +808,6 @@ body.public4 .pubhead4 button.compact-request{display:none}
 .scenarios41{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;margin-top:12px}
 .scenarios41>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:3px;font-variant-numeric:tabular-nums}
 .scenarios41 b{font-size:1.14rem}.scenarios41 small{font-size:.86rem;color:var(--muted)}
-.thesis-tag{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;margin-top:7px;font-size:.83rem;line-height:1.45;letter-spacing:0;color:var(--muted)}
 
 .recorded-gap{color:var(--ink);font-variant-numeric:tabular-nums}
 .event-list31 .filing41{margin:5px 0;padding:0;border:1px solid var(--line);border-radius:10px}
@@ -933,8 +932,6 @@ body.public4 .pubhead4 button.compact-request{display:none}
   .table4 .grid4 .name4{font-weight:630;letter-spacing:-.012em}
   .company-meta43{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 12px}
   .table4 .grid4 td>.name4,.table4 .grid4 td:first-child>strong{display:block;width:fit-content}
-  .table4 .thesis-tag{display:inline;margin:0;font-size:13px}
-  .table4 .thesis-tag span{display:inline-block;color:var(--muted)}
   .watch31 #main>.metrics{margin-bottom:14px}
   .watch31 .metric-label{font-size:13px;line-height:1.45;font-weight:530}
   .watch31 .metric-value{font-weight:650}
@@ -1536,6 +1533,138 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .watch-title h2{font-size:23px}
 }
 
+
+/* Home and the public research loading state */
+#access-gate [hidden]{display:none!important}
+#access-gate button,#access-gate input,#access-gate select{font-family:inherit}
+#access-gate :is(a,button,input,select):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#access-gate .hero4 :is(a,button):focus-visible{outline-color:#84efd9}
+.fold4::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 22% 58% at var(--sun-x,75%) var(--sun-y,46%),#5ff5cf21,transparent);opacity:0}
+#guest-enter,#findStudy{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px}
+#guest-enter b{font-weight:680}
+#guest-enter span{margin:0;line-height:1}
+#findStudy{font-size:16px;font-weight:590;padding:10px 18px;color:#effffc;border:1px solid #84c7c275;background:#152e4085;border-radius:9px}
+#findStudy:hover{background:#21505d;border-color:#78d4c6}
+#guest-enter[aria-busy=true] span{height:17px;width:17px;border:2px solid #0f35465e;border-top-color:#0f3546;border-radius:50%;font-size:0}
+#homeStudies{scroll-margin-top:20px}
+.home-toolbar,#homeFilters,.loading-caption,.home-empty{display:flex;align-items:center;gap:12px}
+.home-toolbar{justify-content:space-between;gap:18px;margin-bottom:18px}
+#date4{margin:5px 0 0;font-size:13px}
+#homeFilters{min-width:0;max-width:100%;gap:10px}
+#homeFilters :is(input,select){min-width:0;height:46px;background:var(--surface);color:var(--ink);border:1px solid #cddbe4;border-radius:9px;font-size:14px;font-weight:480;padding:9px 12px;margin:0}
+#homeFilters select{width:185px;max-width:100%}
+.home-search{position:relative;display:block;width:min(23vw,305px);min-width:0}
+.home-search svg{pointer-events:none;position:absolute;top:calc(50% - 10px);left:13px;color:var(--muted)}
+#homeFilters input{width:100%;padding-left:39px}
+#homeFilters input::placeholder{color:var(--muted);opacity:1}
+.study-grid{display:grid;gap:clamp(12px,1.25vw,20px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-study,.loading-grid>div{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:clamp(16px,1.45vw,22px);box-shadow:0 4px 16px #0a344309}
+.home-study{display:flex;flex-direction:column;color:var(--ink);font-variant-numeric:tabular-nums}
+.home-study:focus-within,.home-study:hover{border-color:#78b8b0;box-shadow:0 6px 20px #10394112}
+.home-study header,.home-study footer,.chart-caption{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-study header>div{min-width:0;flex:1}
+.home-study h3{font-size:clamp(16px,1.27vw,19px);line-height:1.3;font-weight:660;letter-spacing:-.024em;margin:0 0 3px}
+.home-study a{color:inherit;text-decoration:none}
+.home-study h3 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+.home-study small,.home-study dt,.home-study footer>div{display:block;font-size:13px;color:var(--muted);line-height:1.45}
+.home-stages{border-radius:18px;color:#066961;background:#e5f6f1;font-size:12px;font-weight:650;flex:none;padding:4px 9px;line-height:1.35}
+.home-study dl{display:grid;grid-template-columns:1fr 1.12fr;margin:17px 0 0;padding:12px 0 14px;border-block:1px solid #e6edf0;gap:12px}
+.home-study dl div+div{border-left:1px solid var(--line);padding-left:clamp(12px,1.3vw,23px)}
+.home-study dd{font-size:clamp(20px,1.55vw,25px);font-weight:650;line-height:1.27;letter-spacing:-.03em;margin:2px 0 0}
+.home-chart{container-type:inline-size;margin:14px 0 16px}
+.chart-caption{align-items:baseline;font-size:13px;line-height:1.4;color:var(--muted);font-weight:540}
+.chart-caption strong{color:#006c61;font-size:14px;font-weight:650;text-align:right;max-width:49%;flex-shrink:0}
+.chart-empty{font-size:14px;line-height:1.5;color:var(--muted)}
+.quarter-plot{position:relative;display:flex;width:100%;margin-top:5px;isolation:isolate}
+.quarter-plot svg{position:absolute;width:100%;height:64px;top:0;left:0;color:#078176;pointer-events:none;z-index:-1}
+.quarter-plot button{position:relative;display:block;flex:1;min-width:0;height:84px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.1;padding:0;background:transparent;border:0;border-radius:5px;cursor:pointer}
+.quarter-plot button span{position:absolute;left:0;right:0;top:67px;white-space:nowrap;font-size:clamp(11px,.78vw,12px);font-weight:480;letter-spacing:-.015em}
+.quarter-plot i{position:absolute;border-radius:50%;border:2px solid #078176;background:white;height:7px;width:7px;left:50%;transform:translate(-50%,-50%)}
+.quarter-plot button[aria-pressed=true] i{background:#00776d;border-color:white;width:12px;height:12px;box-shadow:0 0 0 5px #03867a22}
+.quarter-plot button[aria-pressed=true] span{font-weight:720;color:#006d62}
+.quarter-plot button:is(:hover,:focus-visible){background:#04796c09}
+.home-study footer{border-top:1px solid #e6edf0;padding-top:12px;margin-top:auto}
+.home-study footer strong{display:block;color:var(--ink);font-size:14px;font-weight:590}
+.home-study .open-study,#moreStudies{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:9px;font-weight:620;gap:9px;font-size:14px;line-height:1.3;padding:8px 15px}
+.home-study .open-study{background:#e6f6f1;color:#006d62}
+.home-study .open-study:hover{background:#00796c;color:white}
+#moreStudies{display:flex;margin:19px auto 0;color:var(--accent);border:1px solid var(--line);background:white}
+#moreStudies:hover{background:var(--bg)}
+.home-empty{justify-content:center;flex-wrap:wrap;min-height:165px;padding:20px;background:var(--bg);border-radius:12px;color:var(--muted)}
+.home-empty p{margin:0}
+.latest4 .foot4{border-top:1px solid var(--line);margin-top:22px;padding-top:10px}
+.loading-caption{font-size:15px;font-weight:580;color:var(--muted);margin-bottom:14px;flex-wrap:wrap}
+.loading-caption button{margin-left:auto;min-height:44px}
+.loading-caption svg{color:var(--accent)}
+.loading-grid>div{height:295px;position:relative;overflow:hidden;background:
+ linear-gradient(#dceae8 0 0) 20px 23px/54% 16px,
+ linear-gradient(#eef3f6 0 0) 20px 51px/35% 11px,
+ linear-gradient(#edf4f7 0 0) 20px 91px/calc(100% - 40px) 42px,
+ linear-gradient(#e7f4f1,#f5f9fc) 20px 155px/calc(100% - 40px) 69px,
+ linear-gradient(#edf4f7 0 0) right 20px bottom 18px/30% 32px;background-repeat:no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ .fold4:has(.sky4):hover::before{opacity:1}
+ .fold4::before,.home-study,#guest-enter span,.open-study span{transition:opacity .22s,transform .2s,border-color .2s,box-shadow .2s}
+ #guest-enter:hover span,.open-study:hover span{transform:translateX(3px)}
+ .sky4 use[href="#light4"]{animation:skyLights 1.65s ease-in-out 2}
+ .sky4 use[href="#light4"]:nth-of-type(3n+1){animation-delay:.42s}
+ .sky4 use[href="#light4"]:nth-of-type(3n+2){animation-delay:.8s}
+ .sky4 g[mask="url(#water4)"]{animation:homeTide 2s ease-in-out 2 alternate}
+ #guest-enter[aria-busy=true] span{animation:homeSpin .85s linear infinite}
+ .loading-caption path{stroke-dasharray:100;animation:homeTrace 1.6s ease-in-out infinite}
+ .loading-grid>div:after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 25%,#ffffffab 48%,transparent 72%);animation:homeSweep 1.65s ease-in-out infinite}
+ @keyframes skyLights{0%,100%{opacity:1}50%{opacity:.36}}
+ @keyframes homeTide{from{transform:translateX(-4px);opacity:.68}to{transform:translateX(4px);opacity:1}}
+ @keyframes homeSpin{to{transform:rotate(360deg)}}
+ @keyframes homeTrace{0%{stroke-dashoffset:100}60%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+ @keyframes homeSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+}
+@media(max-width:1100px){
+ .study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .loading-grid>div:nth-child(3){display:none}
+ .home-search{width:230px}
+ .home-study h3{font-size:17px}
+}
+@media(max-width:820px){
+ .home-toolbar{align-items:stretch;flex-direction:column;gap:13px}
+ .home-search{width:auto;flex:1}
+ #homeFilters select{width:40%;max-width:200px}
+ .loading-caption button{margin-left:0}
+ .cta4 #findStudy{min-height:42px}
+}
+@media(max-width:730px){
+ .study-grid{grid-template-columns:minmax(0,1fr)}
+ .loading-grid>div:not(:first-child){display:none}
+}
+@media(max-width:680px){
+ .cta4{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:17px}
+ #guest-enter{font-size:16px;min-height:49px}
+ .cta4 #findStudy{background:none;border:0;font-size:15px;min-height:44px}
+ .fold4{padding-bottom:14px}
+ #homeFilters input{font-size:16px;padding-left:32px;padding-right:4px}
+ #homeFilters input::placeholder{font-size:14px}
+ .home-search svg{width:16px;left:10px}
+ #homeFilters select{padding:7px}
+ .home-study .open-study{padding:8px 12px}
+ .loading-caption{gap:7px}
+}
+@media(max-width:380px){
+ #homeFilters{gap:7px}
+ #homeFilters input::placeholder{font-size:13px}
+ #homeFilters select{font-size:13px;width:37%}
+ .home-study{padding:13px}
+ .home-study header{gap:8px}
+ .home-study h3{font-size:16px}
+ .home-study small,.home-study dt,.home-study footer>div{font-size:12px}
+ .home-study .sector-icon{width:33px;height:35px}
+ .home-study .open-study{padding-inline:10px}
+}
+
+@container (max-width:310px){
+ .quarter-plot button{height:96px}
+ .quarter-plot button span{white-space:pre-line;line-height:1.25}
+}
+
 </style></head><body><section id="access-gate" aria-labelledby="access-title">
 <div class="hero4">
 <nav class="cap4" aria-label="Main">
@@ -1582,14 +1711,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="copy4"><div>VFTC Research &nbsp; / &nbsp; Indian equities</div>
 <h1 id="access-title">What could turn an<br> Indian stock <em>around?</em></h1>
 <p>See why a stock fell, how its value was estimated and what could change the outlook.</p>
-<div class="cta4"><button id="guest-enter" type="button">Explore the watchlist <span aria-hidden="true">→</span></button><small>No account needed to read</small></div>
+<div class="cta4"><button id="guest-enter" type="button"><b>Explore the watchlist</b> <span aria-hidden="true">→</span></button>
+<button id="findStudy" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find a company</button></div>
 </div></div></div>
-<div class="latest4"><div class="row4"><h2>Published research</h2><span id="date4">Read-only studies</span></div>
-<div id="samples4" aria-live="polite">Loading published research…</div>
+<section class="latest4" aria-labelledby="homeStudies">
+  <div class="home-toolbar">
+    <div><h2 id="homeStudies" tabindex="-1">Published research</h2>
+      <p id="date4">Read-only studies · No account needed</p></div>
+    <div id="homeFilters" hidden>
+      <label class="home-search"><span class="sr-only">Search published companies by name or ticker</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="homeQuery" autocomplete="off" placeholder="Company or ticker"></label>
+      <select id="homeSector" aria-label="Filter published studies by sector"><option value="">All sectors</option></select>
+    </div>
+  </div>
+  <div id="homeLoad">
+    <div class="loading-caption">
+      <svg aria-hidden="true" viewBox="0 0 58 28" width="58" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22 14 10 24 16 39 4 48 11 56 5" pathLength="100"/></svg>
+      <span role="status">Loading published studies…</span>
+      <button type="button" class="text4" data-method4>How to read a study</button>
+    </div>
+    <div class="study-grid loading-grid" aria-hidden="true"><div></div><div></div><div></div></div>
+  </div>
+  <div id="homeCount" class="sr-only" role="status"></div>
+  <div id="samples4" aria-busy="true"></div>
+  <button type="button" id="moreStudies" hidden aria-controls="samples4">Show more studies</button>
 <div class="foot4"><a href="#watchlist">Full watchlist →</a><a href="#macro">Macro readings</a><button type="button" data-request-company>Request a company</button><button data-method4>Methodology &amp; risks</button></div>
 <p class="fine4">Research for information only. Prices reflect published snapshots. Valuation estimates are uncertain and do not imply a future return.</p>
 <noscript>Enable JavaScript to browse studies or open your workspace.</noscript>
-</div>
+</section>
 </section>
 <dialog id="companyRequest" aria-labelledby="requestTitle" aria-describedby="requestIntro">
   <form id="companyForm">
@@ -2116,15 +2266,16 @@ function researchHash4(i,index){
 function difference4(x){return (x>0?'+':'')+pct(x)}
 function rowAction4(n,short=false){return n===7?(short?'Open study':'Open full study'):n===0?'View profile':'Explore research'}
 // Show one recorded operating indicator, never a price series or an interpolated history.
-function watchTrend44(s){
+function watchIndicator(s){
   const rows=s?.kpis||[];
   const data=rows.map(r=>({r,values:Array.from({length:6},(_,i)=>num(r['v'+i]))}))
     .filter(({r,values})=>filled(r.name)&&!hasZeroHistory(r)&&values.filter(v=>v!=null).length>=2);
   const sample=data.find(d=>d.values.every(v=>v!=null))||data[0];
-  if(!sample){
-    const label=rows.some(hasZeroHistory)?'History under review':rows.length?'Limited history':'No KPI history';
-    return '<span class="spark-empty44">'+label+'</span>';
-  }
+  return {sample,empty:sample?'':rows.some(hasZeroHistory)?'History under review':rows.length?'Limited history':'No KPI history'};
+}
+function watchTrend44(s){
+  const {sample,empty}=watchIndicator(s);
+  if(!sample)return '<span class="spark-empty44">'+empty+'</span>';
   const {r,values}=sample,valid=values.filter(v=>v!=null);
   const low=Math.min(...valid),high=Math.max(...valid);
   let path='',points='',last=values.findLastIndex(v=>v!=null);
@@ -2189,21 +2340,20 @@ function chooseSector(key){
   $('main').querySelectorAll('[data-sector]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sector===key)));
   filterPublic();
 }
-function watchRows4(indices,home=false){
+function watchRows4(indices){
   const rows=publicData.watchlist;
   function row(i){
-    const r=rows[i], detail=publicData.details[i], name=esc(r.company||r.ticker), symbol=esc([r.ticker,home?r.sector:sectorLabel(r.sector)].filter(Boolean).join(' · '));
+    const r=rows[i], detail=publicData.details[i], name=esc(r.company||r.ticker), symbol=esc([r.ticker,sectorLabel(r.sector)].filter(Boolean).join(' · '));
     const action=rowAction4(r.progress,true);
-    const attr=home?'':' data-public-index="'+i+'"';
-    const trigger=home?`<a href="${researchHash4(i)}"`:`<button type="button" data-public-open="${i}"`;
-    const end=home?'</a>':'</button>';
+    const attr=' data-public-index="'+i+'"';
+    const trigger=`<button type="button" data-public-open="${i}"`;
+    const end='</button>';
     const badge=r.progress===7?'7/7 ✓':r.progress?r.progress+'/7':'Profile';
     const delta=`<span class="recorded-gap">${difference4(r.upside)}</span>`;
     const link=detail?`${trigger} class="study4" aria-label="${action} — ${name}">${action} →${end}`:'<span class="fine4">Summary only</span>';
     const title=detail?trigger+' class="name4">'+name+end:'<strong>'+name+'</strong>';
-    const priceDate=home&&detail?'<div class="thesis-tag"><span>Price date '+(detail.asOf?date4(detail.asOf):'pending')+'</span></div>':'';
-    const company=title+'<div class="company-meta43"><small>'+symbol+'</small>'+priceDate+'</div>';
-    const identity=home?company:`<div class="watch-company">${sectorIcon(sectorKey(r.sector))}<div>${company}</div></div>`;
+    const company=title+'<div class="company-meta43"><small>'+symbol+'</small></div>';
+    const identity=`<div class="watch-company">${sectorIcon(sectorKey(r.sector))}<div>${company}</div></div>`;
     return `<tr${attr}><td data-label="Company">${identity}</td><td data-label="Research date">${r.researchDate?date4(r.researchDate):'Pending'}</td><td data-label="Coverage"><span class="${r.progress===7?'complete4':''}">${badge}</span></td><td data-label="Fair value">${rs(r.fair)}</td><td data-label="Estimate vs. close">${delta}</td><td class="spark-cell44" data-label="KPI · 6 quarters">${watchTrend44(detail)}</td><td data-label="Research">${link}</td></tr>`;
   }
   return `<div class="table4"><table class="watchlist-table grid4"><thead><tr>${['Company','Research date','Stages','Fair value','Estimate vs. close','KPI · 6 quarters','Study'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${indices.map(row).join('')}</tbody></table></div>`
@@ -2215,12 +2365,171 @@ function publishedBanner(){
 function missing4(){
   return `<div class="notice4"><h3>${publicData?'No companies published yet':"We couldn’t load the latest research."}</h3><p>${publicData?'Check back for the next study.':'Try reloading the watchlist.'}</p>${previewSession?'':'<button type="button" data-retry4>Retry loading</button>'}</div>`
 }
+// Landing cards only read the validated public snapshot.
+// Keep the first row complete in the two-column tablet layout.
+function homeBatchSize(){return matchMedia('(min-width:731px) and (max-width:1100px)').matches?2:3}
+let homeLimit=homeBatchSize();
+function homeStudyChart(detail,index){
+  const {sample,empty}=watchIndicator(detail);
+  if(!sample)return `<div class="home-chart chart-empty">${empty}</div>`;
+  const {r,values}=sample,valid=values.filter(v=>v!=null);
+  const low=Math.min(...valid),high=Math.max(...valid);
+  const active=values.findLastIndex(v=>v!=null);
+  const points=values.map((v,j)=>v==null?null:[50+100*j,high===low?32:53-42*(v-low)/(high-low)]);
+  // Each continuous stretch has its own path. Never draw through a missing reading.
+  let line='',area='';
+  points.forEach((point,j)=>{
+    if(!point)return;
+    const [x,y]=point;
+    line+=(points[j-1]?'L':'M')+x+' '+y;
+    area+=(points[j-1]?'':'M'+x+' 64')+'L'+x+' '+y+(points[j+1]?'':'L'+x+' 64Z');
+  });
+  const label=esc(r.name);
+  return `<div class="home-chart">
+    <div class="chart-caption"><span>${label}</span><strong>${esc(recordedValue(r,active))}</strong></div>
+    <div class="quarter-plot" role="group" aria-label="${label}, six quarters. Use the arrow keys to inspect each quarter.">
+      <svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="homeArea${index}" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="currentColor" stop-opacity=".19"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+        </linearGradient></defs>
+        <path d="${area}" fill="url(#homeArea${index})"/>
+        <path d="${line}" stroke="currentColor" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+      </svg>
+      ${points.map((point,j)=>{
+        const quarter=esc(qLabel(r,j)),value=esc(point?recordedValue(r,j):'No reading');
+        return `<button type="button" data-quarter="${j}" data-reading="${value}" tabindex="${active===j?0:-1}" aria-pressed="${active===j}" aria-label="${quarter}, ${value}">
+          ${point?`<i style="top:${point[1]}px"></i>`:''}<span>${quarter.replace(' ','\n')}</span></button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function inspectHomeQuarter(button){
+  const plot=button.closest('.quarter-plot');
+  for(const node of plot.querySelectorAll('button')){
+    node.setAttribute('aria-pressed',String(node===button));
+    node.tabIndex=node===button?0:-1;
+  }
+  plot.closest('.home-chart').querySelector('strong').textContent=button.dataset.reading;
+}
+const samples=$('samples4');
+for(const type of ['click','focusin','pointerover']){
+  samples.addEventListener(type,e=>{
+    if(type==='pointerover'&&e.pointerType!=='mouse')return;
+    const b=e.target.closest('button[data-quarter]');
+    if(b&&b.getAttribute('aria-pressed')!=='true')inspectHomeQuarter(b);
+  });
+}
+samples.addEventListener('keydown',e=>{
+  const b=e.target.closest('button[data-quarter]');
+  if(!b)return;
+  const i=Number(b.dataset.quarter);
+  const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:5}[e.key];
+  if(!Number.isInteger(next))return;
+  e.preventDefault();
+  const point=b.closest('.quarter-plot').querySelectorAll('button')[Math.min(5,Math.max(0,next))];
+  point.focus({preventScroll:true});
+  if(point.getAttribute('aria-pressed')!=='true')inspectHomeQuarter(point);
+});
+function homeStudy(i){
+  const row=publicData.watchlist[i],detail=publicData.details[i],name=esc(row.company||row.ticker);
+  const href=researchHash4(i);
+  const sector=sectorLabel(row.sector);
+  const study=detail?`<a class="open-study" aria-label="Open study — ${name}" href="${href}">Open study <span aria-hidden="true">→</span></a>`:'<span>Summary only</span>';
+  return `<article class="home-study">
+    <header>${sectorIcon(sectorKey(row.sector))}
+      <div><h3>${detail?`<a href="${href}">${name}</a>`:name}</h3>
+      <small>${esc([row.ticker,sector].filter(Boolean).join(' · '))}</small></div>
+      <span class="home-stages" aria-label="${row.progress} of 7 stages complete">${row.progress}/7${row.progress===7?' ✓':''}</span>
+    </header>
+    <dl><div><dt>Fair value</dt><dd>${rs(row.fair)}</dd></div>
+        <div><dt>Estimate vs. close</dt><dd>${difference4(row.upside)}</dd></div></dl>
+    ${homeStudyChart(detail,i)}
+    <footer><div>Research date<strong>${row.researchDate?date4(row.researchDate):'Pending'}</strong></div>${study}</footer>
+  </article>`;
+}
+function filterHomeStudies(appendFrom=0){
+  const query=$('homeQuery').value.trim().toLowerCase(),sector=$('homeSector').value;
+  const rows=publicData?.watchlist||[];
+  const ids=rows.map((_,i)=>i).filter(i=>{
+    const r=rows[i];
+    return (!sector||sectorKey(r.sector)===sector)&&[r.company,r.ticker].some(v=>v.toLowerCase().includes(query));
+  }).sort((a,b)=>rows[b].progress-rows[a].progress);
+  const shown=ids.slice(0,homeLimit);
+  $('homeCount').textContent=shown.length+' of '+ids.length+' matching companies shown';
+  if(appendFrom){
+    samples.querySelector('.study-grid').insertAdjacentHTML('beforeend',shown.slice(appendFrom).map(homeStudy).join(''));
+  }else samples.innerHTML=shown.length?`<div class="study-grid">${shown.map(homeStudy).join('')}</div>`:
+    `<div class="home-empty"><p>No studies match your filters.</p><button type="button" id="clearHome">Clear filters</button><button class="primary" type="button" data-request-company>Request a company</button></div>`;
+  const more=$('moreStudies');
+  more.hidden=shown.length>=ids.length;
+  more.textContent='Show '+Math.min(homeBatchSize(),ids.length-shown.length)+' more '+(ids.length-shown.length===1?'study':'studies')+' ↓';
+}
+function resetHomeResults(){
+  homeLimit=homeBatchSize();
+  if(publicData?.watchlist.length)filterHomeStudies();
+}
+$('homeQuery').addEventListener('input',resetHomeResults);
+$('homeSector').addEventListener('change',resetHomeResults);
+$('moreStudies').addEventListener('click',()=>{
+  const first=homeLimit;
+  homeLimit+=homeBatchSize();
+  filterHomeStudies(first);
+  const added=samples.querySelectorAll('article')[first];
+  if(added){
+    added.tabIndex=-1;
+    added.focus();
+  }
+});
+samples.addEventListener('click',e=>{
+  if(e.target.id!=='clearHome')return;
+  $('homeQuery').value=$('homeSector').value='';
+  resetHomeResults();
+  $('homeQuery').focus();
+});
+$('findStudy').addEventListener('click',()=>{
+  const target=$('homeFilters').hidden?$('homeStudies'):$('homeQuery');
+  target.focus({preventScroll:true});
+  $('homeStudies').scrollIntoView({block:'start'});
+});
+function homeLoading(){
+  $('homeLoad').hidden=false;
+  $('homeFilters').hidden=false;
+  $('homeSector').disabled=true;
+  $('moreStudies').hidden=true;
+  if(samples.contains(document.activeElement))$('homeQuery').focus({preventScroll:true});
+  $('date4').textContent='Read-only studies · No account needed';
+  $('homeCount').textContent='';
+  samples.setAttribute('aria-busy','true');
+  samples.replaceChildren();
+}
 function showSamples4(){
   const rows=publicData?.watchlist||[];
-  const ids=rows.map((_,i)=>i).sort((a,b)=>rows[b].progress-rows[a].progress).slice(0,3);
-  $('samples4').innerHTML=ids.length?watchRows4(ids,true):missing4();
-  $('date4').textContent=publicData?date4(publicData.publishedAt,true)+' · Read-only':'Read-only';
+  const groups=watchSectors(rows),select=$('homeSector'),prior=select.value;
+  select.replaceChildren(new Option('All sectors',''),...groups.map(g=>new Option(g.label,g.key)));
+  if(groups.some(g=>g.key===prior))select.value=prior;
+  if($('homeLoad').contains(document.activeElement))$('homeStudies').focus({preventScroll:true});
+  $('homeLoad').hidden=true;
+  select.disabled=!rows.length;
+  $('homeFilters').hidden=!!publicData&&!rows.length;
+  $('date4').textContent=publicData?'Published '+date4(publicData.publishedAt,true)+' · No account needed':'Read-only studies · No account needed';
+  if(rows.length)filterHomeStudies();
+  else{
+    samples.innerHTML=missing4();
+    $('moreStudies').hidden=true;
+    $('homeCount').textContent=publicData?'No companies published yet':'Research unavailable. Retry loading.';
+  }
+  samples.setAttribute('aria-busy','false');
 }
+// Keep motion decorative and independent of the snapshot request.
+const skyline=document.querySelector('.fold4');
+const followLight=window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+skyline.addEventListener('pointermove',e=>{
+  if(!followLight.matches)return;
+  const box=skyline.getBoundingClientRect();
+  skyline.style.setProperty('--sun-x',(e.clientX-box.left)+'px');
+  skyline.style.setProperty('--sun-y',(e.clientY-box.top)+'px');
+});
+
 function publicWatchlist(){
   const rows=publicData?.watchlist||[],groups=watchSectors(rows);
   if(!groups.some(g=>g.key===publicSector))publicSector='';
@@ -3354,6 +3663,7 @@ async function refreshPublic4(){
   if(fetching4)return fetching4;
   if(previewSession||accessMode==='owner')return;
   const previous=publicData;
+  if(!previous&&!accessMode)homeLoading();
   fetching4=(async()=>{
     try{
       const r=await fetch('./public-data.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -3391,9 +3701,16 @@ async function route4(){
   if($('ownerDialog4').open)$('ownerDialog4').close();
   if($('method4').open)$('method4').close();
   if(!accessMode){
-    $('guest-enter').textContent='Loading research…';
-    if(!publicData)await refreshPublic4();
-    $('guest-enter').textContent='Explore the watchlist →';
+    if(!publicData){
+      const button=$('guest-enter');
+      button.setAttribute('aria-busy','true');
+      button.querySelector('b').textContent='Loading research…';
+      try{await refreshPublic4()}
+      finally{
+        button.removeAttribute('aria-busy');
+        button.querySelector('b').textContent='Explore the watchlist';
+      }
+    }
     if(location.hash!==hash||accessMode||accessBusy)return;
     routing4=true;
     try{enterWorkspace('guest')}finally{routing4=false}
@@ -3485,7 +3802,8 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('[data-request-company]')||accessMode==='owner'||previewSession)return;
   menu31(false);
   resetRequest();
-  requestInput.value=accessMode==='guest'&&view==='public'?publicQuery.trim().slice(0,100):'';
+  const query=accessMode==='guest'&&view==='public'?publicQuery:!accessMode?$('homeQuery').value:'';
+  requestInput.value=query.trim().slice(0,100);
   updateRequest();
   requestDialog.showModal();
   requestInput.focus();

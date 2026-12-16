@@ -6,6 +6,12 @@
 - Published prices and assessments reflect the author's last snapshot. The chart uses actual saved KPI observations. No intraday prices or automatic buy/sell advice are provided.
 - Owners can choose private GitHub autosave or manual backup. Both use the existing encrypted file format, Panapetty username and password. Public research is published separately.
 
+## Exploring published research
+
+Choose **Find a company** to search the landing page by name or ticker. You can start typing while the public snapshot loads. Choose a sector to narrow the results. The first studies prioritise research coverage. **Show more** reveals additional matches.
+
+Each company card keeps the research date visible. Open the study for its recorded closing date. The operating KPI follows the same selection rules as the Watchlist. Hover, tap or use the arrow keys to inspect each quarter, including gaps in the history. The loading animation stops when the request completes, and the page respects reduced motion preferences.
+
 ## Workspace navigation
 
 - On smaller screens, use the company and stage selectors at the top. Select **Company Overview** from the stage list to return to the summary.

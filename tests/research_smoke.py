@@ -25,6 +25,64 @@ CHECKS = r"""
    const heading=$('access-title');
    check(heading.offsetHeight<=parseFloat(getComputedStyle(heading).lineHeight)*3+1,'mobile-headline');
   }
+  phase='landing';
+  {
+   const saved=publicData,originalFetch=window.fetch;
+   const stocks=['Chemicals','Metals / Mining','Power','Metals & Mining'].map((sector,i)=>({
+    ...blank(),company:'Sample '+i,ticker:'XYZ'+i,sector,signalDate:'2026-12-08',asOf:'2026-12-11',
+    kpis:[kpiRow({name:'Test volume',unit:'MT',period:'2026-09',v0:'12',v1:'',v2:'32',v3:'20',v4:'15',v5:'42'})]
+   }));
+   const example=createPublicSnapshot(validatedLibrary({stocks}));
+   const cards=()=>$('samples4').querySelectorAll('article');
+   const search=value=>{$('homeQuery').value=value;$('homeQuery').dispatchEvent(new Event('input',{bubbles:true}))};
+   const initial=innerWidth>=731&&innerWidth<=1100?2:3;
+   let finish;
+   publicData=null;
+   window.fetch=()=>new Promise(resolve=>{finish=resolve});
+   const pending=refreshPublic4();
+   check(visible($('homeLoad'))&&$('samples4').getAttribute('aria-busy')==='true'&&$('homeSector').disabled,'loading');
+   noOverflow('loading');
+   $('findStudy').click();
+   check(document.activeElement===$('homeQuery'),'search-focus');
+   search('xyz3');
+   finish(new Response('',{status:503}));
+   await pending;
+   const retry=$('samples4').querySelector('[data-retry4]');
+   check(!visible($('homeLoad'))&&visible(retry)&&$('homeQuery').value==='xyz3','failed-load');
+   window.fetch=async()=>new Response(JSON.stringify(example));
+   retry.click();await fetching4;
+   window.fetch=originalFetch;
+   check(!visible($('homeLoad'))&&!$('homeSector').disabled&&$('samples4').getAttribute('aria-busy')==='false','loaded');
+   check(cards().length===1&&cards()[0].querySelector('.open-study').hash===researchHash4(3),'loading-search-preserved');
+   search('');
+   check(cards().length===initial&&visible($('moreStudies')),'initial-studies');
+   check(!/price date|11 Dec 2026/i.test($('samples4').textContent)&&$('samples4').textContent.includes('8 Dec 2026'),'research-date-only');
+   const chart=cards()[0].querySelector('.home-chart'),points=chart.querySelectorAll('button');
+   check(points.length===6&&points[5].tabIndex===0&&chart.querySelector('strong').textContent==='42 MT','latest-reading');
+   check(chart.querySelector('path[stroke]').getAttribute('d').split('M').length===3&&!points[1].querySelector('i'),'quarter-gap');
+   points[1].click();
+   check(chart.querySelector('strong').textContent==='No reading'&&points[1].tabIndex===0,'missing-reading');
+   points[1].dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+   check(document.activeElement===points[2]&&chart.querySelector('strong').textContent==='32 MT','keyboard-quarter');
+   $('moreStudies').click();
+   check(cards().length===4&&!visible($('moreStudies'))&&document.activeElement===cards()[initial]&&cards()[0].contains(chart),'more-studies');
+   $('homeSector').value='metals & mining';$('homeSector').dispatchEvent(new Event('change'));
+   check(cards().length===2,'sector-aliases');
+   search('sample 3');
+   check(cards().length===1&&cards()[0].querySelector('h3 a').hash===researchHash4(3),'combined-filter');
+   search('Not covered');
+   check(!cards().length&&visible($('clearHome'))&&visible($('samples4').querySelector('[data-request-company]')),'no-results');
+   noOverflow('no-results');
+   $('clearHome').click();
+   check(cards().length===initial&&!$('homeSector').value&&!$('homeQuery').value&&document.activeElement===$('homeQuery'),'clear-landing');
+   noOverflow('study-cards');
+   const legacy={...example,format:'panapetty-vftc-public-v1'};
+   delete legacy.details;
+   publicData=validatePublicData(legacy);showSamples4();
+   check(cards().length===initial&&!$('samples4').querySelector('a,.quarter-plot'),'legacy-summaries');
+   publicData=saved;showSamples4();window.scrollTo(0,0);
+  }
+  phase='home';
   $('ownerOpen4').click();
   check(visible($('owner-login')),'login');
   $('ownerClose4').click();
