@@ -572,6 +572,12 @@ CHECKS = r"""
     const editPrices=()=>info().querySelector('[data-read-action="edit-market"]').click();
     await simulate({source:'Example data',quotes:{'NSE:EXA':{close:105,capCr:1100,date:'2025-01-03'}}});
     check(current().price==='105'&&current().cap==='1100'&&current().asOf==='2025-01-03','configured-quote');
+    await simulate({source:'Example data',quotes:{'NSE:EXA':{close:109,date:'2025-01-04'}}});
+    check(info().textContent.includes('Market cap is missing')&&current().price==='105'&&current().cap==='1100','missing-market-cap');
+    await simulate({source:'Example data',quotes:{'NSE:EXA':{close:109,capCr:1111.25,date:'2025-01-01'}}});
+    check(info().textContent.includes('newer than this quote')&&current().price==='105'&&current().cap==='1100','older-market-cap');
+    await simulate({source:'Example data',quotes:{'BSE:123456':{close:108,capCr:2500,date:'2025-01-04'}}});
+    check(info().textContent.includes('No matching quote')&&current().cap==='1100','unmatched-market-cap');
     await simulate(null);
     check(info().textContent.includes('unavailable')&&visible(info().querySelector('[data-market-refresh]')),'outage-retry');
     await simulate({quotes:{}});

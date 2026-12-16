@@ -263,19 +263,18 @@ Version 1.8 removes Monthly sales, Capacity utilization, Regulatory approval and
 
 - Workflow runs daily at 17:07 IST with a second scheduled attempt at 19:37 IST, and on manual dispatch or a push to main. GitHub may delay scheduled runs; schedules require an active repository and Actions enabled. GitHub Pages is static and cannot itself run background code.
 - The Python adapter searches for the latest available completed-session report over the preceding ten calendar dates. It only accepts records whose last trade date matches the report date. Holidays and weekends normally fall back to the previous available report. Missing symbols are not given fake values. If no valid recent report is found, the workflow fails and the prior deployment remains in place.
-- Dashboard fetches the static JSON on opening a company, periodically while open (approximately every five minutes), and via Refresh market data. It retains the feed in memory between company changes. Saved data includes quote source/date; Guest mode uses browser localStorage, Owner mode keeps edits in memory until encrypted export. The dashboard does not send the company watchlist or notes to the source.
-- Automatic update does not overwrite a record with a newer manually entered price date. Unavailable/unmatched feed leaves the existing manual data or last stored quote in place. The date and failure message remain visible. Manual values are editable in the normal Stage 01 and 03 pop-ups; when a usable feed is present it may replace them automatically.
-- The GitHub workflow ships an empty feed until configured. No actual market prices are bundled. Guest mode can still run offline in manual mode, subject to browser local storage support. Owner login needs access to the hosted encrypted backup.
+- The owner workspace checks the market file when a company opens. A paused file stops further checks for the session. With an active feed, automatic checks run about every five minutes. Guests only see the published research snapshot.
+- Market cap and price come from the same dated quote. The app distinguishes a missing cap, an older close and a ticker mismatch. In each case the current figures stay in place. Owners can use **Update closing data** for manual changes.
 
 ## Alternative licensed data feed
 
-Keep `VFTC_ENABLE_NSE_FEED` unset and generate or replace the root `market-data.json` using your authorized data supplier. Use ISO dates and numerical prices/market caps. `capCr` must be in ₹ crore, not rupees. The following example is fictional and must not be used as real market data:
+The file on GitHub Pages is public. Keep the current pause in place until redistribution rights are confirmed. Owner-only data and credentials must stay outside the site and public repository. The existing format expects an exact exchange and ticker, an ISO trade date, a positive numeric closing price in rupees and a positive numeric `capCr` in ₹ crore. Divide rupees by 10,000,000 once. The following example uses fictional values.
 
 ```json
 {"schema":1,"source":"Licensed supplier name","reportDate":"2026-12-09","quotes":{"NSE:EXAMPLE":{"name":"Example Ltd","close":100,"capCr":6000,"date":"2026-12-09"},"BSE:123456":{"name":"Example Two Ltd","close":200,"capCr":8000,"date":"2026-12-09"}}}
 ```
 
-Do not include personal data or credentials. The provided Python adapter can also convert a locally obtained authorized MCAP CSV: `python scripts/update_market_data.py --csv path/to/report.csv --date YYYY-MM-DD --output market-data.json`.
+Do not include personal data or credentials. The provided Python adapter can also convert a locally obtained authorized MCAP CSV: `python scripts/update_market_data.py --csv path/to/report.csv --date YYYY-MM-DD --output /path/outside/repository/market-data.json`.
 
 Official report specification: https://nsearchives.nseindia.com/content/circulars/CMTR60423.pdf . GitHub scheduling information: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule .
 
