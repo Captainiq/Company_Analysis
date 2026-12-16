@@ -74,13 +74,20 @@ The chart in Stage 07 and Company Overview illustrates the four price phases. It
 
 Historical trading, rating, evidence and guidance fields remain in existing owner records. New public exports omit their values. Inspect the preview and the exported JSON before publishing. Older public snapshots can still contain previously published values.
 
-### Updating closing data while price distribution is paused
+### Private NSE and BSE closing data
 
-Owners can choose **Update closing data** in Company Overview, Stage 01 or Stage 03. Enter a positive closing price with its date, a positive market cap in ₹ crore, or both. Apply updates the same fields used in Screening and Valuation. Cancel discards the draft. Changing a value manually clears the previous automatic quote attribution. The existing encrypted backup and public preview controls still apply.
+Sign in with **Private cloud** to update the selected company. Opening a study checks the private report. Use **Refresh market data** in Company Overview, Screening or Valuation to check again. The browser reuses its copy for five minutes and clears it when you sign out. **Update closing data** still accepts manual entries.
 
-A paused feed leaves saved values in place and stops scheduled refreshes in the browser for the session. A temporary connection error or an empty response without a pause status allows retry.
+- The private report supplies the Stage 01 market cap in ₹ crore and Stage 03 close and trading date. NSE symbols such as `PIIND`, `PIIND.NS` or `NSE:PIIND` match NSE. Use the six-digit BSE security code, for example `BSE:123456` or `123456.BO`, for BSE. The exchanges are matched separately. Older or incomplete quotes leave the current values in place.
+- Private updates are saved through the existing encrypted backup. Guest Preview and its export reuse the preceding study values for market cap, close, price date and price-dependent ratios. Manual edits to those fields can appear in the next preview. Review it before sharing. The public site and manual sign-in have no access to the private report.
+- The public `market-data.json` stays empty. Keep bulk reports and access tokens out of this repository. The exchange files are separate from the encrypted research backup. Anyone with read access to the private repository can read its market reports and their history.
 
-The deployed market file intentionally contains zero quotes pending verification of written permission for public bulk redistribution. The current publication guard in `scripts/update_market_data.py` takes precedence over older workflow flags and the historical setup instructions below. It prevents fetching and publishing an NSE report to the Pages output path. Published studies retain their previously recorded prices. Review display, access, storage and commercial rights for those prices separately against the agreement and [NSE data policy, section 7.3](https://nsearchives.nseindia.com/web/sites/default/files/inline-files/NSE_Data_Sharing%26Usage_Policy.pdf). Do not publish a replacement data file without confirming its permitted scope.
+#### Set up the private scheduled job
+
+1. In the **private** `Captainiq/Panapetty-Backups` repository, install [the standalone workflow](ops/panapetty-quotes.yml) at `.github/workflows/panapetty-quotes.yml` on its default branch. No change to `backup.json` or the website token is needed. This copy under `ops/` is inactive.
+2. Check **Actions → Private Panapetty closing data**. The workflow runs on installation, on demand and Monday to Saturday at 17:07 and 19:37 IST. GitHub may delay a scheduled run. The built-in workflow token needs Contents write permission. The workflow verifies private visibility, downloads the NSE daily MCAP report and writes only `market/quotes.json` when the results change. It never checks out the research repository. The quote file is private but is not encrypted by Panapetty.
+3. For BSE, supply your authorised dated CSV at `market/bse.csv` in that private repository or set the private Actions secret `BSE_REPORT_URL` to a direct HTTPS CSV on a BSE India domain. Required headers are `Scrip Code,Trade Date,Close,Market Cap (Rs.)`. For values already expressed in ₹ crore use `CapCr` instead of `Market Cap (Rs.)`. A bhavcopy lacking full market cap is insufficient. If BSE data is absent, the last valid BSE report is retained. NSE continues independently.
+4. Sign in on the official Panapetty site and verify the symbol, report date and market cap. Keep access restricted to users authorised for private research. Do not enable the historical public feed options below.
 
 ## Automatic encrypted saving
 
@@ -263,7 +270,7 @@ Version 1.8 removes Monthly sales, Capacity utilization, Regulatory approval and
 
 - Workflow runs daily at 17:07 IST with a second scheduled attempt at 19:37 IST, and on manual dispatch or a push to main. GitHub may delay scheduled runs; schedules require an active repository and Actions enabled. GitHub Pages is static and cannot itself run background code.
 - The Python adapter searches for the latest available completed-session report over the preceding ten calendar dates. It only accepts records whose last trade date matches the report date. Holidays and weekends normally fall back to the previous available report. Missing symbols are not given fake values. If no valid recent report is found, the workflow fails and the prior deployment remains in place.
-- The owner workspace checks the market file when a company opens. A paused file stops further checks for the session. With an active feed, automatic checks run about every five minutes. Guests only see the published research snapshot.
+- The owner workspace checks the market file when a company opens. A paused public file stops further public checks for the session. Private cloud sessions read only the separate owner feed described above. With an active feed, automatic checks run about every five minutes. Guests only see the published research snapshot.
 - Market cap and price come from the same dated quote. The app distinguishes a missing cap, an older close and a ticker mismatch. In each case the current figures stay in place. Owners can use **Update closing data** for manual changes.
 
 ## Alternative licensed data feed

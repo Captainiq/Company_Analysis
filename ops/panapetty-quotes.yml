@@ -1,0 +1,233 @@
+# Install in Captainiq/Panapetty-Backups as .github/workflows/panapetty-quotes.yml.
+# This job does not check out the repository. It only uses market/bse.csv and market/quotes.json.
+name: Private Panapetty closing data
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/panapetty-quotes.yml'
+      - 'market/bse.csv'
+  schedule:
+    - cron: '37 11 * * 1-6'
+    - cron: '7 14 * * 1-6'
+permissions:
+  contents: write
+concurrency:
+  group: panapetty-private-quotes
+  cancel-in-progress: false
+jobs:
+  close:
+    if: github.repository == 'Captainiq/Panapetty-Backups' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Refresh owner quotes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BSE_REPORT_URL: ${{ secrets.BSE_REPORT_URL }}
+        run: |
+          python3 - <<'PY'
+          import csv, io, json, math, re, sys, zipfile
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+
+          IST=timezone(timedelta(hours=5,minutes=30))
+          SOURCE='NSE daily MCAP report'
+          SERIES={'EQ':0,'BE':1,'BZ':2,'SM':3,'ST':4}
+          def key(s): return re.sub(r'[^a-z0-9]','',s.lower())
+          def date_of(s):
+              for fmt in ('%d %b %Y','%d-%b-%Y','%d-%m-%Y','%d/%m/%Y','%Y-%m-%d','%d %b %y'):
+                  try:return datetime.strptime(s.strip(),fmt).date().isoformat()
+                  except ValueError:pass
+              raise ValueError('Invalid trading date: '+s)
+          def number(s):
+              try:
+                  v=float(s.replace(',','').strip())
+                  return v if math.isfinite(v) and v>0 else None
+              except (ValueError,AttributeError):return None
+
+          def parse_report(blob, target):
+              reader=csv.DictReader(io.StringIO(blob.decode('utf-8-sig',errors='replace')))
+              columns={key(h):h for h in (reader.fieldnames or []) if h}
+              def col(*names):
+                  for n in names:
+                      if key(n) in columns:return columns[key(n)]
+                  raise ValueError('Missing column '+str(names)+'; actual: '+str(list(columns)))
+              trade=col('Trade Date','Trading Date'); last=col('Last Trade Date'); sym=col('Symbol'); series=col('Series'); name=col('Security Name'); category=col('Category'); close=col('Close Price/Paid up value(Rs.)','Close Price/Paid up value','Close Price(Rs.)'); cap=col('Market Cap(Rs.)','Market Capitalization(Rs.)','Market Capitalisation(Rs.)')
+              quotes={}; priorities={}; matched=0
+              for row in reader:
+                  try: report_day=date_of(row[trade]); traded=date_of(row[last]);
+                  except (ValueError,TypeError,AttributeError):continue
+                  if report_day!=target:continue
+                  matched+=1
+                  # Do not confuse paid-up value for a traded closing price.
+                  if traded!=target or row[category].strip().upper()!='LISTED':continue
+                  se=row[series].strip().upper(); symbol=row[sym].strip().upper()
+                  if se not in SERIES or not re.fullmatch(r'[A-Z0-9&._-]+',symbol):continue
+                  c=number(row[close]); m=number(row[cap]);
+                  if c is None or m is None:continue
+                  k='NSE:'+symbol
+                  if k in quotes and priorities[k]<=SERIES[se]:continue
+                  quotes[k]={'name':row[name].strip(),'close':c,'capCr':round(m/10_000_000,6),'date':traded}
+                  priorities[k]=SERIES[se]
+              if not matched or not quotes:raise ValueError('No valid same-date NSE rows for '+target)
+              return {'schema':1,'source':SOURCE,'reportDate':target,'quotes':quotes}
+
+          def parse_zip(blob, day):
+              with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                  target='mcap'+day.strftime('%d%m%Y')+'.csv'
+                  match=next((n for n in z.namelist() if Path(n).name.lower()==target),None)
+                  if not match or z.getinfo(match).file_size>8_000_000:raise ValueError('Expected MCAP file absent')
+                  return parse_report(z.read(match),day.isoformat())
+
+          def fetch(day):
+              root='https://nsearchives.nseindia.com'
+              filename=day.strftime('PR%d%m%y.zip')
+              urls=[f'{root}/archives/equities/bhavcopy/pr/{filename}',f'{root}/content/historical/EQUITIES/{day:%Y}/{day.strftime("%b").upper()}/{filename}']
+              for url in urls:
+                  try:
+                      with urlopen(Request(url,headers={'User-Agent':'VFTC authorized EOD research/1.4','Accept':'application/zip, */*'}),timeout=20) as r:
+                          blob=r.read(10_000_001)
+                      if len(blob)>10_000_000:raise ValueError('Report exceeds size limit')
+                      feed=parse_zip(blob,day)
+                      if len(feed['quotes'])<100:raise ValueError('Unexpectedly small daily report; refusing to publish')
+                      return feed
+                  except Exception as e:print(f'{day}: {type(e).__name__}: {e}',file=sys.stderr)
+              return None
+
+          # This file is concatenated with the NSE MCAP parser in the private workflow.
+          import base64, os, time
+          from urllib.error import HTTPError
+          from urllib.parse import urlsplit,quote
+          from urllib.request import build_opener, HTTPRedirectHandler
+
+          repo='Captainiq/Panapetty-Backups'
+          path='/contents/market/quotes.json'
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*args,**kw):
+                  return None
+
+          def github(suffix='',payload=None,raw=False):
+              headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],
+                       'Accept':'application/vnd.github.raw+json' if raw else 'application/vnd.github.object+json',
+                       'User-Agent':'Panapetty-private-close'}
+              req=Request('https://api.github.com/repos/'+repo+suffix,headers=headers)
+              if payload is not None:
+                  req=Request(req.full_url,data=json.dumps(payload).encode(),headers={**headers,'Content-Type':'application/json'},method='PUT')
+              try:
+                  with build_opener(NoRedirect).open(req,timeout=35) as result:
+                      if payload is not None:return True
+                      data=result.read(6_000_001)
+                      if len(data)>6_000_000:raise ValueError('Unexpected response size')
+                      return data if raw else json.loads(data)
+              except HTTPError as err:
+                  if err.code==404 and suffix.startswith('/contents/') and payload is None:return None
+                  raise
+
+          def check_private():
+              d=github()
+              if (d.get('private') is not True or d.get('visibility')!='private' or d.get('fork') or
+                  d.get('full_name')!=repo or d.get('archived') or d.get('disabled') or
+                  os.environ.get('GITHUB_REF')!='refs/heads/'+d['default_branch']):
+                  raise RuntimeError('Expected the private backup repository default branch')
+              return d['default_branch']
+
+          def parse_bse(blob,latest):
+              if len(blob)>5_000_000:raise ValueError('BSE report too large')
+              rd=csv.DictReader(io.StringIO(blob.decode('utf-8-sig')))
+              cols={key(k):k for k in rd.fieldnames or [] if k}
+              def pick(*fields):
+                  return next((cols[key(k)] for k in fields if key(k) in cols),None)
+              ticker=pick('Scrip Code','Security Code','BSE Code','FinInstrmId')
+              trade=pick('Trade Date','Trading Date','Date','TradDt')
+              close=pick('Close','Close Price','Close Price (Rs.)','ClsPric')
+              crores=pick('Market Cap (Rs. Cr.)','Market Cap (Cr.)','Market Cap (₹ crore)','CapCr','Full Market Cap (Cr.)')
+              rupees=pick('Market Cap (Rs.)','Market Capitalisation (Rs.)','Market Capitalization (Rs.)')
+              if not all((ticker,trade,close,crores or rupees)) or (crores and rupees):
+                  raise ValueError('Missing or ambiguous BSE unit or column')
+              result={}
+              for r in rd:
+                  try:
+                      code=r[ticker].strip()
+                      dt=date_of(r[trade])
+                      price=number(r[close])
+                      cap=number(r[crores or rupees])
+                  except (AttributeError,TypeError,ValueError):continue
+                  if not re.fullmatch('[0-9]{6}',code) or dt>latest or not price or not cap:continue
+                  symbol='BSE:'+code
+                  if symbol in result and result[symbol]['date']>dt:continue
+                  entry={'close':price,'capCr':cap if crores else round(cap/10_000_000,6),'date':dt}
+                  if entry['capCr']<=0:continue
+                  if symbol in result and result[symbol]['date']==dt and entry!=result[symbol]:
+                      raise ValueError('Ambiguous BSE quote')
+                  result[symbol]=entry
+              if not result:raise ValueError('No valid BSE closing data')
+              return result
+
+          def bse_report(branch):
+              url=os.environ.get('BSE_REPORT_URL','').strip()
+              if not url:return github('/contents/market/bse.csv?ref='+quote(branch,safe=''),raw=True)
+              parsed=urlsplit(url)
+              host=parsed.hostname or ''
+              if (parsed.scheme!='https' or parsed.username or parsed.password or parsed.port not in (443,None)
+                  or not (host=='bseindia.com' or host.endswith('.bseindia.com'))):
+                  raise ValueError('Expected an authorised BSE HTTPS CSV endpoint')
+              with build_opener(NoRedirect).open(Request(url,headers={'Accept':'text/csv'}),timeout=30) as r:
+                  return r.read(5_000_001)
+
+          def prior(branch):
+              ref='?ref='+quote(branch,safe='')
+              meta=github(path+ref)
+              if meta is None:return {},None
+              if meta.get('type')!='file' or meta.get('size',0)>4*1024*1024:raise ValueError('Unexpected market file')
+              data=base64.b64decode(meta['content']) if meta.get('encoding')=='base64' else github(path+ref,raw=True)
+              previous=json.loads(data)
+              if previous.get('schema')!=1 or previous.get('scope')!='owner' or not isinstance(previous.get('quotes'),dict):
+                  raise ValueError('Refusing to replace unrecognised market file')
+              return previous,meta['sha']
+
+          def run():
+              branch=check_private()
+              previous,sha=prior(branch)
+              now=datetime.now(IST)
+              day=now.date() if (now.hour,now.minute)>=(15,30) else now.date()-timedelta(days=1)
+              current={}
+              for offset in range(10):
+                  dt=day-timedelta(days=offset)
+                  if dt.weekday()==6:continue
+                  report=fetch(dt)
+                  if report:
+                      current.update(report['quotes'])
+                      break
+              if not current:print('::warning::No new NSE report. Keeping the last available NSE file.')
+              try:
+                  blob=bse_report(branch)
+                  if blob:current.update(parse_bse(blob,day.isoformat()))
+                  else:print('::notice::BSE source not supplied. NSE quotes are independent.')
+              except Exception:
+                  print('::warning::Unable to read the BSE market cap report. Keeping prior BSE quotes.')
+              if not current:raise RuntimeError('No exchange report available. No update made.')
+              combined={}
+              for prefix in ('NSE:','BSE:'):
+                  source=current if any(k.startswith(prefix) for k in current) else previous.get('quotes',{})
+                  old={k:q for k,q in previous.get('quotes',{}).items() if k.startswith(prefix)}
+                  new={k:q for k,q in source.items() if k.startswith(prefix)}
+                  if max((q['date'] for q in old.values()),default='')>max((q['date'] for q in new.values()),default=''):
+                      new=old
+                  for k,q in new.items():
+                      combined[k]=old[k] if k in old and old[k]['date']>q['date'] else q
+              data={'schema':1,'scope':'owner','reportDate':max(q['date'] for q in combined.values()),'quotes':combined}
+              if data==previous:
+                  print('Latest available data is already present.')
+                  return
+              payload=json.dumps(data,separators=(',',':'),allow_nan=False).encode()
+              if len(payload)>4*1024*1024:raise ValueError('Private quotes file too large')
+              update={'branch':branch,'message':'Refresh private closing data','content':base64.b64encode(payload).decode()}
+              if sha:update['sha']=sha
+              if check_private()!=branch:raise RuntimeError('Default branch changed')
+              github(path,update)
+              print('Updated private closing data for '+data['reportDate'])
+
+          if __name__=='__main__':run()
+          PY

@@ -1932,14 +1932,45 @@ function canManage(){return accessMode==='owner'&&!!ownerKey&&!previewSession}
 function publishedDetail(){return (accessMode==='guest'||!!previewSession)&&['workflow','overview'].includes(view)&&publicIndex!==null&&!!publicData?.details?.[publicIndex];}
 function validatedLibrary(x){if(!x||!Array.isArray(x.stocks)||x.stocks.some(s=>!s||typeof s.id!=='string')||new Set(x.stocks.map(s=>s.id)).size!==x.stocks.length)throw Error('Invalid VFTC backup');let stocks=x.stocks.map(normalize);return {...emptyLibrary(),stocks,selected:stocks.some(s=>s.id===x.selected)?x.selected:stocks[0]?.id||null,theme:x.theme==='dark'?'dark':'light',macro:migrateSharedMacro(x,stocks)};}
 // Market data is a public read-only feed; research is never sent to the feed.
-let marketFeed=null, marketFetch=null, marketLastAttempt=0, marketProblem='';
+let marketEpoch=0,marketFeed=null, marketFetch=null, marketLastAttempt=0, marketProblem='';
 const marketSymbol=v=>{let t=String(v||'').trim().toUpperCase();if(!t)return '';if(t.startsWith('BSE:')||t.endsWith('.BO')||/^\d{6}$/.test(t))return 'BSE:'+t.replace(/^BSE:/,'').replace(/\.BO$/,'');return 'NSE:'+t.replace(/^NSE:/,'').replace(/\.NS$/,'');};
 const marketName=v=>String(v||'').toUpperCase().replace(/\b(LIMITED|LTD)\b/g,'').replace(/[^A-Z0-9]/g,'');
-function resolveMarket(s,feed){if(!s||!feed?.quotes)return null;let symbol=marketSymbol(s.ticker);if(symbol)return Object.hasOwn(feed.quotes,symbol)?[symbol,feed.quotes[symbol]]:null;let name=marketName(s.company);if(!name)return null;let matches=Object.entries(feed.quotes).filter(([k,q])=>k.startsWith('NSE:')&&(marketName(q.name)===name||marketName(k.slice(4))===name));return matches.length===1?matches[0]:null;}
-function validMarketQuote(k,q){return typeof k==='string'&&/^(NSE|BSE):[A-Z0-9&._-]+$/.test(k)&&q&&typeof q.close==='number'&&Number.isFinite(q.close)&&q.close>0&&typeof q.capCr==='number'&&Number.isFinite(q.capCr)&&q.capCr>0&&typeof q.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(q.date)&&q.date<=today()&&Number.isFinite(Date.parse(q.date));}
-function applyMarketQuote(s,feed){let found=resolveMarket(s,feed);if(!found||!validMarketQuote(...found))return false;let [symbol,q]=found;let previous=s.marketQuote;if(previous?.symbol===symbol&&previous.date>q.date)return false;if(s.asOf&&s.asOf>q.date)return false;let close=String(q.close),cap=String(q.capCr),source=String(feed.source||'Market data feed');if(previous?.symbol===symbol&&previous.date===q.date&&previous.source===source&&s.price===close&&s.cap===cap&&s.asOf===q.date)return false;s.price=close;s.cap=cap;s.asOf=q.date;s.marketQuote={symbol,date:q.date,reportDate:feed.reportDate||q.date,source,close:q.close,capCr:q.capCr};return true;}
+function resolveMarket(s,feed){if(!s||!feed?.quotes)return null;let symbol=marketSymbol(s.ticker);if(symbol)return Object.hasOwn(feed.quotes,symbol)?[symbol,feed.quotes[symbol]]:null;let name=marketName(s.company);if(!name)return null;let matches=Object.entries(feed.quotes).filter(([k,q])=>q&&k.startsWith('NSE:')&&(marketName(q.name)===name||marketName(k.slice(4))===name));return matches.length===1?matches[0]:null;}
+function validMarketQuote(k,q){return typeof k==='string'&&/^(NSE|BSE):[A-Z0-9&._-]+$/.test(k)&&q&&typeof q.close==='number'&&Number.isFinite(q.close)&&q.close>0&&typeof q.capCr==='number'&&Number.isFinite(q.capCr)&&q.capCr>0&&typeof q.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(q.date)&&q.date<=today()&&Number.isFinite(Date.parse(q.date))&&new Date(q.date).toISOString().slice(0,10)===q.date;}
+// Owner quotes are separate from the values approved for the public study.
+// Keep the previous values even after multiple syncs and an encrypted restore.
+function publicationRecord(s){
+  const base=s.beforeOwnerQuote;
+  if(!base)return s;
+  return {...s,price:base.price??'',asOf:base.asOf??'',cap:base.cap??'',marketQuote:base.marketQuote??null};
+}
+function manualMarketFields(s,keys){
+  delete s.marketQuote;
+  if(!s.beforeOwnerQuote)return;
+  for(const key of keys)s.beforeOwnerQuote[key]=s[key];
+  s.beforeOwnerQuote.marketQuote=null;
+}
+function applyMarketQuote(s,feed,privateFeed=false,force=false){
+  const found=resolveMarket(s,feed);
+  if(!found||!validMarketQuote(...found))return false;
+  const [symbol,q]=found,previous=s.marketQuote;
+  if(previous?.symbol===symbol&&previous.date>q.date||s.asOf&&s.asOf>q.date)return false;
+  if(privateFeed&&!force&&!previous&&s.asOf===q.date&&pos(s.price)&&pos(s.cap))return false;
+  const close=String(q.close),cap=String(q.capCr);
+  const source=privateFeed?(symbol.startsWith('BSE:')?'BSE closing data':'NSE daily MCAP report'):String(feed.source||'Market data feed');
+  if(previous?.symbol===symbol&&previous.date===q.date&&previous.source===source&&s.price===close&&s.cap===cap&&s.asOf===q.date)return false;
+  if(privateFeed&&!s.beforeOwnerQuote){
+    s.beforeOwnerQuote={price:s.price??'',asOf:s.asOf??'',cap:s.cap??'',marketQuote:previous??null};
+  }
+  s.price=close;
+  s.cap=cap;
+  s.asOf=q.date;
+  s.marketQuote={symbol,date:q.date,reportDate:privateFeed?q.date:feed.reportDate||q.date,source,close:q.close,capCr:q.capCr};
+  return true;
+}
 function marketQuoteProblem(s,feed){
   const found=resolveMarket(s,feed);
+  if(!found&&marketSymbol(s.ticker).startsWith('BSE:'))return 'No BSE quote for this code. Check the six-digit scrip code and the private BSE report.';
   if(!found)return 'No matching quote. Check the ticker in Edit profile.';
   const [symbol,q]=found;
   if(!q||!Number.isFinite(q.capCr)||q.capCr<=0)return 'Market cap is missing from this quote. Recorded values are unchanged.';
@@ -1955,15 +1986,16 @@ function marketInfo(s){
   const info=[];
   const quoteProblem=marketFeed&&!paused&&!marketProblem?marketQuoteProblem(s,marketFeed):'';
   if(matches){
-    info.push(q.symbol+' · '+date4(q.date)+' · '+q.source);
+    info.push(q.symbol+' · '+date4(q.date)+' · '+q.source+' · ₹'+fmt(q.capCr,2)+' Cr');
     if(days(q.date,today())>4)info.push('Check the age of this quote.');
   }
-  if(paused)info.push('Automatic updates are paused pending permission to redistribute market data.');
+  if(paused)info.push('Public quotes are paused. Use private cloud sign-in for owner updates.');
   else if(marketProblem)info.push(marketProblem);
   else if(!marketFeed)info.push('Checking closing data…');
   else if(quoteProblem)info.push(quoteProblem);
   else if(matches&&marketFeed.reportDate>q.date)info.push('No newer close for this company.');
   else if(!matches)info.push('Using recorded values.');
+  if(s.beforeOwnerQuote)info.push('Private updates are excluded from Guest Preview.');
   const retry=!paused&&(marketFeed||marketProblem);
   const actions=editing?'':`
     <button type="button" class="ghost" data-read-action="edit-market">Update closing data</button>
@@ -1987,17 +2019,30 @@ function updateMarketInfo(){
 function canRefreshMarket(){
   return canManage()&&!publishedDetail()&&!editing&&current()&&['workflow','overview'].includes(view);
 }
+function resetMarketSession(){
+  marketEpoch++;
+  marketFeed=marketFetch=null;
+  marketProblem='';
+  marketLastAttempt=0;
+}
 async function refreshMarketData(force=false){
-  if(!canRefreshMarket()||marketFeed?.status==='paused')return;
+  if(!canRefreshMarket())return;
+  const privateFeed=cloud4.connected(),epoch=marketEpoch;
+  if(!privateFeed&&marketFeed?.status==='paused')return;
   if(!marketFetch&&(force||Date.now()-marketLastAttempt>300000)){
     marketLastAttempt=Date.now();
     marketFetch=(async()=>{
       try{
-        const r=await fetch('./market-data.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
-        if(!r.ok)throw Error('HTTP '+r.status);
-        const feed=await r.json();
+        let feed;
+        if(privateFeed){
+          feed=await cloud4.readQuotes();
+        }else{
+          const response=await fetch('./market-data.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+          if(!response.ok)throw Error('Unavailable');
+          feed=await response.json();
+        }
+        if(epoch!==marketEpoch)return;
         if(!feed?.quotes||typeof feed.quotes!=='object'||Array.isArray(feed.quotes))throw Error('Invalid feed');
-        // Recognise earlier releases of both the checked-in stub and the Pages guard.
         const empty=!Object.keys(feed.quotes).length;
         if(feed.status==='paused'||(empty&&['Public bulk distribution paused pending permissions review','Market feed not configured'].includes(feed.source))){
           marketFeed={status:'paused',quotes:{}};
@@ -2007,15 +2052,16 @@ async function refreshMarketData(force=false){
           marketProblem=empty?'No quotes were supplied. Recorded values are unchanged.':'';
         }
       }catch{
+        if(epoch!==marketEpoch)return;
         marketFeed=null;
-        marketProblem='Closing data unavailable. Recorded values are unchanged.';
-      }finally{marketFetch=null}
+        marketProblem=privateFeed?'Private quotes unavailable. Check the market update in Panapetty-Backups. Saved values are unchanged.':'Closing data unavailable. Recorded values are unchanged.';
+      }finally{if(epoch===marketEpoch)marketFetch=null}
     })();
   }
   if(marketFetch)await marketFetch;
-  if(!canRefreshMarket())return;
+  if(epoch!==marketEpoch||!canRefreshMarket()||cloud4.connected()!==privateFeed)return;
   if(marketFeed?.status==='paused'){updateMarketInfo();return}
-  const s=current(),changed=marketFeed&&applyMarketQuote(s,marketFeed);
+  const s=current(),changed=marketFeed&&applyMarketQuote(s,marketFeed,privateFeed,force);
   if(changed){
     save();
     if(view==='overview'||[0,2].includes(step))preserveResearch41(render);
@@ -2050,9 +2096,10 @@ function applyMarketDraft(){
   if(changeClose&&!pos(price.value))return invalid(price,'Enter a positive closing price.');
   if(changeClose&&!date.value)return invalid(date,'Choose the closing date.');
   if(changeCap&&!pos(cap.value))return invalid(cap,'Enter a positive market cap.');
-  if(changeClose){s.price=price.value;s.asOf=date.value}
-  if(changeCap)s.cap=cap.value;
-  if(changeClose||changeCap)delete s.marketQuote;
+  const next={price:price.value,asOf:date.value,cap:cap.value};
+  const changed=Object.keys(next).filter(key=>next[key]!==String(s[key]??''));
+  for(const key of changed)s[key]=next[key];
+  if(changed.length)manualMarketFields(s,changed);
   return true;
 }
 function queueMarketRefresh(){queueMicrotask(()=>{if(accessMode&&!editing&&['workflow','overview'].includes(view))refreshMarketData();});}
@@ -2375,6 +2422,7 @@ function monitorExtensions(type){
   return type==='Management guidance'?'guidance':type==='Major order wins'?'orders':'none';
 }
 function publicResearch(s,includeCycle=false){
+ s=publicationRecord(s);
  let d=studyFields(s,PUBLIC_SCHEMA.strings,'strings');
  if(includeCycle===true){
    const values=cycleValues(s);
@@ -2403,7 +2451,7 @@ function validateResearch(d,i){let p=PUBLIC_SCHEMA, extend=(r,keys,group)=>[...k
  return consolidateGovernance({...blank(),...d,tradeNotes:'',id:'published-'+i,done:{},step:0});}
 
 const publicFields=['company','ticker','sector','category','researchDate','method','fair','mos','upside','filingDate','progress','recovery'];
-function createPublicSnapshot(library,includedCycles=new Set()){return {format:PUBLIC_FORMAT,publishedAt:new Date().toISOString(),watchlist:library.stocks.map(s=>{let v=valuation(s);return {company:String(s.company||s.ticker||''),ticker:String(s.ticker||''),sector:String(s.sector||''),category:String(s.category||''),researchDate:String(s.signalDate||''),method:String(s.method||''),fair:v.base??null,mos:v.mos??null,upside:v.up??null,filingDate:latestFiling(s)?.filingDate||'',progress:status(s),recovery:correctionGate(s)==='Watch for recovery'};}),details:library.stocks.map(s=>publicResearch(s,includedCycles.has(s.id))),macro:Object.fromEntries(macroHistoryKeys.filter(k=>k!=='macroPolicyNotes').map(k=>[k,num(library.macro?.[k])]))};}
+function createPublicSnapshot(library,includedCycles=new Set()){return {format:PUBLIC_FORMAT,publishedAt:new Date().toISOString(),watchlist:library.stocks.map(publicationRecord).map(s=>{let v=valuation(s);return {company:String(s.company||s.ticker||''),ticker:String(s.ticker||''),sector:String(s.sector||''),category:String(s.category||''),researchDate:String(s.signalDate||''),method:String(s.method||''),fair:v.base??null,mos:v.mos??null,upside:v.up??null,filingDate:latestFiling(s)?.filingDate||'',progress:status(s),recovery:correctionGate(s)==='Watch for recovery'};}),details:library.stocks.map(s=>publicResearch(s,includedCycles.has(s.id))),macro:Object.fromEntries(macroHistoryKeys.filter(k=>k!=='macroPolicyNotes').map(k=>[k,num(library.macro?.[k])]))};}
 function validatePublicData(x){let legacy=x?.format==='panapetty-vftc-public-v1',allowed=['format','publishedAt','watchlist','macro',...(!legacy?['details']:[])];if(!x||(!legacy&&x.format!==PUBLIC_FORMAT)||!Array.isArray(x.watchlist)||!x.macro||typeof x.macro!=='object'||!Number.isFinite(Date.parse(x.publishedAt))||Object.keys(x).some(k=>!allowed.includes(k)))throw Error('Invalid published snapshot');let rows=x.watchlist.map(r=>{
   // Accept a retired string field on older snapshots, then drop it from the working copy.
   if(!r||Object.keys(r).some(k=>!publicFields.includes(k)&&k!=='priority')||
@@ -2761,7 +2809,7 @@ $('cycleSharePreview').onclick=()=>{
 };
 function freezeGuestPreview(includedCycles){if(accessMode!=='owner'||editing||previewSession)return;try{if(state.stocks.some(governanceReview))throw Error('Resolve the flagged governance answers in Stage 02 before publishing.');let raw=JSON.stringify(createPublicSnapshot(JSON.parse(JSON.stringify(state)),includedCycles),null,2),snapshot=validatePublicData(JSON.parse(raw));previewSession={raw,prior:{publicData,publicIndex,publicQuery,publicFilter,publicSector,sort:sort31.public,publicError,view,step,scroll:window.scrollY}};publicData=snapshot;publicIndex=null;publicQuery='';publicFilter='all';publicSector='';sort31.public='sector';publicError='';view='public';document.body.classList.add('guest-preview');
  const count=snapshot.details.filter(d=>d.stockCycle).length;
- $('previewSummary').textContent='Frozen snapshot · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded');
+ $('previewSummary').textContent='Frozen snapshot · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded')+(state.stocks.some(s=>s.beforeOwnerQuote)?' · Private quotes excluded':'');
  $('previewToolbar').hidden=false;render();window.scrollTo(0,0);$('previewExit').focus();}catch(e){alert('Preview could not be prepared: '+e.message);}}
 function closeGuestPreview(){if(!previewSession)return;let prior=previewSession.prior;previewSession=null;({publicData,publicIndex,publicQuery,publicFilter,publicSector,publicError,view,step}=prior);sort31.public=prior.sort;document.body.classList.remove('guest-preview');$('previewToolbar').hidden=true;render();window.scrollTo(0,prior.scroll);$('publish').focus({preventScroll:true});}
 function exportGuestPreview(){if(accessMode!=='owner'||!previewSession)return;if(!confirm('Download the exact previewed snapshot? All published company research, visible notes and valuation assumptions will be public when you upload this file to GitHub.'))return;download('public-data.json',previewSession.raw,'application/json');toast('Previewed snapshot exported. Upload public-data.json to GitHub.');}
@@ -2802,8 +2850,8 @@ function followStageLink(button){
 }
 function goto(i){let s=current();if(!s)return;step=Math.max(0,Math.min(stages.length-1,i));if(publishedDetail()){view='workflow';render();focusView4();return;}s.step=step;view='workflow';save();render();if(!editing)focusView4();}
 function openCompany(id){if(!canManage())return;lastResearch31='local';publicIndex=null;if(!state.stocks.some(s=>s.id===id))return;state.selected=id;step=current().step||0;view='overview';save();render();window.scrollTo(0,0);}function viewTo(v){if(!accessMode||(!canManage()&&!['public','macro'].includes(v)))return;let origin={view:publishedDetail()?'public':view,step};publicIndex=null;view=v;render();focusView4(v==='public');if(v==='intro'||v==='edit')openEditor({origin});}
-$('main').addEventListener('submit',e=>{if(!canManage()||!editing){e.preventDefault();return;}if(e.target.id!=='profile')return;e.preventDefault();let company=$('company').value.trim(),sector=$('sector').value.trim(),ticker=$('ticker').value.trim().toUpperCase(),category=$('category').value.trim();if(!company||!sector)return;let s=view==='edit'?current():blank();if((marketSymbol(s.ticker)!==marketSymbol(ticker)||(!ticker&&marketName(s.company)!==marketName(company)))&&s.marketQuote){s.price='';s.cap='';s.asOf='';delete s.marketQuote;}Object.assign(s,{company,sector,ticker,category});if(view!=='edit')state.stocks.push(s);state.selected=s.id;goto(s.step||0);});
-$('main').addEventListener('input',e=>{if(!canManage())return;let el=e.target,s=current();if(view==='macro'){if(accessMode!=='owner'||!editing)return;if(macroHistoryKeys.includes(el.dataset.key)){state.macro[el.dataset.key]=el.value;save();updateMacro(state.macro);}return;}if(!s||view!=='workflow')return;if(el.dataset.key){if(el.type==='radio'&&!el.checked)return;if(['price','cap','asOf'].includes(el.dataset.key))delete s.marketQuote;if(el.dataset.key==='equityShares'){const count=sharesFromCrore(el.value);el.setCustomValidity(count===null?'Enter positive crore shares with at most seven decimal places.':'');if(count===null)return;s.equityShares=count;}else s[el.dataset.key]=el.type==='checkbox'?el.checked:el.value;if(step===1){if(el.dataset.key==='majorGovernance'){s.governanceConfirmed='';if($('f_governanceConfirmed'))$('f_governanceConfirmed').value='';}syncCorrection(s);if(el.dataset.key==='costFrequency'){save();render();return;}}}else if(el.dataset.array){if(el.dataset.array==='monitors'&&el.dataset.index.startsWith('draft')){let form=el.closest('[data-monitor-draft]');if(!form)return;let type=form.dataset.monitorDraft,oldIndex=el.dataset.index,index=s.monitors.length;s.monitors.push({...monitorRow(),type});form.querySelectorAll('[data-index]').forEach(x=>x.dataset.index=String(index));form.querySelectorAll('[id]').forEach(x=>x.id=x.id.replace('_'+oldIndex,'_'+index));form.querySelectorAll('[aria-labelledby]').forEach(x=>x.setAttribute('aria-labelledby',x.getAttribute('aria-labelledby').replace('_'+oldIndex,'_'+index)));delete form.dataset.monitorDraft;let add=document.createElement('button');add.dataset.monitorType=type;add.textContent=type==='Management guidance'?'+ Add guidance':type==='Major order wins'?'+ Add order':'+ Add another record';form.after(add);}let r=s[el.dataset.array]?.[Number(el.dataset.index)];if(r){r[el.dataset.field]=el.value;if(el.dataset.array==='kpis'&&['direction','name','unit','v4','v5'].includes(el.dataset.field)){r.signReviewed='';let input=el.closest('.record')?.querySelector('[data-field="signReviewed"]');if(input)input.value='';}}if((el.dataset.array==='kpis'&&el.dataset.field==='period')||(el.dataset.array==='monitors'&&el.dataset.field==='type')||(el.dataset.array==='commodities'&&el.dataset.field==='name')){save();render();return;}}else if(el.id==='reviewed'){s.done[step]=el.checked;sidebar();}else return;save();update();});
+$('main').addEventListener('submit',e=>{if(!canManage()||!editing){e.preventDefault();return;}if(e.target.id!=='profile')return;e.preventDefault();let company=$('company').value.trim(),sector=$('sector').value.trim(),ticker=$('ticker').value.trim().toUpperCase(),category=$('category').value.trim();if(!company||!sector)return;let s=view==='edit'?current():blank();if((marketSymbol(s.ticker)!==marketSymbol(ticker)||(!ticker&&marketName(s.company)!==marketName(company)))&&(s.marketQuote||s.beforeOwnerQuote)){s.price='';s.cap='';s.asOf='';delete s.marketQuote;delete s.beforeOwnerQuote;}Object.assign(s,{company,sector,ticker,category});if(view!=='edit')state.stocks.push(s);state.selected=s.id;goto(s.step||0);});
+$('main').addEventListener('input',e=>{if(!canManage())return;let el=e.target,s=current();if(view==='macro'){if(accessMode!=='owner'||!editing)return;if(macroHistoryKeys.includes(el.dataset.key)){state.macro[el.dataset.key]=el.value;save();updateMacro(state.macro);}return;}if(!s||view!=='workflow')return;if(el.dataset.key){if(el.type==='radio'&&!el.checked)return;if(el.dataset.key==='equityShares'){const count=sharesFromCrore(el.value);el.setCustomValidity(count===null?'Enter positive crore shares with at most seven decimal places.':'');if(count===null)return;s.equityShares=count;}else s[el.dataset.key]=el.type==='checkbox'?el.checked:el.value;if(['price','cap','asOf'].includes(el.dataset.key))manualMarketFields(s,[el.dataset.key]);if(step===1){if(el.dataset.key==='majorGovernance'){s.governanceConfirmed='';if($('f_governanceConfirmed'))$('f_governanceConfirmed').value='';}syncCorrection(s);if(el.dataset.key==='costFrequency'){save();render();return;}}}else if(el.dataset.array){if(el.dataset.array==='monitors'&&el.dataset.index.startsWith('draft')){let form=el.closest('[data-monitor-draft]');if(!form)return;let type=form.dataset.monitorDraft,oldIndex=el.dataset.index,index=s.monitors.length;s.monitors.push({...monitorRow(),type});form.querySelectorAll('[data-index]').forEach(x=>x.dataset.index=String(index));form.querySelectorAll('[id]').forEach(x=>x.id=x.id.replace('_'+oldIndex,'_'+index));form.querySelectorAll('[aria-labelledby]').forEach(x=>x.setAttribute('aria-labelledby',x.getAttribute('aria-labelledby').replace('_'+oldIndex,'_'+index)));delete form.dataset.monitorDraft;let add=document.createElement('button');add.dataset.monitorType=type;add.textContent=type==='Management guidance'?'+ Add guidance':type==='Major order wins'?'+ Add order':'+ Add another record';form.after(add);}let r=s[el.dataset.array]?.[Number(el.dataset.index)];if(r){r[el.dataset.field]=el.value;if(el.dataset.array==='kpis'&&['direction','name','unit','v4','v5'].includes(el.dataset.field)){r.signReviewed='';let input=el.closest('.record')?.querySelector('[data-field="signReviewed"]');if(input)input.value='';}}if((el.dataset.array==='kpis'&&el.dataset.field==='period')||(el.dataset.array==='monitors'&&el.dataset.field==='type')||(el.dataset.array==='commodities'&&el.dataset.field==='name')){save();render();return;}}else if(el.id==='reviewed'){s.done[step]=el.checked;sidebar();}else return;save();update();});
 
 $('sidebar').addEventListener('change',e=>{if(e.target.id==='publicStockSelect'){openPublished(Number(e.target.value));return;}if(canManage()&&e.target.id==='stockselect'&&e.target.value){if(view==='macro'&&state.stocks.some(s=>s.id===e.target.value)){state.selected=e.target.value;step=current().step||0;save();render();}else openCompany(e.target.value);}});
 function openPublished(i){if((accessMode!=='guest'&&!previewSession)||!Number.isInteger(i)||!publicData?.details?.[i]||editing)return;if(view==='public')lastY4=window.scrollY;publicIndex=i;lastPublished31=i;lastResearch31='published';view='overview';step=0;render();focusView4();}
@@ -3167,7 +3215,7 @@ async function enterOwnerLibrary(library){
   enterWorkspace('owner',library,baseline);
   if(corrected)toast('Removed two incorrect P I Industries events.'+(cloud4.connected()?'':' Export an encrypted backup to keep this change.'));
 }
-function enterWorkspace(mode,library,baseline){if($('ownerDialog4').open)$('ownerDialog4').close();accessMode=mode;state=mode==='guest'?emptyLibrary():library;view=mode==='guest'?'public':current()?'overview':'watchlist';step=current()?.step||0;$('access-gate').hidden=true;document.documentElement.classList.remove('access-locked');$('session-mode').textContent=mode==='owner'?'OWNER':'PUBLIC VIEW';$('publish').hidden=mode!=='owner';$('backup').textContent=mode==='owner'?'Export encrypted backup':'Backup';$('logout').textContent=mode==='owner'?'Sign out':'Home';$('owner-pass').value='';$('setup-pass').value='';$('setup-confirm').value='';ownerBaseline=mode==='owner'?baseline:'';render();save();syncHeaderHeight();focusView4();}
+function enterWorkspace(mode,library,baseline){resetMarketSession();if($('ownerDialog4').open)$('ownerDialog4').close();accessMode=mode;state=mode==='guest'?emptyLibrary():library;view=mode==='guest'?'public':current()?'overview':'watchlist';step=current()?.step||0;$('access-gate').hidden=true;document.documentElement.classList.remove('access-locked');$('session-mode').textContent=mode==='owner'?'OWNER':'PUBLIC VIEW';$('publish').hidden=mode!=='owner';$('backup').textContent=mode==='owner'?'Export encrypted backup':'Backup';$('logout').textContent=mode==='owner'?'Sign out':'Home';$('owner-pass').value='';$('setup-pass').value='';$('setup-confirm').value='';ownerBaseline=mode==='owner'?baseline:'';render();save();syncHeaderHeight();focusView4();}
 $('owner-login').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('owner-user').value.trim(),password=$('owner-pass').value;if(!username||!password){message('Enter username and password.');return;}setBusy(true);message('Unlocking your research backup…',true);try{secureCrypto();
 if(cloud4.privateMode()){
   const result=await cloud4.login(username,password);
@@ -3259,6 +3307,8 @@ const cloud4=(()=>{
     let path='',unborn=false;
     const validId=sha=>typeof sha==='string'&&/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(sha);
     function locate(list){
+      // The separate quote cache is not a candidate for the encrypted vault.
+      list=list.filter(f=>f.path!=='market/quotes.json');
       const roots=list.filter(f=>/^backup\.json$/i.test(f.path));
       if(roots.length>1)throw new SaveError('More than one backup.json was found with different capitalization. Keep one at the top level of the private repository.');
       const root=roots[0];
@@ -3327,7 +3377,16 @@ const cloud4=(()=>{
         throw new SaveError('The cloud copy could not be confirmed. Check again before leaving.','retry');
       return copy.sha;
     }
-    return {read,write,location:()=>path,close(){secret=''}};
+    // Read a fixed path with the existing private session. No symbols leave the browser.
+    async function readQuotes(){
+      await metadata();
+      const bytes=await request('/contents/market/quotes.json?ref='+encodeURIComponent(branch),null,true);
+      if(bytes.length>4*1024*1024)throw Error('Unexpected quote size');
+      const data=JSON.parse(dec.decode(bytes));
+      if(data?.schema!==1||data.scope!=='owner')throw Error('Expected owner quotes');
+      return data;
+    }
+    return {read,readQuotes,write,location:()=>path,close(){secret=''}};
   }
   async function login(username,password){
     let repo,auth;
@@ -3458,6 +3517,7 @@ const cloud4=(()=>{
     active.attempt=0;flush(active);
   }
   function end(){
+    resetMarketSession();
     if(active){clearTimeout(active.timer);active.repo.close();active=null}
     $('cloudToken').value=$('cloudSeed').value='';
     paint();
@@ -3473,6 +3533,10 @@ const cloud4=(()=>{
   window.addEventListener('pageshow',e=>{if(e.persisted&&accessMode==='owner')location.reload()});
   mode(true);
   return {login,privateMode:()=>privateMode,connected:()=>!!active,paint,queue,busy,end,
+    async readQuotes(){
+      if(!active||!canManage()||publishedDetail())throw Error('Owner sign-in required');
+      return active.repo.readQuotes();
+    },
     leaving(){
       if(active?.job){toast('Please wait for the cloud save to finish.');return false}
       if(active?.pending&&!active.error){flush(active);toast('Saving before sign-out. Sign out once the save is confirmed.');return false}

@@ -774,6 +774,7 @@ CHECKS = r"""
     const result=await crypto.subtle.digest('SHA-1',data);
     return [...new Uint8Array(result)].map(n=>n.toString(16).padStart(2,'0')).join('');
   }
+  let privateQuotes=null,quoteReads=0;
   let badRequest=false,approvals=0,metadataReads=0;
   const json=(v,status=200)=>new Response(JSON.stringify(v),{status});
   window.confirm=()=>{approvals++;return true};
@@ -788,9 +789,15 @@ CHECKS = r"""
       return json({id:77,full_name:'Captainiq/Panapetty-Backups',default_branch:'main',
         private:isPrivate,visibility:isPrivate?'private':'public'});
     }
+    if(url===urlBase+'/contents/market/quotes.json?ref=main'){
+      if(!isPrivate||options.method!=='GET'||options.body||options.headers.Accept!=='application/vnd.github.raw+json')badRequest=true;
+      quoteReads++;
+      return privateQuotes?json(privateQuotes):json({},404);
+    }
     if(url===urlBase+'/git/trees/main?recursive=1'){
       if(emptyRepo&&!stored&&!incomplete)return json({},409);
       const tree=[{path:'README.md',type:'blob',mode:'100644',size:210,sha:'1'.repeat(40)}];
+      tree.push({path:'market/quotes.json',type:'blob',mode:'100644',size:300,sha:'2'.repeat(40)});
       if(stored){
         tree.push({type:'blob',path:'backup.json',mode:'100644',sha,size:tooBig?11*1048576:enc.encode(stored).length});
       }
@@ -903,6 +910,48 @@ CHECKS = r"""
     await wait(()=>!cloud4.busy());
     check(puts===5&&(await unlockWithKey(JSON.parse(stored),key,'Test')).backup.stocks[0].company==='Example dropped reply','inflight-revert');
   }
+  phase='owner-market';
+  {
+    await marketFetch;
+    const owner=current();
+    owner.ticker='EXAMPLE.NS';owner.price='91';owner.cap='3100';owner.asOf='2024-01-01';
+    owner.method='DCF';owner.manualBase='125';
+    const watchBefore=createPublicSnapshot(state).watchlist[0];
+    const before=JSON.stringify(publicResearch(owner));
+    const quote={name:'Example Final',date:'2025-02-05',close:187.23,capCr:15325.432109};
+    privateQuotes={schema:1,scope:'owner',reportDate:quote.date,quotes:{
+      'NSE:EXAMPLE':quote,'BSE:123456':{...quote,capCr:14212.23,close:161.12}}};
+    await refreshMarketData(true);
+    check(quoteReads>0&&!badRequest&&owner.price==='187.23'&&owner.cap==='15325.432109'&&owner.asOf===quote.date,'sync-private-quote');
+    check(owner.marketQuote.symbol==='NSE:EXAMPLE'&&owner.marketQuote.source.includes('NSE'),'quote-provenance');
+    const bse={...blank(),ticker:'123456.BO'};
+    check(applyMarketQuote(bse,privateQuotes,true)&&bse.cap==='14212.23'&&bse.marketQuote.source.includes('BSE'),'bse-explicit');
+    check(!publicResearch(bse).cap&&!publicResearch(bse).price&&!publicResearch(bse).marketQuote,'no-private-bse-export');
+    check(!applyMarketQuote({...blank(),ticker:'BSE:111111',company:'Example Final'},privateQuotes,true),'no-cross-exchange-fallback');
+    check(JSON.stringify(publicResearch(owner))===before,'public-details-unchanged');
+    check(JSON.stringify(createPublicSnapshot(state).watchlist[0])===JSON.stringify(watchBefore),'no-private-price-ratios');
+    goto(0);
+    check($('f_cap').value==='15325.432109'&&$('readview').textContent.includes('15,325'),'owner-screening');
+    goto(2);
+    check($('f_price').value==='187.23'&&$('f_asOf').value===quote.date,'owner-valuation');
+    await wait(()=>!cloud4.busy());
+    const restored=validatedLibrary((await unlockWithKey(JSON.parse(stored),key,'Test')).backup);
+    check(restored.stocks[0].cap==='15325.432109'&&JSON.stringify(publicResearch(restored.stocks[0]))===before,'quote-restore-private');
+    const count=quoteReads;
+    freezeGuestPreview(new Set());
+    check(previewSession&&!/15325\.432109|187\.23|beforeOwnerQuote/.test(previewSession.raw),'preview-no-private-data');
+    openPublished(0);goto(0);await refreshMarketData(true);
+    check(quoteReads===count&&current().cap==='3100','preview-no-private-fetch');
+    closeGuestPreview();
+    privateQuotes=null;
+    await refreshMarketData(true);
+    check(current().cap==='15325.432109'&&!ownerDirty()&&marketProblem.includes('unavailable'),'quote-error-retains-values');
+    const partial=structuredClone(owner);
+    partial.cap='12400';manualMarketFields(partial,['cap']);
+    check(publicResearch(partial).price==='91'&&publicResearch(partial).cap==='12400','partial-edit-redaction');
+    check(![localStorage,sessionStorage].some(s=>JSON.stringify(s).includes('15325.432109')),'no-browser-quote-storage');
+    noOverflow('owner-market');
+  }
   phase='cloud-privacy';
   const priorPuts=puts;
   isPrivate=false;
@@ -923,6 +972,7 @@ CHECKS = r"""
   const recovered=await unlockWithKey(JSON.parse(await exported.text()),key,'Test');
   check(recovered.backup.stocks[0].company==='Example local edits','conflict-preserves-edits');
   cloud4.end();
+  check(!marketFeed&&!marketFetch,'no-feed-after-signout');
   mark('pass')
  }catch(e){mark(phase+' '+e.message.slice(0,100))}
 })();
