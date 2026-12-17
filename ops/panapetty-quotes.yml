@@ -10,6 +10,9 @@ on:
   schedule:
     - cron: '37 11 * * 1-6'
     - cron: '7 14 * * 1-6'
+    # Retry late reports at 21:47 IST and before the next opening at 08:17 IST.
+    - cron: '17 16 * * 1-6'
+    - cron: '47 2 * * 1-6'
 permissions:
   contents: write
 concurrency:

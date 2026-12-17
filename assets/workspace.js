@@ -118,8 +118,9 @@ let publicIndex=null;
 function canManage(){return accessMode==='owner'&&!!ownerKey&&!previewSession}
 function publishedDetail(){return (accessMode==='guest'||!!previewSession)&&['workflow','overview'].includes(view)&&publicIndex!==null&&!!publicData?.details?.[publicIndex];}
 function validatedLibrary(x){if(!x||!Array.isArray(x.stocks)||x.stocks.some(s=>!s||typeof s.id!=='string')||new Set(x.stocks.map(s=>s.id)).size!==x.stocks.length)throw Error('Invalid VFTC backup');let stocks=x.stocks.map(normalize);return {...emptyLibrary(),stocks,selected:stocks.some(s=>s.id===x.selected)?x.selected:stocks[0]?.id||null,theme:x.theme==='dark'?'dark':'light',macro:migrateSharedMacro(x,stocks)};}
-// Market data is a public read-only feed; research is never sent to the feed.
-let marketEpoch=0,marketFeed=null, marketFetch=null, marketLastAttempt=0, marketProblem='';
+// One fixed-path request for the owner library. No holdings or research are sent to the feed.
+const MARKET_CHECK_MS=5*60*1000;
+let marketEpoch=0,marketFeed=null,marketFetch=null,marketTimer=null,marketLastAttempt=0,marketProblem='';
 const marketSymbol=v=>{let t=String(v||'').trim().toUpperCase();if(!t)return '';if(t.startsWith('BSE:')||t.endsWith('.BO')||/^\d{6}$/.test(t))return 'BSE:'+t.replace(/^BSE:/,'').replace(/\.BO$/,'');return 'NSE:'+t.replace(/^NSE:/,'').replace(/\.NS$/,'');};
 const marketName=v=>String(v||'').toUpperCase().replace(/\b(LIMITED|LTD)\b/g,'').replace(/[^A-Z0-9]/g,'');
 function resolveMarket(s,feed){if(!s||!feed?.quotes)return null;let symbol=marketSymbol(s.ticker);if(symbol)return Object.hasOwn(feed.quotes,symbol)?[symbol,feed.quotes[symbol]]:null;let name=marketName(s.company);if(!name)return null;let matches=Object.entries(feed.quotes).filter(([k,q])=>q&&k.startsWith('NSE:')&&(marketName(q.name)===name||marketName(k.slice(4))===name));return matches.length===1?matches[0]:null;}
@@ -142,7 +143,9 @@ function applyMarketQuote(s,feed,privateFeed=false,force=false){
   if(!found||!validMarketQuote(...found))return false;
   const [symbol,q]=found,previous=s.marketQuote;
   if(previous?.symbol===symbol&&previous.date>q.date||s.asOf&&s.asOf>q.date)return false;
-  if(privateFeed&&!force&&!previous&&s.asOf===q.date&&pos(s.price)&&pos(s.cap))return false;
+  // Correct same-day snapshot prices on the first private sync. After an explicit
+  // manual edit, let that day's entry stand until the next close or a manual refresh.
+  if(privateFeed&&!force&&s.beforeOwnerQuote&&!previous&&s.asOf===q.date&&pos(s.price)&&pos(s.cap))return false;
   const close=String(q.close),cap=String(q.capCr);
   const source=privateFeed?(symbol.startsWith('BSE:')?'BSE closing data':'NSE daily MCAP report'):String(feed.source||'Market data feed');
   if(previous?.symbol===symbol&&previous.date===q.date&&previous.source===source&&s.price===close&&s.cap===cap&&s.asOf===q.date)return false;
@@ -170,10 +173,10 @@ function marketInfo(s){
   if(!canManage())return '';
   const q=s.marketQuote,paused=marketFeed?.status==='paused';
   const matches=q&&(!s.ticker||q.symbol===marketSymbol(s.ticker))&&Number(s.price)===q.close&&Number(s.cap)===q.capCr&&s.asOf===q.date;
-  const info=[];
+  const info=cloud4.connected()?['Automatic end-of-day updates.']:[];
   const quoteProblem=marketFeed&&!paused&&!marketProblem?marketQuoteProblem(s,marketFeed):'';
   if(matches){
-    info.push(q.symbol+' · '+date4(q.date)+' · '+q.source+' · ₹'+fmt(q.capCr,2)+' Cr');
+    info.push(q.symbol+' · '+rs(q.close)+' close on '+date4(q.date)+' · '+q.source+' · ₹'+fmt(q.capCr,2)+' Cr.');
     if(days(q.date,today())>4)info.push('Check the age of this quote.');
   }
   if(paused)info.push('Public quotes are paused. Use private cloud sign-in for owner updates.');
@@ -204,11 +207,14 @@ function updateMarketInfo(){
   }
 }
 function canRefreshMarket(){
-  return canManage()&&!publishedDetail()&&!editing&&current()&&['workflow','overview'].includes(view);
+  if(!canManage()||publishedDetail()||editing||document.hidden||$('cycleSharing').open)return false;
+  if(cloud4.connected())return state.stocks.length>0&&['watchlist','workflow','overview','macro'].includes(view);
+  return !!current()&&['workflow','overview'].includes(view);
 }
 function resetMarketSession(){
   marketEpoch++;
-  marketFeed=marketFetch=null;
+  clearTimeout(marketTimer);
+  marketTimer=marketFeed=marketFetch=null;
   marketProblem='';
   marketLastAttempt=0;
 }
@@ -216,8 +222,12 @@ async function refreshMarketData(force=false){
   if(!canRefreshMarket())return;
   const privateFeed=cloud4.connected(),epoch=marketEpoch;
   if(!privateFeed&&marketFeed?.status==='paused')return;
-  if(!marketFetch&&(force||Date.now()-marketLastAttempt>300000)){
+  if(!marketFetch&&(force||!marketLastAttempt||Date.now()-marketLastAttempt>=MARKET_CHECK_MS)){
     marketLastAttempt=Date.now();
+    // Schedule from the actual read, so signing in or refreshing manually
+    // doesn't cause a second request on an unrelated page timer.
+    clearTimeout(marketTimer);
+    marketTimer=setTimeout(queueMarketRefresh,MARKET_CHECK_MS);
     marketFetch=(async()=>{
       try{
         let feed;
@@ -248,13 +258,31 @@ async function refreshMarketData(force=false){
   if(marketFetch)await marketFetch;
   if(epoch!==marketEpoch||!canRefreshMarket()||cloud4.connected()!==privateFeed)return;
   if(marketFeed?.status==='paused'){updateMarketInfo();return}
-  const s=current(),changed=marketFeed&&applyMarketQuote(s,marketFeed,privateFeed,force);
+  const selected=current();
+  let changed=false,selectedChanged=false;
+  if(marketFeed){
+    // A manual refresh may override today's manual entry only for the open study.
+    for(const stock of privateFeed?state.stocks:[selected]){
+      if(!applyMarketQuote(stock,marketFeed,privateFeed,force&&stock===selected))continue;
+      changed=true;
+      if(stock===selected)selectedChanged=true;
+    }
+  }
   if(changed){
-    save();
-    if(view==='overview'||[0,2].includes(step))preserveResearch41(render);
-    else update();
-  }else updateMarketInfo();
-  if(force)toast(changed?'Closing price and market cap updated':marketProblem||marketQuoteProblem(s,marketFeed)||'No newer closing data available');
+    save(); // One encrypted cloud save for the entire batch.
+    const showsPrice=view==='overview'||(view==='workflow'&&[0,2,6].includes(step));
+    if(view==='watchlist'||(selectedChanged&&showsPrice)){
+      preserveResearch41(render);
+    }else if(selectedChanged&&view==='workflow')update();
+  }
+  if(!selectedChanged)updateMarketInfo();
+  if(force)toast(selectedChanged?'Closing price and market cap updated':marketProblem||marketQuoteProblem(selected,marketFeed)||'No newer closing data available');
+}
+// The same saved close drives valuation, the overview, the watchlist and Stage 07.
+function priceMetric(s){
+  if(publishedDetail())return metric('Recorded price','valuationCmp','Published closing price');
+  const note=pos(s.price)&&s.asOf?'Close · '+date4(s.asOf):'Closing price pending';
+  return metric('Current market price','valuationCmp',note);
 }
 // The dialog edits the existing Stage 01 and 03 fields. Keep its draft out of the saved record.
 function marketEditor(s){
@@ -289,7 +317,9 @@ function applyMarketDraft(){
   if(changed.length)manualMarketFields(s,changed);
   return true;
 }
-function queueMarketRefresh(){queueMicrotask(()=>{if(accessMode&&!editing&&['workflow','overview'].includes(view))refreshMarketData();});}
+function queueMarketRefresh(){
+  if(canRefreshMarket())queueMicrotask(()=>refreshMarketData());
+}
 
 function save(){
   if(!canManage())return;
@@ -376,7 +406,7 @@ function detachLegacyCommodity(s){
 function riskview(s){return card('Major debt, governance or structural red flags?','Review each risk independently of your recovery assessment.',riskChecks.map(([k,title,desc])=>`<div class="record question-row risk-check"><div class="question-top"><div><h3>${esc(title)}?</h3><small class="muted">${esc(desc)}</small></div>${yesNo(s,k,title)}</div><div id="detail_${k}" ${s[k]==='Yes'?'':'hidden'} class="question-detail">${f(s,k+'Notes','Red flag details / evidence (optional)','textarea')}</div></div>`).join('')+(s.archivedGovernanceReason?.answer==='Yes' ? grid(f(s,'governanceConfirmed','An older record flagged governance concerns. Review both answers before confirming.','select',['','Reviewed and confirmed'],true))+note('Archived evidence · '+esc(s.archivedGovernanceReason.notes||'No note recorded')):'')+(s.legacyRedFlag?note('An earlier assessment recorded a high risk. Review the three checks again before clearing it.'):'')+note('A Yes answer adds a risk flag to the summary. Your recovery assessment stays as written.'))+card('Reasons for the decline','Review the nine possible causes. Multiple factors can contribute to the same decline.',declineReasons.map(({r:reason,i},ordinal)=>{let v=correctionGuide[reason],k='reasonYes'+i;return `<div class="record question-row"><div class="question-top"><div><h3><span class="muted">${String(ordinal+1).padStart(2,'0')}.</span> ${esc(reason)}</h3></div>${yesNo(s,k,reason)}</div><div class="question-detail" id="detail_${k}" ${s[k]==='Yes'?'':'hidden'}><div class="row reason-info"><small>${esc(v.recovery)}</small></div>${f(s,'reasonNotes'+i,'Reason-specific evidence / notes (optional)','textarea')}</div></div>`;}).join(''));}
 function updateCorrection(s){syncCorrection(s);[...riskChecks.map(([k])=>k),...declineReasons.map(({i})=>'reasonYes'+i)].forEach(k=>{if($('detail_'+k))$('detail_'+k).hidden=s[k]!=='Yes';});}
 
-function valview(s){return `<div class="metrics valuation-top">${metric('Recorded price','valuationCmp','Recorded closing price')}${metric('Estimated fair value','fair','₹ per share',true)}${metric('Value vs. close','upside','Relative to CMP')}${metric('Margin of safety','mos','Relative to fair value')}</div>`+card('1. Which valuation method fits this company?','Enter the valuation method used in your independent research. Set the three estimates in rupees per share.',grid(f(s,'method','Valuation method','text',[],false,'e.g. Forward P/E, DCF, SOTP / NAV'),f(s,'price','Current market price (₹)','number'),f(s,'asOf','Closing price date','date'))+marketInfo(s)+'<div class="grid three scenario-inputs">'+f(s,'bearValue','Downside estimate (₹)','number')+f(s,'manualBase','Base estimate (₹)','number')+f(s,'bullValue','Upside estimate (₹)','number')+'</div>'+note('The base estimate sets fair value. For Scrap / liquidation value, the asset recovery calculation supplies the base.'))+scrapview(s);}
+function valview(s){return `<div class="metrics valuation-top">${priceMetric(s)}${metric('Estimated fair value','fair','₹ per share',true)}${metric('Value vs. close','upside','Relative to CMP')}${metric('Margin of safety','mos','Relative to fair value')}</div>`+card('1. Which valuation method fits this company?','Enter the valuation method used in your independent research. Set the three estimates in rupees per share.',grid(f(s,'method','Valuation method','text',[],false,'e.g. Forward P/E, DCF, SOTP / NAV'),f(s,'price',publishedDetail()?'Published close (₹)':'Current market price (₹)','number'),f(s,'asOf','Closing price date','date'))+marketInfo(s)+'<div class="grid three scenario-inputs">'+f(s,'bearValue','Downside estimate (₹)','number')+f(s,'manualBase','Base estimate (₹)','number')+f(s,'bullValue','Upside estimate (₹)','number')+'</div>'+note('The base estimate sets fair value. For Scrap / liquidation value, the asset recovery calculation supplies the base.'))+scrapview(s);}
 function scrapview(s){return card('2. Scrap Math & Cigar Butt Investing','Select Yes to use the conservative balance-sheet valuation calculator.',`<div class="question-top"><strong>Use Scrap Math valuation?</strong>${yesNo(s,'scrapEnabled','Use Scrap Math valuation')}</div><div id="scrapEnabledPanel" ${s.scrapEnabled==='Yes'?'':'hidden'}><div id="scrapPanel" ${scrapEligible(s)?'':'hidden'}><div class="scrap-divider"></div><h3>Conservative asset recovery</h3><p class="hint">Use ₹ crore for all balance-sheet amounts. Enter 0 explicitly for an absent asset or liability. Enter non-overlapping asset categories; exclude goodwill or other assets with no realizable value by entering zero recovery.</p><div class="tablewrap"><table class="scrap-table"><thead><tr><th>Asset / liability item</th><th>Carrying value (₹ Cr)</th><th>Conservative recovery (₹ Cr)</th><th>Recovery / haircut</th></tr></thead><tbody>${scrapItems.map(([k,label])=>`<tr><td>${esc(label)}</td><td>${f(s,'scrap'+k+'Book','Book value','number')}</td><td>${k==='Cash'?'<strong id="scrapCashRecovery">—</strong><small class="scrap-cash-note">Full face value</small>':f(s,'scrap'+k+'Recovery','Recovery value','number')}</td><td id="scrapRate${k}">—</td></tr>`).join('')}<tr><td>Total liabilities (all claims)</td><td>${f(s,'scrapLiabilities','Liabilities','number')}</td><td id="scrapLiabFull">—</td><td>100% deducted</td></tr></tbody></table></div>${grid(f(s,'scrapCosts','Additional liquidation costs / taxes (₹ Cr, optional)','number',[],false,'0'),f(s,'scrapShares','Outstanding equity shares (crore shares)','number'),f(s,'scrapNotes','Recovery assumptions / balance-sheet source / date','textarea',[],true,'Include restricted cash, contingent liabilities, claims and realizability.'))}<div class="note" id="scrapValidation">Complete all required asset and liability values.</div>${metrics(metric('Total conservative asset value','scrapAssets','₹ crore'),metric('Net scrap value','scrapNet','₹ crore · after all liabilities and costs',true),metric('Scrap value per share','scrapPerShare','₹ per share'))}${metrics(metric('Implied market cap at CMP','scrapMarketCap','₹ crore · shares × CMP'),metric('Discount to net scrap value','scrapDiscount','Margin of safety'),metric('Potential upside to scrap value','scrapUpside','Relative to CMP'))}${note('Net scrap value = recovered assets − all liabilities − liquidation costs. Per-share value = net scrap value ÷ crore shares. Cash assumes unrestricted, realizable cash at face value. Negative net value is displayed but does not imply a positive equity valuation. Select Scrap / liquidation value as the primary method to use this value in the main valuation assessment. Liquidation proceeds are uncertain and may not be distributed to shareholders.')}</div></div>`);}
 function updateScrap(s){let sc=scrap(s);if($('scrapEnabledPanel'))$('scrapEnabledPanel').hidden=s.scrapEnabled!=='Yes';if($('scrapPanel'))$('scrapPanel').hidden=!sc.eligible;if($('f_manualBase'))$('f_manualBase').disabled=isScrapMethod(s);put('scrapCashRecovery',rs(sc.rows[2].book));put('scrapLiabFull',rs(num(s.scrapLiabilities)));scrapItems.forEach(([k],i)=>{let r=sc.rows[i];put('scrapRate'+k,!r.valid?(r.book!=null&&r.recovery!=null?'Invalid values':'—'):r.book===0?'No asset':pct(r.rate)+' recovered · '+pct(100-r.rate)+' haircut');});put('scrapAssets',rs(sc.assets));put('scrapNet',rs(sc.net));put('scrapPerShare',rs(sc.perShare));put('scrapMarketCap',rs(sc.eligible?sc.marketCap:null));put('scrapDiscount',pct(sc.discount));put('scrapUpside',pct(sc.up));put('scrapValidation',!sc.complete?'Enter every carrying/recovery amount and total liabilities; recovery must be between zero and carrying value.':sc.perShare==null?'Enter positive outstanding shares to calculate per-share value.':sc.net<=0?'No positive equity scrap value after liabilities and costs.':'Scrap value calculated from your assumptions.');}
 
@@ -1074,7 +1104,10 @@ $('cycleCompanies').addEventListener('change',e=>{
 });
 $('cycleShareCancel').onclick=()=>$('cycleSharing').close();
 $('cycleSharing').addEventListener('close',()=>{
-  if(!$('cycleSharing').open)$('cycleCompanies').replaceChildren();
+  if(!$('cycleSharing').open){
+    $('cycleCompanies').replaceChildren();
+    queueMarketRefresh();
+  }
 });
 $('cycleSharePreview').onclick=()=>{
   if(!$('cycleSharing').open||!canManage()||editing)return;
@@ -1426,7 +1459,12 @@ $('readview').addEventListener('click',e=>{let b=e.target.closest('button[data-r
   if(a==='edit-guidance')openEditor({trigger:b,guidance:true});else if(a==='add-array')openEditor({trigger:b,array:b.dataset.array});else if(a==='add-monitor')openEditor({trigger:b,type:b.dataset.type});else if(a==='edit-record')openEditor({trigger:b,focusArray:b.dataset.array,focusIndex:b.dataset.index});else if(a==='edit-section')openEditor({trigger:b,section:b.dataset.section});else if(a==='edit-review')openEditor({trigger:b,review:true});else openEditor({trigger:b});});
 
 document.addEventListener('click',e=>{let b=e.target.closest('[data-market-refresh]');if(b&&!editing){e.preventDefault();refreshMarketData(true);}});
-setInterval(()=>{if(!editing&&!document.hidden)refreshMarketData();},300000);window.addEventListener('focus',()=>refreshMarketData());
+window.addEventListener('focus',queueMarketRefresh);
+document.addEventListener('visibilitychange',queueMarketRefresh);
+window.addEventListener('online',()=>{
+  if(marketProblem)marketLastAttempt=0;
+  queueMarketRefresh();
+});
 let toastTimer;function toast(msg){let el=$('productToast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
 $('help').onclick=()=>$('helpDialog').showModal();$('helpClose').onclick=$('helpDone').onclick=()=>$('helpDialog').close();
 $('main').addEventListener('input',e=>{if(e.target.id==='publicQuery'){publicQuery=e.target.value;filterPublic();}if(e.target.id==='watchQuery'){watchQuery=e.target.value;filterWatch();}});$('main').addEventListener('change',e=>{if(e.target.id==='publicSector')chooseSector(e.target.value);if(e.target.id==='watchFilter'){watchFilter=e.target.value;filterWatch();}});$('main').addEventListener('click',async e=>{if(canManage()&&e.target.id==='emptyImport')$('file').click();});
@@ -1944,12 +1982,17 @@ function preserveResearch41(action){
   const focus=document.activeElement;
   const nodes='button:not([hidden]),summary,input,select,textarea,a[href],[tabindex]';
   const index=root?[...root.querySelectorAll(nodes)].indexOf(focus):-1;
+  const selection=focus?.id==='watchQuery'?[focus.selectionStart,focus.selectionEnd]:null;
   const scroll=window.scrollY;
   const open=root?[...root.querySelectorAll('details')].map(d=>d.open):[];
   action();
   const next=document.querySelector('main:not([hidden])');
   next?.querySelectorAll('details').forEach((d,i)=>{if(i<open.length)d.open=open[i]});
   if(index>=0&&!focus.isConnected)next?.querySelectorAll(nodes)[index]?.focus({preventScroll:true});
+  if(selection&&$('watchQuery')){
+    $('watchQuery').focus({preventScroll:true});
+    $('watchQuery').setSelectionRange(...selection);
+  }
   window.scrollTo({top:scroll,behavior:'instant'});
 }
 function refreshReading41(){
@@ -2072,7 +2115,7 @@ function overview31(s){
 
 
     <div class="stats4 panel4">
-    ${stat('Recorded price',rs(num(s.price)),s.asOf?date4(s.asOf):'Date pending')}
+    ${stat(isPublic?'Recorded price':'Current market price',rs(num(s.price)),s.asOf?'Close · '+date4(s.asOf):'Date pending')}
     ${stat('Estimated fair value',rs(v.base),s.method||'Method pending')}
     ${stat('Value vs. close',difference4(v.up),'Model estimate')}
     ${stat('Margin of safety',pct(v.mos),'Relative to fair value',v.mos>0?'pos4':v.mos<0?'neg4':'')}</div>

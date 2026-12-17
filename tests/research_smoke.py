@@ -1196,7 +1196,28 @@ CHECKS = r"""
     const quote={name:'Example Final',date:'2025-02-05',close:187.23,capCr:15325.432109};
     privateQuotes={schema:1,scope:'owner',reportDate:quote.date,quotes:{
       'NSE:EXAMPLE':quote,'BSE:123456':{...quote,capCr:14212.23,close:161.12}}};
-    await refreshMarketData(true);
+    // The private watchlist should refresh in one pass without opening any study.
+    const other={...blank(),company:'Example Two',ticker:'123456.BO',price:'161',cap:'9000',asOf:quote.date};
+    const missing={...blank(),company:'Missing Example',ticker:'NOTFOUND',price:'12',asOf:'2024-03-01'};
+    state.stocks.push(other,missing);
+    const startReads=quoteReads,startWrites=puts;
+    marketLastAttempt=0;
+    viewTo('watchlist');
+    const search=$('watchQuery');
+    search.focus();search.value='Example';search.dispatchEvent(new Event('input',{bubbles:true}));
+    search.setSelectionRange(2,5);
+    await wait(()=>owner.price==='187.23'&&!marketFetch);
+    check(document.activeElement===$('watchQuery')&&$('watchQuery').value==='Example'&&
+      $('watchQuery').selectionStart===2&&$('watchQuery').selectionEnd===5,'price-refresh-preserves-search');
+    watchQuery='';
+    check(other.price==='161.12'&&other.asOf===quote.date&&other.cap==='14212.23','auto-same-day-bse-correction');
+    check(missing.price==='12'&&missing.asOf==='2024-03-01','auto-unmatched-unchanged');
+    check(publicResearch(other).price==='161'&&!publicResearch(other).marketQuote,'auto-keep-original-price');
+    check(quoteReads===startReads+1&&marketTimer&&view==='watchlist'&&current()===owner,'auto-one-read-for-library');
+    await wait(()=>!cloud4.busy());
+    check(puts===startWrites+1,'auto-one-encrypted-write');
+    openCompany(owner.id);
+    check($('main').innerText.includes('₹187.23')&&$('main').innerText.includes('Automatic end-of-day updates.'),'auto-overview');
     check(quoteReads>0&&!badRequest&&owner.price==='187.23'&&owner.cap==='15325.432109'&&owner.asOf===quote.date,'sync-private-quote');
     check(owner.marketQuote.symbol==='NSE:EXAMPLE'&&owner.marketQuote.source.includes('NSE'),'quote-provenance');
     const bse={...blank(),ticker:'123456.BO'};
@@ -1209,9 +1230,17 @@ CHECKS = r"""
     check($('f_cap').value==='15325.432109'&&$('readview').textContent.includes('15,325'),'owner-screening');
     goto(2);
     check($('f_price').value==='187.23'&&$('f_asOf').value===quote.date,'owner-valuation');
+    check($('readview').innerText.includes('Current market price')&&$('readview').innerText.includes('₹187.23')&&
+      $('readview').innerText.includes('5 Feb 2025')&&$('readview').innerText.includes('-33.2%'),'auto-valuation-and-gap');
+    const sameDay=structuredClone(other);
+    sameDay.price='158.75';manualMarketFields(sameDay,['price']);
+    check(!applyMarketQuote(sameDay,privateQuotes,true)&&sameDay.price==='158.75','auto-preserve-manual-override');
+    check(applyMarketQuote(sameDay,privateQuotes,true,true)&&sameDay.price==='161.12','explicit-refresh-override');
+    check(!applyMarketQuote(owner,{quotes:{'NSE:EXAMPLE':{...quote,date:'2999-12-31',close:999}}},true)&&owner.price==='187.23','auto-skip-future');
     await wait(()=>!cloud4.busy());
     const restored=validatedLibrary((await unlockWithKey(JSON.parse(stored),key,'Test')).backup);
     check(restored.stocks[0].cap==='15325.432109'&&JSON.stringify(publicResearch(restored.stocks[0]))===before,'quote-restore-private');
+    check(restored.stocks[1].price==='161.12'&&publicResearch(restored.stocks[1]).price==='161','auto-batch-restore');
     const count=quoteReads;
     freezeGuestPreview(new Set());
     check(previewSession&&!/15325\.432109|187\.23|beforeOwnerQuote/.test(previewSession.raw),'preview-no-private-data');
@@ -1226,6 +1255,39 @@ CHECKS = r"""
     check(publicResearch(partial).price==='91'&&publicResearch(partial).cap==='12400','partial-edit-redaction');
     check(![localStorage,sessionStorage].some(s=>JSON.stringify(s).includes('15325.432109')),'no-browser-quote-storage');
     noOverflow('owner-market');
+    phase='automatic-owner-price';
+    privateQuotes={schema:1,scope:'owner',reportDate:'2025-02-06',quotes:{
+      'NSE:EXAMPLE':{...quote,date:'2025-02-06',close:190.50,capCr:15800},
+      'BSE:123456':{...quote,date:'2025-02-01',close:10,capCr:100}}};
+    const priorReads=quoteReads;
+    goto(6);
+    window.dispatchEvent(new Event('online'));
+    await wait(()=>owner.price==='190.5'&&!marketFetch);
+    check(quoteReads===priorReads+1&&other.price==='161.12'&&other.asOf===quote.date,'retry-online-keep-newer');
+    check($('readview').querySelector('.cycle-reference').innerText.includes('₹190.5')&&
+      $('readview').querySelector('.cycle-reference').innerText.includes('6 Feb 2025'),'cycle-price-refresh');
+    check(JSON.stringify(publicResearch(owner))===before,'repeat-auto-stays-private');
+    await wait(()=>!cloud4.busy());
+    const savedWrites=puts;
+    marketLastAttempt=Date.now()-MARKET_CHECK_MS;
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('focus'));
+    await wait(()=>quoteReads===priorReads+2&&!marketFetch);
+    check(!cloud4.busy()&&puts===savedWrites&&!ownerDirty(),'coalesced-no-duplicate-save');
+    goto(2);
+    $('readview').querySelector('[data-read-action="edit-market"]').click();
+    const held=$('marketPrice').value,readsBeforeEdit=quoteReads;
+    privateQuotes.quotes['NSE:EXAMPLE']={...quote,date:'2025-02-07',close:199.25};
+    privateQuotes.reportDate='2025-02-07';
+    marketLastAttempt=0;
+    await refreshMarketData();
+    check(quoteReads===readsBeforeEdit&&$('marketPrice').value===held,'no-edit-overwrite');
+    $('editorCancel').click();
+    await wait(()=>current().price==='199.25'&&!marketFetch);
+    check($('f_price').value==='199.25'&&$('f_asOf').value==='2025-02-07'&&
+      JSON.stringify(publicResearch(current()))===before,'automatic-after-edit');
+    await wait(()=>!cloud4.busy());
+    noOverflow('automatic-owner-price');
   }
   phase='cloud-privacy';
   const priorPuts=puts;
@@ -1247,7 +1309,7 @@ CHECKS = r"""
   const recovered=await unlockWithKey(JSON.parse(await exported.text()),key,'Test');
   check(recovered.backup.stocks[0].company==='Example local edits','conflict-preserves-edits');
   cloud4.end();
-  check(!marketFeed&&!marketFetch,'no-feed-after-signout');
+  check(!marketFeed&&!marketFetch&&!marketTimer,'no-feed-after-signout');
   mark('pass')
  }catch(e){mark(phase+' '+e.message.slice(0,100))}
 })();
