@@ -48,8 +48,8 @@ def build(dest):
     for i, d in enumerate(data.get('details', [])):
         r = rows[i]
         slug = slugs[i]
-        # Leave ambiguous links and profiles out of search. The interactive watchlist still lists them.
-        if not slug or counts[slug] > 1 or not r['progress'] or d.get('coverage', 'Published') != 'Published':
+        # Index only complete, unambiguous studies cleared for publication.
+        if not slug or counts[slug] > 1 or r['progress'] != len(STAGES) or d.get('coverage', 'Published') != 'Published':
             continue
         name = r['company'] or r['ticker']
         sector = r['sector'] or 'Indian equities'
@@ -73,7 +73,7 @@ def build(dest):
         urls.append(SITE + path)
         entries.append((sector, name, slug))
     content = '<p class="kicker">VFTC Research</p><h1>Indian equity research</h1>'
-    content += '<p>Browse published studies by sector. Find profiles and studies under review on the <a href="../#watchlist">watchlist</a>.</p>'
+    content += '<p>Browse completed studies by sector or explore the <a href="../#watchlist">watchlist</a>.</p>'
     for sector, name, slug in sorted(entries):
         content += f'<a class="row" href="{slug}/"><span>{escape(sector)}</span><strong>{escape(name)} →</strong></a>'
     (directory / 'index.html').write_text(page('research/', 'Indian equity research by sector',

@@ -153,7 +153,7 @@ function savedDialog(){
   showReader('Saved studies',`<p>Saved on this device. Updated studies are marked until you open them.</p>
     <button data-list="Saved">Show saved</button> <button data-list="Updated">Show updated</button> <button data-list="">Show all</button>${remote}`);
   for(const b of $('readerDialog').querySelectorAll('[data-list]'))b.onclick=()=>{
-    readerFilters={saved:b.dataset.list};publicQuery=publicSector='';publicFilter='all';$('readerDialog').close();rerenderReader('#savedReader');
+    readerFilters={saved:b.dataset.list};publicQuery=publicSector='';$('readerDialog').close();rerenderReader('#savedReader');
   };
   if(!readerEndpoint)return;
   $('readerConsent').onchange=e=>{readerConsent=e.target.checked;observePerformance()};

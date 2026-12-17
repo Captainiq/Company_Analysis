@@ -52,13 +52,16 @@ class Publication(unittest.TestCase):
 
     def test_search_pages(self):
         self.data['details'][1]['coverage']='Under review'
+        self.data['watchlist'][2]['progress']=6
         self.validate(self.data,True)
         subprocess.run([sys.executable,ROOT/'scripts/build_pages.py',self.out],check=True)
         urls=[e.text for e in ET.parse(self.out/'sitemap.xml').findall('.//{*}loc')]
         self.assertEqual(len(set(urls)),len(urls))
         self.assertIn('Fictional &lt;Analyst&gt;', (self.out/'research/piind/index.html').read_text())
         self.assertFalse((self.out/'research/hindzinc').exists())
-        self.assertFalse((self.out/'research/tatasteel').exists())
+        self.assertFalse((self.out/'research/gravita').exists())
+        self.assertNotIn('gravita', (self.out/'research/index.html').read_text().lower())
+        self.assertNotIn('gravita', ' '.join(urls))
         for page in self.out.glob('research/*/index.html'):
             html=page.read_text()
             self.assertEqual(html.count('<h1>'),1)

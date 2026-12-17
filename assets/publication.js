@@ -10,9 +10,10 @@ function lastStudy(s){
   return possible.length===1?possible[0]:null;
 }
 function defaultCoverage(s){
-  if(coverageModes.includes(s.publishMode))return s.publishMode;
+  if(s.publishMode)return coverageModes.includes(s.publishMode)?s.publishMode:'Draft';
   const old=lastStudy(s);
-  return old?(old.coverage||(!status(old)?'Under research':'Published')):'Draft';
+  if(old)return old.coverage||'Published';
+  return publicStudyComplete(s)?'Published':'Draft';
 }
 function profileOnly(s){
   return s.coverage==='Under research'||(!s.coverage&&!status(s)&&!s.method&&!s.kpis.length&&!s.catalysts.length&&!s.monitors.length&&!s.recoveryAssessment&&!s.reratingCatalyst&&!s.stockCycle);
@@ -39,8 +40,9 @@ function researchNotes(s){
     ${log.slice().reverse().map(i=>'<p>'+esc(i.date)+' · '+esc(i.note)+'</p>').join('')}</details>`;
 }
 function ownerReviews(s){
-  const flags=reviewFlags(publicationRecord(s));
-  return `<section class="v5-review panel4"><div><b>${esc(defaultCoverage(s))}</b> · Public visibility
+  const flags=reviewFlags(publicationRecord(s)),mode=defaultCoverage(s);
+  const label=mode==='Published'?(publicStudyComplete(s)?'Ready for preview':'Incomplete'):mode;
+  return `<section class="v5-review panel4"><div><b>${esc(label)}</b> · Public visibility
     ${flags.length?`<details><summary>${flags.length} publication check${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}</div>
     <button type="button" data-publish-settings>Review &amp; sources</button></section>`;
 }
@@ -52,7 +54,7 @@ function openNotes(){
   const choices=reasons.map(({r,i})=>`<option value="${i}">${esc(r)}</option>`).join('');
   form.innerHTML=`<h2>Publication settings</h2><p>${esc(s.company)} · Apply saves your choices privately. Review the frozen export before publishing.</p>
     <label>Visibility<select name="publishMode">${publicationOptions(defaultCoverage(s))}</select></label>
-    <p>Draft and Archived stay private. Under research shares a profile. Under review retains the previous public version.</p>
+    <p>Only studies with all seven public stages complete can be shared. Draft, Under research and Archived stay private. Under review keeps the last complete public version.</p>
     <h3>Public credits and evidence</h3>
     ${input('analystName','Analyst or research team')}${input('analystBio','Analyst profile',true)}
     ${input('disclosure','Conflicts and disclosures',true)}${input('references','References · One HTTPS link or document citation per line',true)}
@@ -87,31 +89,61 @@ function openNotes(){
   dlg.showModal();
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-publish-settings]'))openNotes()});
+// Always evaluate the version a reader could see, including the public cap estimate.
+function publicStudyComplete(s){
+  return !!s&&s.coverage!=='Under research'&&completion(publicationRecord(s),true).every(Boolean);
+}
 function previewRows(){
-  return state.stocks.map((s,i)=>{
-    const flags=reviewFlags(publicationRecord(s)),mode=defaultCoverage(s);
-    return `<div class="v5-choice"><label>${esc(s.company||s.ticker)}<select data-mode="${i}">${publicationOptions(mode)}</select></label>
-    ${Object.keys(cycleValues(s)).length||lastStudy(s)?.stockCycle?`<label><input type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
-    ${s.cycleHistory?.length||lastStudy(s)?.cycleHistory?.length?`<label><input data-share-history type="checkbox" autocomplete="off" value="${esc(s.id)}"> Also include prior assessments</label>`:''}
-    ${flags.length?`<details><summary>${flags.length} review reminders</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}</div>`;
-  }).join('');
+  const rows=[];
+  for(const [i,s] of state.stocks.entries()){
+    const mode=defaultCoverage(s);
+    const prior=lastStudy(s);
+    const ready=publicStudyComplete(s),retain=publicStudyComplete(prior);
+    if(!ready&&!(mode==='Under review'&&retain))continue;
+    const options=[['Draft','Keep private']];
+    if(ready)options.push(['Published','Include study']);
+    if(retain)options.push(['Under review','Keep previous version']);
+    const selected=options.some(([value])=>value===mode)?mode:'Draft';
+    const flags=ready?reviewFlags(publicationRecord(s)):[];
+    rows.push(`<div class="v5-choice">
+      <label class="study-choice"><span>${esc(s.company||s.ticker)} <b>7/7</b></span>
+        <select data-mode="${i}">${options.map(([value,label])=>`<option value="${value}" ${value===selected?'selected':''}>${label}</option>`).join('')}</select>
+      </label>
+      ${!ready?'<small>Only the previous public version is complete.</small>':''}
+      ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
+      ${s.cycleHistory?.length||prior?.cycleHistory?.length?`<label><input data-share-history type="checkbox" autocomplete="off" value="${esc(s.id)}"> Also include prior assessments</label>`:''}
+      ${flags.length?`<details><summary>${flags.length} review reminder${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}
+    </div>`);
+  }
+  return rows.join('')||'<p>No studies are ready. Complete all seven stages using shareable data, then preview again.</p>';
+}
+function syncPreviewChoices(){
+  const controls=$('cycleCompanies').querySelectorAll('[data-mode]');
+  let included=0;
+  for(const el of controls){
+    const omit=el.value==='Draft';
+    if(!omit)included++;
+    for(const box of el.closest('.v5-choice').querySelectorAll('input')){
+      box.disabled=omit;
+      if(omit)box.checked=false;
+    }
+  }
+  const hidden=controls.length-included,unfinished=state.stocks.length-controls.length;
+  $('previewCount').textContent=[included+' selected',hidden&&hidden+' kept private',unfinished&&unfinished+' incomplete'].filter(Boolean).join(' · ');
+  $('cycleSharePreview').disabled=!included;
 }
 function selectPublication(library,modes){
   const stocks=[];
   for(const [i,s] of library.stocks.entries()){
-    const coverage=modes?.[i]??s.publishMode??'Published';
+    // A filtered-out or missing row must never fall through to automatic inclusion.
+    const coverage=modes?(modes[i]??'Draft'):defaultCoverage(s);
     if(!coverageModes.includes(coverage))throw Error('Choose a publication status.');
-    if(coverage==='Draft'||coverage==='Archived')continue;
-    if(coverage==='Under research'){
-      stocks.push({...blank(),company:s.company,ticker:s.ticker,sector:s.sector,category:s.category,coverage});continue;
-    }
-    if(coverage==='Under review'){
-      const prior=lastStudy(s);
-      if(!prior||profileOnly(prior))throw Error('No earlier published study for '+s.company+'. Choose Draft or Under research.');
-      stocks.push({...prior,id:s.id,coverage,reviewAsOf:prior.reviewAsOf||publicData.publishedAt.slice(0,10)});continue;
-    }
-    if(governanceReview(s))throw Error('Resolve the flagged governance answers for '+s.company+' in Stage 02 before publishing.');
-    stocks.push({...s,coverage});
+    if(coverage!=='Published'&&coverage!=='Under review')continue;
+    const source=coverage==='Under review'?lastStudy(s):s;
+    if(!publicStudyComplete(source))continue;
+    const study={...publicationRecord(source),id:s.id,coverage};
+    if(coverage==='Under review')study.reviewAsOf=source.reviewAsOf||publicData.publishedAt.slice(0,10);
+    stocks.push(study);
   }
   return {...library,stocks};
 }

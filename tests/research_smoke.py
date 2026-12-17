@@ -14,6 +14,19 @@ CHECKS = r"""
  const wait=async fn=>{for(let n=0;n<180;n++){if(fn())return;await new Promise(r=>setTimeout(r,100))}throw Error('timeout')};
  const noOverflow=name=>check(document.documentElement.scrollWidth<=innerWidth+1,name+'-overflow');
  const visible=el=>el&&el.getBoundingClientRect().height>0;
+ // Supply real completion inputs for public fixtures. Owner editing tests still start with partial records.
+ const fullStudy=(seed={})=>{
+   const s={...blank(),...structuredClone(seed)};
+   Object.assign(s,{signalDate:s.signalDate||'2025-01-02',equityShares:'10000000',price:s.price||'101',
+     asOf:s.asOf||'2025-01-02',method:'DCF',manualBase:'125',scrapEnabled:'No',
+     reratingCatalyst:s.reratingCatalyst||'Test order'});
+   for(const [k] of riskChecks)s[k]='No';
+   for(const {i} of declineReasons)s['reasonYes'+i]='No';
+   s.catalystAvailability={...Object.fromEntries(catalystNames().map(k=>[k,'Not Available'])),...s.catalystAvailability};
+   s.kpis=[kpiRow({name:'Test volume',unit:'MT',period:'2025-01',v0:'12',v1:'18',v2:'32',v3:'20',v4:'15',v5:'42'})];
+   if(!s.catalysts.length)s.catalysts=[{name:'New facility',filingDate:'2025-01-02',confidence:'High',confirm:'In progress',notes:'Test'}];
+   return s;
+ };
  let phase="home";mark("starting");try{
   await fetching4;
   check(!!publicData,'data');
@@ -28,9 +41,8 @@ CHECKS = r"""
   phase='landing';
   {
    const saved=publicData,originalFetch=window.fetch;
-   const stocks=['Chemicals','Metals / Mining','Power','Metals & Mining'].map((sector,i)=>({
-    ...blank(),company:'Sample '+i,ticker:'XYZ'+i,sector,signalDate:'2026-12-08',asOf:'2026-12-11',
-    kpis:[kpiRow({name:'Test volume',unit:'MT',period:'2026-09',v0:'12',v1:'',v2:'32',v3:'20',v4:'15',v5:'42'})]
+   const stocks=['Chemicals','Metals / Mining','Power','Metals & Mining'].map((sector,i)=>fullStudy({
+    company:'Sample '+i,ticker:'XYZ'+i,sector,signalDate:'2026-12-08',asOf:'2026-12-11'
    }));
    const example=createPublicSnapshot(validatedLibrary({stocks}));
    const cards=()=>$('samples4').querySelectorAll('article');
@@ -57,6 +69,8 @@ CHECKS = r"""
    search('');
    check(cards().length===initial&&visible($('moreStudies')),'initial-studies');
    check(!/price date|11 Dec 2026/i.test($('samples4').textContent)&&$('samples4').textContent.includes('8 Dec 2026'),'research-date-only');
+   // Exercise gap rendering separately from publication eligibility.
+   publicData.details[0].kpis[0].v1='';showSamples4();
    const chart=cards()[0].querySelector('.home-chart'),points=chart.querySelectorAll('button');
    check(points.length===6&&points[5].tabIndex===0&&chart.querySelector('strong').textContent==='42 MT','latest-reading');
    check(chart.querySelector('path[stroke]').getAttribute('d').split('M').length===3&&!points[1].querySelector('i'),'quarter-gap');
@@ -139,7 +153,7 @@ CHECKS = r"""
   phase='public-market-cap';
   {
     const savedPublic=publicData;
-    const row={...blank(),company:'Fictional Industries',ticker:'FICT',signalDate:'2025-01-02',
+    const row={...fullStudy(),company:'Fictional Industries',ticker:'FICT',signalDate:'2025-01-02',
       price:'298',asOf:'2025-01-02',equityShares:'12530000000',cap:''};
     const feed={quotes:{'NSE:FICT':{date:'2025-01-03',close:411.12,capCr:515133.36}}};
     const initial=createPublicSnapshot({stocks:[row]});
@@ -183,9 +197,8 @@ CHECKS = r"""
     }
     const privateOnly={...row,beforeOwnerQuote:{price:'',cap:'',asOf:''}};
     check(publicCapEstimate(privateOnly)===null,'no-private-only-estimate');
-    publicData=validatePublicData(createPublicSnapshot({stocks:[privateOnly]}));
-    openPublished(0);goto(0);
-    check(!completion(current())[0]&&!qualifies(current())&&$('readview').innerText.includes('No market cap was shared')&&!$('readview').innerText.includes('515133'),'no-input-no-estimate');
+    const omitted=createPublicSnapshot({stocks:[privateOnly]},new Set(),['Published']);
+    check(!omitted.watchlist.length&&!omitted.details.length&&!JSON.stringify(omitted).includes('515133'),'no-private-only-study');
     publicData=savedPublic;
     viewTo('public');
   }
@@ -196,9 +209,9 @@ CHECKS = r"""
     ['Unknown Example','UNEX',''],
     ['Copper Example','CEX','Metals & Mining'],
     ['Chem Example','CHEX','Chemicals']
-  ].map(([company,ticker,sector])=>({...blank(),company,ticker,sector,asOf:'2026-12-11',signalDate:'2026-12-08'}));
+  ].map(([company,ticker,sector])=>fullStudy({company,ticker,sector,asOf:'2026-12-11',signalDate:'2026-12-08'}));
   publicData=validatePublicData(createPublicSnapshot(validatedLibrary({stocks:sectorStudies})));
-  publicData.watchlist[0].progress=7;
+  check(publicData.watchlist.length===4&&publicData.watchlist.every(r=>r.progress===7),'completed-studies-only');
   const originalRows=JSON.stringify(publicData.watchlist);
   render();
   const watchOrder=()=>[...$('main').querySelectorAll('tr[data-public-index]:not([hidden])')].map(r=>r.dataset.publicIndex).join();
@@ -217,12 +230,10 @@ CHECKS = r"""
   queryWatch('ZEX');check(watchOrder()==='0','sector-and-ticker');
   queryWatch('Metals / Mining');check(watchOrder()==='2,0','sector-alias-search');
   queryWatch('');
-  selectWatch($('publicFilter'),'complete');
-  check(watchOrder()==='0'&&$('publicCount').textContent==='1 of 4 companies','sector-and-progress');
-  selectWatch($('publicFilter'),'all');
+  check(!$('publicFilter')&&$('publicCount').textContent==='2 of 4 companies','no-in-progress-filter');
   const pickSort=mode=>selectWatch($('sortBox4').querySelector('[data-sort31]'),mode);
   pickSort('original');check(watchOrder()==='0,2','original-order');
-  pickSort('progress');check(watchOrder()==='0,2','progress-order');
+  check(!$('sortBox4').querySelector('option[value=progress]'),'no-public-progress-sort');
   pickSort('name');check(watchOrder()==='2,0','name-order');
   pickSort('sector');
   check(JSON.stringify(publicData.watchlist)===originalRows,'preserve-snapshot-order');
@@ -288,7 +299,7 @@ CHECKS = r"""
    const table=$('main').querySelector('.table4');
    check(table.scrollWidth<=table.clientWidth+1,'table-overflow');
    if(visible($('filters4')))$('filters4').click();
-   check(visible($('publicFilter'))&&visible($('sortBox4').querySelector('select')),'filters');
+   check(visible($('sortBox4').querySelector('select'))&&(visible($('publicSector'))||!!document.querySelector('[data-sector]')),'filters');
    noOverflow('filters');
    if(visible($('filters4')))$('filters4').click();
    items[0].click();
@@ -474,10 +485,10 @@ CHECKS = r"""
     rememberCycle(study,{pricePhase:'Up'});study.stockCycle={pricePhase:'Up'};
     study.revisions=[{date:'2025-01-01',note:'Reviewed'}];
     study.catalysts[0].importance='Material';
-    const pack=(mode,share=false,history=false)=>createPublicSnapshot(state,new Set(share?[id]:[]),[mode],new Set(history?[id]:[]));
+    const pack=(mode,share=false,history=false)=>createPublicSnapshot({...state,stocks:[fullStudy(study)]},new Set(share?[id]:[]),[mode],new Set(history?[id]:[]));
     for(const mode of ['Draft','Archived'])check(!pack(mode).details.length,'omit-'+mode);
     const profile=pack('Under research',true,true);
-    check(!JSON.stringify(profile).includes('Example Team')&&!profile.details[0].kpis.length&&!profile.details[0].stockCycle&&profile.watchlist[0].progress===0,'minimal-profile');
+    check(!JSON.stringify(profile).includes('Example Team')&&!profile.details.length&&!profile.watchlist.length,'no-unfinished-profile');
     const currentOnly=pack('Published',true);
     check(!currentOnly.details[0].cycleHistory&&currentOnly.details[0].stockCycle.pricePhase==='Up','history-private');
     const both=pack('Published',true,true);
@@ -488,6 +499,8 @@ CHECKS = r"""
     publicData=validatePublicData(both);
     study.analystName='Unpublished draft';
     const review=pack('Under review');
+    const pending=createPublicSnapshot({stocks:[{...study,method:'',publishMode:'Under review'}]});
+    check(pending.watchlist[0]?.progress===7&&pending.details[0]?.analystName==='Example Team','retain-only-complete-earlier-version');
     check(review.details[0].analystName==='Example Team'&&!review.details[0].stockCycle&&review.details[0].coverage==='Under review','freeze-existing');
     publicData=savedPublic;
     for(const bad of [{cycleHistory:[{date:'2025-01-01',secret:'no'}]},{revisions:[{date:'2025-01-01',note:'fine',private:'forbidden'}]},{coverage:'Draft'}]){
@@ -557,7 +570,7 @@ CHECKS = r"""
   try{download=(name,data)=>{csvText=data};csv()}finally{download=originalDownload}
   const [headCSV,rowCSV]=csvText.split(/\r?\n/);
   check(!/correction priority/i.test(headCSV)&&headCSV.includes('Recovery assessment')&&headCSV.split('","').length===rowCSV.split('","').length,'csv-columns');
-  const nextStudy=createPublicSnapshot(state);
+  const nextStudy=createPublicSnapshot({stocks:[fullStudy(current())]});
   check(!Object.hasOwn(nextStudy.watchlist[0],'priority'),'no-priority-in-snapshot');
   nextStudy.watchlist[0].priority='High';
   check(!Object.hasOwn(validatePublicData(nextStudy).watchlist[0],'priority'),'load-older-snapshot');
@@ -718,12 +731,62 @@ CHECKS = r"""
   window.fetch=(url,...args)=>url==='./backup.json'?Promise.resolve(new Response(newHosted)):network(url,...args);
   await verifyBackup4(null);
   check(!visible($('ownerBar4'))&&ownerBaseline===research4(),'host-matches');
-  publishGuestData();
-  for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))el.value='Published';
-  $('cycleSharePreview').click();
-  check(!!previewSession&&view==='public','preview');
-  closeGuestPreview();
-  check(!previewSession&&current().company==='Example Revised','preview-return');
+  phase='completed-preview';
+  {
+    const ownerCopy=JSON.stringify(state),original=state;
+    publishGuestData();
+    check($('cycleSharePreview').disabled&&!$('cycleCompanies').querySelector('[data-mode]')&&
+      $('cycleCompanies').textContent.includes('No studies are ready'),'empty-preview');
+    $('cycleShareCancel').click();
+    const item=(ticker,extra={})=>fullStudy({company:'Company '+ticker,ticker,...extra});
+    const ready=item('READY',{stockCycle:{pricePhase:'Up'}});
+    const unfinished={...item('PARTIAL'),reratingCatalyst:'',publishMode:'Published'};
+    const privateOnly={...item('QUOTES'),cap:'9301',beforeOwnerQuote:{price:'',asOf:'',cap:''}};
+    const other=item('OTHER');
+    const mixed=[unfinished,ready,item('DRAFT',{publishMode:'Draft'}),privateOnly,
+      item('ARCHIVE',{publishMode:'Archived'}),other,item('PROFILE',{publishMode:'Under research'})];
+    state={...state,stocks:mixed,selected:unfinished.id};
+    render();
+    const prior=JSON.stringify(state);
+    // Missing any one of the seven stages keeps the entire study out of the file.
+    for(const [i,gap] of [{signalDate:''},{majorDebt:''},{method:''},{kpis:[]},{catalysts:[]},
+      {reratingCatalyst:''},{catalystAvailability:{...ready.catalystAvailability,'Quarterly earnings':''}}].entries()){
+      const partial={...ready,...gap,publishMode:'Published'};
+      check(completion(partial,true).filter(Boolean).length===6&&!completion(partial,true)[i],'missing-stage-'+i);
+      const pack=createPublicSnapshot({stocks:[partial]},new Set([partial.id]));
+      check(!pack.watchlist.length&&!pack.details.length,'omit-stage-'+i);
+    }
+    const snapshot=createPublicSnapshot(state);
+    check(snapshot.watchlist.map(r=>r.ticker).join()==='READY,OTHER'&&snapshot.details.every((d,i)=>d.ticker===snapshot.watchlist[i].ticker),'mixed-complete-stocks');
+    const old=structuredClone(snapshot);
+    old.watchlist.splice(1,0,{...snapshot.watchlist[0],company:unfinished.company,ticker:unfinished.ticker,progress:7});
+    old.details.splice(1,0,publicResearch(unfinished));
+    old.watchlist.push({...snapshot.watchlist[1],progress:7});
+    old.details.push({...old.details[2],coverage:'Under research'});
+    const filtered=validatePublicData(old);
+    check(filtered.watchlist.map(r=>r.ticker).join()==='READY,OTHER'&&filtered.details[1].ticker==='OTHER'&&filtered.details.length===2,'legacy-snapshot-rechecked');
+    const versionOne={...old,format:'panapetty-vftc-public-v1'};
+    delete versionOne.details;versionOne.watchlist[1].progress=6;versionOne.watchlist[3].progress=0;
+    check(validatePublicData(versionOne).watchlist.length===2,'legacy-summary-cutoff');
+    $('publish').click();
+    check($('cycleSharing').open&&$('previewCount').textContent.includes('2 selected · 3 kept private · 2 incomplete')&&
+       !$('cycleCompanies').textContent.includes('PARTIAL')&&!$('cycleCompanies').textContent.includes('QUOTES'),'only-ready-preview-choices');
+    const second=$('cycleCompanies').querySelector('[data-mode="5"]');
+    selectWatch(second,'Draft');
+    check($('previewCount').textContent.includes('1 selected · 4 kept private · 2 incomplete'),'manual-exclusion');
+    selectWatch(second,'Published');
+    $('cycleSharePreview').click();
+    check(!!previewSession&&view==='public'&&watchOrder()==='1,0','preview');
+    const file=JSON.parse(previewSession.raw);
+    check(file.watchlist.every(r=>r.progress===7)&&file.details.map(d=>d.ticker).join()==='READY,OTHER'&&
+      !/PARTIAL|DRAFT|ARCHIVE|QUOTES|PROFILE|stockCycle/.test(previewSession.raw),'no-hidden-details');
+    openPublished(1);
+    check(current().ticker==='OTHER'&&!canManage(),'filtered-preview-routing');
+    closeGuestPreview();
+    check(!previewSession&&current().ticker==='PARTIAL'&&JSON.stringify(state)===prior,'preview-return');
+    state=original;render();
+    check(current().company==='Example Revised'&&JSON.stringify(state)===ownerCopy,'owner-studies-kept');
+  }
   phase='company-events';
   {
     const example=normalize({...sample,id:'events-example',catalysts:[],monitors:[]});
@@ -831,10 +894,10 @@ CHECKS = r"""
   }
   phase='stock-cycle';
   // The pre-feature vault has no assessment, even with legacy trading and valuation fields.
-  const oldStudy=normalize({...sample,ticker:'EXA',price:'100',asOf:'2026-01-02',method:'DCF',
+  const oldStudy=normalize(fullStudy({...sample,ticker:'EXA',price:'100',asOf:'2026-01-02',method:'DCF',
     manualBase:'125',valuationLevelRating:'High',recoveryAssessment:'Await <two> quarters of evidence.',
     companyMacroActivity:'Freight rates',catalystAvailability:{'Quarterly earnings':'Available'},
-    monitors:[{type:'Quarterly earnings',lastQuarter:'2025-12',revenueYoY:'20',operatingProfitYoY:'25'}]});
+    monitors:[{type:'Quarterly earnings',lastQuarter:'2025-12',revenueYoY:'20',operatingProfitYoY:'25'}]}));
   state=validatedLibrary({stocks:[oldStudy],selected:oldStudy.id});
   ownerBaseline=research4();
   const priorCompletion=completion(current()).join(),oldSnapshot=createPublicSnapshot(state);
@@ -1125,6 +1188,7 @@ CHECKS = r"""
   {
     await marketFetch;
     const owner=current();
+    Object.assign(owner,fullStudy(owner));
     owner.ticker='EXAMPLE.NS';owner.price='91';owner.cap='3100';owner.asOf='2024-01-01';
     owner.method='DCF';owner.manualBase='125';
     const watchBefore=createPublicSnapshot(state).watchlist[0];

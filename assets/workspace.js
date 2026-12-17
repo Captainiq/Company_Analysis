@@ -112,7 +112,7 @@ function migrateSharedMacro(source,stocks,fallback){
  return cleanSharedMacro(candidates[0]??fallback);
 }
 function emptyLibrary(){return {stocks:[],selected:null,theme:'light',macro:cleanSharedMacro()};}
-let publicData=null,publicError="",publicQuery="",publicFilter="all",publicSector="",previewSession=null;
+let publicData=null,publicError="",publicQuery="",publicSector="",previewSession=null;
 let state=emptyLibrary(),view='watchlist',step=0;const current=()=>publishedDetail()?publicData.details[publicIndex]:previewSession?null:state.stocks.find(s=>s.id===state.selected);
 let publicIndex=null;
 function canManage(){return accessMode==='owner'&&!!ownerKey&&!previewSession}
@@ -696,13 +696,38 @@ function validateResearch(d,i){let p=PUBLIC_SCHEMA, extend=(r,keys,group)=>[...k
 
 const publicFields=['company','ticker','sector','category','researchDate','method','fair','mos','upside','filingDate','progress','recovery'];
 function createPublicSnapshot(library,includedCycles=new Set(),modes=null,history=new Set()){
- library=selectPublication(library,modes);
- return {format:PUBLIC_FORMAT,publishedAt:new Date().toISOString(),watchlist:library.stocks.map(publicationRecord).map(s=>{let v=valuation(s);return {company:String(s.company||s.ticker||''),ticker:String(s.ticker||''),sector:String(s.sector||''),category:String(s.category||''),researchDate:String(s.signalDate||''),method:String(s.method||''),fair:v.base??null,mos:v.mos??null,upside:v.up??null,filingDate:latestFiling(s)?.filingDate||'',progress:completion(s,true).filter(Boolean).length,recovery:correctionGate(s)==='Watch for recovery'};}),details:library.stocks.map(s=>publicResearch(s,includedCycles.has(s.id),history.has(s.id))),macro:{...macroMetadata(library.macro),...Object.fromEntries(macroHistoryKeys.filter(k=>k!=='macroPolicyNotes').map(k=>[k,num(library.macro?.[k])]))}};}
+ const selected=selectPublication(library,modes),watchlist=[],details=[];
+ for(const source of selected.stocks){
+   const detail=publicResearch(source,includedCycles.has(source.id),history.has(source.id));
+   // Recheck the actual allow-listed export so summary and detail can't diverge.
+   const s=validateResearch(detail,details.length),progress=status(s);
+   if(progress!==stages.length)continue;
+   const v=valuation(s);
+   watchlist.push({company:s.company||s.ticker,ticker:s.ticker,sector:s.sector,category:s.category,
+     researchDate:s.signalDate,method:s.method,fair:v.base??null,mos:v.mos??null,upside:v.up??null,
+     filingDate:latestFiling(s)?.filingDate||'',progress,recovery:correctionGate(s)==='Watch for recovery'});
+   details.push(detail);
+ }
+ const macro={...macroMetadata(library.macro),...Object.fromEntries(macroHistoryKeys.filter(k=>k!=='macroPolicyNotes').map(k=>[k,num(library.macro?.[k])]))};
+ return {format:PUBLIC_FORMAT,publishedAt:new Date().toISOString(),watchlist,details,macro};
+}
 function validatePublicData(x){let legacy=x?.format==='panapetty-vftc-public-v1',allowed=['format','publishedAt','watchlist','macro',...(!legacy?['details']:[])];if(!x||(!legacy&&x.format!==PUBLIC_FORMAT)||!Array.isArray(x.watchlist)||!x.macro||typeof x.macro!=='object'||!Number.isFinite(Date.parse(x.publishedAt))||Object.keys(x).some(k=>!allowed.includes(k)))throw Error('Invalid published snapshot');let rows=x.watchlist.map(r=>{
   // Accept a retired string field on older snapshots, then drop it from the working copy.
   if(!r||Object.keys(r).some(k=>!publicFields.includes(k)&&k!=='priority')||
      (Object.hasOwn(r,'priority')&&typeof r.priority!=='string')||publicFields.some(k=>!Object.hasOwn(r,k)))throw Error('Invalid published row');
-  for(let k of ['company','ticker','sector','category','researchDate','method','filingDate'])if(typeof r[k]!=='string')throw Error('Invalid text field');for(let k of ['fair','mos','upside'])if(r[k]!==null&&!Number.isFinite(r[k]))throw Error('Invalid metric');if(!Number.isInteger(r.progress)||r.progress<0||r.progress>7||typeof r.recovery!=='boolean')throw Error('Invalid progress');return Object.fromEntries(publicFields.map(k=>[k,r[k]]));});let keys=macroHistoryKeys.filter(k=>k!=='macroPolicyNotes');if(Object.keys(x.macro).some(k=>!keys.includes(k)&&(!macroExtras().includes(k)||typeof x.macro[k]!=='string'))||keys.some(k=>!Object.hasOwn(x.macro,k)||(x.macro[k]!==null&&!Number.isFinite(x.macro[k]))))throw Error('Invalid published macro data');validateMacroDates(x.macro);let details=legacy?[]:x.details;if(!Array.isArray(details)||(!legacy&&details.length!==rows.length))throw Error('Invalid research details');details=details.map(validateResearch);if(details.some((d,i)=>['company','ticker','sector','category'].some(k=>d[k]!==rows[i][k]&&!(k==='company'&&!d.company&&d.ticker===rows[i].company))))throw Error('Research mismatch');details.forEach((d,i)=>{rows[i].progress=status(d)});return {publishedAt:x.publishedAt,watchlist:rows,details,macro:cleanSharedMacro(x.macro)};}
+  for(let k of ['company','ticker','sector','category','researchDate','method','filingDate'])if(typeof r[k]!=='string')throw Error('Invalid text field');for(let k of ['fair','mos','upside'])if(r[k]!==null&&!Number.isFinite(r[k]))throw Error('Invalid metric');if(!Number.isInteger(r.progress)||r.progress<0||r.progress>7||typeof r.recovery!=='boolean')throw Error('Invalid progress');return Object.fromEntries(publicFields.map(k=>[k,r[k]]));});let keys=macroHistoryKeys.filter(k=>k!=='macroPolicyNotes');if(Object.keys(x.macro).some(k=>!keys.includes(k)&&(!macroExtras().includes(k)||typeof x.macro[k]!=='string'))||keys.some(k=>!Object.hasOwn(x.macro,k)||(x.macro[k]!==null&&!Number.isFinite(x.macro[k]))))throw Error('Invalid published macro data');validateMacroDates(x.macro);let details=legacy?[]:x.details;if(!Array.isArray(details)||(!legacy&&details.length!==rows.length))throw Error('Invalid research details');details=details.map(validateResearch);if(details.some((d,i)=>['company','ticker','sector','category'].some(k=>d[k]!==rows[i][k]&&!(k==='company'&&!d.company&&d.ticker===rows[i].company))))throw Error('Research mismatch');
+  // Older snapshots may contain profiles or stale counts. Validate every pair
+  // first, then retain the same indices for links, controls and study details.
+  const watchlist=[],complete=[];
+  rows.forEach((row,i)=>{
+    const study=details[i];
+    if(!legacy)row.progress=status(study);
+    if(row.progress!==stages.length||study?.coverage==='Under research')return;
+    watchlist.push(row);
+    if(study)complete.push(study);
+  });
+  return {publishedAt:x.publishedAt,watchlist,details:complete,macro:cleanSharedMacro(x.macro)};
+}
 function date4(value,ist=false){
   if(!value||!Number.isFinite(Date.parse(value)))return 'Date pending';
   return new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:ist?'Asia/Kolkata':'UTC'});
@@ -1008,8 +1033,8 @@ function publicWatchlist(){
         ${watchIcon('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6')}
         <input type="search" id="publicQuery" value="${esc(publicQuery)}" aria-label="Search by company, ticker, sector or category" placeholder="Company or ticker">
       </label>
-      <button id="filters4" type="button" aria-controls="sortBox4" aria-expanded="${filtersOpen4}">Filters ${publicFilter!=='all'?'•':''} <span aria-hidden="true">⌄</span></button>
-      <div id="sortBox4" class="tools4"><label class="field">Research progress<select id="publicFilter">${[['all','All companies'],['complete','Completed'],['open','In progress / profiles']].map(([k,v])=>`<option value="${k}"${k===publicFilter?' selected':''}>${v}</option>`).join('')}</select></label></div>
+      <button id="filters4" type="button" aria-controls="sortBox4" aria-expanded="${filtersOpen4}">Sort <span aria-hidden="true">⌄</span></button>
+      <div id="sortBox4" class="tools4"></div>
     </div>
     ${sectorControls(groups,rows.length)}
     ${readerTools()}
@@ -1028,7 +1053,6 @@ function filterPublic(){
     const r=rows[Number(el.dataset.publicIndex)];
     const sector=sectorKey(r.sector);
     const match=(!publicSector||sector===publicSector)&&
-      (publicFilter==='all'||(publicFilter==='complete')===(r.progress===7))&&
       (searchStudy(r,publicQuery)||!!query&&sector.includes(query))&&readerMatch(Number(el.dataset.publicIndex));
     el.hidden=!match;
     if(match)count++;
@@ -1042,8 +1066,12 @@ function publishGuestData(){
   const dialog=$('cycleSharing');
   if(dialog.open)return;
   $('cycleCompanies').innerHTML=previewRows();
+  syncPreviewChoices();
   dialog.showModal();
 }
+$('cycleCompanies').addEventListener('change',e=>{
+  if(e.target.matches('[data-mode]'))syncPreviewChoices();
+});
 $('cycleShareCancel').onclick=()=>$('cycleSharing').close();
 $('cycleSharing').addEventListener('close',()=>{
   if(!$('cycleSharing').open)$('cycleCompanies').replaceChildren();
@@ -1053,16 +1081,17 @@ $('cycleSharePreview').onclick=()=>{
   const checked=selector=>new Set([...$('cycleCompanies').querySelectorAll(selector)].map(el=>el.value));
   const included=checked('input:checked:not([data-share-history])');
   const history=checked('[data-share-history]:checked');
-  const modes=[...$('cycleCompanies').querySelectorAll('[data-mode]')].map(el=>el.value);
+  const modes=state.stocks.map(()=>'Draft');
+  for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))modes[Number(el.dataset.mode)]=el.value;
   if([...history].some(id=>!included.has(id))){alert('Include the current assessment before its history.');return}
   freezeGuestPreview(included,modes,history);
   if(previewSession)$('cycleSharing').close();
 };
-function freezeGuestPreview(includedCycles,modes=null,history=new Set()){if(accessMode!=='owner'||editing||previewSession)return;try{let raw=JSON.stringify(createPublicSnapshot(JSON.parse(JSON.stringify(state)),includedCycles,modes,history),null,2),snapshot=validatePublicData(JSON.parse(raw));previewSession={raw,prior:{publicData,publicIndex,publicQuery,publicFilter,publicSector,sort:sort31.public,publicError,view,step,scroll:window.scrollY}};publicData=snapshot;publicIndex=null;publicQuery='';publicFilter='all';publicSector='';sort31.public='sector';publicError='';view='public';document.body.classList.add('guest-preview');
+function freezeGuestPreview(includedCycles,modes=null,history=new Set()){if(accessMode!=='owner'||editing||previewSession)return;try{let raw=JSON.stringify(createPublicSnapshot(JSON.parse(JSON.stringify(state)),includedCycles,modes,history),null,2),snapshot=validatePublicData(JSON.parse(raw));previewSession={raw,prior:{publicData,publicIndex,publicQuery,publicSector,readerFilters,sort:sort31.public,publicError,view,step,scroll:window.scrollY}};publicData=snapshot;publicIndex=null;publicQuery='';publicSector='';readerFilters={};sort31.public='sector';publicError='';view='public';document.body.classList.add('guest-preview');
  const count=snapshot.details.filter(d=>d.stockCycle).length;
- $('previewSummary').textContent='Frozen snapshot · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded')+(state.stocks.some(s=>s.beforeOwnerQuote)?' · Private quotes excluded':'');
+ $('previewSummary').textContent=snapshot.details.length+' complete · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded')+(state.stocks.some(s=>s.beforeOwnerQuote)?' · Private quotes excluded':'');
  $('previewToolbar').hidden=false;render();window.scrollTo(0,0);$('previewExit').focus();}catch(e){alert('Preview could not be prepared: '+e.message);}}
-function closeGuestPreview(){if(!previewSession)return;let prior=previewSession.prior;previewSession=null;({publicData,publicIndex,publicQuery,publicFilter,publicSector,publicError,view,step}=prior);sort31.public=prior.sort;document.body.classList.remove('guest-preview');$('previewToolbar').hidden=true;render();window.scrollTo(0,prior.scroll);$('publish').focus({preventScroll:true});}
+function closeGuestPreview(){if(!previewSession)return;let prior=previewSession.prior;previewSession=null;({publicData,publicIndex,publicQuery,publicSector,readerFilters,publicError,view,step}=prior);sort31.public=prior.sort;document.body.classList.remove('guest-preview');$('previewToolbar').hidden=true;render();window.scrollTo(0,prior.scroll);$('publish').focus({preventScroll:true});}
 function exportGuestPreview(){if(accessMode!=='owner'||!previewSession)return;if(!confirm('Download the exact previewed snapshot? All published company research, visible notes and valuation assumptions will be public when you upload this file to GitHub.'))return;download('public-data.json',previewSession.raw,'application/json');toast('Previewed snapshot exported. Upload public-data.json to GitHub.');}
 const requestInbox='<a class="requests-inbox" target="_blank" rel="noopener noreferrer" href="https://github.com/Captainiq/Company_Analysis/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20%22Company%20request%22">Earlier GitHub requests</a> <a class="requests-inbox" target="_blank" rel="noopener noreferrer" href="https://panapetty-requests.centeredchair8.chatgpt.site/inbox">Request inbox</a>';
 function watchlist(){if(!state.stocks.length)return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Build and monitor your turnaround research.</p></div></div><section class="card"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Start your research library</h3><p>Add a company to begin the seven-stage research process, or import a previous JSON backup.</p><button data-view="intro" class="primary">Add first company</button> <button id="emptyImport">Import backup</button> ${requestInbox}</div></section>`;return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Review your candidates and compare the turnaround evidence.</p></div><div class="actions">${requestInbox}<button id="csv">Export CSV</button><button data-view="intro" class="primary">+ New company</button></div></div>${metrics(metric('Companies','nStocks'),metric('Recovery assessments entered','nPass'),metric('Companies with dated research','nOver'))}<div class="card">${state.stocks.length?`<div class="watch-tools"><div class="field"><label for="watchQuery">Find a company</label><input id="watchQuery" type="search" placeholder="Company, ticker or sector" value="${esc(watchQuery)}"></div><div class="field"><label for="watchFilter">Research progress</label><select id="watchFilter"><option value="all" ${watchFilter==='all'?'selected':''}>All companies</option><option value="open" ${watchFilter==='open'?'selected':''}>In progress</option><option value="complete" ${watchFilter==='complete'?'selected':''}>Completed</option></select></div><small id="watchCount" aria-live="polite"></small></div>`:''}<p class="table-scroll-hint">Select a company name to open its research. <span class="scroll-note44">Scroll the table horizontally for more metrics.</span></p><div class="tablewrap" tabindex="0" role="region" aria-label="Company comparison table"><table class="watchlist-table owner-table44"><thead><tr><th>Company</th><th>Research date</th><th>KPI · 6 quarters</th><th>Fair value</th><th>Margin of safety</th><th>Upside</th><th>Latest filing</th><th>Stages</th><th>Actions</th></tr></thead><tbody>${state.stocks.map(s=>`<tr data-watch-id="${esc(s.id)}"><td><button class="company-link" data-open="${esc(s.id)}">${esc(s.company||s.ticker)}</button><br><small>${esc(s.sector)}${s.category?' · '+esc(s.category):''}</small></td><td>${s.signalDate?date4(s.signalDate):'—'}<small>${signal(s)==null?'':signal(s)===0?'Today':fmt(signal(s),0)+(signal(s)===1?' day ago':' days ago')}</small></td><td class="spark-cell44">${watchTrend44(s)}</td><td>${rs(valuation(s).base)}<small>${esc(s.method||'—')}</small></td><td>${pct(valuation(s).mos)}</td><td>${pct(valuation(s).up)}</td><td>${latestFiling(s)?.filingDate?date4(latestFiling(s).filingDate):'—'}</td><td>${status(s)}/${stages.length}</td><td><button aria-label="Open ${esc(s.company||s.ticker)}" data-open="${esc(s.id)}">Open</button> <button class="remove" aria-label="Delete ${esc(s.company||s.ticker)}" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="9"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Build your research library</h3><p>Add your first company or import an existing VFTC backup.</p><button data-view="intro" class="primary">Add first company</button></div></td></tr>'}</tbody></table></div><div class="mobile-watch-list">${state.stocks.map(s=>{let v=valuation(s);return mobileWatchCard({company:s.company||s.ticker,sector:s.sector,category:s.category,fair:v.base,upside:v.up,progress:status(s),kpis:s.kpis},`data-watch-id="${esc(s.id)}"`,`data-open="${esc(s.id)}"`,s.id);}).join('')}</div><p id="watchNoMatch" class="empty" hidden>No companies match your search or filter.</p></div>`;}
@@ -1400,7 +1429,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('[data-market-refre
 setInterval(()=>{if(!editing&&!document.hidden)refreshMarketData();},300000);window.addEventListener('focus',()=>refreshMarketData());
 let toastTimer;function toast(msg){let el=$('productToast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500);}
 $('help').onclick=()=>$('helpDialog').showModal();$('helpClose').onclick=$('helpDone').onclick=()=>$('helpDialog').close();
-$('main').addEventListener('input',e=>{if(e.target.id==='publicQuery'){publicQuery=e.target.value;filterPublic();}if(e.target.id==='watchQuery'){watchQuery=e.target.value;filterWatch();}});$('main').addEventListener('change',e=>{if(e.target.id==='publicSector')chooseSector(e.target.value);if(e.target.id==='publicFilter'){publicFilter=e.target.value;filterPublic();$('filters4').firstChild.textContent=publicFilter==='all'?'Filters ':'Filters • ';}if(e.target.id==='watchFilter'){watchFilter=e.target.value;filterWatch();}});$('main').addEventListener('click',async e=>{if(canManage()&&e.target.id==='emptyImport')$('file').click();});
+$('main').addEventListener('input',e=>{if(e.target.id==='publicQuery'){publicQuery=e.target.value;filterPublic();}if(e.target.id==='watchQuery'){watchQuery=e.target.value;filterWatch();}});$('main').addEventListener('change',e=>{if(e.target.id==='publicSector')chooseSector(e.target.value);if(e.target.id==='watchFilter'){watchFilter=e.target.value;filterWatch();}});$('main').addEventListener('click',async e=>{if(canManage()&&e.target.id==='emptyImport')$('file').click();});
 $('previewExit').onclick=closeGuestPreview;$('previewExport').onclick=exportGuestPreview;
 $('watch').onclick=()=>viewTo(accessMode==='guest'?'public':'watchlist');$('publish').onclick=publishGuestData;$('new').onclick=()=>viewTo('intro');$('theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();document.body.classList.toggle('dark',state.theme==='dark')};$('backup').onclick=exportOwner;$('import').onclick=()=>{if(canManage())$('file').click()};$('file').onchange=async e=>{if(!canManage()){e.target.value='';return;}let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(x?.format===VAULT_FORMAT){if(accessMode!=='owner')throw Error('Encrypted owner backup requires owner sign-in');if(x.salt!==ownerSalt)throw Error('This backup uses different credentials. Upload it as backup.json and sign in again.');x=(await unlockWithKey(x,ownerKey,ownerUsername)).backup;}if(!Array.isArray(x.stocks)||x.stocks.some(s=>!s||typeof s.id!=='string')||new Set(x.stocks.map(s=>s.id)).size!==x.stocks.length)throw Error('Invalid VFTC backup');if(confirm('Replace current library with '+x.stocks.length+' imported companies and restore any shared macro data in the backup? Export a backup first if needed.'+(cloud4.connected()?' This will also replace your private cloud copy.':''))){let imported=x.stocks.map(normalize);state={...state,stocks:imported,selected:x.stocks.some(s=>s.id===x.selected)?x.selected:x.stocks[0]?.id||null,macro:migrateSharedMacro(x,imported,state.macro)};save();viewTo('watchlist');}}catch(err){alert('Import failed: '+err.message);}e.target.value='';};
 setInterval(refreshReading41,60000);
@@ -2093,7 +2122,7 @@ document.addEventListener('focusin',e=>{
 wideWorkspace44.addEventListener('change',()=>{setMore44(false);menu31(false)});
 
 function menu31(force){if(previewSession)force=false;let h=document.querySelector('.header'),v=force??!h.classList.contains('menu31');h.classList.toggle('menu31',v);$('mobileMenu31').setAttribute('aria-expanded',String(v));}
-function enhance31(){if(!accessMode)return;if(previewSession)menu31(false);document.body.classList.toggle('watch31',['watchlist','public'].includes(view));let research=['workflow','overview'].includes(view)&&!!current();document.body.classList.toggle('research31',!!accessMode&&research&&!editing);$('bottom31').hidden=!accessMode||editing;let active=research?'research':view==='macro'?'macro':'watch';$('bottom31').querySelectorAll('button').forEach(b=>{if(b.dataset.nav31===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(editing){menu31(false);return;}if(research){let side=$('sidebar'),anchor=side.querySelector('.stockselect');if(anchor&&!side.querySelector('.overview-link31')){let b=document.createElement('button');b.type='button';b.className='side-button overview-link31'+(view==='overview'?' active':'');b.dataset.overview31='';b.textContent='Company Overview';anchor.after(b);}}if(['watchlist','public'].includes(view)){let tools=$('main').querySelector('.watch-tools');if(tools&&!tools.querySelector('.watch-sort31')){let label=document.createElement('label');label.className='watch-sort31 field';label.innerHTML=`<span>Sort by</span><select aria-label="Sort watchlist" data-sort31>${[...(view==='public'?[['sector','Sector (A–Z)']]:[]),['original','Original order'],['upside','Highest upside'],['age','Oldest research'],['progress','Research progress'],['name','Company name']].map(([v,t])=>`<option value="${v}" ${sort31[view]===v?'selected':''}>${t}</option>`).join('')}</select>`;(view==='public'?$('sortBox4'):tools).append(label);}sortWatch31();}}
+function enhance31(){if(!accessMode)return;if(previewSession)menu31(false);document.body.classList.toggle('watch31',['watchlist','public'].includes(view));let research=['workflow','overview'].includes(view)&&!!current();document.body.classList.toggle('research31',!!accessMode&&research&&!editing);$('bottom31').hidden=!accessMode||editing;let active=research?'research':view==='macro'?'macro':'watch';$('bottom31').querySelectorAll('button').forEach(b=>{if(b.dataset.nav31===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(editing){menu31(false);return;}if(research){let side=$('sidebar'),anchor=side.querySelector('.stockselect');if(anchor&&!side.querySelector('.overview-link31')){let b=document.createElement('button');b.type='button';b.className='side-button overview-link31'+(view==='overview'?' active':'');b.dataset.overview31='';b.textContent='Company Overview';anchor.after(b);}}if(['watchlist','public'].includes(view)){let tools=$('main').querySelector('.watch-tools');if(tools&&!tools.querySelector('.watch-sort31')){let label=document.createElement('label');label.className='watch-sort31 field';label.innerHTML=`<span>Sort by</span><select aria-label="Sort watchlist" data-sort31>${[...(view==='public'?[['sector','Sector (A–Z)']]:[]),['original','Original order'],['upside','Highest upside'],['age','Oldest research'],...(view==='public'?[]:[['progress','Research progress']]),['name','Company name']].map(([v,t])=>`<option value="${v}" ${sort31[view]===v?'selected':''}>${t}</option>`).join('')}</select>`;(view==='public'?$('sortBox4'):tools).append(label);}sortWatch31();}}
 $('mobileMenu31').addEventListener('click',()=>menu31());
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-overview31')){overviewOpen31();return;}if(b.hasAttribute('data-nav31')){let t=b.dataset.nav31;if(t==='more'){if(previewSession){$('previewToolbar').scrollIntoView({block:'start'});}else menu31();return;}menu31(false);if(t==='watch')viewTo(accessMode==='guest'||previewSession?'public':'watchlist');else if(t==='macro')viewTo('macro');else if(t==='research'){if(publishedDetail())overviewOpen31();else if((previewSession||accessMode==='guest'&&lastResearch31==='published')&&lastPublished31!==null&&publicData?.details?.[lastPublished31])openPublished(lastPublished31);else if(current()&&!previewSession)overviewOpen31();else{viewTo(accessMode==='guest'||previewSession?'public':'watchlist');const q=$('publicQuery')||$('watchQuery');if(q){q.focus();toast('Select a company to open its research.')}else toast('Add or select a company to start.');}}return;}if(b.closest('.header .actions'))menu31(false);});
 document.addEventListener('change',e=>{if(e.target.hasAttribute('data-sort31')){sort31[view]=e.target.value;sortWatch31();}});
@@ -2229,7 +2258,7 @@ document.addEventListener('click',async e=>{
     filtersOpen4=!filtersOpen4;
     b.setAttribute('aria-expanded',String(filtersOpen4));
   }
-  if(b.id==='clear4'){readerFilters={};publicQuery='';publicFilter='all';publicSector='';render();$('publicQuery')?.focus()}
+  if(b.id==='clear4'){readerFilters={};publicQuery='';publicSector='';render();$('publicQuery')?.focus()}
   if(b.hasAttribute('data-retry4')||b.id==='publicRefresh'){
     if(accessMode==='owner'||previewSession)return;
     b.disabled=true;b.setAttribute('aria-busy','true');
