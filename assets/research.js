@@ -30,6 +30,21 @@ function kpiTrend(r,i=4){
 function sellingConflict(s){
   return s.reasonYes3==='Yes'&&/\b(?:no (?:net )?(?:institutional )?selling|(?:not|never) (?:been )?selling)\b/i.test(s.reasonNotes3||'');
 }
+// Display only. Use the same public inputs as the frozen export, even in owner review.
+// A derived figure must never enter s.cap, qualification, progress or the quote feed.
+function publicCapEstimate(study){
+  const s=publicationRecord(study);
+  const close=num(s.price),shares=num(s.equityShares);
+  if(pos(s.cap)||s.coverage==='Under research'||!validOrderDate(s.asOf)||s.asOf>today()||
+     !(close>0)||!Number.isSafeInteger(shares)||shares<=0)return null;
+  const value=close*shares/1e7;
+  if(!Number.isFinite(value)||value<=0||value>Number.MAX_SAFE_INTEGER)return null;
+  const amount=value<0.5?'<1':fmt(value,0);
+  return {
+    amount,
+    basis:`₹${fmt(close,8)} close on ${date4(s.asOf)} × ${fmt(shares/1e7,7)} crore shares. Rounded shares can affect the estimate.`
+  };
+}
 function reviewFlags(s){
   const items=[];
   if(sellingConflict(s))
@@ -41,7 +56,12 @@ function reviewFlags(s){
   const base=valuation(s).base;
   if(base!=null&&(num(s.bearValue)!=null&&num(s.bearValue)>base||num(s.bullValue)!=null&&num(s.bullValue)<base))
     items.push('Stage 03 · Check the order of the three scenarios.');
-  if(!pos(s.cap))items.push('Stage 01 · Market cap is missing from this version.');
+  if(!pos(s.cap)){
+    const estimate=publicCapEstimate(s);
+    items.push(estimate?
+      'Stage 01 · Public market cap is estimated at ₹'+estimate.amount+' crore. Screening requires a recorded value.':
+      'Stage 01 · Market cap is missing from this version.');
+  }
   if(s.asOf&&days(s.asOf,today())>4)items.push('Stage 03 · Verify the recorded close. It is more than four days old.');
   return items;
 }
@@ -126,8 +146,7 @@ function stagePolish(clone,s){
     const group=clone.querySelector('.screening-grid');
     group?.classList.add('v5-screen');
     if(publicView){
-      clone.querySelectorAll('.hint').forEach(p=>{if(p.textContent.includes('Enter outstanding shares'))p.textContent='Market cap is rounded to the nearest ₹ crore.'});
-      if(!pos(s.cap))clone.querySelector('.card')?.insertAdjacentHTML('afterbegin','<p class="v5-caution">No market cap was shared for this study. Screening is incomplete.</p>');
+      if(!pos(s.cap)&&!publicCapEstimate(s))clone.querySelector('.card')?.insertAdjacentHTML('afterbegin','<p class="v5-caution">No market cap was shared for this study. Screening is incomplete.</p>');
     }
   }
   if(step===1){

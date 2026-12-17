@@ -136,6 +136,46 @@ CHECKS = r"""
     $('requestNext').click();await wait(()=>publishedDetail());
     viewTo('public');
   }
+  phase='public-market-cap';
+  {
+    const savedPublic=publicData;
+    const row={...blank(),company:'Fictional Industries',ticker:'FICT',signalDate:'2025-01-02',
+      price:'298',asOf:'2025-01-02',equityShares:'12530000000',cap:''};
+    const feed={quotes:{'NSE:FICT':{date:'2025-01-03',close:411.12,capCr:515133.36}}};
+    const before=createPublicSnapshot({stocks:[row]}).details[0];
+    check(applyMarketQuote(row,feed,true)&&row.cap==='515133.36','owner-has-recorded-cap');
+    const raw=createPublicSnapshot({stocks:[row]});
+    check(JSON.stringify(raw.details[0])===JSON.stringify(before)&&!raw.details[0].cap&&
+      !/411\.12|515133\.36|373394|beforeOwnerQuote/.test(JSON.stringify(raw)),'cap-preserves-boundaries');
+    check(publicCapEstimate(row)?.amount==='3,73,394','preview-uses-publishable-close');
+    publicData=validatePublicData(raw);
+    openPublished(0);
+    check($('main').innerText.includes('Estimated market cap')&&$('main').innerText.includes('₹3,73,394 Cr'),'cap-overview-estimate');
+    goto(0);
+    const stage=$('readview').innerText;
+    check(stage.includes('Estimated market cap')&&stage.includes('3,73,394')&&stage.includes('₹298')&&
+      stage.includes('1,253 crore shares')&&!stage.includes('No market cap was shared'),'cap-screening-basis');
+    check(current().cap===''&&!qualifies(current())&&!completion(current())[0]&&
+      stage.includes('Awaiting recorded market cap'),'cap-does-not-pass-screening');
+    noOverflow('public-cap');
+    const recorded=structuredClone(raw);
+    recorded.details[0].cap='373501.75';
+    publicData=validatePublicData(recorded);
+    openPublished(0);goto(0);
+    check(!$('readview').innerText.includes('Estimated market cap')&&$('readview').innerText.includes('3,73,502')&&
+      qualifies(current())&&completion(current())[0],'recorded-cap-wins');
+    for(const bad of [{price:''},{price:'0'},{price:'-10'},{asOf:''},{asOf:'2025-02-30'},
+      {equityShares:'0'},{equityShares:'2.5'},{equityShares:''},{coverage:'Under research'}]){
+      check(publicCapEstimate({...before,...bad})===null,'invalid-estimate-input');
+    }
+    const privateOnly={...row,beforeOwnerQuote:{price:'',cap:'',asOf:''}};
+    check(publicCapEstimate(privateOnly)===null,'no-private-only-estimate');
+    publicData=validatePublicData(createPublicSnapshot({stocks:[privateOnly]}));
+    openPublished(0);goto(0);
+    check($('readview').innerText.includes('No market cap was shared')&&!$('readview').innerText.includes('515133'),'no-input-no-estimate');
+    publicData=savedPublic;
+    viewTo('public');
+  }
   phase='watchlist-sectors';
   const savedData=publicData;
   const sectorStudies=[
