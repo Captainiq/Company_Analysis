@@ -164,6 +164,8 @@ CHECKS = r"""
     const feed={quotes:{'NSE:FICT':{date:'2025-01-03',close:411.12,capCr:515133.36}}};
     const initial=createPublicSnapshot({stocks:[row]});
     const before=initial.details[0];
+    check(!reviewFlags(row).some(t=>/four days old|market cap is estimated/i.test(t)),'valid-estimate-not-a-warning');
+    check(reviewFlags({...row,price:'',cap:''}).some(t=>t.includes('Market cap is missing')),'missing-cap-still-flagged');
     check(!completion(row)[0]&&!qualifies(row)&&!row.cap,'owner-still-needs-recorded-cap');
     check(initial.watchlist[0].progress===status(row)+1,'public-export-counts-estimate');
     check(applyMarketQuote(row,feed,true)&&row.cap==='515133.36','owner-has-recorded-cap');
@@ -205,6 +207,32 @@ CHECKS = r"""
     check(publicCapEstimate(privateOnly)===null,'no-private-only-estimate');
     const omitted=createPublicSnapshot({stocks:[privateOnly]},new Set(),['Published']);
     check(!omitted.watchlist.length&&!omitted.details.length&&!JSON.stringify(omitted).includes('515133'),'no-private-only-study');
+    const network=window.fetch;
+    try{
+      publicData=validatePublicData(initial);
+      openPublished(0);goto(2);
+      check($('readview').innerText.includes('Historical close'),'date-on-old-price');
+      const newer=structuredClone(initial);
+      Object.assign(newer.details[0],{price:'100',asOf:'2025-01-06',cap:'125300'});
+      const update=async input=>{
+        lastPublicCheck=0;
+        window.fetch=async url=>url==='./public-data.json'?Response.json(input):Response.error();
+        await checkPublicPrices();
+      };
+      await update(newer);
+      const row=publicData.watchlist[0];
+      check(current().price==='100'&&current().cap==='125300'&&row.upside===25&&
+        Math.abs(row.mos-20)<0.0001&&$('readview').innerText.includes('₹100'),'guest-close-and-ratios');
+      await update(initial);
+      check(current().price==='100','reject-older-public-close');
+      const mismatch=structuredClone(newer);
+      mismatch.details[0].ticker=mismatch.watchlist[0].ticker='DIFFERENT';
+      mismatch.details[0].price='500';
+      await update(mismatch);
+      check(current().ticker==='FICT'&&current().price==='100','same-study-only');
+      await update({});
+      check(current().price==='100','invalid-public-quote-retains-price');
+    }finally{window.fetch=network}
     publicData=savedPublic;
     viewTo('public');
   }
@@ -478,9 +506,14 @@ CHECKS = r"""
   const key=await deriveOwnerKey(pass,salt);
   const vault=await makeVault({version:5,stocks:[sample],selected:sample.id},'Test',key,b64(salt));
   let network=window.fetch;
-  window.fetch=(url,...args)=>url==='./backup.json'?Promise.resolve(new Response(JSON.stringify(vault))):network(url,...args);
+  const pickVault=id=>{
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([JSON.stringify(vault)],'backup.json',{type:'application/json'}));
+    $(id).files=transfer.files;
+  };
   $('ownerOpen4').click();
   $('modeManual').click();
+  pickVault('manualVault');
   $('owner-user').value='Test';$('owner-pass').value=pass;
   $('owner-submit').click();
   await wait(()=>accessMode==='owner');
@@ -763,12 +796,7 @@ CHECKS = r"""
   check(ownerDirty()&&exported,'export');
   await verifyBackup4(exported);
   check(!ownerDirty()&&!!confirmed4,'verified');
-  await verifyBackup4(null);
-  check(visible($('ownerBar4')),'old-host');
-  const newHosted=await exported.text();
-  window.fetch=(url,...args)=>url==='./backup.json'?Promise.resolve(new Response(newHosted)):network(url,...args);
-  await verifyBackup4(null);
-  check(!visible($('ownerBar4'))&&ownerBaseline===research4(),'host-matches');
+  check(!$('checkHosted4')&&$('ownerState4').textContent.includes('verified'),'local-only-verification');
   phase='completed-preview';
   {
     const ownerCopy=JSON.stringify(state),original=state;
@@ -1187,10 +1215,11 @@ CHECKS = r"""
     if(lost){lost=false;throw Error('Lost reply')}
     return json({content:{sha}},puts===1?201:200);
   };
-  const signIn=async(secret=token,pwd=pass)=>{
+  const signIn=async(secret=token,pwd=pass,seed=false)=>{
     if(!$('ownerDialog4').open)$('ownerOpen4').click();
     $('modeCloud').click();
     check(visible($('cloudToken')),'token-input');
+    if(seed)pickVault('cloudSeed');
     $('cloudToken').value=secret;$('owner-user').value='Test';$('owner-pass').value=pwd;
     $('owner-submit').click();await wait(()=>!accessBusy);
     check(!$('cloudToken').value,'cleared-token');
@@ -1228,9 +1257,12 @@ CHECKS = r"""
   }
   stored=sha=null;
   phase='cloud-new-repository';
-  await signIn(token,'wrong-password');
-  check(!cloud4.connected()&&!puts&&!approvals,'reject-password');
   await signIn();
+  check(!cloud4.connected()&&!puts&&!hostReads&&$('cloudGuide').open,'empty-private-repo-needs-file');
+  await signIn(token,'wrong-password',true);
+  check(!cloud4.connected()&&!puts&&!approvals,'reject-password');
+  await signIn(token,pass,true);
+  check(!hostReads,'no-hosted-backup');
   check(cloud4.connected()&&accessMode==='owner'&&puts===1&&approvals===1&&!ownerDirty(),'bootstrap');
   check(visible($('cloudBadge'))&&!visible($('ownerBar4')),'connected-badge');
   check($('cloudBadge').getBoundingClientRect().bottom<=innerHeight,'visible-badge');
@@ -1314,6 +1346,21 @@ CHECKS = r"""
     check(!applyMarketQuote({...blank(),ticker:'BSE:111111',company:'Example Final'},privateQuotes,true),'no-cross-exchange-fallback');
     check(JSON.stringify(publicResearch(owner))===before,'public-details-unchanged');
     check(JSON.stringify(createPublicSnapshot(state).watchlist[0])===JSON.stringify(watchBefore),'no-private-price-ratios');
+    const approved=createPublicSnapshot(state,new Set(),['Published']);
+    const approvedPrice=approved.details[0];
+    check(approvedPrice.price==='187.23'&&approvedPrice.cap==='15325.432109'&&approvedPrice.asOf===quote.date&&
+      approved.watchlist[0].upside===valuation(owner).up,'selected-eod-close');
+    check(!/beforeOwnerQuote|reportDate|14212\.23|123456\.BO|ownerToken/.test(JSON.stringify(approved)),'no-bulk-or-owner-fields');
+    check(!createPublicSnapshot(state,new Set(),['Draft']).details.length,'unselected-eod-private');
+    const wrong={...owner,ticker:'DIFFERENT'};
+    check(shareableStudy(wrong).price==='91','no-wrong-ticker-price');
+    const bseStudy=fullStudy({...other,signalDate:'2024-12-15'});
+    check(shareableStudy(bseStudy).price==='161.12','selected-bse-price');
+    const previousPublic=publicData;
+    publicData=validatePublicData(approved);
+    const oldOwner={...owner,price:'91',cap:'3100',asOf:'2024-01-01',marketQuote:null};
+    check(shareableStudy(oldOwner).price==='187.23','retain-newer-public-price');
+    publicData=previousPublic;
     goto(0);
     check($('f_cap').value==='15325.432109'&&$('readview').textContent.includes('15,325'),'owner-screening');
     goto(2);

@@ -10,8 +10,8 @@
       "researchDate": "2026-12-08",
       "method": "FCFF DCF",
       "fair": 773,
-      "mos": -74.39844760672702,
-      "upside": -42.660040056375635,
+      "mos": -72.70375161707632,
+      "upside": -42.09737827715357,
       "filingDate": "2026-10-29",
       "progress": 7,
       "recovery": false
@@ -24,8 +24,8 @@
       "researchDate": "2026-12-10",
       "method": "EV / EBITDA",
       "fair": 538,
-      "mos": -0.5483271375464671,
-      "upside": -0.5453369072927372,
+      "mos": 0.03717472118960341,
+      "upside": 0.03718854592786869,
       "filingDate": "2026-11-17",
       "progress": 7,
       "recovery": false
@@ -38,8 +38,8 @@
       "researchDate": "2026-12-11",
       "method": "EV / EBITDA",
       "fair": 1505,
-      "mos": 0.6976744186046546,
-      "upside": 0.7025761124121788,
+      "mos": 6.205980066445194,
+      "upside": 6.616605270614917,
       "filingDate": "2026-08-19",
       "progress": 7,
       "recovery": true
@@ -52,8 +52,8 @@
       "researchDate": "2026-12-13",
       "method": "DCF",
       "fair": 99,
-      "mos": -10.404040404040394,
-      "upside": -9.423604757548032,
+      "mos": -10.252525252525269,
+      "upside": -9.29912963811269,
       "filingDate": "2026-12-03",
       "progress": 7,
       "recovery": false
@@ -66,8 +66,8 @@
       "researchDate": "2026-12-14",
       "method": "Sum of the Parts (SOTP)",
       "fair": 968,
-      "mos": -15.175619834710762,
-      "upside": -13.17606960265495,
+      "mos": -13.119834710743806,
+      "upside": -11.598173515981735,
       "filingDate": "2025-09-23",
       "progress": 7,
       "recovery": false
@@ -80,8 +80,8 @@
       "researchDate": "2026-12-16",
       "method": "Sum of the Parts (SOTP)",
       "fair": 308,
-      "mos": 3.2467532467532423,
-      "upside": 3.3557046979865834,
+      "mos": 1.1688311688311748,
+      "upside": 1.182654402102501,
       "filingDate": "2026-09-28",
       "progress": 7,
       "recovery": false
@@ -94,10 +94,10 @@
       "sector": "Chemicals",
       "category": "CDMO",
       "signalDate": "2026-12-08",
-      "cap": "20453.119488",
+      "cap": "20254.368753",
       "equityShares": "152000000",
-      "price": "1348.1",
-      "asOf": "2026-12-11",
+      "price": "1335.0",
+      "asOf": "2026-12-17",
       "method": "FCFF DCF",
       "manualBase": "773",
       "valuationLevelRating": "",
@@ -392,10 +392,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:PIIND",
-        "date": "2026-12-11",
+        "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-        "close": 1348.1,
-        "capCr": 20453.119488
+        "close": 1335.0,
+        "capCr": 20254.368753
       }
     },
     {
@@ -404,10 +404,10 @@
       "sector": "Metals / Mining",
       "category": "Zinc, Silver",
       "signalDate": "2026-12-10",
-      "cap": "228568.631305",
+      "cap": "227237.65582",
       "equityShares": "4230000000",
-      "price": "540.95",
-      "asOf": "2026-12-11",
+      "price": "537.8",
+      "asOf": "2026-12-17",
       "method": "EV / EBITDA",
       "manualBase": "538",
       "valuationLevelRating": "",
@@ -648,10 +648,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:HINDZINC",
-        "date": "2026-12-11",
+        "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-        "close": 540.95,
-        "capCr": 228568.631305
+        "close": 537.8,
+        "capCr": 227237.65582
       }
     },
     {
@@ -660,10 +660,10 @@
       "sector": "Metals & Mining",
       "category": "Multi-metal recycling",
       "signalDate": "2026-12-11",
-      "cap": "11030.673002",
+      "cap": "10418.800943",
       "equityShares": "73800000",
-      "price": "1494.5",
-      "asOf": "2026-12-11",
+      "price": "1411.6",
+      "asOf": "2026-12-17",
       "method": "EV / EBITDA",
       "manualBase": "1505",
       "valuationLevelRating": "",
@@ -949,10 +949,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:GRAVITA",
-        "date": "2026-12-11",
+        "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-        "close": 1494.5,
-        "capCr": 11030.673002
+        "close": 1411.6,
+        "capCr": 10418.800943
       }
     },
     {
@@ -961,10 +961,10 @@
       "sector": "Power / Utilities",
       "category": "Power Exchange",
       "signalDate": "2026-12-13",
-      "cap": "9747.984979",
+      "cap": "9732.826203",
       "equityShares": "892000000",
-      "price": "109.3",
-      "asOf": "2026-12-14",
+      "price": "109.15",
+      "asOf": "2026-12-17",
       "method": "DCF",
       "manualBase": "99",
       "valuationLevelRating": "",
@@ -1144,10 +1144,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:IEX",
-        "date": "2026-12-14",
+        "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-        "close": 109.3,
-        "capCr": 9747.984979
+        "close": 109.15,
+        "capCr": 9732.826203
       }
     },
     {
@@ -1156,10 +1156,10 @@
       "sector": "Industrials",
       "category": "Shipbuilding & Ship Repair (Marine Engineering)",
       "signalDate": "2026-12-14",
-      "cap": "29330.876162",
+      "cap": "28807.34541",
       "equityShares": "263000000",
-      "price": "1114.9",
-      "asOf": "2026-12-14",
+      "price": "1095.0",
+      "asOf": "2026-12-17",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "968",
       "valuationLevelRating": "",
@@ -1386,10 +1386,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:COCHINSHIP",
-        "date": "2026-12-14",
+        "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-        "close": 1114.9,
-        "capCr": 29330.876162
+        "close": 1095.0,
+        "capCr": 28807.34541
       }
     },
     {
@@ -1398,10 +1398,10 @@
       "sector": "FMCG",
       "category": "Conglomerate",
       "signalDate": "2026-12-16",
-      "cap": "",
+      "cap": "381428.939976",
       "equityShares": "12530000000",
-      "price": "298",
-      "asOf": "2026-12-16",
+      "price": "304.4",
+      "asOf": "2026-12-17",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "308",
       "valuationLevelRating": "",
@@ -1584,7 +1584,13 @@
           "operatingProfitYoY": "-15.68"
         }
       ],
-      "marketQuote": null
+      "marketQuote": {
+        "symbol": "NSE:ITC",
+        "date": "2026-12-17",
+        "source": "NSE daily MCAP report",
+        "close": 304.4,
+        "capCr": 381428.939976
+      }
     }
   ],
   "macro": {

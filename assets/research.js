@@ -56,13 +56,10 @@ function reviewFlags(s){
   const base=valuation(s).base;
   if(base!=null&&(num(s.bearValue)!=null&&num(s.bearValue)>base||num(s.bullValue)!=null&&num(s.bullValue)<base))
     items.push('Stage 03 · Check the order of the three scenarios.');
-  if(!pos(s.cap)){
-    const estimate=publicCapEstimate(s);
-    items.push(estimate?
-      'Stage 01 · Public market cap is estimated at ₹'+estimate.amount+' crore using the published close and share count.':
-      'Stage 01 · Market cap is missing from this version.');
-  }
-  if(s.asOf&&days(s.asOf,today())>4)items.push('Stage 03 · Verify the recorded close. It is more than four days old.');
+  // A labelled estimate is valid for public screening. Only flag missing inputs.
+  if(!pos(s.cap)&&!publicCapEstimate(s))items.push('Stage 01 · Market cap is missing from this version.');
+  if(!pos(s.price)||!validOrderDate(s.asOf)||s.asOf>today())
+    items.push('Stage 03 · Add a valid closing price and trading date.');
   return items;
 }
 function scenarioRange(s){

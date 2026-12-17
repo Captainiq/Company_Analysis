@@ -26,23 +26,14 @@ jobs:
           cp index.html market-data.json _site/
           mkdir -p _site/assets
           cp assets/{panapetty,v5,directory}.css assets/{macro,research,workspace,publication,reader,start}.js _site/assets/
-          # Only publish the encrypted envelope; never copy a raw research export.
-          if [ -f backup.json ]; then
-            python3 - <<'PYCODE'
-          import json, base64
-          with open('backup.json', encoding='utf-8') as f:
-              v = json.load(f)
-          assert set(v) == {'format', 'iterations', 'salt', 'iv', 'ciphertext'}, 'Expected encrypted envelope only'
-          assert v['format'] == 'panapetty-vftc-encrypted-v1' and v['iterations'] == 600000
-          assert len(base64.b64decode(v['salt'], validate=True)) == 16
-          assert len(base64.b64decode(v['iv'], validate=True)) == 12
-          assert len(base64.b64decode(v['ciphertext'], validate=True)) >= 16
-          PYCODE
-            cp backup.json _site/backup.json
-          fi
+          # Backups belong in the private repository or on the owner's device.
+          test ! -e _site/backup.json
           if [ -f public-data.json ]; then
             python3 scripts/validate_public_data.py public-data.json
             cp public-data.json _site/public-data.json
+            # Update approved studies in the deployment copy only, then validate again.
+            python3 scripts/refresh_public_prices.py _site/public-data.json
+            python3 scripts/validate_public_data.py _site/public-data.json
           fi
           python3 scripts/build_pages.py _site
           touch _site/.nojekyll

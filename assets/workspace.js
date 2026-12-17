@@ -169,7 +169,7 @@ function marketQuoteProblem(s,feed){
   return '';
 }
 function marketInfo(s){
-  if(publishedDetail())return `<div class="market-info"><span>Published closing data · ${s.asOf?date4(s.asOf):'Date not recorded'}${s.marketQuote?' · '+esc(s.marketQuote.source):''}</span></div>`;
+  if(publishedDetail())return `<div class="market-info"><span>${esc(publicCloseDate(s))}${s.marketQuote?' · '+esc(s.marketQuote.source):''}</span></div>`;
   if(!canManage())return '';
   const q=s.marketQuote,paused=marketFeed?.status==='paused';
   const matches=q&&(!s.ticker||q.symbol===marketSymbol(s.ticker))&&Number(s.price)===q.close&&Number(s.cap)===q.capCr&&s.asOf===q.date;
@@ -185,7 +185,7 @@ function marketInfo(s){
   else if(quoteProblem)info.push(quoteProblem);
   else if(matches&&marketFeed.reportDate>q.date)info.push('No newer close for this company.');
   else if(!matches)info.push('Using recorded values.');
-  if(s.beforeOwnerQuote)info.push('Private updates are excluded from Guest Preview.');
+  if(s.beforeOwnerQuote)info.push('Preview shows matched closing data for selected studies only.');
   const retry=!paused&&(marketFeed||marketProblem);
   const actions=editing?'':`
     <button type="button" class="ghost" data-read-action="edit-market">Update closing data</button>
@@ -279,8 +279,12 @@ async function refreshMarketData(force=false){
   if(force)toast(selectedChanged?'Closing price and market cap updated':marketProblem||marketQuoteProblem(selected,marketFeed)||'No newer closing data available');
 }
 // The same saved close drives valuation, the overview, the watchlist and Stage 07.
+function publicCloseDate(s){
+  if(!pos(s.price)||!validOrderDate(s.asOf)||s.asOf>today())return 'Closing date unavailable';
+  return (days(s.asOf,today())>4?'Historical close · ':'Close · ')+date4(s.asOf);
+}
 function priceMetric(s){
-  if(publishedDetail())return metric('Recorded price','valuationCmp','Published closing price');
+  if(publishedDetail())return metric('Closing price','valuationCmp',publicCloseDate(s));
   const note=pos(s.price)&&s.asOf?'Close · '+date4(s.asOf):'Closing price pending';
   return metric('Current market price','valuationCmp',note);
 }
@@ -751,7 +755,14 @@ function validatePublicData(x){let legacy=x?.format==='panapetty-vftc-public-v1'
   const watchlist=[],complete=[];
   rows.forEach((row,i)=>{
     const study=details[i];
-    if(!legacy)row.progress=status(study);
+    if(!legacy){
+      row.progress=status(study);
+      // Summary cards, comparison, and studies use the same price and model.
+      const v=valuation(study);
+      row.fair=v.base??null;
+      row.mos=v.mos??null;
+      row.upside=v.up??null;
+    }
     if(row.progress!==stages.length||study?.coverage==='Under research')return;
     watchlist.push(row);
     if(study)complete.push(study);
@@ -866,7 +877,7 @@ function watchRows4(indices){
 }
 function publishedBanner(){
   if(!publicData)return '<div class="note published-note">'+esc(publicError||'No published research available.')+'</div>';
-  return `<div class="note published-note"><strong>${previewSession?'Public preview · Unpublished':'Published research · Read-only'}</strong> &nbsp; ${date4(publicData.publishedAt,true)} · ${esc(new Date(publicData.publishedAt).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}))} IST. Prices reflect this snapshot.</div>`;
+  return `<div class="note published-note"><strong>${previewSession?'Public preview · Unpublished':'Published research · Read-only'}</strong> &nbsp; ${date4(publicData.publishedAt,true)} · ${esc(new Date(publicData.publishedAt).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}))} IST. Closing prices use the trading dates shown in each study.</div>`;
 }
 function missing4(){
   return `<div class="notice4"><h3>${publicData?'No companies published yet':"We couldn’t load the latest research."}</h3><p>${publicData?'Check back for the next study.':'Try reloading the watchlist.'}</p>${previewSession?'':'<button type="button" data-retry4>Retry loading</button>'}</div>`
@@ -1146,7 +1157,7 @@ function freezeGuestPreview(includedCycles,modes=null,history=new Set()){
     view='public';
     document.body.classList.add('guest-preview');
     const count=snapshot.details.filter(d=>d.stockCycle).length;
-    $('previewSummary').textContent=snapshot.details.length+' complete · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded')+(state.stocks.some(s=>s.beforeOwnerQuote)?' · Private quotes excluded':'');
+    $('previewSummary').textContent=snapshot.details.length+' complete · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded');
     $('previewToolbar').hidden=false;
     render();
     window.scrollTo(0,0);
@@ -1514,7 +1525,7 @@ let toastTimer;function toast(msg){let el=$('productToast');el.textContent=msg;e
 $('help').onclick=()=>$('helpDialog').showModal();$('helpClose').onclick=$('helpDone').onclick=()=>$('helpDialog').close();
 $('main').addEventListener('input',e=>{if(e.target.id==='publicQuery'){publicQuery=e.target.value;filterPublic();}if(e.target.id==='watchQuery'){watchQuery=e.target.value;filterWatch();}});$('main').addEventListener('change',e=>{if(e.target.id==='publicSector')chooseSector(e.target.value);if(e.target.id==='watchFilter'){watchFilter=e.target.value;filterWatch();}});$('main').addEventListener('click',async e=>{if(canManage()&&e.target.id==='emptyImport')$('file').click();});
 $('previewExit').onclick=closeGuestPreview;$('previewExport').onclick=exportGuestPreview;
-$('watch').onclick=()=>viewTo(accessMode==='guest'?'public':'watchlist');$('publish').onclick=publishGuestData;$('new').onclick=()=>viewTo('intro');$('theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();document.body.classList.toggle('dark',state.theme==='dark')};$('backup').onclick=exportOwner;$('import').onclick=()=>{if(canManage())$('file').click()};$('file').onchange=async e=>{if(!canManage()){e.target.value='';return;}let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(x?.format===VAULT_FORMAT){if(accessMode!=='owner')throw Error('Encrypted owner backup requires owner sign-in');if(x.salt!==ownerSalt)throw Error('This backup uses different credentials. Upload it as backup.json and sign in again.');x=(await unlockWithKey(x,ownerKey,ownerUsername)).backup;}if(!Array.isArray(x.stocks)||x.stocks.some(s=>!s||typeof s.id!=='string')||new Set(x.stocks.map(s=>s.id)).size!==x.stocks.length)throw Error('Invalid VFTC backup');if(confirm('Replace current library with '+x.stocks.length+' imported companies and restore any shared macro data in the backup? Export a backup first if needed.'+(cloud4.connected()?' This will also replace your private cloud copy.':''))){let imported=x.stocks.map(normalize);state={...state,stocks:imported,selected:x.stocks.some(s=>s.id===x.selected)?x.selected:x.stocks[0]?.id||null,macro:migrateSharedMacro(x,imported,state.macro)};save();viewTo('watchlist');}}catch(err){alert('Import failed: '+err.message);}e.target.value='';};
+$('watch').onclick=()=>viewTo(accessMode==='guest'?'public':'watchlist');$('publish').onclick=publishGuestData;$('new').onclick=()=>viewTo('intro');$('theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();document.body.classList.toggle('dark',state.theme==='dark')};$('backup').onclick=exportOwner;$('import').onclick=()=>{if(canManage())$('file').click()};$('file').onchange=async e=>{if(!canManage()){e.target.value='';return;}let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(x?.format===VAULT_FORMAT){if(accessMode!=='owner')throw Error('Encrypted owner backup requires owner sign-in');if(x.salt!==ownerSalt)throw Error('This backup uses different credentials. Sign out and open it using Manual backup.');x=(await unlockWithKey(x,ownerKey,ownerUsername)).backup;}if(!Array.isArray(x.stocks)||x.stocks.some(s=>!s||typeof s.id!=='string')||new Set(x.stocks.map(s=>s.id)).size!==x.stocks.length)throw Error('Invalid VFTC backup');if(confirm('Replace current library with '+x.stocks.length+' imported companies and restore any shared macro data in the backup? Export a backup first if needed.'+(cloud4.connected()?' This will also replace your private cloud copy.':''))){let imported=x.stocks.map(normalize);state={...state,stocks:imported,selected:x.stocks.some(s=>s.id===x.selected)?x.selected:x.stocks[0]?.id||null,macro:migrateSharedMacro(x,imported,state.macro)};save();viewTo('watchlist');}}catch(err){alert('Import failed: '+err.message);}e.target.value='';};
 setInterval(refreshReading41,60000);
 window.addEventListener('focus',refreshReading41);
 
@@ -1533,7 +1544,7 @@ function validateVault(v){if(!v||v.format!==VAULT_FORMAT||v.iterations!==VAULT_R
 async function makeVault(backup,username,key,salt){let c=secureCrypto(),iv=c.getRandomValues(new Uint8Array(12));let encrypted=await c.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(VAULT_FORMAT)},key,enc.encode(JSON.stringify({username,backup})));return {format:VAULT_FORMAT,iterations:VAULT_ROUNDS,salt,iv:b64(iv),ciphertext:b64(new Uint8Array(encrypted))};}
 async function unlockWithKey(v,key,username){let {iv,cipher}=validateVault(v),payload;try{let clear=await secureCrypto().subtle.decrypt({name:'AES-GCM',iv,additionalData:enc.encode(VAULT_FORMAT)},key,cipher);payload=JSON.parse(dec.decode(clear));}catch{throw Error('Incorrect username or password, or damaged backup.');}if(payload.username!==username)throw Error('Incorrect username or password, or damaged backup.');validatedLibrary(payload.backup);return payload;}
 function message(text='',ok=false){$('access-message').textContent=text;$('access-message').classList.toggle('ok',ok);}
-function setBusy(v){accessBusy=v;for(let id of ['modeCloud','modeManual','cloudToken','cloudSeed','owner-submit','guest-enter','setup-open','setup-submit','setup-back','ownerClose4'])$(id).disabled=v;}
+function setBusy(v){accessBusy=v;for(let id of ['modeCloud','modeManual','cloudToken','cloudSeed','manualVault','owner-submit','guest-enter','setup-open','setup-submit','setup-back','ownerClose4'])$(id).disabled=v;}
 // One-time owner correction for the two inactive Stage 5 entries reported together.
 // Match the saved company and order locally without putting the private order title in the page.
 // Only an exact, unambiguous pair is eligible. A future entry can reuse the same title.
@@ -1572,10 +1583,13 @@ if(cloud4.privateMode()){
   ownerKey=result.key;ownerSalt=result.salt;ownerUsername=username;
   await enterOwnerLibrary(result.library);message();return;
 }
-let response=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error(response.status===404?'backup.json not found. Prepare and upload the encrypted file beside index.html.':'Backup could not be loaded (HTTP '+response.status+').');let v=await response.json(),{salt}=validateVault(v);let key=await deriveOwnerKey(password,salt),payload=await unlockWithKey(v,key,username);ownerKey=key;ownerSalt=v.salt;ownerUsername=username;await enterOwnerLibrary(validatedLibrary(payload.backup));message();}catch(err){if(accessMode!=='owner'&&cloud4.connected())cloud4.end();message(err.message||'Unable to unlock backup.');$('owner-pass').value='';}finally{password='';setBusy(false);}});
+const file=$('manualVault').files?.[0];
+if(!file)throw Error('Choose your encrypted backup file.');
+const v=JSON.parse(await file.text()),{salt}=validateVault(v);
+let key=await deriveOwnerKey(password,salt),payload=await unlockWithKey(v,key,username);ownerKey=key;ownerSalt=v.salt;ownerUsername=username;await enterOwnerLibrary(validatedLibrary(payload.backup));message();}catch(err){if(accessMode!=='owner'&&cloud4.connected())cloud4.end();message(err.message||'Unable to unlock backup.');$('owner-pass').value='';}finally{password='';setBusy(false);}});
 
 $('setup-open').onclick=()=>{$('access-login').hidden=true;$('access-setup').hidden=false;message();$('setup-file').focus();};$('setup-back').onclick=()=>{$('access-setup').hidden=true;$('access-login').hidden=false;message();$('owner-user').focus();};
-$('setup-form').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('setup-user').value.trim(),password=$('setup-pass').value;let f=$('setup-file').files[0];if(!f||!username||password.length<16||password!==$('setup-confirm').value){message('Choose a file and username, and matching passwords of at least 16 characters.');return;}setBusy(true);message('Encrypting backup locally…',true);try{let backup=JSON.parse(await f.text());validatedLibrary(backup);let salt=secureCrypto().getRandomValues(new Uint8Array(16)),key=await deriveOwnerKey(password,salt),v=await makeVault(backup,username,key,b64(salt));download('backup.json',JSON.stringify(v,null,2),'application/json');$('owner-user').value=username;$('setup-form').reset();message('Encrypted backup.json download requested. Upload it beside index.html on GitHub, then sign in with your chosen credentials.',true);}catch(err){message(err.message||'Unable to encrypt backup.');}finally{password='';setBusy(false);}});
+$('setup-form').addEventListener('submit',async e=>{e.preventDefault();if(accessBusy)return;let username=$('setup-user').value.trim(),password=$('setup-pass').value;let f=$('setup-file').files[0];if(!f||!username||password.length<16||password!==$('setup-confirm').value){message('Choose a file and username, and matching passwords of at least 16 characters.');return;}setBusy(true);message('Encrypting backup locally…',true);try{let backup=JSON.parse(await f.text());validatedLibrary(backup);let salt=secureCrypto().getRandomValues(new Uint8Array(16)),key=await deriveOwnerKey(password,salt),v=await makeVault(backup,username,key,b64(salt));download('backup.json',JSON.stringify(v,null,2),'application/json');$('owner-user').value=username;$('setup-form').reset();message('Encrypted backup.json download requested. Choose it under Manual backup or use it to start a private cloud backup.',true);}catch(err){message(err.message||'Unable to encrypt backup.');}finally{password='';setBusy(false);}});
 /* Sign-out protection compares research data. The selected stage and theme are navigation preferences. */
 let downloaded4='',confirmed4='',checking4=false;
 // The token never leaves this closure except in a request header to the fixed GitHub API.
@@ -1592,8 +1606,8 @@ const cloud4=(()=>{
     $('modeCloud').setAttribute('aria-pressed',String(privateMode));
     $('modeManual').setAttribute('aria-pressed',String(!privateMode));
     $('cloudEntry').hidden=!privateMode;
-    $('manualLead').hidden=$('setup-open').hidden=$('manualNote').hidden=privateMode;
-    $('cloudToken').value=$('cloudSeed').value='';
+    $('manualFile').hidden=$('manualLead').hidden=$('setup-open').hidden=$('manualNote').hidden=privateMode;
+    $('cloudToken').value=$('cloudSeed').value=$('manualVault').value='';
     $('owner-submit').textContent=privateMode?'Unlock and enable autosave':'Unlock manual backup';
     message();
   }
@@ -1750,14 +1764,12 @@ const cloud4=(()=>{
       if(saved&&seed)throw new SaveError('A private copy already exists. Clear the file selection and sign in first. Use Import only if you intend to replace it.');
       let vault=saved?.vault;
       if(!saved){
-        if(seed){
-          if(seed.size>maxBytes)throw new SaveError('Choose an encrypted backup under 10 MiB.');
-          vault=checkVault(JSON.parse(await seed.text()));
-        }else{
-          const r=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
-          if(!r.ok)throw new SaveError('No starting backup found. Choose your encrypted file in the setup instructions.');
-          vault=checkVault(await r.json());
+        if(!seed){
+          $('cloudGuide').open=true;
+          throw new SaveError('No private backup found. Select an encrypted file under Set up private GitHub saving.');
         }
+        if(seed.size>maxBytes)throw new SaveError('Choose an encrypted backup under 10 MiB.');
+        vault=checkVault(JSON.parse(await seed.text()));
       }
       const {salt}=validateVault(vault);
       const key=await deriveOwnerKey(password,salt);
@@ -1765,7 +1777,7 @@ const cloud4=(()=>{
       const library=validatedLibrary(backup);
       let sha=saved?.sha;
       if(!saved){
-        if(!confirm('Start private autosave at '+repo.location()+' with '+(seed?'the selected encrypted file':'the current hosted backup')+' ('+library.stocks.length+' companies)? Check that this is your latest copy. The existing hosted file will stay unchanged.'))throw new SaveError('Setup cancelled. No backup was created.');
+        if(!confirm('Start private autosave at '+repo.location()+' with the selected encrypted file ('+library.stocks.length+' companies)? Check that this is your latest copy.'))throw new SaveError('Setup cancelled. No backup was created.');
         message('Creating and verifying your private backup…',true);
         sha=await repo.write(vault,null);
       }
@@ -1797,7 +1809,6 @@ const cloud4=(()=>{
     if(!bar.hidden){
       $('ownerState4').textContent='Autosave paused';
       $('ownerNext4').textContent=c.error.message+(c.timer?' Retrying automatically.':' Export a backup before leaving.');
-      $('checkHosted4').hidden=true;
       $('verify4').hidden=downloaded4!==research4()||confirmed4===research4();
       $('cloudRetry').hidden=c.error.kind==='conflict';
     }
@@ -1869,7 +1880,7 @@ const cloud4=(()=>{
   function end(){
     resetMarketSession();
     if(active){clearTimeout(active.timer);active.repo.close();active=null}
-    $('cloudToken').value=$('cloudSeed').value='';
+    $('cloudToken').value=$('cloudSeed').value=$('manualVault').value='';
     paint();
   }
   $('modeManual').onclick=()=>mode(false);
@@ -1909,11 +1920,10 @@ function ownerStatus4(){
   const currentKey=research4(),changed=currentKey!==ownerBaseline,verified=currentKey===confirmed4,requested=currentKey===downloaded4;
   bar.hidden=!changed;
   bar.classList.toggle('checked4',verified);
-  $('checkHosted4').hidden=!(requested||verified);
   $('verify4').hidden=!requested||verified;
   $('ownerState4').textContent=verified?'Local backup verified':requested?'Download requested':'Edits in this session only';
-  $('ownerNext4').textContent=verified?'Upload the encrypted backup.json to GitHub. Then check the hosted copy.':requested?'Check the downloaded file before leaving.':'Export before closing.';
-  $('save').textContent=!changed?'Hosted copy loaded':verified?'Local backup verified':requested?'Check download':'Backup needed';
+  $('ownerNext4').textContent=verified?'Keep this encrypted file private. Select it next time you sign in manually.':requested?'Check the downloaded file before leaving.':'Export before closing.';
+  $('save').textContent=!changed?'Local backup loaded':verified?'Local backup verified':requested?'Check download':'Backup needed';
   $('save').dataset.state=changed&&!verified?'pending':'saved';
   $('save').title=changed?$('ownerNext4').textContent:'No outstanding research edits.';
   syncHeaderHeight();
@@ -1934,38 +1944,30 @@ async function exportOwner(){
   finally{button.disabled=$('export4').disabled=false;}
 }
 async function verifyBackup4(file){
-  if(!ownerKey||accessMode!=='owner'||checking4||editing||previewSession||(!file&&cloud4.connected()))return;
+  if(!ownerKey||accessMode!=='owner'||checking4||editing||previewSession||!file)return;
   checking4=true;
   const key=ownerKey;
   try{
-    let vault;
-    if(file){vault=JSON.parse(await file.text())}
-    else{
-      const response=await fetch('./backup.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
-      if(!response.ok)throw Error('Could not load the hosted backup.');
-      vault=await response.json();
-    }
+    const vault=JSON.parse(await file.text());
     if(vault.salt!==ownerSalt)throw Error('This backup uses different credentials.');
     const {backup}=await unlockWithKey(vault,key,ownerUsername);
     if(key!==ownerKey||editing)return;
     if(research4(backup)!==research4()){
-      toast(file?'This file differs from the current research. Export again or choose the latest file.':'Hosted research differs. Check the upload and wait for deployment before trying again.');
+      toast('This file differs from the current research. Export again or choose the latest file.');
       return;
     }
-    if(file)confirmed4=research4();
-    else ownerBaseline=research4();
+    confirmed4=research4();
     ownerStatus4();
-    toast(file?'Local file matches your current research.':'Hosted backup verified against this session.');
+    toast('Local file matches your current research.');
   }catch(err){toast('Unable to verify backup. '+err.message)}
   finally{checking4=false}
 }
 $('export4').onclick=exportOwner;
 $('verify4').onclick=()=>$('checkFile4').click();
 $('checkFile4').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)verifyBackup4(f)};
-$('checkHosted4').onclick=()=>verifyBackup4(null);
 
 window.addEventListener('beforeunload',e=>{if(ownerDirty()){e.preventDefault();e.returnValue='';}});
-$('logout').onclick=()=>{if(!cloud4.leaving())return;if(ownerDirty()&&!confirm('A backup of your current changes has not been verified. Sign out and discard session changes?'))return;if(!cloud4.connected()&&accessMode==='owner'&&confirmed4===research4()&&confirmed4!==ownerBaseline&&!confirm('Your local file is verified. The hosted copy has not been confirmed. Sign out?'))return;cloud4.end();ownerBaseline=downloaded4=confirmed4='';accessMode=null;ownerKey=null;ownerSalt=null;ownerUsername='';state=emptyLibrary();view='watchlist';step=0;document.documentElement.classList.add('access-locked');$('readview').replaceChildren();$('main').replaceChildren();$('sidebar').replaceChildren();history.replaceState(null,'',location.pathname+location.search);location.reload();};
+$('logout').onclick=()=>{if(!cloud4.leaving())return;if(ownerDirty()&&!confirm('A backup of your current changes has not been verified. Sign out and discard session changes?'))return;if(!cloud4.connected()&&accessMode==='owner'&&confirmed4===research4()&&confirmed4!==ownerBaseline&&!confirm('Your local file is verified. Sign out?'))return;cloud4.end();ownerBaseline=downloaded4=confirmed4='';accessMode=null;ownerKey=null;ownerSalt=null;ownerUsername='';state=emptyLibrary();view='watchlist';step=0;document.documentElement.classList.add('access-locked');$('readview').replaceChildren();$('main').replaceChildren();$('sidebar').replaceChildren();history.replaceState(null,'',location.pathname+location.search);location.reload();};
 
 function syncMobileStage(){
   const bar=$('mobileStage'),sel=$('mobileStageSelect');
@@ -2027,16 +2029,16 @@ function preserveResearch41(action){
   const focus=document.activeElement;
   const nodes='button:not([hidden]),summary,input,select,textarea,a[href],[tabindex]';
   const index=root?[...root.querySelectorAll(nodes)].indexOf(focus):-1;
-  const selection=focus?.id==='watchQuery'?[focus.selectionStart,focus.selectionEnd]:null;
+  const selection=['watchQuery','publicQuery'].includes(focus?.id)?[focus.selectionStart,focus.selectionEnd]:null;
   const scroll=window.scrollY;
   const open=root?[...root.querySelectorAll('details')].map(d=>d.open):[];
   action();
   const next=document.querySelector('main:not([hidden])');
   next?.querySelectorAll('details').forEach((d,i)=>{if(i<open.length)d.open=open[i]});
   if(index>=0&&!focus.isConnected)next?.querySelectorAll(nodes)[index]?.focus({preventScroll:true});
-  if(selection&&$('watchQuery')){
-    $('watchQuery').focus({preventScroll:true});
-    $('watchQuery').setSelectionRange(...selection);
+  if(selection&&$(focus.id)){
+    $(focus.id).focus({preventScroll:true});
+    $(focus.id).setSelectionRange(...selection);
   }
   window.scrollTo({top:scroll,behavior:'instant'});
 }
@@ -2160,7 +2162,7 @@ function overview31(s){
 
 
     <div class="stats4 panel4">
-    ${stat(isPublic?'Recorded price':'Current market price',rs(num(s.price)),s.asOf?'Close · '+date4(s.asOf):'Date pending')}
+    ${stat(isPublic?'Closing price':'Current market price',rs(num(s.price)),isPublic?publicCloseDate(s):s.asOf?'Close · '+date4(s.asOf):'Date pending')}
     ${stat('Estimated fair value',rs(v.base),s.method||'Method pending')}
     ${stat('Value vs. close',difference4(v.up),'Model estimate')}
     ${stat('Margin of safety',pct(v.mos),'Relative to fair value',v.mos>0?'pos4':v.mos<0?'neg4':'')}</div>
@@ -2246,10 +2248,41 @@ function focusView4(restore=false){
   }
   window.scrollTo(0,0);
 }
+// Keep open reader tabs in sync with the same published research revision.
+// Full research changes still load through navigation or a manual refresh.
+let lastPublicCheck=0,checkingPublicPrices=false;
+async function checkPublicPrices(){
+  const before=publicData;
+  const ready=()=>accessMode==='guest'&&!previewSession&&!document.hidden&&!fetching4&&
+    publicData===before&&!document.querySelector('dialog[open]')&&(view==='public'||publishedDetail());
+  if(!before?.details.length||checkingPublicPrices||!ready()||Date.now()-lastPublicCheck<MARKET_CHECK_MS)return;
+  lastPublicCheck=Date.now();
+  checkingPublicPrices=true;
+  try{
+    const response=await fetch('./public-data.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)return;
+    const next=validatePublicData(await response.json());
+    if(!ready()||next.publishedAt!==before.publishedAt||next.details.length!==before.details.length)return;
+    let changed=false;
+    for(const [i,study] of next.details.entries()){
+      const prior=before.details[i];
+      if(study.ticker!==prior.ticker||study.company!==prior.company||study.asOf<prior.asOf)return;
+      if(study.asOf!==prior.asOf||study.price!==prior.price||study.cap!==prior.cap)changed=true;
+    }
+    if(!changed)return;
+    publicData=next;
+    preserveResearch41(render);
+  }catch{
+    // Leave the last verified close and its date visible when offline.
+  }finally{checkingPublicPrices=false}
+}
+setInterval(checkPublicPrices,MARKET_CHECK_MS);
+document.addEventListener('visibilitychange',checkPublicPrices);
 async function refreshPublic4(){
   if(fetching4)return fetching4;
   if(previewSession||accessMode==='owner')return;
   const previous=publicData;
+  lastPublicCheck=Date.now();
   // A late response must not replace an open study or the content of a dialog.
   const canRefresh=()=>!previewSession&&(!accessMode||
     accessMode==='guest'&&view==='public'&&!$('readerDialog').open&&!requestDialog.open);
@@ -2342,7 +2375,7 @@ $('ownerOpen4').onclick=()=>{$('ownerDialog4').showModal();$(cloud4.privateMode(
 $('ownerClose4').onclick=()=>$('ownerDialog4').close();
 $('ownerDialog4').addEventListener('cancel',e=>{if(accessBusy)e.preventDefault()});
 $('ownerDialog4').addEventListener('close',()=>{
-  $('owner-pass').value=$('cloudToken').value=$('cloudSeed').value='';$('setup-form').reset();message();
+  $('owner-pass').value=$('cloudToken').value=$('cloudSeed').value=$('manualVault').value='';$('setup-form').reset();message();
   $('access-login').hidden=false;$('access-setup').hidden=true;
   if(location.hash==='#owner')history.replaceState(null,'',location.pathname+location.search);
 });

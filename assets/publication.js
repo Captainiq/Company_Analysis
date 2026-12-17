@@ -9,6 +9,31 @@ function lastStudy(s){
     !row.ticker&&row.company===s.company);
   return possible.length===1?possible[0]:null;
 }
+// Restore the last public inputs first. For an explicitly selected study the
+// owner can also share the dated close and cap from its matched exchange row.
+// Never export a feed, an unmatched quote, or other fields from the owner sync.
+function shareableStudy(s,selected=canManage()){
+  const record=publicationRecord(s),symbol=marketSymbol(s.ticker);
+  if(!symbol||guestStudies.has(s))return record;
+  const old=lastStudy(s);
+  const {beforeOwnerQuote,...study}=record;
+  if(canManage()&&old?.marketQuote?.symbol===symbol&&validMarketQuote(symbol,old.marketQuote)&&
+     old.marketQuote.date===old.asOf&&old.marketQuote.close===num(old.price)&&old.marketQuote.capCr===num(old.cap)&&
+     old.coverage!=='Under review'&&pos(old.price)&&validOrderDate(old.asOf)&&
+     old.asOf<=today()&&old.asOf>study.asOf){
+    Object.assign(study,{price:old.price,asOf:old.asOf,cap:old.cap,marketQuote:old.marketQuote});
+  }
+  const q=s.marketQuote;
+  const source=symbol.startsWith('BSE:')?'BSE closing data':'NSE daily MCAP report';
+  if(selected&&beforeOwnerQuote&&validMarketQuote(symbol,q)&&q.symbol===symbol&&
+     q.source===source&&q.date===s.asOf&&q.date>=study.asOf&&
+     q.close===num(s.price)&&q.capCr===num(s.cap)){
+    const {date,close,capCr}=q;
+    Object.assign(study,{price:String(close),asOf:date,cap:String(capCr),
+      marketQuote:{symbol,date,source,close,capCr}});
+  }
+  return study;
+}
 function defaultCoverage(s){
   if(s.publishMode)return coverageModes.includes(s.publishMode)?s.publishMode:'Draft';
   const old=lastStudy(s);
@@ -40,7 +65,8 @@ function researchNotes(s){
     ${log.slice().reverse().map(i=>'<p>'+esc(i.date)+' · '+esc(i.note)+'</p>').join('')}</details>`;
 }
 function ownerReviews(s){
-  const flags=reviewFlags(publicationRecord(s)),mode=defaultCoverage(s);
+  const mode=defaultCoverage(s);
+  const flags=reviewFlags(mode==='Under review'&&lastStudy(s)||shareableStudy(s));
   const label=mode==='Published'?(publicStudyComplete(s)?'Ready for preview':'Incomplete'):mode;
   return `<section class="v5-review panel4"><div><b>${esc(label)}</b> · Public visibility
     ${flags.length?`<details><summary>${flags.length} publication check${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}</div>
@@ -91,7 +117,7 @@ function openNotes(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-publish-settings]'))openNotes()});
 // Always evaluate the version a reader could see, including the public cap estimate.
 function publicStudyComplete(s){
-  return !!s&&s.coverage!=='Under research'&&completion(publicationRecord(s),true).every(Boolean);
+  return !!s&&s.coverage!=='Under research'&&completion(shareableStudy(s),true).every(Boolean);
 }
 function previewRows(){
   const rows=[];
@@ -106,15 +132,15 @@ function previewRows(){
     const selected=options.some(([value])=>value===mode)?mode:'Draft';
     // Only the originally shareable versions can be included by a bulk action.
     const bulk=selected==='Draft'?'':selected;
-    const flags=ready?reviewFlags(publicationRecord(s)):[];
     rows.push(`<div class="v5-choice">
       <label class="study-choice"><span>${esc(s.company||s.ticker)} <b>7/7</b></span>
         <select data-mode="${i}" data-bulk="${bulk}">${options.map(([value,label])=>`<option value="${value}" ${value===selected?'selected':''}>${label}</option>`).join('')}</select>
       </label>
       ${!ready?'<small>Only the previous public version is complete.</small>':''}
+      <small data-public-close></small>
       ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
       ${s.cycleHistory?.length||prior?.cycleHistory?.length?`<label><input data-share-history type="checkbox" autocomplete="off" value="${esc(s.id)}"> Also include prior assessments</label>`:''}
-      ${flags.length?`<details><summary>${flags.length} review reminder${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}
+      <div data-review-flags></div>
     </div>`);
   }
   return rows.join('')||'<p>No studies are ready. Complete all seven stages using shareable data, then preview again.</p>';
@@ -131,6 +157,15 @@ function syncPreviewChoices(){
     if(el.dataset.bulk&&el.value==='Under review')el.dataset.bulk='Under review';
     const source=el.value==='Under review'?lastStudy(stock):stock;
     const changed=row.dataset.version!==el.value;
+    if(changed){
+      const summary=row.querySelector('[data-public-close]');
+      const record=source&&shareableStudy(source);
+      const flags=record&&!omit?reviewFlags(record):[];
+      row.querySelector('[data-review-flags]').innerHTML=flags.length?
+        `<details><summary>${flags.length} review reminder${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:'';
+      summary.hidden=omit||!record||!pos(record.price);
+      summary.textContent=summary.hidden?'':rs(num(record.price))+' · '+publicCloseDate(record);
+    }
     row.dataset.version=el.value;
     const cycle=row.querySelector('[data-share-cycle]');
     const history=row.querySelector('[data-share-history]');
@@ -175,7 +210,8 @@ function selectPublication(library,modes){
     if(coverage!=='Published'&&coverage!=='Under review')continue;
     const source=coverage==='Under review'?lastStudy(s):s;
     if(!publicStudyComplete(source))continue;
-    const study={...publicationRecord(source),id:s.id,coverage};
+    const selected=!!modes&&coverage==='Published'&&canManage();
+    const study={...shareableStudy(source,selected),id:s.id,coverage};
     if(coverage==='Under review')study.reviewAsOf=source.reviewAsOf||publicData.publishedAt.slice(0,10);
     stocks.push(study);
   }

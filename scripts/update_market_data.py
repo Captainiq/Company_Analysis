@@ -52,7 +52,7 @@ def parse_zip(blob, day):
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         target='mcap'+day.strftime('%d%m%Y')+'.csv'
         match=next((n for n in z.namelist() if Path(n).name.lower()==target),None)
-        if not match:raise ValueError('Expected MCAP file absent')
+        if not match or z.getinfo(match).file_size>8_000_000:raise ValueError('Expected MCAP file absent or too large')
         return parse_report(z.read(match),day.isoformat())
 
 def fetch(day):
