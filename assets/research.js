@@ -30,8 +30,8 @@ function kpiTrend(r,i=4){
 function sellingConflict(s){
   return s.reasonYes3==='Yes'&&/\b(?:no (?:net )?(?:institutional )?selling|(?:not|never) (?:been )?selling)\b/i.test(s.reasonNotes3||'');
 }
-// Display only. Use the same public inputs as the frozen export, even in owner review.
-// A derived figure must never enter s.cap, qualification, progress or the quote feed.
+// Use the public inputs for both display and public screening. Never write the
+// estimate to a stored cap or quote, or substitute it for the owner's own data.
 function publicCapEstimate(study){
   const s=publicationRecord(study);
   const close=num(s.price),shares=num(s.equityShares);
@@ -41,7 +41,7 @@ function publicCapEstimate(study){
   if(!Number.isFinite(value)||value<=0||value>Number.MAX_SAFE_INTEGER)return null;
   const amount=value<0.5?'<1':fmt(value,0);
   return {
-    amount,
+    value,amount,
     basis:`₹${fmt(close,8)} close on ${date4(s.asOf)} × ${fmt(shares/1e7,7)} crore shares. Rounded shares can affect the estimate.`
   };
 }
@@ -59,7 +59,7 @@ function reviewFlags(s){
   if(!pos(s.cap)){
     const estimate=publicCapEstimate(s);
     items.push(estimate?
-      'Stage 01 · Public market cap is estimated at ₹'+estimate.amount+' crore. Screening requires a recorded value.':
+      'Stage 01 · Public market cap is estimated at ₹'+estimate.amount+' crore using the published close and share count.':
       'Stage 01 · Market cap is missing from this version.');
   }
   if(s.asOf&&days(s.asOf,today())>4)items.push('Stage 03 · Verify the recorded close. It is more than four days old.');
