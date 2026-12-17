@@ -1,0 +1,76 @@
+"""Check the review build without a network request, account or private backup."""
+import json
+import copy
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Publication(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.out = Path(self.tmp.name)
+        self.snapshot = self.out / 'public-data.json'
+        self.data = json.loads((ROOT/'public-data.json').read_text())
+        self.example = self.data['details'][0]
+        self.example.update({
+            'publicChangeNote': 'Changes reviewed', 'publicChangeDate': '2025-06-01',
+            'revisions': [{'date': '2025-04-01', 'note': 'Check completed'}],
+            'coverage': 'Published', 'analystName': 'Fictional <Analyst>',
+            'stockCycle': {'macroImpact': 'Neutral'},
+            'cycleHistory': [{'date': '2025-02-10', 'pricePhase': 'Down'}],
+        })
+        self.data['macro'].update(periodCpi0='2025-01', releaseCpi0='2025-02-10', sourceCpi='Example bulletin')
+
+    def validate(self, obj, valid):
+        self.snapshot.write_text(json.dumps(obj))
+        result = subprocess.run([sys.executable,ROOT/'scripts/validate_public_data.py',self.snapshot],
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode == 0, valid, result.stderr)
+
+    def test_strict_snapshot(self):
+        self.validate(self.data, True)
+        for key, value in [
+            ('coverage','Draft'), ('cycleHistory',[{'date':'2025-05-10','privateNote':'test'}]),
+            ('revisions',[{'date':'2025-05-10','note':'test','secret':1}]),
+            ('publicChangeDate','2025-02-30'), ('revision','legacy private text'),
+            ('beforeOwnerQuote',{}), ('publishMode','Published')
+        ]:
+            invalid = copy.deepcopy(self.data)
+            invalid['details'][0][key] = value
+            self.validate(invalid,False)
+        for key, value in [('macroPolicyNotes','private'),('periodCpi1','2024-12'),
+                           ('releaseCpi0','2024-01-01'),('periodGdp2','2025-02')]:
+            self.validate({**self.data,'macro':{**self.data['macro'],key:value}},False)
+
+    def test_search_pages(self):
+        self.data['details'][1]['coverage']='Under review'
+        self.validate(self.data,True)
+        subprocess.run([sys.executable,ROOT/'scripts/build_pages.py',self.out],check=True)
+        urls=[e.text for e in ET.parse(self.out/'sitemap.xml').findall('.//{*}loc')]
+        self.assertEqual(len(set(urls)),len(urls))
+        self.assertIn('Fictional &lt;Analyst&gt;', (self.out/'research/piind/index.html').read_text())
+        self.assertFalse((self.out/'research/hindzinc').exists())
+        self.assertFalse((self.out/'research/tatasteel').exists())
+        for page in self.out.glob('research/*/index.html'):
+            html=page.read_text()
+            self.assertEqual(html.count('<h1>'),1)
+            self.assertEqual(html.count('href="../../#research/'),8)
+            self.assertIn(re.search(r'rel="canonical" href="([^"]+)"',html)[1],urls)
+
+    def test_schema_matches_browser(self):
+        source=(ROOT/'assets/workspace.js').read_text()
+        embedded=re.search(r'^const PUBLIC_SCHEMA=(.+);$',source,re.M)[1]
+        self.assertEqual(json.loads(embedded),json.loads((ROOT/'scripts/public_research_schema.json').read_text()))
+
+
+if __name__=='__main__':
+    unittest.main()
+

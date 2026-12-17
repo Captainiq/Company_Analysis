@@ -237,7 +237,7 @@
           "name": "Pharma/CRDMO loss as % of revenue",
           "period": "2026-09",
           "unit": "%",
-          "direction": "Lower",
+          "direction": "Closer to zero",
           "notes": "Falling every quarter while revenue keeps growing",
           "v0": "-81",
           "v1": "-103",

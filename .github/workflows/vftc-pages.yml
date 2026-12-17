@@ -24,6 +24,8 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html market-data.json _site/
+          mkdir -p _site/assets
+          cp assets/{panapetty,v5,directory}.css assets/{macro,research,workspace,publication,reader,start}.js _site/assets/
           # Only publish the encrypted envelope; never copy a raw research export.
           if [ -f backup.json ]; then
             python3 - <<'PYCODE'
@@ -42,11 +44,11 @@ jobs:
             python3 scripts/validate_public_data.py public-data.json
             cp public-data.json _site/public-data.json
           fi
-          # Add any other approved public site assets to this directory explicitly.
+          python3 scripts/build_pages.py _site
           touch _site/.nojekyll
-      - name: Fetch authorized NSE closing data
-        if: ${{ vars.VFTC_ENABLE_NSE_FEED == 'true' }}
-        run: python3 scripts/update_market_data.py --output _site/market-data.json
+      # Owner-only data comes from the private updater. Never publish bulk quotes.
+      - name: Check that public bulk distribution remains paused
+        run: python3 -c "import json; data=json.load(open('_site/market-data.json')); assert data['status']=='paused' and data['quotes']=={}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -181,6 +181,52 @@ CHECKS = r"""
   check(visible($('publicNoMatch'))&&watchOrder()==='','sector-empty');
   $('clear4').click();
   check(watchOrder()==='3,2,0,1'&&publicSector===''&&document.activeElement===$('publicQuery'),'reset-sectors');
+  phase='reader-controls';
+  {
+    const example={company:'P I Example Limited',ticker:'PIEX',sector:'Chemicals'};
+    for(const query of ['PI Example Ltd','P.I. Example','NSE:PIEX','PIEX.NS'])
+      check(searchStudy(example,query,true),'search-'+query);
+    check(!searchStudy(example,'PI',true),'avoid-ambiguous-request');
+    const first=publicData.details[0];
+    first.stockCycle={pricePhase:'Recovery or Base',businessPhase:'Deteriorating'};
+    document.querySelector('[data-columns="cycle"]').click();
+    check(visible(document.querySelector('.v5-cycle'))&&$('main').textContent.includes('Recovery or Base'),'cycle-mode');
+    noOverflow('cycle-columns');
+    const filter=document.querySelector('[data-reader-filter="businessPhase"]');
+    filter.closest('details').open=true;
+    selectWatch(filter,'Deteriorating');
+    check(watchOrder()==='0','cycle-filter');
+    noOverflow('cycle-filters');
+    $('resetReader').click();
+    for(let i=0;i<4;i++)document.querySelector('[data-compare="'+i+'"]').click();
+    check(readerSelection.size===3,'compare-limit');
+    $('compareStudies').click();
+    check($('readerDialog').open&&$('readerDialog').querySelectorAll('article').length===3,'comparison');
+    check($('readerDialog').scrollWidth<=$('readerDialog').clientWidth+1,'comparison-width');
+    $('readerDialog').close();
+    await new Promise(r=>setTimeout(r,40));
+    readerSelection.clear();
+    document.querySelector('[data-save-study="0"]').click();
+    check(savedStudies.size===1&&savedStudies.has('ZEX'),'save');
+    first.recoveryAssessment='Updated review';
+    render();
+    $('savedReader').click();
+    $('readerDialog').querySelector('[data-list=Updated]').click();
+    check(watchOrder()==='0','change-detected');
+    openPublished(0);viewTo('public');
+    check(!watchOrder(),'mark-read');
+    $('clear4').click();
+    document.querySelector('[data-save-study="0"]').click();
+    check(savedStudies.size===0,'remove-saved');
+    document.querySelector('[data-columns="valuation"]').click();
+    check(!readerEndpoint&&!readerConsent,'no-remote-services');
+    const loss={name:'Signed loss',direction:'Closer to zero',v4:'-114',v5:'-83'};
+    check(kpiTrend(loss)==='Improving'&&kpiTrend({...loss,v5:-128})==='Deteriorating','loss-direction');
+    check(sellingConflict({reasonYes3:'Yes',reasonNotes3:'Institutions have not been selling.'}),'selling-review');
+    const early={v0:'0',v1:'0',v2:'0',v3:'0',v4:'11',v5:'20'};
+    check(chartValue(early,1)===null&&chartValue({...early,zerosVerified:'Confirmed'},1)===0,'zero-policy');
+    check(dayCount(1)==='1 day'&&dayCount(0)==='0 days','day-count');
+  }
   publicData=savedData;render();
   let items=[...document.querySelectorAll('#main [data-public-open].study4')];
   if(items.length){
@@ -274,7 +320,7 @@ CHECKS = r"""
        check(focus.querySelector('h3').textContent===kpiLabel(row,j)&&stage.querySelector('.choice44').textContent===kpiLabel(row,j),'selected-title');
        check(focus.querySelectorAll('.period44').length===3,'comparison-periods');
        check(focus.querySelectorAll('tbody tr').length===6,'table');
-       let count=Array.from({length:6},(_,n)=>num(row['v'+n])).filter(x=>x!=null).length;
+       let count=Array.from({length:6},(_,n)=>chartValue(row,n)).filter(x=>x!=null).length;
        check(focus.querySelectorAll('.trend-dot').length===count,'correct-points');
        const chart=focus.querySelector('svg');
        if(chart){
@@ -306,6 +352,10 @@ CHECKS = r"""
      if(!study)continue;
      phase='indicators-'+index;
      openPublished(index);goto(3);
+     if(profileOnly(study)){
+       check(view==="overview"&&visible($("main").querySelector(".v5-profile"))&&$("mobileStage").hidden,"profile-only");
+       noOverflow(phase);continue;
+     }
      check(!seen.has(trendKey()),'separate-chart-choice');
      seen.add(trendKey());
      checkIndicators($('readview'));
@@ -347,6 +397,67 @@ CHECKS = r"""
     $('mobileMenu31').click();
     check(!visible($('more44'))&&visible($('backup'))&&visible($('help'))&&visible($('import')),'mobile-utilities');
     $('mobileMenu31').click();
+  }
+  phase='publication-controls';
+  {
+    const savedState=JSON.stringify(state),savedPublic=publicData;
+    openCompany(sample.id);
+    const dlg=$('publicationEditor');
+    $('main').querySelector('[data-publish-settings]').click();
+    check(dlg.open&&dlg.querySelector('[name=publishMode]').value==='Draft','draft-default');
+    dlg.querySelector('[name=analystName]').value='Cancel me';
+    dlg.querySelector('[data-close]').click();
+    check(!current().analystName,'cancel-publication');
+    $('main').querySelector('[data-publish-settings]').click();
+    dlg.querySelector('[name=analystName]').value='Example Team';
+    dlg.querySelector('[name=publicChangeNote]').value='Initial review';
+    dlg.querySelector('[name=publishMode]').value='Published';
+    dlg.querySelector('form').requestSubmit();
+    check(current().analystName==='Example Team'&&current().publishMode==='Published','publication-saved');
+    const study=current(),id=study.id;
+    study.revision='Legacy private details';
+    check(!JSON.stringify(publicResearch(study)).includes('Legacy private details')&&!study.revisions,'keep-legacy-revision-private');
+    study.stockCycle={pricePhase:'Recovery or Base',businessPhase:'Deteriorating'};
+    rememberCycle(study,{pricePhase:'Up'});study.stockCycle={pricePhase:'Up'};
+    study.revisions=[{date:'2025-01-01',note:'Reviewed'}];
+    study.catalysts[0].importance='Material';
+    const pack=(mode,share=false,history=false)=>createPublicSnapshot(state,new Set(share?[id]:[]),[mode],new Set(history?[id]:[]));
+    for(const mode of ['Draft','Archived'])check(!pack(mode).details.length,'omit-'+mode);
+    const profile=pack('Under research',true,true);
+    check(!JSON.stringify(profile).includes('Example Team')&&!profile.details[0].kpis.length&&!profile.details[0].stockCycle&&profile.watchlist[0].progress===0,'minimal-profile');
+    const currentOnly=pack('Published',true);
+    check(!currentOnly.details[0].cycleHistory&&currentOnly.details[0].stockCycle.pricePhase==='Up','history-private');
+    const both=pack('Published',true,true);
+    const decoded=validatePublicData(both).details[0];
+    check(decoded.cycleHistory[0].businessPhase==='Deteriorating'&&decoded.revisions[0].note==='Reviewed'&&decoded.catalysts[0].importance==='Material','history-and-credits');
+    const noCycle=pack('Published');
+    check(!noCycle.details[0].stockCycle&&!noCycle.details[0].cycleHistory,'separate-consent');
+    publicData=validatePublicData(both);
+    study.analystName='Unpublished draft';
+    const review=pack('Under review');
+    check(review.details[0].analystName==='Example Team'&&!review.details[0].stockCycle&&review.details[0].coverage==='Under review','freeze-existing');
+    publicData=savedPublic;
+    for(const bad of [{cycleHistory:[{date:'2025-01-01',secret:'no'}]},{revisions:[{date:'2025-01-01',note:'fine',private:'forbidden'}]},{coverage:'Draft'}]){
+      let error=false;try{validateResearch({...both.details[0],...bad},0)}catch{error=true}
+      check(error,'reject-hidden-fields');
+    }
+    viewTo('macro');openEditor();
+    const typeMacro=(k,v)=>{const el=$('f_'+k);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
+    typeMacro('periodCpi0','2025-01');typeMacro('releaseCpi0','2025-02-03');
+    typeMacro('macroCpi0','3');typeMacro('sourceCpi','Test bulletin');
+    typeMacro('macroPolicyNotes','Secret macro context');
+    check($('editor').scrollWidth<=$('editor').clientWidth+1,'macro-editor-width');
+    $('editorSave').click();
+    const macro=pack('Published').macro;
+    check(macro.periodCpi0==='2025-01'&&macro.sourceCpi==='Test bulletin'&&!macro.macroPolicyNotes,'dated-macro');
+    let error=false;try{validateMacroDates({...macro,periodCpi1:'2024-12'})}catch{error=true}
+    check(error,'macro-order');
+    const encrypted=await makeVault(state,'Test',key,b64(salt));
+    const restored=validatedLibrary((await unlockWithKey(encrypted,key,'Test')).backup);
+    check(restored.macro.periodCpi0==='2025-01'&&restored.stocks[0].cycleHistory.length===1,'encrypted-v5');
+    state=JSON.parse(savedState);
+    openCompany(sample.id);
+    check(!ownerDirty(),'undo-test');
   }
   phase='recovery';
   openCompany(sample.id);
@@ -555,6 +666,8 @@ CHECKS = r"""
   await verifyBackup4(null);
   check(!visible($('ownerBar4'))&&ownerBaseline===research4(),'host-matches');
   publishGuestData();
+  for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))el.value='Published';
+  $('cycleSharePreview').click();
   check(!!previewSession&&view==='public','preview');
   closeGuestPreview();
   check(!previewSession&&current().company==='Example Revised','preview-return');
@@ -755,13 +868,14 @@ CHECKS = r"""
   window.confirm=()=>true;
   const startPreview=()=>{
     $('publish').click();
-    check($('cycleSharing').open&&!$('cycleSharing').querySelector(':checked'),'opt-in-default');
+    check($('cycleSharing').open&&!$('cycleSharing').querySelector('input:checked'),'opt-in-default');
     check($('cycleSharing').scrollWidth<=$('cycleSharing').clientWidth+1,'share-dialog-width');
   };
   startPreview();$('cycleShareCancel').click();
   check(!previewSession&&!$('cycleSharing').open,'cancel-cycle-preview');
   for(const include of [false,true,false]){
     startPreview();
+    for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))el.value='Published';
     if(include)$('cycleCompanies').querySelector('input').click();
     $('cycleSharePreview').click();
     check(!!previewSession,'cycle-preview');
@@ -1026,11 +1140,15 @@ with tempfile.TemporaryDirectory() as tmp:
     dest=Path(tmp)
     page=(ROOT/'index.html').read_text()
     # Permit the test-only origin, block all external network calls, and mock GitHub in CHECKS.
-    start=page.index("  const trusted=()=>window.top===")
-    end=page.index("\n",start)
-    page=page[:start]+"  const trusted=()=>location.hostname==='127.0.0.1';"+page[end:]
+    shutil.copytree(ROOT/'assets',dest/'assets')
+    source=dest/'assets'/'workspace.js'
+    js=source.read_text()
+    start=js.index("  const trusted=()=>window.top===")
+    end=js.index("\n",start)
+    source.write_text(js[:start]+"  const trusted=()=>location.hostname==='127.0.0.1';"+js[end:])
     page=page.replace("connect-src 'self' https://api.github.com https://panapetty-requests.centeredchair8.chatgpt.site", "connect-src 'self'")
-    (dest/'index.html').write_text(page.replace('</body>',CHECKS+'</body>'))
+    (dest/'checks.js').write_text(CHECKS.strip().removeprefix('<script>').removesuffix('</script>'))
+    (dest/'index.html').write_text(page.replace('</body>','<script src="checks.js"></script></body>'))
     shutil.copy(ROOT/'public-data.json',dest)
     (dest/'market-data.json').write_text('{"schema":1,"quotes":{}}')
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=tmp))
@@ -1044,6 +1162,27 @@ with tempfile.TemporaryDirectory() as tmp:
                 return json.load(r)['value']
         except error.HTTPError as e:
             raise RuntimeError(json.load(e)['value']['message']) from e
+
+    sizes=[(375,667),(390,844),(1440,900),(320,568),(768,1024),(1024,768)]
+    if not shutil.which('chromedriver'):
+        from playwright.sync_api import sync_playwright
+        failed=[]
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=shutil.which("chromium"),args=['--disable-dev-shm-usage'])
+            for width,height in sizes:
+                tab=browser.new_page(viewport={"width":width,"height":height},is_mobile=width<1000)
+                tab.on("pageerror",lambda err: print("Script error",err,flush=True))
+                tab.goto(f'http://127.0.0.1:{server.server_port}/')
+                tab.wait_for_function("()=>{const result=document.documentElement.dataset.testResult;return result&&result!=='starting'}",timeout=90000)
+                result=tab.get_attribute("html","data-test-result")
+                print('Viewport',width,height,result,flush=True)
+                if result!='pass':
+                    failed.append(width)
+                tab.close()
+            browser.close()
+        server.shutdown()
+        if failed: raise SystemExit('Browser checks failed at '+str(failed))
+        raise SystemExit(0)
 
     driver=subprocess.Popen(['chromedriver','--port=9515'])
     try:
@@ -1060,7 +1199,7 @@ with tempfile.TemporaryDirectory() as tmp:
         def js(script):
             return command(base+'/execute/sync',{'script':script,'args':[]})
         failed=[]
-        for width,height in [(375,667),(390,844),(1440,900),(320,568),(768,1024),(1024,768)]:
+        for width,height in sizes:
             command(base+'/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride',
                 'params':{'width':width,'height':height,'deviceScaleFactor':1,'mobile':width<1000}})
             command(base+'/url',{'url':'http://127.0.0.1:%d/'%server.server_port})

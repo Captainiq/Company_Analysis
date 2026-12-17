@@ -1,5 +1,8 @@
 """Reject private backup fields in the public watchlist snapshot."""
-import json, sys, math
+import json, sys, math, re
+from datetime import date, timedelta, timezone
+if not __debug__:
+    raise RuntimeError("Public data checks require assertions. Run without -O.")
 from datetime import datetime
 from pathlib import Path
 with open(sys.argv[1], encoding="utf-8") as f:
@@ -20,19 +23,43 @@ for r in x["watchlist"]:
     assert all(numeric(r[k]) for k in nums)
     assert type(r["progress"]) is int and 0<=r["progress"]<=7
     assert type(r["recovery"]) is bool
-assert set(x["macro"])=={f"macro{k}{i}" for k in ("Rate","Cpi","Gdp") for i in range(5)}
-assert all(numeric(v) for v in x["macro"].values())
+def iso_date(v):
+    return isinstance(v,str) and date.fromisoformat(v).isoformat()==v
+
+def validate_macro(m):
+    keys=("Rate","Cpi","Gdp")
+    values={f"macro{k}{i}" for k in keys for i in range(5)}
+    extras={f"source{k}" for k in keys} | {
+        f"{field}{k}{i}" for k in keys for field in ("release","period") for i in range(5)
+    }
+    assert values <= set(m) <= values | extras
+    assert all(numeric(m[k]) for k in values)
+    assert all(isinstance(m[k],str) for k in extras if k in m)
+    today=datetime.now(timezone(timedelta(hours=5,minutes=30))).date().isoformat()
+    for k in keys:
+        last=""
+        for i in range(5):
+            period=m.get(f"period{k}{i}","")
+            release=m.get(f"release{k}{i}","")
+            if period:
+                assert last < period <= today
+                assert iso_date(period) if k=="Rate" else re.fullmatch("[0-9]{4}-(0[1-9]|1[0-2])",period)
+                assert k!="Gdp" or period[-2:] in ("03","06","09","12")
+                last=period
+            if release:
+                assert iso_date(release) and period<=release<=today
+
+validate_macro(x["macro"])
 print("Public snapshot schema validated")
 
 if not legacy:
     p=json.loads(Path(__file__).with_name('public_research_schema.json').read_text(encoding='utf-8'))
-    from datetime import date
     def valid_monitor(r):
         if not isinstance(r,dict):
             return False
         name=r.get('type')
         fields=['type']+p['monitors'][name] if name in p['monitors'] else p['other']
-        group={'Management guidance':'guidance','Major order wins':'orders'}.get(name,'')
+        group={'Management guidance':'guidance','Major order wins':'orders','Credit Rating':'events','Promoter Action':'events'}.get(name,'')
         if not text(r,fields,group):
             return False
         if group=='orders' and r.get('orderDate'):
@@ -52,6 +79,22 @@ if not legacy:
         text_keys=extended(d,text_keys,'strings')
         assert not d.get('tradeNotes'), 'Keep internal trade notes out of public snapshots'
         optional = []
+        assert d.get('coverage','Published') in ('Published','Under research','Under review')
+        for field in ('publicChangeDate','reviewAsOf'):
+            assert not d.get(field) or iso_date(d[field])
+        if 'cycleHistory' in d:
+            optional.append('cycleHistory')
+            history=d['cycleHistory']
+            assert 'stockCycle' in d and isinstance(history,list) and len(history)<=24
+            for record in history:
+                assert isinstance(record,dict) and len(record)>1 and iso_date(record['date'])
+                assert all(k in p['stockCycle'] and v in p['stockCycle'][k]
+                           for k,v in record.items() if k!='date')
+        if 'revisions' in d:
+            optional.append('revisions')
+            assert isinstance(d['revisions'],list) and len(d['revisions'])<=20
+            for row in d['revisions']:
+                assert set(row)=={'date','note'} and iso_date(row['date']) and isinstance(row['note'],str)
         if 'stockCycle' in d:
             cycle = d['stockCycle']
             assert isinstance(cycle, dict) and cycle, 'Invalid stock cycle assessment'

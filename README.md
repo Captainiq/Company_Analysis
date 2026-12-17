@@ -1,4 +1,59 @@
-# Panapetty 4.4 · VFTC Research
+# Panapetty v5 · Review build
+
+This branch prepares a release for review. It does not switch on a reader service or send analytics. The seven research stages, manual assessments, encrypted backup format and private market updater remain in place. The Pages workflow on the release branch requires a paused public quote file and copies only the listed site assets. Older single-file upgrade instructions below apply only to earlier releases.
+
+## Review the experience
+
+1. Use **Find a company** or **Explore company research**. Search understands spacing, Ltd and Limited, sector names and ticker variants such as NSE prefixes and .NS suffixes. The request form offers to open a unique, exact match. Results start with the most complete studies and then the most recent research date.
+2. Switch the public watchlist between **Valuation** and **Stock cycle**. More filters covers price phase, business phase, valuation, macro impact, presence of a recovery note and recent research. Compare two or three rows. Open each recovery and rerating section for context. The default order remains sector followed by company.
+3. **Save** remembers a public symbol or company name and a change fingerprint on this device. Anyone using that browser profile can see these saves. **Saved → Show updated** finds changed studies on a subsequent visit or refresh. Opening a saved study marks its version as read. There are no push notifications. The owner library and frozen previews never use this storage.
+4. Check the company summary, recovery note, latest event, rerating thesis and manually selected cycle. A profile without research has a short overview. No blank study is presented as a completed investment case.
+5. In the owner overview, use **Review & sources** to choose visibility, analyst credits, disclosures, citations, a public revision note, up to three leading reasons for the decline and optional time horizons. Apply saves using the active owner mode. Cancel leaves the study alone. A previous public change note can become part of a 20-entry public revision log. Private legacy revision fields are excluded.
+
+## Research review
+
+| Stage | Check before release |
+| --- | --- |
+| 01 · Screening | Review missing market cap warnings. Confirm company, report date and units against the authorised source. No rounded share-count estimate replaces an exchange observation. |
+| 02 · Why It Fell | Review the leading causes and expand the evidence. The institutional selling conflict warning leaves the original Yes/No and explanation unchanged. Resolve the discrepancy at the source. |
+| 03 · Valuation | Review downside, base and optimistic values against the recorded close. Out-of-order values need review. A scenario is an estimate. |
+| 04 · KPI Trends | Check direction and sign convention. “Closer to zero” compares absolute magnitudes. For the approved PIIND signed loss, −114% to −83% is a 31 percentage point improvement. The matched legacy record is corrected on load. The raw figures are preserved. Four leading zeros followed by activity display as gaps until the analyst confirms them. |
+| 05 · Event Log | Mark material events manually. The summary distinguishes the latest dated event from the latest marked material event. All event types remain in the history. |
+| 06 · Catalyst Timeline | Check the rerating thesis and management guidance grouped by entered timeline. Unrecorded outcomes await review. |
+| 07 · Earnings & Macro | Review annual revenue and operating profit changes by quarter. The price cycle remains separate from business evidence. Up to 24 replaced cycle assessments are retained privately, dated when replaced. |
+
+The shared macro editor supports repo decision dates, CPI months, GDP quarter endings, release dates and source citations. Numbered observations in old backups retain unknown dates. Reminders appear after 90 days for the repo rate, 50 for CPI and 125 for GDP. These are editorial reminders. Check actual releases before relying on them.
+
+### Frozen preview and data boundaries
+
+- Unmatched new companies default to **Draft**. A match with the last public snapshot supplies a default for an old record. Confirm the per-company choices in every preview. **Draft** and **Archived** are omitted. **Under research** exports identity and classification with blank study fields. **Under review** reuses the previously published version for the matching company. **Published** uses the current eligible study.
+- Cycle selections start unchecked. Sharing prior assessments also requires opting into the current assessment. Recovery evidence, company macro notes, credits, sources and revision notes are public for published studies. Shared macro data includes public series metadata and excludes the private general notes field.
+- Open the frozen preview, inspect all included studies and verify the exported JSON. Publication is a separate step. Private quote updates continue to use the preceding public-eligible values. No new exchange connection is required.
+
+### Test and build in a checkout
+
+Use Python 3.11+, Chromium with Playwright for Python or Chrome with matching ChromeDriver, and Node 24 for the optional reader API tests. Run the browser tests in an isolated session. They use generated credentials and intercept network calls.
+
+```sh
+python3 scripts/validate_public_data.py public-data.json
+python3 tests/test_publication.py
+python3 tests/research_smoke.py
+node --test tests/reader.test.mjs
+```
+
+The Pages build serves `index.html` together with `assets/` and generates `research/` and `sitemap.xml` using `scripts/build_pages.py _site` after staging the validated public snapshot. Only current studies with at least one complete stage and unique slugs get individual search pages. Profiles and studies marked under review stay out of the generated directory. The existing hash links continue to open the interactive workspace.
+
+### Optional reader service for evaluation
+
+`node server/reader.mjs` starts a loopback-only test service on port 8787 using an in-memory database by default. The client endpoint is empty. No reader credentials are needed to browse.
+
+- The prototype uses a random sign-in key shown once, eight-hour bearer sessions and per-reader saved lists. There is no password reset. Only key and session hashes are stored. Account deletion removes the account and sessions. Device saves remain separate.
+- Sync is manual. The optional metrics switch starts off and is scoped to the tab. Only approved event names and coarse performance ranges are accepted. Counts are grouped by UTC day, expire after 90 calendar days on subsequent requests, and require a separate administrator secret to read. These are diagnostic samples, not field Core Web Vitals or unique visitor counts.
+- Before service activation, review authentication and account recovery, abuse controls, consent and privacy notices, logging, retention, TLS, storage and deletion. Configure a dedicated private database outside the site, a single allowed origin, a server-only random administrator key, the client endpoint and its exact CSP connection origin. Never put a server secret in the client. Do not serve `server/`, tests or a database through Pages.
+- Before commercial use, obtain qualified advice on applicable Indian research and disclosure requirements and written market-data redistribution rights. Confirm the analyst identity, references, conflicts and review dates. No approval, registration, past return or effectiveness claim is implied.
+
+## Existing workspace reference
+
 
 [Published studies](https://captainiq.github.io/Company_Analysis/#watchlist) · [Owner sign-in](https://captainiq.github.io/Company_Analysis/#owner)
 

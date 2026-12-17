@@ -157,14 +157,34 @@
       "reviewTrigger",
       "reviewDate",
       "decisionSource",
-      "recoveryAssessment"
+      "recoveryAssessment",
+      "analystName",
+      "analystBio",
+      "disclosure",
+      "references",
+      "publicChangeNote",
+      "publicChangeDate",
+      "focusReasons",
+      "horizon0",
+      "horizon1",
+      "horizon2",
+      "horizon3",
+      "horizon4",
+      "horizon5",
+      "horizon6",
+      "horizon7",
+      "horizon9",
+      "coverage",
+      "reviewAsOf"
     ],
     "kpis": [
       "sourceUrl",
-      "signReviewed"
+      "signReviewed",
+      "zerosVerified"
     ],
     "catalysts": [
-      "sourceUrl"
+      "sourceUrl",
+      "importance"
     ],
     "guidance": [
       "announced",
@@ -174,7 +194,11 @@
       "actual"
     ],
     "orders": [
-      "orderDate"
+      "orderDate",
+      "importance"
+    ],
+    "events": [
+      "importance"
     ]
   },
   "stockCycle": {

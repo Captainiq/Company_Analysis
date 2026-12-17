@@ -1,0 +1,115 @@
+/* Research summary and provenance */
+.v5-brief,.v5-highlights,.v5-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px;margin:14px 0}
+.v5-brief button,.v5-highlights span,.v5-compare article{min-width:0;border-radius:12px;border:1px solid var(--line);padding:14px 16px;background:var(--surface);text-align:left;white-space:normal;overflow-wrap:anywhere}
+.v5-brief button{display:block;align-content:start;font-size:14px;line-height:1.5;font-weight:550;color:var(--ink)}
+.v5-brief button:hover,.v5-brief button:focus-visible{background:var(--soft);border-color:var(--accent)}
+.v5-brief button small,.v5-compare dt{display:block;color:var(--accent);font-weight:700;margin-bottom:6px;font-size:12px}
+.v5-brief button small::after{content:' →'}
+.v5-brief button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.v5-review,.v5-range figcaption,.v5-line,.v5-reader,.v5-actions{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.v5-review{justify-content:space-between;margin-block:12px}
+.v5-review>div{min-width:0;flex:1 1 260px}
+.v5-history,.v5-reasons,.v5-profile,.v5-review,.v5-choice,.v5-dialog,.v5-source{overflow-wrap:anywhere;line-height:1.55}
+.v5-history{margin:10px 0}
+.v5-history summary,.v5-review summary,.v5-choice summary,.v5-reader summary{cursor:pointer;color:var(--accent);font-weight:650;padding:8px 0}
+.v5-caution,.v5-reasons{padding:12px 15px;border-left:3px solid var(--accent);background:var(--soft);color:var(--ink);border-radius:4px;margin-block:10px}
+.v5-highlights span,.v5-source{background:var(--bg);font-size:13px;color:var(--muted)}
+.v5-highlights strong,.v5-highlights b,.v5-source strong{display:block;color:var(--ink);font-size:15px;margin-top:3px}
+.v5-highlights b{font-size:21px}
+.v5-line{margin:10px 0 16px}
+.v5-line span{background:var(--soft);padding:6px 11px;font-size:13px;border-radius:8px}
+.v5-source{padding:12px;border-radius:8px}
+.v5-source a,.v5-history a{color:var(--accent);text-decoration:underline}
+.v5-period{display:grid;min-width:0;gap:12px}
+.v5-period input{min-width:0;max-width:100%}
+/* Valuation on a single scale and quarterly growth around a shared zero. */
+.v5-range{margin:18px 0;background:var(--bg);border-radius:12px;padding:15px}
+.v5-range figcaption{justify-content:space-between;font-size:14px}
+.v5-range small{color:var(--muted)}
+.v5-track{position:relative;height:6px;background:var(--line);border-radius:12px;margin:23px 0}
+.v5-track i{position:absolute;background:var(--accent);height:100%}
+.v5-track span{position:absolute;top:50%;transform:translate(-50%,-50%);color:var(--accent);font-size:18px}
+.v5-track span:last-child{font-size:21px;color:var(--ink);text-shadow:0 0 3px var(--surface)}
+.v5-earnings>div{padding:14px 0;border-top:1px solid var(--line)}
+.v5-earning{display:grid;grid-template-columns:minmax(78px,115px) minmax(30px,1fr) minmax(55px,auto);gap:10px;align-items:center;font-size:13px;margin-top:7px}
+.v5-earning>div{position:relative;height:10px;background:var(--bg);border-radius:4px}
+.v5-earning>div::before{content:'';position:absolute;left:50%;width:1px;top:-4px;bottom:-4px;background:var(--muted)}
+.v5-earning i{position:absolute;height:100%;background:var(--accent);border-radius:2px}
+.v5-earning:last-child i{background:#5981ac}
+.v5-earning b{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* Watchlist tools */
+.v5-reader{padding:10px 0 14px;gap:6px 10px;font-size:13px}
+.v5-reader button,.v5-reader summary{font-size:13px;min-height:36px;padding:7px 11px}
+.v5-reader details[open]{width:100%}
+.v5-reader button:disabled{color:var(--muted);cursor:default;opacity:1;background:var(--bg)}
+.v5-tabs{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.v5-tabs button{border:0;border-radius:0}
+.v5-tabs button:focus-visible{outline-offset:-3px}
+.v5-tabs button[aria-pressed=true]{background:var(--nav);color:white}
+.v5-actions{gap:3px 10px;line-height:1.2;margin-top:2px}
+.v5-actions button,.v5-actions label,.v5-actions strong{display:inline-flex;align-items:center;gap:4px;margin:0;background:none;border:0;padding:0;min-height:30px;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer}
+.v5-actions input,.v5-dialog input[type=checkbox],#cycleCompanies .v5-choice input{width:16px;height:16px;min-height:0;accent-color:var(--accent);margin:0;flex-shrink:0}
+.v5-options{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));align-items:end;padding:14px;background:var(--bg);border-radius:10px}
+.v5-cycle td{overflow-wrap:anywhere;font-size:14px}
+.v5-compare dt{margin-top:14px}
+.v5-compare dd{margin:0}
+.v5-compare h3{margin:0 0 12px}
+.v5-dialog{background:var(--surface);border:1px solid var(--line);color:var(--ink);width:min(540px,94vw);max-height:88dvh;padding:clamp(14px,3vw,28px);border-radius:16px}
+.v5-dialog::backdrop{background:rgba(6,25,40,.62)}
+.v5-dialog h2,.v5-profile h2{margin:0 0 12px;font-size:24px;line-height:1.2}
+.v5-dialog h3{margin:20px 0 8px;font-size:17px}
+.v5-dialog p{color:var(--muted);margin:10px 0}
+.v5-dialog p[role=alert]{color:var(--danger)}
+.v5-dialog label,.v5-options label,#cycleCompanies .v5-choice label{display:block;font-size:13px;font-weight:600;min-width:0}
+.v5-dialog label,#cycleCompanies .v5-choice label{margin:12px 0}
+.v5-dialog :is(input:not([type=checkbox]),select,textarea),.v5-options select,#cycleCompanies .v5-choice select{width:100%;margin:5px 0 0;min-width:0;max-width:100%;font-size:14px}
+.v5-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#readerDialog:has(.v5-compare){width:min(860px,94vw)}
+#cycleCompanies .v5-choice{border-bottom:1px solid var(--line);padding:0 2px 10px;min-width:0}
+#cycleCompanies .v5-choice label:has(input){display:flex;gap:8px;align-items:center}
+#cycleCompanies .v5-choice details{font-size:13px}
+@media(max-width:700px){
+ .v5-reader{gap:4px 6px;padding:5px 0 12px}
+ .v5-reader button,.v5-reader summary{font-size:12px;padding:7px 8px}
+ .v5-actions button,.v5-actions label{min-height:36px}
+ .v5-brief{gap:6px}
+ .v5-brief button{padding:10px 12px}
+ .v5-brief button small{margin:0 0 3px}
+ .v5-highlights{grid-template-columns:1fr}
+ .v5-highlights span,.v5-highlights b{display:inline;font-size:14px;padding:9px}
+ .v5-dialog :is(input,select,textarea),.v5-options select{font-size:16px}
+}
+
+
+@media(max-width:820px){
+ #main .watch4 .table4 .grid4 tr.v5-cycle td:first-child{padding-right:0!important}
+ #main .watch4 .table4 .grid4 tr.v5-cycle td:is(:nth-child(n+2):nth-child(-n+6)){
+   position:static;grid-area:auto;display:block;font-size:15px;color:var(--ink);font-weight:650;white-space:normal
+ }
+ #main .watch4 .table4 .grid4 tr.v5-cycle td:nth-child(n+2):nth-child(-n+6)::before{
+   display:block;content:attr(data-label);font-size:12px;color:var(--muted);font-weight:450
+ }
+ #main .watch4 .table4 .grid4 tr.v5-cycle td:last-child{grid-area:4/2}
+}
+#readview .v5-screen{align-items:stretch}
+#readview .v5-screen .metric{min-width:0}
+.v5-flag{font-size:13px;font-weight:550;color:var(--ink);background:var(--bg);padding:10px 12px;border-left:3px solid #b68039;border-radius:4px}
+
+
+@media(min-width:821px){
+ #main .watch4 .grid4.cycle-list :is(th,td):nth-child(n){text-align:left;padding-inline:6px}
+ #main .watch4 .grid4.cycle-list :is(th,td):first-child{width:24%}
+ #main .watch4 .grid4.cycle-list :is(th,td):nth-child(2){width:13%}
+ #main .watch4 .grid4.cycle-list :is(th,td):nth-child(3){width:15%}
+ #main .watch4 .grid4.cycle-list :is(th,td):nth-child(4){width:14%}
+ #main .watch4 .grid4.cycle-list :is(th,td):nth-child(5){width:10%}
+ #main .watch4 .grid4.cycle-list :is(th,td):nth-child(6){width:11%}
+ #main .watch4 .grid4.cycle-list :is(th,td):last-child{width:13%;text-align:right}
+ #main .watch4 .grid4.cycle-list td:not(:first-child){font-size:clamp(12px,1.18vw,14px);font-weight:550;letter-spacing:normal}
+}
+#cycleCompanies .v5-choice label{border:0;padding:0}
+#readview .v5-screen .metric{padding:14px}
+#editor .macro-five:has(.v5-period){grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr))}
+#editor .v5-period{padding:.7rem;border-radius:10px;background:var(--bg)}
+
+.v5-compare details p{white-space:pre-line}.v5-compare details{margin-bottom:0}.v5-compare dl{margin-bottom:8px}.v5-compare details summary{font-size:13px}#readerTitle:focus{outline:none}
