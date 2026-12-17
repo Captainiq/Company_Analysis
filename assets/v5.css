@@ -117,7 +117,16 @@
 /* Completed studies in the owner review dialog */
 #cycleSharing[open]{display:flex;flex-direction:column;overflow:hidden}
 #cycleSharing .preview-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:0 6px;margin:0 -6px}
-#cycleSharing #previewCount{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:650}
+#cycleSharing .preview-selection{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cycleSharing #previewCount{flex:1 1 150px;margin:0;color:var(--ink);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+#cycleSharing .preview-selection [role=group]{display:flex;gap:6px}
+#cycleSharing .preview-selection button{min-height:40px;padding:6px 10px;font-size:13px}
+#cycleSharing #selectAllStudies:enabled{border-color:var(--accent);color:var(--accent)}
+#cycleCompanies .v5-choice label[hidden]{display:none}
+@media(max-height:480px){
+  #cycleSharing[open]{display:block;overflow:auto}
+  #cycleSharing .preview-body{overflow:visible}
+}
 #cycleCompanies .v5-choice .study-choice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,44%);align-items:center;gap:10px;font-size:14px}
 #cycleCompanies .study-choice b{display:inline-block;border-radius:6px;padding:1px 6px;color:var(--accent);background:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
 #cycleCompanies .v5-choice .study-choice select{margin:0}

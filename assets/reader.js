@@ -6,17 +6,22 @@ const readerSelection=new Set();
 const readerKey='panapetty.public.saved.v1';
 const publicReader=()=>accessMode==='guest'&&!previewSession;
 const savedStudies=new Map();
+let savedSessionOnly=false;
 function studyKey(r){return encodeURIComponent((r.ticker||r.company).trim().toUpperCase())}
-function studyVersion(i){
-  // Ignore generated IDs, derived completion flags and navigation state.
+function studyVersion(i,legacy=false){
+  // Ignore navigation state and the date-dependent editor defaults from blank().
   const {id,done,step,...data}=publicData.details[i]||{};
+  if(!legacy){
+    delete data.costHistoryMonth;
+    delete data.costHistoryQuarter;
+  }
   let h=2166136261;
   const payload=JSON.stringify([publicData.watchlist[i],data]);
   for(let j=0;j<payload.length;j++)h=Math.imul(h^payload.charCodeAt(j),16777619);
   return (h>>>0).toString(16);
 }
 function readSaved(){
-  if(!publicReader())return;
+  if(!publicReader()||savedSessionOnly)return;
   try{
     const rows=JSON.parse(localStorage.getItem(readerKey)||'[]');
     if(!Array.isArray(rows))return;
@@ -27,7 +32,8 @@ function readSaved(){
 function writeSaved(){
   if(!publicReader())return;
   try{localStorage.setItem(readerKey,JSON.stringify([...savedStudies]))}
-  catch{toast('Browser storage unavailable. Changes last for this session.')}
+  catch{savedSessionOnly=true;toast('Browser storage unavailable. Changes last for this session.');return}
+  savedSessionOnly=false;
 }
 function readerOpened(i){
   if(!publicReader())return;
@@ -61,8 +67,21 @@ function cycleRow(attr,identity,d,link){
 }
 function readerTools(){
   if(publicReader())readSaved();
-  else{readerFilters={};readerMode='valuation';readerSelection.clear()}
   const ids=publicData.watchlist.map(studyKey);
+  // Upgrade matching saves without marking the whole saved list as updated.
+  if(publicReader()&&savedStudies.size){
+    let migrated=false;
+    ids.forEach((key,i)=>{
+      const old=savedStudies.get(key);
+      if(!old)return;
+      const version=studyVersion(i);
+      if(old!==version&&old===studyVersion(i,true)){
+        savedStudies.set(key,version);
+        migrated=true;
+      }
+    });
+    if(migrated)writeSaved();
+  }
   for(const key of readerSelection)if(!ids.includes(key))readerSelection.delete(key);
   const select=(k,label,choices)=>`<label>${label}<select data-reader-filter="${k}"><option value="">All</option>
     ${choices.map(v=>`<option ${readerFilters[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
@@ -71,7 +90,7 @@ function readerTools(){
     <div class="v5-tabs" role="group" aria-label="Watchlist columns">
     ${['valuation','cycle'].map((k,i)=>`<button type="button" data-columns="${k}" aria-pressed="${readerMode===k}">${i?'Stock cycle':'Valuation'}</button>`).join('')}</div>
     <button type="button" id="compareStudies" ${readerSelection.size<2?'disabled':''}>Compare (${readerSelection.size}/3)</button>
-    ${publicReader()?'<button id="savedReader" type="button">Saved ('+savedStudies.size+')</button>':''}
+    ${publicReader()?'<button id="savedReader" type="button">Saved ('+ids.filter(key=>savedStudies.has(key)).length+')</button>':''}
     <details><summary id="moreFilters">More filters${count?' ('+count+')':''}</summary>
     <div class="v5-options">
     ${Object.entries(cycleLabels).map(([k,v])=>select(k,v,[...PUBLIC_SCHEMA.stockCycle[k],'Not assessed'])).join('')}
@@ -150,7 +169,7 @@ function savedDialog(){
     ${readerSession?'<button data-api="push">Replace cloud list with this device</button><button data-api="pull">Add cloud saves to this device</button><button data-api="logout">Sign out</button><button data-api="delete">Delete account</button>':'<button data-api="create">Create account</button><label>Sign-in key<input type="password" autocomplete="off" id="readerSecret"></label><button data-api="login">Sign in</button>'}
     <p id="serviceMessage" role="status"></p>
     <label><input type="checkbox" id="readerConsent" ${readerConsent?'checked':''}> Share anonymous feature counts and performance ranges for this tab. No queries or company names.</label>`:'';
-  showReader('Saved studies',`<p>Saved on this device. Updated studies are marked until you open them.</p>
+  showReader('Saved studies',`<p>${savedSessionOnly?'Browser storage unavailable. Changes last for this session.':'Saved on this device.'} Updated studies are marked until you open them.</p>
     <button data-list="Saved">Show saved</button> <button data-list="Updated">Show updated</button> <button data-list="">Show all</button>${remote}`);
   for(const b of $('readerDialog').querySelectorAll('[data-list]'))b.onclick=()=>{
     readerFilters={saved:b.dataset.list};publicQuery=publicSector='';$('readerDialog').close();rerenderReader('#savedReader');

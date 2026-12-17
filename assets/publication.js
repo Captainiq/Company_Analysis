@@ -104,13 +104,15 @@ function previewRows(){
     if(ready)options.push(['Published','Include study']);
     if(retain)options.push(['Under review','Keep previous version']);
     const selected=options.some(([value])=>value===mode)?mode:'Draft';
+    // Only the originally shareable versions can be included by a bulk action.
+    const bulk=selected==='Draft'?'':selected;
     const flags=ready?reviewFlags(publicationRecord(s)):[];
     rows.push(`<div class="v5-choice">
       <label class="study-choice"><span>${esc(s.company||s.ticker)} <b>7/7</b></span>
-        <select data-mode="${i}">${options.map(([value,label])=>`<option value="${value}" ${value===selected?'selected':''}>${label}</option>`).join('')}</select>
+        <select data-mode="${i}" data-bulk="${bulk}">${options.map(([value,label])=>`<option value="${value}" ${value===selected?'selected':''}>${label}</option>`).join('')}</select>
       </label>
       ${!ready?'<small>Only the previous public version is complete.</small>':''}
-      ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
+      ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
       ${s.cycleHistory?.length||prior?.cycleHistory?.length?`<label><input data-share-history type="checkbox" autocomplete="off" value="${esc(s.id)}"> Also include prior assessments</label>`:''}
       ${flags.length?`<details><summary>${flags.length} review reminder${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}
     </div>`);
@@ -119,18 +121,50 @@ function previewRows(){
 }
 function syncPreviewChoices(){
   const controls=$('cycleCompanies').querySelectorAll('[data-mode]');
-  let included=0;
+  let included=0,remaining=0;
   for(const el of controls){
+    const row=el.closest('.v5-choice'),stock=state.stocks[Number(el.dataset.mode)];
     const omit=el.value==='Draft';
     if(!omit)included++;
-    for(const box of el.closest('.v5-choice').querySelectorAll('input')){
-      box.disabled=omit;
-      if(omit)box.checked=false;
+    else if(el.dataset.bulk)remaining++;
+    // A bulk re-selection must never replace a retained version with a newer draft.
+    if(el.dataset.bulk&&el.value==='Under review')el.dataset.bulk='Under review';
+    const source=el.value==='Under review'?lastStudy(stock):stock;
+    const changed=row.dataset.version!==el.value;
+    row.dataset.version=el.value;
+    const cycle=row.querySelector('[data-share-cycle]');
+    const history=row.querySelector('[data-share-history]');
+    const available=!!source&&Object.keys(cycleValues(source)).length>0;
+    if(cycle){
+      cycle.closest('label').hidden=!available;
+      cycle.disabled=omit||!available;
+      if(changed||cycle.disabled)cycle.checked=false;
+    }
+    if(history){
+      const hasHistory=available&&!!source.cycleHistory?.length;
+      history.closest('label').hidden=!hasHistory;
+      history.disabled=omit||!hasHistory||!cycle?.checked;
+      if(changed||history.disabled)history.checked=false;
     }
   }
   const hidden=controls.length-included,unfinished=state.stocks.length-controls.length;
   $('previewCount').textContent=[included+' selected',hidden&&hidden+' kept private',unfinished&&unfinished+' incomplete'].filter(Boolean).join(' · ');
+  $('selectAllStudies').disabled=!remaining;
+  $('clearStudies').disabled=!included;
   $('cycleSharePreview').disabled=!included;
+}
+function setStudySelection(include){
+  if(!$('cycleSharing').open||!canManage()||editing||previewSession)return;
+  const active=document.activeElement;
+  for(const el of $('cycleCompanies').querySelectorAll('[data-mode]')){
+    if(!include)el.value='Draft';
+    else if(el.value==='Draft'&&el.dataset.bulk)el.value=el.dataset.bulk;
+  }
+  syncPreviewChoices();
+  if(active?.disabled){
+    const next=$(include?'clearStudies':'selectAllStudies');
+    (next.disabled?$('cycleShareCancel'):next).focus();
+  }
 }
 function selectPublication(library,modes){
   const stocks=[];

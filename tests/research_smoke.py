@@ -61,8 +61,14 @@ CHECKS = r"""
    await pending;
    const retry=$('samples4').querySelector('[data-retry4]');
    check(!visible($('homeLoad'))&&visible(retry)&&$('homeQuery').value==='xyz3','failed-load');
-   window.fetch=async()=>new Response(JSON.stringify(example));
-   retry.click();await fetching4;
+   window.fetch=()=>new Promise(resolve=>{finish=resolve});
+   retry.click();
+   document.querySelector('#access-gate [data-request-company]').click();
+   $('requestedName').value='XYZ3';
+   $('requestedName').dispatchEvent(new Event('input'));
+   finish(Response.json(example));await fetching4;
+   check($('companyRequest').open&&!$('requestMatch').hidden&&$('requestNext').textContent==='Open existing study','request-during-load');
+   $('requestClose').click();
    window.fetch=originalFetch;
    check(!visible($('homeLoad'))&&!$('homeSector').disabled&&$('samples4').getAttribute('aria-busy')==='false','loaded');
    check(cards().length===1&&cards()[0].querySelector('.open-study').hash===researchHash4(3),'loading-search-preserved');
@@ -272,6 +278,11 @@ CHECKS = r"""
     readerSelection.clear();
     document.querySelector('[data-save-study="0"]').click();
     check(savedStudies.size===1&&savedStudies.has('ZEX'),'save');
+    const fingerprint=studyVersion(0);
+    savedStudies.set('ZEX',studyVersion(0,true));writeSaved();render();
+    check(savedStudies.get('ZEX')===fingerprint,'migrate-existing-saves');
+    first.costHistoryMonth='2001-07';first.costHistoryQuarter='2001-06';
+    check(studyVersion(0)===fingerprint,'ignore-calendar-rollover');
     first.recoveryAssessment='Updated review';
     render();
     $('savedReader').click();
@@ -282,6 +293,15 @@ CHECKS = r"""
     $('clear4').click();
     document.querySelector('[data-save-study="0"]').click();
     check(savedStudies.size===0,'remove-saved');
+    const originalSet=Storage.prototype.setItem;
+    try{
+      Storage.prototype.setItem=()=>{throw Error('Quota')};
+      document.querySelector('[data-save-study="0"]').click();
+      render();
+      check(savedStudies.has('ZEX')&&$('savedReader').textContent==='Saved (1)','session-only-saves');
+    }finally{Storage.prototype.setItem=originalSet}
+    document.querySelector('[data-save-study="0"]').click();
+    check(!savedStudies.size&&!savedSessionOnly,'storage-recovered');
     document.querySelector('[data-columns="valuation"]').click();
     check(!readerEndpoint&&!readerConsent,'no-remote-services');
     const loss={name:'Signed loss',direction:'Closer to zero',v4:'-114',v5:'-83'};
@@ -290,6 +310,24 @@ CHECKS = r"""
     const early={v0:'0',v1:'0',v2:'0',v3:'0',v4:'11',v5:'20'};
     check(chartValue(early,1)===null&&chartValue({...early,zerosVerified:'Confirmed'},1)===0,'zero-policy');
     check(dayCount(1)==='1 day'&&dayCount(0)==='0 days','day-count');
+    const originalNetwork=window.fetch,originalData=publicData;
+    try{
+      const revised=createPublicSnapshot({stocks:[...sectorStudies].reverse()});
+      let finish;
+      window.fetch=()=>new Promise(resolve=>{finish=resolve});
+      const refresh=refreshPublic4();
+      openPublished(0);
+      finish(Response.json(revised));
+      await refresh;
+      check(current().ticker==='ZEX'&&publicData===originalData,'refresh-keeps-open-study');
+      viewTo('public');
+      window.fetch=async()=>Response.json(revised);
+      await refreshPublic4();
+      check(lastPublished31===3&&publicData.watchlist[lastPublished31].ticker==='ZEX','refresh-keeps-last-study');
+      render();$('savedReader').click();
+      history.replaceState(null,'','#watchlist');await route4();
+      check(!$('readerDialog').open,'navigation-closes-reader-dialog');
+    }finally{window.fetch=originalNetwork}
   }
   publicData=savedData;render();
   let items=[...document.querySelectorAll('#main [data-public-open].study4')];
@@ -735,11 +773,12 @@ CHECKS = r"""
   {
     const ownerCopy=JSON.stringify(state),original=state;
     publishGuestData();
+    check($('selectAllStudies').disabled&&$('clearStudies').disabled,'empty-selection-controls');
     check($('cycleSharePreview').disabled&&!$('cycleCompanies').querySelector('[data-mode]')&&
       $('cycleCompanies').textContent.includes('No studies are ready'),'empty-preview');
     $('cycleShareCancel').click();
     const item=(ticker,extra={})=>fullStudy({company:'Company '+ticker,ticker,...extra});
-    const ready=item('READY',{stockCycle:{pricePhase:'Up'}});
+    const ready=item('READY',{stockCycle:{pricePhase:'Up'},cycleHistory:[{date:'2025-01-01',pricePhase:'Down'}]});
     const unfinished={...item('PARTIAL'),reratingCatalyst:'',publishMode:'Published'};
     const privateOnly={...item('QUOTES'),cap:'9301',beforeOwnerQuote:{price:'',asOf:'',cap:''}};
     const other=item('OTHER');
@@ -774,16 +813,65 @@ CHECKS = r"""
     const second=$('cycleCompanies').querySelector('[data-mode="5"]');
     selectWatch(second,'Draft');
     check($('previewCount').textContent.includes('1 selected · 4 kept private · 2 incomplete'),'manual-exclusion');
-    selectWatch(second,'Published');
+    const cycle=$('cycleCompanies').querySelector('[data-share-cycle]');
+    const historyBox=$('cycleCompanies').querySelector('[data-share-history]');
+    check(!cycle.checked&&historyBox.disabled&&!$('selectAllStudies').disabled,'manual-cycle-permission');
+    cycle.click();historyBox.click();
+    $('selectAllStudies').click();
+    check(second.value==='Published'&&historyBox.checked&&cycle.checked&&$('selectAllStudies').disabled,'add-missing-only');
+    cycle.click();
+    check(historyBox.disabled&&!historyBox.checked,'history-requires-assessment');
+    cycle.click();historyBox.click();
+    $('clearStudies').click();
+    check($('cycleSharePreview').disabled&&$('clearStudies').disabled&&!$('selectAllStudies').disabled&&
+      !cycle.checked&&!historyBox.checked&&cycle.disabled&&historyBox.disabled,'clear-studies-and-permissions');
+    $('selectAllStudies').click();
+    check($('previewCount').textContent==='2 selected · 3 kept private · 2 incomplete'&&
+      !$('cycleCompanies').querySelector('input:checked')&&!$('cycleSharePreview').disabled,'all-eligible-only');
+    check($('cycleSharing').scrollWidth<=$('cycleSharing').clientWidth+1,'selection-controls-fit');
     $('cycleSharePreview').click();
     check(!!previewSession&&view==='public'&&watchOrder()==='1,0','preview');
     const file=JSON.parse(previewSession.raw);
     check(file.watchlist.every(r=>r.progress===7)&&file.details.map(d=>d.ticker).join()==='READY,OTHER'&&
       !/PARTIAL|DRAFT|ARCHIVE|QUOTES|PROFILE|stockCycle/.test(previewSession.raw),'no-hidden-details');
+    check(document.activeElement===$('previewExit'),'focus-preview');
+    for(const box of document.querySelectorAll('[data-compare]'))box.click();
+    document.querySelector('[data-columns="cycle"]').click();
+    check(!document.querySelector('#savedReader')&&visible(document.querySelector('.v5-cycle'))&&
+      readerSelection.size===2&&!$('compareStudies').disabled,'preview-reader-controls');
+    $('compareStudies').click();
+    check($('readerDialog').open&&$('readerDialog').querySelectorAll('article').length===2,'preview-comparison');
+    $('readerDialog').close();
+    selectWatch(document.querySelector('[data-reader-filter="pricePhase"]'),'Up');
+    document.querySelector('[data-columns="valuation"]').click();
+    check(!watchOrder()&&readerFilters.pricePhase==='Up','preview-filter-preserved');
+    $('clear4').click();
     openPublished(1);
     check(current().ticker==='OTHER'&&!canManage(),'filtered-preview-routing');
     closeGuestPreview();
     check(!previewSession&&current().ticker==='PARTIAL'&&JSON.stringify(state)===prior,'preview-return');
+    check(!readerSelection.size&&!Object.keys(readerFilters).length,'preview-reader-isolation');
+    const oldPublic=publicData;
+    publicData=validatePublicData(snapshot);
+    ready.publishMode='Under review';
+    ready.reratingCatalyst='Unapproved change';
+    $('publish').click();
+    const pick=$('cycleCompanies').querySelector('[data-mode="1"]');
+    const consent=$('cycleCompanies').querySelector('[data-share-cycle]');
+    check(pick.value==='Under review'&&consent.disabled,'previous-version-has-no-cycle');
+    selectWatch(pick,'Published');consent.click();
+    check(consent.checked,'new-version-consent');
+    selectWatch(pick,'Under review');
+    check(!consent.checked&&consent.disabled,'version-consent-reset');
+    const existing=$('cycleCompanies').querySelector('[data-mode="5"]');
+    check(existing.value==='Published','new-version-default');
+    selectWatch(existing,'Under review');
+    $('clearStudies').click();$('selectAllStudies').click();
+    check(pick.value==='Under review'&&existing.value==='Under review','retain-previous-on-select-all');
+    $('cycleSharePreview').click();
+    check(!/Unapproved change|stockCycle|cycleHistory/.test(previewSession.raw),'previous-only');
+    closeGuestPreview();
+    publicData=oldPublic;
     state=original;render();
     check(current().company==='Example Revised'&&JSON.stringify(state)===ownerCopy,'owner-studies-kept');
   }

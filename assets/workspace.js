@@ -1098,10 +1098,11 @@ function publishGuestData(){
   $('cycleCompanies').innerHTML=previewRows();
   syncPreviewChoices();
   dialog.showModal();
+  dialog.scrollTop=dialog.querySelector('.preview-body').scrollTop=0;
 }
-$('cycleCompanies').addEventListener('change',e=>{
-  if(e.target.matches('[data-mode]'))syncPreviewChoices();
-});
+$('selectAllStudies').onclick=()=>setStudySelection(true);
+$('clearStudies').onclick=()=>setStudySelection(false);
+$('cycleCompanies').addEventListener('change',()=>syncPreviewChoices());
 $('cycleShareCancel').onclick=()=>$('cycleSharing').close();
 $('cycleSharing').addEventListener('close',()=>{
   if(!$('cycleSharing').open){
@@ -1111,20 +1112,64 @@ $('cycleSharing').addEventListener('close',()=>{
 });
 $('cycleSharePreview').onclick=()=>{
   if(!$('cycleSharing').open||!canManage()||editing)return;
+  syncPreviewChoices();
   const checked=selector=>new Set([...$('cycleCompanies').querySelectorAll(selector)].map(el=>el.value));
-  const included=checked('input:checked:not([data-share-history])');
-  const history=checked('[data-share-history]:checked');
+  const included=checked('[data-share-cycle]:enabled:checked');
+  const history=checked('[data-share-history]:enabled:checked');
   const modes=state.stocks.map(()=>'Draft');
   for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))modes[Number(el.dataset.mode)]=el.value;
   if([...history].some(id=>!included.has(id))){alert('Include the current assessment before its history.');return}
   freezeGuestPreview(included,modes,history);
-  if(previewSession)$('cycleSharing').close();
+  if(previewSession){
+    $('cycleSharing').close();
+    $('previewExit').focus({preventScroll:true});
+  }
 };
-function freezeGuestPreview(includedCycles,modes=null,history=new Set()){if(accessMode!=='owner'||editing||previewSession)return;try{let raw=JSON.stringify(createPublicSnapshot(JSON.parse(JSON.stringify(state)),includedCycles,modes,history),null,2),snapshot=validatePublicData(JSON.parse(raw));previewSession={raw,prior:{publicData,publicIndex,publicQuery,publicSector,readerFilters,sort:sort31.public,publicError,view,step,scroll:window.scrollY}};publicData=snapshot;publicIndex=null;publicQuery='';publicSector='';readerFilters={};sort31.public='sector';publicError='';view='public';document.body.classList.add('guest-preview');
- const count=snapshot.details.filter(d=>d.stockCycle).length;
- $('previewSummary').textContent=snapshot.details.length+' complete · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded')+(state.stocks.some(s=>s.beforeOwnerQuote)?' · Private quotes excluded':'');
- $('previewToolbar').hidden=false;render();window.scrollTo(0,0);$('previewExit').focus();}catch(e){alert('Preview could not be prepared: '+e.message);}}
-function closeGuestPreview(){if(!previewSession)return;let prior=previewSession.prior;previewSession=null;({publicData,publicIndex,publicQuery,publicSector,readerFilters,publicError,view,step}=prior);sort31.public=prior.sort;document.body.classList.remove('guest-preview');$('previewToolbar').hidden=true;render();window.scrollTo(0,prior.scroll);$('publish').focus({preventScroll:true});}
+function freezeGuestPreview(includedCycles,modes=null,history=new Set()){
+  if(accessMode!=='owner'||editing||previewSession)return;
+  try{
+    const raw=JSON.stringify(createPublicSnapshot(structuredClone(state),includedCycles,modes,history),null,2);
+    const snapshot=validatePublicData(JSON.parse(raw));
+    const prior={publicData,publicIndex,publicQuery,publicSector,publicError,view,step,scroll:window.scrollY,
+      readerFilters,readerMode,selection:[...readerSelection],sort:sort31.public,filtersOpen4,
+      lastPublished31,lastResearch31,lastY4};
+    previewSession={raw,prior};
+    publicData=snapshot;
+    publicIndex=lastPublished31=null;
+    publicQuery=publicSector=publicError='';
+    readerFilters={};
+    readerMode='valuation';
+    readerSelection.clear();
+    filtersOpen4=false;
+    lastY4=0;
+    sort31.public='sector';
+    view='public';
+    document.body.classList.add('guest-preview');
+    const count=snapshot.details.filter(d=>d.stockCycle).length;
+    $('previewSummary').textContent=snapshot.details.length+' complete · '+(count?count+' stock cycle assessment'+(count===1?'':'s')+' included':'Stock cycle assessments excluded')+(state.stocks.some(s=>s.beforeOwnerQuote)?' · Private quotes excluded':'');
+    $('previewToolbar').hidden=false;
+    render();
+    window.scrollTo(0,0);
+  }catch(e){
+    if(previewSession)closeGuestPreview();
+    alert('Preview could not be prepared: '+e.message);
+  }
+}
+function closeGuestPreview(){
+  if(!previewSession)return;
+  const {prior}=previewSession;
+  previewSession=null;
+  ({publicData,publicIndex,publicQuery,publicSector,publicError,view,step,readerFilters,readerMode,
+    filtersOpen4,lastPublished31,lastResearch31,lastY4}=prior);
+  readerSelection.clear();
+  for(const key of prior.selection)readerSelection.add(key);
+  sort31.public=prior.sort;
+  document.body.classList.remove('guest-preview');
+  $('previewToolbar').hidden=true;
+  render();
+  window.scrollTo(0,prior.scroll);
+  ($('publish').getClientRects().length?$('publish'):$('mobileMenu31')).focus({preventScroll:true});
+}
 function exportGuestPreview(){if(accessMode!=='owner'||!previewSession)return;if(!confirm('Download the exact previewed snapshot? All published company research, visible notes and valuation assumptions will be public when you upload this file to GitHub.'))return;download('public-data.json',previewSession.raw,'application/json');toast('Previewed snapshot exported. Upload public-data.json to GitHub.');}
 const requestInbox='<a class="requests-inbox" target="_blank" rel="noopener noreferrer" href="https://github.com/Captainiq/Company_Analysis/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20%22Company%20request%22">Earlier GitHub requests</a> <a class="requests-inbox" target="_blank" rel="noopener noreferrer" href="https://panapetty-requests.centeredchair8.chatgpt.site/inbox">Request inbox</a>';
 function watchlist(){if(!state.stocks.length)return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Build and monitor your turnaround research.</p></div></div><section class="card"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Start your research library</h3><p>Add a company to begin the seven-stage research process, or import a previous JSON backup.</p><button data-view="intro" class="primary">Add first company</button> <button id="emptyImport">Import backup</button> ${requestInbox}</div></section>`;return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Review your candidates and compare the turnaround evidence.</p></div><div class="actions">${requestInbox}<button id="csv">Export CSV</button><button data-view="intro" class="primary">+ New company</button></div></div>${metrics(metric('Companies','nStocks'),metric('Recovery assessments entered','nPass'),metric('Companies with dated research','nOver'))}<div class="card">${state.stocks.length?`<div class="watch-tools"><div class="field"><label for="watchQuery">Find a company</label><input id="watchQuery" type="search" placeholder="Company, ticker or sector" value="${esc(watchQuery)}"></div><div class="field"><label for="watchFilter">Research progress</label><select id="watchFilter"><option value="all" ${watchFilter==='all'?'selected':''}>All companies</option><option value="open" ${watchFilter==='open'?'selected':''}>In progress</option><option value="complete" ${watchFilter==='complete'?'selected':''}>Completed</option></select></div><small id="watchCount" aria-live="polite"></small></div>`:''}<p class="table-scroll-hint">Select a company name to open its research. <span class="scroll-note44">Scroll the table horizontally for more metrics.</span></p><div class="tablewrap" tabindex="0" role="region" aria-label="Company comparison table"><table class="watchlist-table owner-table44"><thead><tr><th>Company</th><th>Research date</th><th>KPI · 6 quarters</th><th>Fair value</th><th>Margin of safety</th><th>Upside</th><th>Latest filing</th><th>Stages</th><th>Actions</th></tr></thead><tbody>${state.stocks.map(s=>`<tr data-watch-id="${esc(s.id)}"><td><button class="company-link" data-open="${esc(s.id)}">${esc(s.company||s.ticker)}</button><br><small>${esc(s.sector)}${s.category?' · '+esc(s.category):''}</small></td><td>${s.signalDate?date4(s.signalDate):'—'}<small>${signal(s)==null?'':signal(s)===0?'Today':fmt(signal(s),0)+(signal(s)===1?' day ago':' days ago')}</small></td><td class="spark-cell44">${watchTrend44(s)}</td><td>${rs(valuation(s).base)}<small>${esc(s.method||'—')}</small></td><td>${pct(valuation(s).mos)}</td><td>${pct(valuation(s).up)}</td><td>${latestFiling(s)?.filingDate?date4(latestFiling(s).filingDate):'—'}</td><td>${status(s)}/${stages.length}</td><td><button aria-label="Open ${esc(s.company||s.ticker)}" data-open="${esc(s.id)}">Open</button> <button class="remove" aria-label="Delete ${esc(s.company||s.ticker)}" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="9"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Build your research library</h3><p>Add your first company or import an existing VFTC backup.</p><button data-view="intro" class="primary">Add first company</button></div></td></tr>'}</tbody></table></div><div class="mobile-watch-list">${state.stocks.map(s=>{let v=valuation(s);return mobileWatchCard({company:s.company||s.ticker,sector:s.sector,category:s.category,fair:v.base,upside:v.up,progress:status(s),kpis:s.kpis},`data-watch-id="${esc(s.id)}"`,`data-open="${esc(s.id)}"`,s.id);}).join('')}</div><p id="watchNoMatch" class="empty" hidden>No companies match your search or filter.</p></div>`;}
@@ -2205,27 +2250,42 @@ async function refreshPublic4(){
   if(fetching4)return fetching4;
   if(previewSession||accessMode==='owner')return;
   const previous=publicData;
+  // A late response must not replace an open study or the content of a dialog.
+  const canRefresh=()=>!previewSession&&(!accessMode||
+    accessMode==='guest'&&view==='public'&&!$('readerDialog').open&&!requestDialog.open);
   if(!previous&&!accessMode)homeLoading();
   fetching4=(async()=>{
     try{
       const r=await fetch('./public-data.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
       if(!r.ok)throw Error('Unavailable');
       const data=validatePublicData(await r.json());
-      if(accessMode==='owner'||previewSession)return;
+      if(!canRefresh())return;
+      const last=previous?.watchlist[lastPublished31];
+      if(last){
+        const key=studyKey(last);
+        const index=data.watchlist.findIndex(row=>studyKey(row)===key);
+        lastPublished31=index<0?null:index;
+      }
       publicData=data;publicError='';
     }catch{
-      if(accessMode==='owner'||previewSession)return;
+      if(!canRefresh())return;
       publicError='Could not load the latest research.';
       if(previous)toast('Refresh failed. Showing the previous snapshot.');
     }finally{fetching4=null}
-    if(!accessMode)showSamples4();
+    if(!accessMode){
+      showSamples4();
+      // A visitor can open the request form before the initial list has loaded.
+      if(requestDialog.open&&!requestInput.disabled)updateRequest();
+    }
   })();
   return fetching4;
 }
 async function route4(){
   if(accessMode==='owner'||previewSession||editing||accessBusy||routing4)return;
   const hash=location.hash;
-  if(requestDialog.open)requestDialog.close();
+  for(const dialog of [requestDialog,$('readerDialog'),$('helpDialog'),$('method4')]){
+    if(dialog.open)dialog.close();
+  }
   if(!hash||hash==='#home'||hash==='#owner'){
     if(accessMode==='guest'){
       accessMode=null;view='watchlist';publicIndex=null;state=emptyLibrary();
@@ -2241,7 +2301,6 @@ async function route4(){
   }
   if(!/^#(research\/|watchlist$|macro$|library$)/.test(hash))return;
   if($('ownerDialog4').open)$('ownerDialog4').close();
-  if($('method4').open)$('method4').close();
   if(!accessMode){
     if(!publicData){
       const button=$('guest-enter');
@@ -2308,10 +2367,19 @@ document.addEventListener('click',async e=>{
     const label=b.querySelector('span')||b,old=label.textContent;
     label.textContent='Loading…';
     await refreshPublic4();b.disabled=false;b.removeAttribute('aria-busy');label.textContent=old;
-    if(accessMode==='guest'&&view==='public'){render();focusView4()}
+    if(accessMode==='guest'&&view==='public'&&!$('readerDialog').open&&!requestDialog.open){
+      const active=document.activeElement;
+      const search=active===$('publicQuery')?[active.selectionStart,active.selectionEnd]:null;
+      render();
+      if(search&&$('publicQuery')){
+        $('publicQuery').focus({preventScroll:true});
+        $('publicQuery').setSelectionRange(...search);
+      }else if($('publicRefresh'))$('publicRefresh').focus({preventScroll:true});
+      else focusView4();
+    }
   }
 });
-// A request opens a draft in the public project. Only visitors can submit it on GitHub.
+// Visitors can send a company name or ticker to the private review queue.
 const requestDialog=$('companyRequest');
 const requestInput=$('requestedName');
 const requestEndpoint='https://panapetty-requests.centeredchair8.chatgpt.site/api/requests';
@@ -2353,7 +2421,7 @@ document.addEventListener('click',e=>{
 });
 requestInput.addEventListener('input',updateRequest);
 $('requestCancel').onclick=$('requestClose').onclick=()=>requestDialog.close();
-requestDialog.addEventListener('close',()=>{resetRequest();requestInput.value='';requestInput.setCustomValidity('')});
+requestDialog.addEventListener('close',()=>{if(requestDialog.open)return;resetRequest();requestInput.value='';requestInput.setCustomValidity('')});
 $('companyForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(requestInput.disabled||!requestDialog.open||accessMode==='owner'||previewSession)return;
