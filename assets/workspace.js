@@ -420,7 +420,7 @@ function catalystTitle(r){return String(r.name??'').trim()||'New catalyst';}
 function catview(s,events){
   const summary=metrics(metric('Latest filed catalyst','nextName','',true),metric('Latest filing date','latestFilingDate'),metric('Catalysts recorded','eventCount'));
   if(!editing)return summary+event31(s,events);
-  const records=s.catalysts.map((r,i)=>`<div class="record" data-event-record="${i}"><div class="row"><h3 id="catalystTitle_${i}" class="catalyst-record-title">${esc(catalystTitle(r))}</h3><button class="remove" data-remove="catalysts" data-index="${i}">Remove</button></div><div class="grid" style="margin-top:12px">${arrayfield('catalysts',i,r,'name','Event / catalyst')}${arrayfield('catalysts',i,r,'filingDate','Filing date','date')}<div class="wide" style="grid-column:1/-1">${arrayfield('catalysts',i,r,'confidence','Confidence','select',['Unknown','Low','Medium','High'])}</div>${arrayfield('catalysts',i,r,'importance','Event importance','select',['','Material','Routine'])}${arrayfield('catalysts',i,r,'confirm','Status','textarea')}${arrayfield('catalysts',i,r,'notes','Details','textarea')}</div></div>`).join('');
+  const records=s.catalysts.map((r,i)=>`<div class="record" data-event-record="${i}"><div class="row"><h3 id="catalystTitle_${i}" class="catalyst-record-title">${esc(catalystTitle(r))}</h3><button class="remove" data-remove="catalysts" data-index="${i}">Remove</button></div><div class="grid" style="margin-top:12px">${arrayfield('catalysts',i,r,'name','Event / catalyst')}${arrayfield('catalysts',i,r,'filingDate','Filing date','date')}<div class="wide" style="grid-column:1/-1">${arrayfield('catalysts',i,r,'confidence','Confidence','select',['Unknown','Low','Medium','High'])}</div>${arrayfield('catalysts',i,r,'confirm','Status','textarea')}${arrayfield('catalysts',i,r,'notes','Details','textarea')}</div></div>`).join('');
   return summary+`<section class="card">${records}</section>`;
 }
 const monitorGuide={
@@ -496,12 +496,7 @@ function interestForm(r,i,draftType=''){
  const f=(key,label,type='number')=>arrayfield('monitors',i,r,key,label,type);
  return `<div class="record interest-record" ${draftType?`data-monitor-draft="${esc(draftType)}"`:''}><div class="row"><h3>Last 5 interest rate changes</h3><button class="remove" data-remove="monitors" data-index="${i}">Remove</button></div><p class="hint">Enter five policy-rate changes in chronological order (oldest to latest). Use the rate after each decision.</p><div class="rate-history">${Array.from({length:5},(_,j)=>`<div class="rate-row"><strong class="rate-seq">${j+1}</strong>${f('rateDate'+j,'Change date','date')}${f('rateValue'+j,'Interest rate (%)')}${f('rateInflation'+j,'Inflation YoY (%)')}${f('rateGdp'+j,'GDP growth YoY (%)')}</div>`).join('')}</div>${note('For India, use the RBI policy repo rate, CPI inflation YoY and real GDP growth YoY. Enter the macro readings available at each decision date; GDP is quarterly, not a daily or monthly observation. Leave unavailable values blank.')}</div>`;
 }
-function monitorForm(r,i,draftType=''){
- const html=monitorFields(r,i,draftType);
- if(!stageMonitorNames[4].includes(r.type))return html;
- return html.replace(/<\/div>\s*$/,()=>arrayfield('monitors',i,r,'importance','Event importance','select',['','Material','Routine'])+'</div>');
-}
-function monitorFields(r,i,draftType=''){if(r.type==='Quarterly earnings')return earningsForm(r,i,draftType);if(r.type==='Management guidance')return guidanceForm(r,i,draftType);if(r.type==='Major order wins')return orderForm(r,i,draftType);if(r.type==='Capacity utilization')return capacityForm(r,i,draftType);if(r.type==='Regulatory approval')return regulatoryForm(r,i,draftType);if(r.type==='Interest rate changes')return interestForm(r,i,draftType);if(['Promoter Action','Institutional buying'].includes(r.type))return ownershipForm(r,i,draftType);if(r.type==='Credit Rating')return creditForm(r,i,draftType);if(['Raw material price declines','Monthly sales'].includes(r.type))return historyForm(r,i,draftType);return `<div class="record" ${draftType?`data-monitor-draft="${esc(draftType)}"`:''}><div class="row"><h3>${draftType?'New monitoring record':esc(r.item||r.type||'Imported catalyst')}</h3><button class="remove" data-remove="monitors" data-index="${i}">Remove</button></div><div class="grid" style="margin-top:12px">${!Object.hasOwn(monitorGuide,r.type)?arrayfield('monitors',i,r,'type','Catalyst type','select',['',...Object.keys(monitorGuide)]):''}${arrayfield('monitors',i,r,'item','Company-specific indicator / event')}${arrayfield('monitors',i,r,'observed','Latest observation / value')}${arrayfield('monitors',i,r,'expected','Expected improvement / trigger')}${arrayfield('monitors',i,r,'last','Last checked date','date')}${arrayfield('monitors',i,r,'next','Next monitoring date','date')}${arrayfield('monitors',i,r,'event','Expected catalyst date (if known)','date')}${arrayfield('monitors',i,r,'status','Current status','select',['Not yet assessed','Deteriorating','Stable','Improving','Confirmed','Closed'])}${arrayfield('monitors',i,r,'notes','Evidence / source / company impact','textarea')}</div></div>`;}
+function monitorForm(r,i,draftType=''){if(r.type==='Quarterly earnings')return earningsForm(r,i,draftType);if(r.type==='Management guidance')return guidanceForm(r,i,draftType);if(r.type==='Major order wins')return orderForm(r,i,draftType);if(r.type==='Capacity utilization')return capacityForm(r,i,draftType);if(r.type==='Regulatory approval')return regulatoryForm(r,i,draftType);if(r.type==='Interest rate changes')return interestForm(r,i,draftType);if(['Promoter Action','Institutional buying'].includes(r.type))return ownershipForm(r,i,draftType);if(r.type==='Credit Rating')return creditForm(r,i,draftType);if(['Raw material price declines','Monthly sales'].includes(r.type))return historyForm(r,i,draftType);return `<div class="record" ${draftType?`data-monitor-draft="${esc(draftType)}"`:''}><div class="row"><h3>${draftType?'New monitoring record':esc(r.item||r.type||'Imported catalyst')}</h3><button class="remove" data-remove="monitors" data-index="${i}">Remove</button></div><div class="grid" style="margin-top:12px">${!Object.hasOwn(monitorGuide,r.type)?arrayfield('monitors',i,r,'type','Catalyst type','select',['',...Object.keys(monitorGuide)]):''}${arrayfield('monitors',i,r,'item','Company-specific indicator / event')}${arrayfield('monitors',i,r,'observed','Latest observation / value')}${arrayfield('monitors',i,r,'expected','Expected improvement / trigger')}${arrayfield('monitors',i,r,'last','Last checked date','date')}${arrayfield('monitors',i,r,'next','Next monitoring date','date')}${arrayfield('monitors',i,r,'event','Expected catalyst date (if known)','date')}${arrayfield('monitors',i,r,'status','Current status','select',['Not yet assessed','Deteriorating','Stable','Improving','Confirmed','Closed'])}${arrayfield('monitors',i,r,'notes','Evidence / source / company impact','textarea')}</div></div>`;}
 function timelinePanel(s,name,g,records,k){let open=timelineOpen.get(s.id)?.has(name)??(name==='Quarterly earnings'),known=Object.hasOwn(monitorGuide,name),a=availability(s,name);return `<details class="timeline-panel" data-company="${esc(s.id)}" data-panel="${esc(name)}" ${open?'open':''}><summary><strong class="timeline-title">${esc(name)}</strong><span class="timeline-frequency">${esc(g[0])}</span><span class="timeline-priority">${esc(g[1])}</span><span class="timeline-count" id="timelineCount_${k}">${a==='Not Available'?'Not Available':a==='Available'?(records.length?records.length+' saved':'Available · no data'):'Not assessed'}</span><span class="timeline-arrow" aria-hidden="true">›</span></summary><div class="timeline-body ${name==='Management guidance'?'guidance-timeline':''}"><div class="question-top availability-row"><strong>Data availability</strong><div class="yn-group" role="group" aria-label="${esc(name)} availability">${['Available','Not Available'].map(v=>`<label class="yn-option"><input type="radio" name="availability_${k}" data-availability="${esc(name)}" value="${v}" ${a===v?'checked':''}>${v}</label>`).join('')}</div></div>${a==='Available'?(name==='Management guidance'?guidanceGroup(records):`${records.length?records.map(([r,i])=>monitorForm(r,i)).join(''):monitorForm({...monitorRow(),type:name},'draft'+k,name)}${known&&records.length?`<button data-monitor-type="${esc(name)}">${name==='Management guidance'?'+ Add guidance':name==='Major order wins'?'+ Add order':name==='Quarterly earnings'?'+ Add quarter':'+ Add another record'}</button>`:''}`):a==='Not Available'?'<p class="hint">No data required. Previously saved records are retained.</p>':'<p class="hint">Select Available to enter data.</p>'}</div></details>`;}
 
 // Single, optional company-specific macro research field.
@@ -673,9 +668,8 @@ function applyCycleDraft(){
   }
   if(Object.keys(next).length){
     if(!validCycle(next))return false;
-    rememberCycle(s,next);
     s.stockCycle=next;
-  }else{rememberCycle(s,next);delete s.stockCycle;}
+  }else delete s.stockCycle;
   return true;
 }
 
@@ -689,12 +683,12 @@ const PUBLIC_FORMAT='panapetty-vftc-public-v2';
 const PUBLIC_SCHEMA={"strings":["company","ticker","sector","category","signalDate","cap","equityShares","price","asOf","method","manualBase","valuationLevelRating","valuationNotes","reratingCatalyst","scrapEnabled","scrapInventoryBook","scrapInventoryRecovery","scrapReceivablesBook","scrapReceivablesRecovery","scrapCashBook","scrapPpeBook","scrapPpeRecovery","scrapOtherBook","scrapOtherRecovery","scrapLiabilities","scrapCosts","scrapShares","scrapNotes","companyMacroActivity","tradeStatus","tradeNotes","majorDebt","majorGovernance","majorStructural","majorDebtNotes","majorGovernanceNotes","majorStructuralNotes","reasonYes0","reasonNotes0","reasonYes1","reasonNotes1","reasonYes2","reasonNotes2","reasonYes3","reasonNotes3","reasonYes4","reasonNotes4","reasonYes5","reasonNotes5","reasonYes6","reasonNotes6","reasonYes7","reasonNotes7","reasonYes8","reasonNotes8","reasonYes9","reasonNotes9"],"bools":["scrapProfitable","scrapAssetBacked","scrapConservative","rsiCross","kpiImproving","tailwindSupport","legacyRedFlag"],"kpis":["name","period","unit","direction","notes","v0","v1","v2","v3","v4","v5","legacyQuarter"],"catalysts":["name","filingDate","confidence","confirm","notes"],"monitors":{"Quarterly earnings":["lastQuarter","revenueYoY","operatingProfitYoY"],"Management guidance":["item","guidancePeriod","revisedGuidance"],"Major order wins":["item","orderValue","executionYears","orderMargin"],"Promoter Action":["promoterName","ownershipAction","ownershipPct"],"Credit Rating":["creditRatingAction","creditAgency","creditEventDate","creditStatusTrigger"]},"other":["type","item","observed","expected","last","next","event","status","notes"],"quote":["symbol","date","source","close","capCr"],"availability":["Quarterly earnings","Management guidance","Major order wins","Promoter Action","Credit Rating","Other / imported catalysts"],"extensions":{"strings":["screenSource","assessmentSource","bearValue","bullValue","modelDate","valuationSource","sensitivity","decisionNote","decisionKpi","reviewTrigger","reviewDate","decisionSource","recoveryAssessment","analystName","analystBio","disclosure","references","publicChangeNote","publicChangeDate","focusReasons","horizon0","horizon1","horizon2","horizon3","horizon4","horizon5","horizon6","horizon7","horizon9","coverage","reviewAsOf"],"kpis":["sourceUrl","signReviewed","zerosVerified"],"catalysts":["sourceUrl","importance"],"guidance":["announced","due","outcome","sourceUrl","actual"],"orders":["orderDate","importance"],"events":["importance"]},"stockCycle":{"pricePhase":["Down","Recovery or Base","Up","Distribution"],"businessPhase":["Deteriorating","Stabilising","Recovering","Expanding","Decelerating"],"valuationView":["Undervalued","Fairly valued","Overvalued"],"macroImpact":["Headwind","Neutral","Tailwind"]}};
 function publicRecord(r,keys){return Object.fromEntries(keys.map(k=>[k,String(r?.[k]??'')]));}
 // Read older snapshots intact. Only publish extensions still used by the editor.
-const publishedExtensions={strings:['bearValue','bullValue','recoveryAssessment','analystName','analystBio','disclosure','references','publicChangeNote','publicChangeDate','focusReasons','horizon0','horizon1','horizon2','horizon3','horizon4','horizon5','horizon6','horizon7','horizon9','coverage','reviewAsOf'],kpis:['signReviewed','zerosVerified'],catalysts:['importance'],guidance:['outcome'],orders:['orderDate','importance'],events:['importance']};
+const publishedExtensions={strings:['bearValue','bullValue','recoveryAssessment','analystName','analystBio','disclosure','references','publicChangeNote','publicChangeDate','focusReasons','horizon0','horizon1','horizon2','horizon3','horizon4','horizon5','horizon6','horizon7','horizon9','coverage','reviewAsOf'],kpis:['signReviewed','zerosVerified'],catalysts:[],guidance:['outcome'],orders:['orderDate'],events:[]};
 function studyFields(r,keys,group){return publicRecord(r,[...keys,...publishedExtensions[group].filter(k=>filled(r[k]))]);}
 function monitorExtensions(type){
   return type==='Management guidance'?'guidance':type==='Major order wins'?'orders':['Promoter Action','Credit Rating'].includes(type)?'events':'none';
 }
-function publicResearch(s,includeCycle=false,includeHistory=false){
+function publicResearch(s,includeCycle=false){
  s=publicationRecord(s);
  let d=studyFields(s,PUBLIC_SCHEMA.strings,'strings');
  if(includeCycle===true){
@@ -715,7 +709,7 @@ function publicResearch(s,includeCycle=false,includeHistory=false){
    if(group==='orders'&&filled(r.orderDate)&&!validOrderDate(r.orderDate))throw Error('Check the order date in Stage 05.');
    return group==='none'?publicRecord(r,keys):studyFields(r,keys,group);
  });
- visibleLogs(s,d,includeHistory);
+ visibleLogs(s,d);
  let q=s.marketQuote;d.marketQuote=q&&validMarketQuote(q.symbol,q)&&typeof q.source==='string'?{symbol:q.symbol,date:q.date,source:q.source,close:q.close,capCr:q.capCr}:null;return d;}
 function exactKeys(r,keys){return !!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===keys.length&&keys.every(k=>Object.hasOwn(r,k));}
 function validateResearch(d,i){let p=PUBLIC_SCHEMA, extend=(r,keys,group)=>[...keys,...(p.extensions[group]||[]).filter(k=>r&&Object.hasOwn(r,k))], text=(r,keys,group)=>{let allowed=extend(r,keys,group);return exactKeys(r,allowed)&&allowed.every(k=>typeof r[k]==='string')};let textKeys=d&&Object.hasOwn(d,'equityShares')?p.strings:p.strings.map(k=>k==='equityShares'?'liquidity':k);textKeys=extend(d,textKeys,'strings');
@@ -729,10 +723,10 @@ function validateResearch(d,i){let p=PUBLIC_SCHEMA, extend=(r,keys,group)=>[...k
 }
 
 const publicFields=['company','ticker','sector','category','researchDate','method','fair','mos','upside','filingDate','progress','recovery'];
-function createPublicSnapshot(library,includedCycles=new Set(),modes=null,history=new Set()){
+function createPublicSnapshot(library,includedCycles=new Set(),modes=null){
  const selected=selectPublication(library,modes),watchlist=[],details=[];
  for(const source of selected.stocks){
-   const detail=publicResearch(source,includedCycles.has(source.id),history.has(source.id));
+   const detail=publicResearch(source,includedCycles.has(source.id));
    // Recheck the actual allow-listed export so summary and detail can't diverge.
    const s=validateResearch(detail,details.length),progress=status(s);
    if(progress!==stages.length)continue;
@@ -1124,22 +1118,20 @@ $('cycleSharing').addEventListener('close',()=>{
 $('cycleSharePreview').onclick=()=>{
   if(!$('cycleSharing').open||!canManage()||editing)return;
   syncPreviewChoices();
-  const checked=selector=>new Set([...$('cycleCompanies').querySelectorAll(selector)].map(el=>el.value));
-  const included=checked('[data-share-cycle]:enabled:checked');
-  const history=checked('[data-share-history]:enabled:checked');
+  const checked=$('cycleCompanies').querySelectorAll('[data-share-cycle]:enabled:checked');
+  const included=new Set([...checked].map(el=>el.value));
   const modes=state.stocks.map(()=>'Draft');
   for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))modes[Number(el.dataset.mode)]=el.value;
-  if([...history].some(id=>!included.has(id))){alert('Include the current assessment before its history.');return}
-  freezeGuestPreview(included,modes,history);
+  freezeGuestPreview(included,modes);
   if(previewSession){
     $('cycleSharing').close();
     $('previewExit').focus({preventScroll:true});
   }
 };
-function freezeGuestPreview(includedCycles,modes=null,history=new Set()){
+function freezeGuestPreview(includedCycles,modes=null){
   if(accessMode!=='owner'||editing||previewSession)return;
   try{
-    const raw=JSON.stringify(createPublicSnapshot(structuredClone(state),includedCycles,modes,history),null,2);
+    const raw=JSON.stringify(createPublicSnapshot(structuredClone(state),includedCycles,modes),null,2);
     const snapshot=validatePublicData(JSON.parse(raw));
     const prior={publicData,publicIndex,publicQuery,publicSector,publicError,view,step,scroll:window.scrollY,
       readerFilters,readerMode,selection:[...readerSelection],sort:sort31.public,filtersOpen4,
@@ -2091,7 +2083,7 @@ function reasons31(s,overview=false){
     (sellingConflict(s)?'<p class="v5-flag">Under review · The institutional selling answer conflicts with the supporting note. Read both in Stage 02.</p>':'')+
     causes+'</section>';
 }
-function eventRecords31(s){let list=s.catalysts.map((r,i)=>({type:'Filing',title:catalystTitle(r),date:r.filingDate||'',importance:r.importance,detail:[r.confirm,r.notes].filter(Boolean).join('\n'),index:i}));for(let [i,r] of s.monitors.entries()){if(!stageMonitorNames[4].includes(r.type))continue;let title='',detail='',date='';if(r.type==='Credit Rating'){title=[r.creditAgency,r.creditRatingAction].filter(Boolean).join(' · ');date=r.creditEventDate||'';detail=r.creditStatusTrigger||'';}else if(r.type==='Major order wins'){date=validOrderDate(r.orderDate)?r.orderDate:'';title=r.item||'Order contribution';let o=orderStats(r);detail=[r.orderValue&&'Order value: ₹'+r.orderValue+' Cr',r.executionYears&&'Execution: '+r.executionYears+' years',r.orderMargin&&'Expected margin: '+r.orderMargin+'%',o.profit!=null&&'Estimated annual operating profit: ₹'+fmt(o.profit,2)+' Cr'].filter(Boolean).join('\n');}else{title=[r.promoterName,r.ownershipAction].filter(Boolean).join(' · ');detail=r.ownershipPct?'Ownership change: '+r.ownershipPct+'%':'';}list.push({type:r.type,title:title||r.type,date,detail,index:i,importance:r.importance,availability:availability(s,r.type)});}return list.sort((a,b)=>b.date.localeCompare(a.date));}
+function eventRecords31(s){let list=s.catalysts.map((r,i)=>({type:'Filing',title:catalystTitle(r),date:r.filingDate||'',detail:[r.confirm,r.notes].filter(Boolean).join('\n'),index:i}));for(let [i,r] of s.monitors.entries()){if(!stageMonitorNames[4].includes(r.type))continue;let title='',detail='',date='';if(r.type==='Credit Rating'){title=[r.creditAgency,r.creditRatingAction].filter(Boolean).join(' · ');date=r.creditEventDate||'';detail=r.creditStatusTrigger||'';}else if(r.type==='Major order wins'){date=validOrderDate(r.orderDate)?r.orderDate:'';title=r.item||'Order contribution';let o=orderStats(r);detail=[r.orderValue&&'Order value: ₹'+r.orderValue+' Cr',r.executionYears&&'Execution: '+r.executionYears+' years',r.orderMargin&&'Expected margin: '+r.orderMargin+'%',o.profit!=null&&'Estimated annual operating profit: ₹'+fmt(o.profit,2)+' Cr'].filter(Boolean).join('\n');}else{title=[r.promoterName,r.ownershipAction].filter(Boolean).join(' · ');detail=r.ownershipPct?'Ownership change: '+r.ownershipPct+'%':'';}list.push({type:r.type,title:title||r.type,date,detail,index:i,availability:availability(s,r.type)});}return list.sort((a,b)=>b.date.localeCompare(a.date));}
 function event31(s,events){
   const prefix=(publishedDetail()?'published:'+publicIndex:'local:'+s.id)+':4:';
   const rows=events.map(e=>{
@@ -2101,7 +2093,7 @@ function event31(s,events){
     const body=r?`<dl class="event-body5"><dt>Status</dt><dd>${esc(String(r.confirm??'').trim()||'Not recorded')}</dd><dt>Details</dt><dd>${esc(String(r.notes??'').trim()||'Not recorded')}</dd></dl>`
       :`<p>${label31(e.detail||'No details recorded.')}</p>${e.availability&&e.availability!=='Available'?`<small>Availability: ${esc(e.availability)} · retained record</small>`:''}`;
     return `<details class="event-item31" data-event-type31="${esc(e.type)}" ${r?`data-event-record="${e.index}"`:''} data-disclosure-key="${esc(key)}" ${disclosureOpen.get(key)?'open':''}>
-      <summary><small>${e.date?date4(e.date):'Undated'}</small><strong>${label31(e.title)}</strong><small>${esc(e.type)}${e.importance?' · '+esc(e.importance):''}${r?' · '+esc(confidence):''}</small></summary>${body}
+      <summary><small>${e.date?date4(e.date):'Undated'}</small><strong>${label31(e.title)}</strong><small>${esc(e.type)}${r?' · '+esc(confidence):''}</small></summary>${body}
     </details>`;
   }).join('');
   return `<section class="card event31"><h3>Event history</h3>${events.length?

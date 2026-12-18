@@ -139,7 +139,6 @@ function previewRows(){
       ${!ready?'<small>Only the previous public version is complete.</small>':''}
       <small data-public-close></small>
       ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
-      ${s.cycleHistory?.length||prior?.cycleHistory?.length?`<label><input data-share-history type="checkbox" autocomplete="off" value="${esc(s.id)}"> Also include prior assessments</label>`:''}
       <div data-review-flags></div>
     </div>`);
   }
@@ -168,18 +167,11 @@ function syncPreviewChoices(){
     }
     row.dataset.version=el.value;
     const cycle=row.querySelector('[data-share-cycle]');
-    const history=row.querySelector('[data-share-history]');
     const available=!!source&&Object.keys(cycleValues(source)).length>0;
     if(cycle){
       cycle.closest('label').hidden=!available;
       cycle.disabled=omit||!available;
       if(changed||cycle.disabled)cycle.checked=false;
-    }
-    if(history){
-      const hasHistory=available&&!!source.cycleHistory?.length;
-      history.closest('label').hidden=!hasHistory;
-      history.disabled=omit||!hasHistory||!cycle?.checked;
-      if(changed||history.disabled)history.checked=false;
     }
   }
   const hidden=controls.length-included,unfinished=state.stocks.length-controls.length;
@@ -225,8 +217,7 @@ function validateLogs(d){
   if(Object.hasOwn(d,'revisions')&&(!Array.isArray(d.revisions)||d.revisions.length>20||
     !d.revisions.every(item=>exactKeys(item,['date','note'])&&validOrderDate(item.date)&&typeof item.note==='string')))throw Error('Invalid revision log');
 }
-function visibleLogs(s,d,history){
-  if(history&&d.stockCycle&&s.cycleHistory?.length)d.cycleHistory=s.cycleHistory.slice(-24).map(item=>({date:item.date,...cycleValues({stockCycle:item})}));
+function visibleLogs(s,d){
   if(s.revisions?.length)d.revisions=s.revisions.slice(-20).map(({date,note})=>({date,note}));
   validateLogs(d);
 }

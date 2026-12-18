@@ -432,7 +432,9 @@ CHECKS = r"""
        check(calendar.querySelectorAll('[data-event-record]').length===current().catalysts.length,'event-count');
        check(!calendar.querySelector('.event31 :is(button,select),.company-events button,.filing-edit'),'guest-events-read-only');
        check(calendar.querySelectorAll('.event31 [data-event-type31]').length===eventRecords31(current()).length,'guest-all-events');
+       check(!/Latest material event|Event importance/.test(calendar.textContent),'guest-no-importance');
      }
+     if(i===6)check(!stage.textContent.includes('Assessment history'),'guest-no-cycle-history');
      noOverflow(phase);
    }
    function checkIndicators(stage){
@@ -553,16 +555,20 @@ CHECKS = r"""
     study.revision='Legacy private details';
     check(!JSON.stringify(publicResearch(study)).includes('Legacy private details')&&!study.revisions,'keep-legacy-revision-private');
     study.stockCycle={pricePhase:'Recovery or Base',businessPhase:'Deteriorating'};
-    rememberCycle(study,{pricePhase:'Up'});study.stockCycle={pricePhase:'Up'};
+    study.cycleHistory=[{date:'2025-01-01',...study.stockCycle}];study.stockCycle={pricePhase:'Up'};
     study.revisions=[{date:'2025-01-01',note:'Reviewed'}];
     study.catalysts[0].importance='Material';
-    const pack=(mode,share=false,history=false)=>createPublicSnapshot({...state,stocks:[fullStudy(study)]},new Set(share?[id]:[]),[mode],new Set(history?[id]:[]));
+    const pack=(mode,share=false)=>createPublicSnapshot({...state,stocks:[fullStudy(study)]},new Set(share?[id]:[]),[mode]);
     for(const mode of ['Draft','Archived'])check(!pack(mode).details.length,'omit-'+mode);
-    const profile=pack('Under research',true,true);
+    const profile=pack('Under research',true);
     check(!JSON.stringify(profile).includes('Example Team')&&!profile.details.length&&!profile.watchlist.length,'no-unfinished-profile');
     const currentOnly=pack('Published',true);
     check(!currentOnly.details[0].cycleHistory&&currentOnly.details[0].stockCycle.pricePhase==='Up','history-private');
-    const both=pack('Published',true,true);
+    check(!('importance' in currentOnly.details[0].catalysts[0]),'omit-event-importance');
+    // Older public snapshots and encrypted files still open without losing research.
+    const both=structuredClone(currentOnly);
+    both.details[0].cycleHistory=structuredClone(study.cycleHistory);
+    both.details[0].catalysts[0].importance='Material';
     const decoded=validatePublicData(both).details[0];
     check(decoded.cycleHistory[0].businessPhase==='Deteriorating'&&decoded.revisions[0].note==='Reviewed'&&decoded.catalysts[0].importance==='Material','history-and-credits');
     const noCycle=pack('Published');
@@ -573,6 +579,7 @@ CHECKS = r"""
     const pending=createPublicSnapshot({stocks:[{...study,method:'',publishMode:'Under review'}]});
     check(pending.watchlist[0]?.progress===7&&pending.details[0]?.analystName==='Example Team','retain-only-complete-earlier-version');
     check(review.details[0].analystName==='Example Team'&&!review.details[0].stockCycle&&review.details[0].coverage==='Under review','freeze-existing');
+    check(!('importance' in review.details[0].catalysts[0]),'retired-fields-stay-private');
     publicData=savedPublic;
     for(const bad of [{cycleHistory:[{date:'2025-01-01',secret:'no'}]},{revisions:[{date:'2025-01-01',note:'fine',private:'forbidden'}]},{coverage:'Draft'}]){
       let error=false;try{validateResearch({...both.details[0],...bad},0)}catch{error=true}
@@ -842,17 +849,14 @@ CHECKS = r"""
     selectWatch(second,'Draft');
     check($('previewCount').textContent.includes('1 selected · 4 kept private · 2 incomplete'),'manual-exclusion');
     const cycle=$('cycleCompanies').querySelector('[data-share-cycle]');
-    const historyBox=$('cycleCompanies').querySelector('[data-share-history]');
-    check(!cycle.checked&&historyBox.disabled&&!$('selectAllStudies').disabled,'manual-cycle-permission');
-    cycle.click();historyBox.click();
-    $('selectAllStudies').click();
-    check(second.value==='Published'&&historyBox.checked&&cycle.checked&&$('selectAllStudies').disabled,'add-missing-only');
+    check(!$('cycleCompanies').querySelector('[data-share-history]'),'no-prior-assessment-option');
+    check(!cycle.checked&&!$('selectAllStudies').disabled,'manual-cycle-permission');
     cycle.click();
-    check(historyBox.disabled&&!historyBox.checked,'history-requires-assessment');
-    cycle.click();historyBox.click();
+    $('selectAllStudies').click();
+    check(second.value==='Published'&&cycle.checked&&$('selectAllStudies').disabled,'add-missing-only');
     $('clearStudies').click();
     check($('cycleSharePreview').disabled&&$('clearStudies').disabled&&!$('selectAllStudies').disabled&&
-      !cycle.checked&&!historyBox.checked&&cycle.disabled&&historyBox.disabled,'clear-studies-and-permissions');
+      !cycle.checked&&cycle.disabled,'clear-studies-and-permissions');
     $('selectAllStudies').click();
     check($('previewCount').textContent==='2 selected · 3 kept private · 2 incomplete'&&
       !$('cycleCompanies').querySelector('input:checked')&&!$('cycleSharePreview').disabled,'all-eligible-only');
@@ -913,6 +917,7 @@ CHECKS = r"""
     check(visible(addCatalyst())&&!filings()&&!eventRows().length&&visible($('readview').querySelector('.event-empty31')),'empty-events');
     const addFiling=(name,date)=>{
       addCatalyst().click();
+      check(!$('main').querySelector('[data-field="importance"]'),'no-filing-importance-field');
       for(const [field,value] of Object.entries({name,filingDate:date,confidence:'High',confirm:'Filed',notes:'Details <test>'})){
         const el=$('main').querySelector('.scope-target [data-field="'+field+'"]');
         el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -922,11 +927,14 @@ CHECKS = r"""
     addFiling('Earlier filing','2025-03-01');
     check(ownerDirty()&&eventRows().length===1&&document.activeElement===addCatalyst(),'apply-first-catalyst');
     addFiling('Later filing','2025-07-01');
-    current().monitors.push({type:'Major order wins',orderDate:'2025-06-20',item:'Order'},
+    current().catalysts[1].importance='Material';
+    current().monitors.push({type:'Major order wins',orderDate:'2025-06-20',item:'Order',importance:'Routine'},
       {type:'Promoter Action',promoterName:'Example promoter'},
       {type:'Credit Rating',creditEventDate:'2025-04-01',creditAgency:'Example agency'});
     render();
     const rows=eventRows();
+    check(!/Latest material event|· Material|· Routine/.test($('readview').innerText),'no-importance-in-log');
+    check(!monitorForm(current().monitors[0],0).includes('Event importance'),'no-monitor-importance-field');
     check(rows.map(e=>e.dataset.eventType31).join('|')==='Filing|Major order wins|Credit Rating|Filing|Promoter Action'&&
       rows.every(visible)&&rows[4].innerText.includes('Undated'),'show-all-events-newest-first');
     check(rows[0].innerText.includes('Later filing')&&rows[0].textContent.includes('Details <test>')&&!rows[0].querySelector('test'),'filing-text');
@@ -1072,6 +1080,7 @@ CHECKS = r"""
   check(!cyclePanel().querySelector('.is-selected,.cycle-sentence')&&visibleChoices()[0]==='Not assessed','business-only');
   cycleDraft(sampleCycle);$('editorSave').click();
   check(ownerDirty()&&visibleChoices().join()===Object.values(sampleCycle).join(),'cycle-applied');
+  check(!current().cycleHistory&&!cyclePanel().textContent.includes('Assessment history'),'no-recorded-history');
   overviewOpen31();
   const overviewChoices=()=>[...$('main').querySelectorAll('.overview-highlights .cycle-choices dd')].map(el=>el.textContent);
   checkCycleChart($('main'),sampleCycle.pricePhase);

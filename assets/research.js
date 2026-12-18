@@ -97,10 +97,9 @@ function companyBrief(s){
 function eventHeadline(s){
   const events=eventRecords31(s),dated=events.filter(x=>x.date&&x.date<=today());
   if(!events.length)return '';
-  const marked=dated.find(e=>e.importance==='Material'),recent=dated[0];
+  const recent=dated[0];
   return `<div class="v5-highlights"><span><b>${events.length}</b> total event${events.length===1?'':'s'}</span>
-    ${recent?`<span>Latest event · ${date4(recent.date)}<strong>${esc(recent.title)}</strong></span>`:''}
-    ${marked?`<span>Latest material event · ${date4(marked.date)}<strong>${esc(marked.title)}</strong></span>`:''}</div>`;
+    ${recent?`<span>Latest event · ${date4(recent.date)}<strong>${esc(recent.title)}</strong></span>`:''}</div>`;
 }
 function guidanceSummary(rows){
   const counts=new Map();
@@ -126,16 +125,6 @@ function earningsChart(s){
   return `<section class="card v5-earnings"><h3>Quarterly performance</h3><p class="hint">Year-over-year change${rows.length===1?' · One quarter recorded':''}</p>
     ${rows.map(r=>`<div><strong>${esc(quarterLabel(r.lastQuarter)||r.lastQuarter)}</strong>
       ${bar('Revenue',num(r.revenueYoY))}${bar('Operating profit',num(r.operatingProfitYoY))}</div>`).join('')}</section>`;
-}
-function pastCycles(s){
-  if(!Array.isArray(s.cycleHistory)||!s.cycleHistory.length)return '';
-  const list=s.cycleHistory.slice().reverse();
-  return `<details class="v5-history"><summary>Assessment history · ${list.length} prior</summary>${list.map(x=>`<p><strong>Replaced ${date4(x.date)}</strong><br>${Object.entries(cycleLabels).map(([k,v])=>esc(v)+' · '+esc(x[k]||'Not assessed')).join('<br>')}</p>`).join('')}</details>`;
-}
-function rememberCycle(s,next){
-  const old=cycleValues(s);
-  if(!Object.keys(old).length||Object.keys(cycleLabels).every(k=>old[k]===next[k]))return;
-  s.cycleHistory=[...(Array.isArray(s.cycleHistory)?s.cycleHistory:[]),{date:today(),...old}].slice(-24);
 }
 function stagePolish(clone,s){
   const publicView=publishedDetail();
@@ -164,7 +153,6 @@ function stagePolish(clone,s){
     if(rows.length&&availability(s,'Management guidance')==='Available')clone.querySelector('.timeline-panels')?.insertAdjacentHTML('beforebegin',guidanceSummary(rows));
   }
   if(step===6){
-    clone.querySelector('.cycle-card')?.insertAdjacentHTML('beforeend',pastCycles(s));
     const quarter=clone.querySelector('[data-panel="Quarterly earnings"]')?.closest('.card');
     quarter?.insertAdjacentHTML('beforebegin',earningsChart(s));
   }
