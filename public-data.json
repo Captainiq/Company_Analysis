@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-18T07:32:35.322Z",
+  "publishedAt": "2026-12-18T15:40:36.609Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -10,8 +10,8 @@
       "researchDate": "2026-12-08",
       "method": "FCFF DCF",
       "fair": 773,
-      "mos": -72.70375161707632,
-      "upside": -42.09737827715357,
+      "mos": -71.77231565329882,
+      "upside": -41.7834011146257,
       "filingDate": "2026-10-29",
       "progress": 7,
       "recovery": false
@@ -24,8 +24,8 @@
       "researchDate": "2026-12-10",
       "method": "EV / EBITDA",
       "fair": 538,
-      "mos": 0.03717472118960341,
-      "upside": 0.03718854592786869,
+      "mos": -1.635687732341995,
+      "upside": -1.6093635698609998,
       "filingDate": "2026-11-17",
       "progress": 7,
       "recovery": false
@@ -38,8 +38,8 @@
       "researchDate": "2026-12-11",
       "method": "EV / EBITDA",
       "fair": 1505,
-      "mos": 6.205980066445194,
-      "upside": 6.616605270614917,
+      "mos": 7.840531561461795,
+      "upside": 8.50757029560203,
       "filingDate": "2026-08-19",
       "progress": 7,
       "recovery": true
@@ -52,8 +52,8 @@
       "researchDate": "2026-12-13",
       "method": "DCF",
       "fair": 99,
-      "mos": -10.252525252525269,
-      "upside": -9.29912963811269,
+      "mos": -11.212121212121207,
+      "upside": -10.081743869209802,
       "filingDate": "2026-12-03",
       "progress": 7,
       "recovery": false
@@ -66,8 +66,8 @@
       "researchDate": "2026-12-14",
       "method": "Sum of the Parts (SOTP)",
       "fair": 968,
-      "mos": -13.119834710743806,
-      "upside": -11.598173515981735,
+      "mos": -13.068181818181813,
+      "upside": -11.557788944723612,
       "filingDate": "2025-09-23",
       "progress": 7,
       "recovery": false
@@ -80,8 +80,8 @@
       "researchDate": "2026-12-16",
       "method": "Sum of the Parts (SOTP)",
       "fair": 308,
-      "mos": 1.1688311688311748,
-      "upside": 1.182654402102501,
+      "mos": 0.9740259740259716,
+      "upside": 0.9836065573770592,
       "filingDate": "2026-09-28",
       "progress": 7,
       "recovery": false
@@ -94,11 +94,25 @@
       "researchDate": "2026-12-16",
       "method": "Mid-cycle Normalized EV/EBITDA",
       "fair": 175,
-      "mos": 7.371428571428574,
-      "upside": 7.958050586057985,
+      "mos": 6.828571428571417,
+      "upside": 7.329040171726464,
       "filingDate": "2026-12-01",
       "progress": 7,
       "recovery": false
+    },
+    {
+      "company": "Transformers & Rectifiers India Ltd",
+      "ticker": "TARIL",
+      "sector": "Capital Goods",
+      "category": "Heavy Electrical Equipment",
+      "researchDate": "2026-12-18",
+      "method": "Normalized Forward P/E",
+      "fair": 308,
+      "mos": 7.694805194805188,
+      "upside": 8.336264509321145,
+      "filingDate": "2026-12-04",
+      "progress": 7,
+      "recovery": true
     }
   ],
   "details": [
@@ -108,10 +122,10 @@
       "sector": "Chemicals",
       "category": "CDMO",
       "signalDate": "2026-12-08",
-      "cap": "20254.368753",
+      "cap": "20145.131708",
       "equityShares": "152000000",
-      "price": "1335",
-      "asOf": "2026-12-17",
+      "price": "1327.8",
+      "asOf": "2026-12-18",
       "method": "FCFF DCF",
       "manualBase": "773",
       "valuationLevelRating": "",
@@ -270,8 +284,7 @@
           "filingDate": "2026-10-29",
           "confidence": "High",
           "confirm": "Initial domestic rollout started in selected crops/regions with international expansion subject to overseas regulatory approvals",
-          "notes": "Unveiling and commercial rollout of Pioxaniliprole : Treat it initially as a medium-to-long-term proprietary pipeline milestone rather than an immediate earnings savior",
-          "importance": "Material"
+          "notes": "Unveiling and commercial rollout of Pioxaniliprole : Treat it initially as a medium-to-long-term proprietary pipeline milestone rather than an immediate earnings savior"
         }
       ],
       "catalystAvailability": {
@@ -306,8 +319,7 @@
           "creditRatingAction": "Reaffirmed",
           "creditAgency": "CRISIL",
           "creditEventDate": "2026-07-21",
-          "creditStatusTrigger": "Pace of global innovator channel inventory normalization and reduction of destocking / just-in-time procurement; execution against the USD 1–1.2 billion confirmed order book; ramp-up of new molecules (including NCE Pioxaniliprole), biologicals, and pharma CRDMO; narrowing pharma losses; and ability to counter generic pricing pressure",
-          "importance": "Material"
+          "creditStatusTrigger": "Pace of global innovator channel inventory normalization and reduction of destocking / just-in-time procurement; execution against the USD 1–1.2 billion confirmed order book; ramp-up of new molecules (including NCE Pioxaniliprole), biologicals, and pharma CRDMO; narrowing pharma losses; and ability to counter generic pricing pressure"
         },
         {
           "type": "Management guidance",
@@ -404,16 +416,15 @@
           "creditRatingAction": "Downgraded from AA+/Stable to AA/Stable. Short-term rating A1+ reaffirmed.",
           "creditAgency": "CRISIL Ratings",
           "creditEventDate": "2026-12-16",
-          "creditStatusTrigger": "Long-term rating revised downward following CRISIL's assessment of company performance. Monitor quarterly earnings recovery, operating cash flow, debt coverage and subsequent credit rating reviews.",
-          "importance": "Material"
+          "creditStatusTrigger": "Long-term rating revised downward following CRISIL's assessment of company performance. Monitor quarterly earnings recovery, operating cash flow, debt coverage and subsequent credit rating reviews."
         }
       ],
       "marketQuote": {
         "symbol": "NSE:PIIND",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "source": "NSE daily MCAP report",
-        "close": 1335,
-        "capCr": 20254.368753
+        "close": 1327.8,
+        "capCr": 20145.131708
       }
     },
     {
@@ -422,10 +433,10 @@
       "sector": "Metals / Mining",
       "category": "Zinc, Silver",
       "signalDate": "2026-12-10",
-      "cap": "227237.65582",
+      "cap": "231040.44292",
       "equityShares": "4230000000",
-      "price": "537.8",
-      "asOf": "2026-12-17",
+      "price": "546.8",
+      "asOf": "2026-12-18",
       "method": "EV / EBITDA",
       "manualBase": "538",
       "valuationLevelRating": "",
@@ -667,10 +678,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:HINDZINC",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "source": "NSE daily MCAP report",
-        "close": 537.8,
-        "capCr": 227237.65582
+        "close": 546.8,
+        "capCr": 231040.44292
       }
     },
     {
@@ -679,10 +690,10 @@
       "sector": "Metals & Mining",
       "category": "Multi-metal recycling",
       "signalDate": "2026-12-11",
-      "cap": "10418.800943",
+      "cap": "10237.232154",
       "equityShares": "73800000",
-      "price": "1411.6",
-      "asOf": "2026-12-17",
+      "price": "1387.0",
+      "asOf": "2026-12-18",
       "method": "EV / EBITDA",
       "manualBase": "1505",
       "valuationLevelRating": "",
@@ -969,10 +980,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:GRAVITA",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "source": "NSE daily MCAP report",
-        "close": 1411.6,
-        "capCr": 10418.800943
+        "close": 1387,
+        "capCr": 10237.232154
       }
     },
     {
@@ -981,10 +992,10 @@
       "sector": "Power / Utilities",
       "category": "Power Exchange",
       "signalDate": "2026-12-13",
-      "cap": "9732.826203",
+      "cap": "9815.753627",
       "equityShares": "892000000",
-      "price": "109.15",
-      "asOf": "2026-12-17",
+      "price": "110.1",
+      "asOf": "2026-12-18",
       "method": "DCF",
       "manualBase": "99",
       "valuationLevelRating": "",
@@ -1165,10 +1176,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:IEX",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "source": "NSE daily MCAP report",
-        "close": 109.15,
-        "capCr": 9732.826203
+        "close": 110.1,
+        "capCr": 9815.753627
       }
     },
     {
@@ -1177,10 +1188,10 @@
       "sector": "Industrials",
       "category": "Shipbuilding & Ship Repair (Marine Engineering)",
       "signalDate": "2026-12-14",
-      "cap": "28807.34541",
+      "cap": "28794.191371",
       "equityShares": "263000000",
-      "price": "1095",
-      "asOf": "2026-12-17",
+      "price": "1094.5",
+      "asOf": "2026-12-18",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "968",
       "valuationLevelRating": "",
@@ -1408,10 +1419,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:COCHINSHIP",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "source": "NSE daily MCAP report",
-        "close": 1095,
-        "capCr": 28807.34541
+        "close": 1094.5,
+        "capCr": 28794.191371
       }
     },
     {
@@ -1420,10 +1431,10 @@
       "sector": "FMCG",
       "category": "Conglomerate",
       "signalDate": "2026-12-16",
-      "cap": "381428.939976",
+      "cap": "382180.771001",
       "equityShares": "12530000000",
-      "price": "304.4",
-      "asOf": "2026-12-17",
+      "price": "305.0",
+      "asOf": "2026-12-18",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "308",
       "valuationLevelRating": "",
@@ -1609,10 +1620,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:ITC",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "source": "NSE daily MCAP report",
-        "close": 304.4,
-        "capCr": 381428.939976
+        "close": 305,
+        "capCr": 382180.771001
       }
     },
     {
@@ -1621,10 +1632,10 @@
       "sector": "Metals & Mining",
       "category": "Iron & Steel (Integrated Steel Manufacturing)",
       "signalDate": "2026-12-16",
-      "cap": "202370.458969",
+      "cap": "203531.426996",
       "equityShares": "12480000000",
-      "price": "162.1",
-      "asOf": "2026-12-17",
+      "price": "163.05",
+      "asOf": "2026-12-18",
       "method": "Mid-cycle Normalized EV/EBITDA",
       "manualBase": "175",
       "valuationLevelRating": "",
@@ -1768,8 +1779,7 @@
           "filingDate": "2026-12-01",
           "confidence": "High",
           "confirm": "Revised transaction approved by the Board. Existing 9.91% stake acquired. Further acquisition and open offer pending regulatory approvals.",
-          "notes": "Tata Steel plans to increase its APL Apollo stake to approximately 42.5%, including an additional 26% open offer at ₹2,301.40/share worth up to ₹16,756 crore. Combined tubes and colour-coated steel capacity could reach 15.5 MTPA. The proposed transfer of existing downstream businesses has been cancelled.",
-          "importance": "Material"
+          "notes": "Tata Steel plans to increase its APL Apollo stake to approximately 42.5%, including an additional 26% open offer at ₹2,301.40/share worth up to ₹16,756 crore. Combined tubes and colour-coated steel capacity could reach 15.5 MTPA. The proposed transfer of existing downstream businesses has been cancelled."
         }
       ],
       "catalystAvailability": {
@@ -1786,8 +1796,7 @@
           "creditRatingAction": "[ICRA]A1+ — Retained (Unchanged)",
           "creditAgency": "ICRA Limited",
           "creditEventDate": "2026-12-03",
-          "creditStatusTrigger": "ICRA retained its A1+ rating on Tata Steel's ₹20,000 crore commercial paper programme despite the proposed APL Apollo acquisition involving a potential ₹26,442 crore cash outflow. Next triggers: acquisition funding structure, open offer acceptance, regulatory approvals, consolidated leverage, liquidity and operational synergies.",
-          "importance": "Material"
+          "creditStatusTrigger": "ICRA retained its A1+ rating on Tata Steel's ₹20,000 crore commercial paper programme despite the proposed APL Apollo acquisition involving a potential ₹26,442 crore cash outflow. Next triggers: acquisition funding structure, open offer acceptance, regulatory approvals, consolidated leverage, liquidity and operational synergies."
         },
         {
           "type": "Management guidance",
@@ -1886,25 +1895,256 @@
           "operatingProfitYoY": "18.39"
         }
       ],
-      "cycleHistory": [
+      "marketQuote": {
+        "symbol": "NSE:TATASTEEL",
+        "date": "2026-12-18",
+        "source": "NSE daily MCAP report",
+        "close": 163.05,
+        "capCr": 203531.426996
+      }
+    },
+    {
+      "company": "Transformers & Rectifiers India Ltd",
+      "ticker": "TARIL",
+      "sector": "Capital Goods",
+      "category": "Heavy Electrical Equipment",
+      "signalDate": "2026-12-18",
+      "cap": "8533.714661",
+      "equityShares": "300000000",
+      "price": "284.3",
+      "asOf": "2026-12-17",
+      "method": "Normalized Forward P/E",
+      "manualBase": "308",
+      "valuationLevelRating": "",
+      "valuationNotes": "",
+      "reratingCatalyst": "1. Backward Integration: Commissioning of ₹1,250 Cr manufacturing facilities by Q1 FY28.\n2. Capacity Expansion: Changodar ramp-up to 35,000 MVA, supporting higher revenue execution.\n3. Margin Expansion: Expected 200–300 bps improvement from backward integration by FY29.\n4. Cash Flow Recovery: Working capital cycle reduction from 154 to 110–120 days and positive free cash flow.\n5. Governance Improvement: Resolution of QIP utilisation concerns and reduction in promoter pledging.",
+      "scrapEnabled": "Yes",
+      "scrapInventoryBook": "723.26",
+      "scrapInventoryRecovery": "433.96",
+      "scrapReceivablesBook": "1077.27",
+      "scrapReceivablesRecovery": "771.95",
+      "scrapCashBook": "14.43",
+      "scrapPpeBook": "509.00",
+      "scrapPpeRecovery": "264",
+      "scrapOtherBook": "693.08",
+      "scrapOtherRecovery": "346",
+      "scrapLiabilities": "1331.82",
+      "scrapCosts": "122.50",
+      "scrapShares": "30",
+      "scrapNotes": "",
+      "companyMacroActivity": "India's Transmission Transformer Capacity Additions (GVA)",
+      "tradeStatus": "",
+      "tradeNotes": "",
+      "majorDebt": "No",
+      "majorGovernance": "No",
+      "majorStructural": "No",
+      "majorDebtNotes": "",
+      "majorGovernanceNotes": "",
+      "majorStructuralNotes": "",
+      "reasonYes0": "No",
+      "reasonNotes0": "",
+      "reasonYes1": "No",
+      "reasonNotes1": "",
+      "reasonYes2": "Yes",
+      "reasonNotes2": "1. Copper - High\n2. CRGO electrical steel - High\n3. Transformer oil - Medium\n4. Aluminium - Medium\n5. Commodity cost pressure exists",
+      "reasonYes3": "Yes",
+      "reasonNotes3": "Sustained institutional exit is a likely contributor to selling pressure and valuation derating.",
+      "reasonYes4": "No",
+      "reasonNotes4": "",
+      "reasonYes5": "No",
+      "reasonNotes5": "",
+      "reasonYes6": "No",
+      "reasonNotes6": "",
+      "reasonYes7": "No",
+      "reasonNotes7": "",
+      "reasonYes8": "",
+      "reasonNotes8": "",
+      "reasonYes9": "No",
+      "reasonNotes9": "",
+      "bearValue": "161",
+      "bullValue": "471",
+      "recoveryAssessment": "Early fundamental recovery\nOperational recovery is visible, but sustainable financial recovery requires positive free cash flow, improved working capital efficiency and resolution of governance concerns.",
+      "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Recovering",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Tailwind"
+      },
+      "scrapProfitable": false,
+      "scrapAssetBacked": false,
+      "scrapConservative": false,
+      "rsiCross": false,
+      "kpiImproving": false,
+      "tailwindSupport": false,
+      "legacyRedFlag": false,
+      "kpis": [
         {
-          "date": "2026-12-18",
-          "pricePhase": "Down"
+          "name": "Unexecuted order book",
+          "period": "2026-09",
+          "unit": "Cr",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "5246",
+          "v1": "5472",
+          "v2": "5450",
+          "v3": "5005",
+          "v4": "6630",
+          "v5": "7237",
+          "legacyQuarter": ""
         },
         {
-          "date": "2026-12-18",
-          "pricePhase": "Down",
-          "businessPhase": "Stabilising",
-          "valuationView": "Fairly valued",
-          "macroImpact": "Neutral"
+          "name": "New order inflow",
+          "period": "2026-09",
+          "unit": "Cr",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "665",
+          "v1": "592",
+          "v2": "665",
+          "v3": "244",
+          "v4": "2114",
+          "v5": "1169",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Sales revenue",
+          "period": "2026-09",
+          "unit": "Cr",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "529",
+          "v1": "460",
+          "v2": "737",
+          "v3": "783",
+          "v4": "572",
+          "v5": "739",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Operating profit margin",
+          "period": "2026-09",
+          "unit": "%",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "17",
+          "v1": "11",
+          "v2": "17",
+          "v3": "15",
+          "v4": "16",
+          "v5": "17",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Tender inquiry pipeline",
+          "period": "2026-09",
+          "unit": "Cr",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "18000",
+          "v1": "18700",
+          "v2": "16500",
+          "v3": "23000",
+          "v4": "23000",
+          "v5": "21000",
+          "legacyQuarter": ""
+        }
+      ],
+      "catalysts": [
+        {
+          "name": "QIP Fund Utilisation",
+          "filingDate": "2026-12-04",
+          "confidence": "High",
+          "confirm": "Unresolved — Fund utilisation verification and compliance clarification pending.",
+          "notes": "India Ratings flagged ₹25.05 Cr of capex deviation, ₹21.08 Cr of excess general corporate purpose utilisation and inadequate fund tracing. ₹120.21 Cr of QIP proceeds remain unutilised. Revised expenditure completion timeline is March 2027."
+        },
+        {
+          "name": "Backward Integration",
+          "filingDate": "2026-10-27",
+          "confidence": "High",
+          "confirm": "Under construction since December 2025. Commercial operations targeted for Q1 FY28.",
+          "notes": "₹1,250 Cr investment in three manufacturing facilities at Chiyada, Gujarat, for bushings up to 800 kV, pressboard and insulation materials, and CTC conductors. Annual revenue potential of approximately ₹2,000 Cr at full operations."
+        }
+      ],
+      "catalystAvailability": {
+        "Quarterly earnings": "Available",
+        "Management guidance": "Available",
+        "Major order wins": "Available",
+        "Promoter Action": "Not Available",
+        "Credit Rating": "Available",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [
+        {
+          "type": "Major order wins",
+          "item": "GETCO — Shunt Reactors & Auto Transformers",
+          "orderValue": "300",
+          "executionYears": "2.25",
+          "orderMargin": "16",
+          "orderDate": "2026-10-02"
+        },
+        {
+          "type": "Credit Rating",
+          "creditRatingAction": "IND A+ / Stable / IND A1+ — Affirmed & Additional Facilities Assigned",
+          "creditAgency": "India Ratings & Research (Ind-Ra)",
+          "creditEventDate": "2026-07-12",
+          "creditStatusTrigger": "Existing ₹1,050 Cr bank facilities affirmed at IND A+/Stable/IND A1+. Additional ₹500 Cr facilities assigned the same rating. Next positive trigger: credit rating upgrade supported by improved cash flow, lower working capital requirements and controlled leverage.\n Copy status & next trigger"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Revenue",
+          "guidancePeriod": "FY27",
+          "revisedGuidance": "₹3,200 Cr"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Quarterly revenue execution requirement",
+          "guidancePeriod": "Q3–Q4 FY27",
+          "revisedGuidance": "~₹900 Cr per quarter"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Revenue target",
+          "guidancePeriod": "Late FY29 / Early 2030",
+          "revisedGuidance": "US$1 billion"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Existing order book billing",
+          "guidancePeriod": "Next 18–24 months",
+          "revisedGuidance": "₹7,237 Cr"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Working capital cycle",
+          "guidancePeriod": "FY27-end",
+          "revisedGuidance": "110–120 days"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Changodar expansion capex",
+          "guidancePeriod": "FY27 project",
+          "revisedGuidance": "150 Cr"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Backward integration full margin benefits",
+          "guidancePeriod": "FY29",
+          "revisedGuidance": "N/A"
+        },
+        {
+          "type": "Quarterly earnings",
+          "lastQuarter": "Q2 FY27",
+          "revenueYoY": "60",
+          "operatingProfitYoY": "148"
         }
       ],
       "marketQuote": {
-        "symbol": "NSE:TATASTEEL",
+        "symbol": "NSE:TARIL",
         "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-        "close": 162.1,
-        "capCr": 202370.458969
+        "close": 284.3,
+        "capCr": 8533.714661
       }
     }
   ],
