@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-18T07:29:49.694Z",
+  "publishedAt": "2026-12-18T07:32:35.322Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -84,8 +84,6 @@
       "upside": 1.182654402102501,
       "filingDate": "2026-09-28",
       "progress": 7,
-<<<<<<< Updated upstream
-=======
       "recovery": false
     },
     {
@@ -100,7 +98,6 @@
       "upside": 7.958050586057985,
       "filingDate": "2026-12-01",
       "progress": 7,
->>>>>>> Stashed changes
       "recovery": false
     }
   ],
@@ -113,11 +110,7 @@
       "signalDate": "2026-12-08",
       "cap": "20254.368753",
       "equityShares": "152000000",
-<<<<<<< Updated upstream
-      "price": "1335.0",
-=======
       "price": "1335",
->>>>>>> Stashed changes
       "asOf": "2026-12-17",
       "method": "FCFF DCF",
       "manualBase": "773",
@@ -171,6 +164,12 @@
       "bullValue": "1233",
       "recoveryAssessment": "I’d call it an early recovery only when export volumes improve without deeper discounts and margins rise for two consecutive quarters.",
       "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Deteriorating",
+        "valuationView": "Overvalued",
+        "macroImpact": "Headwind"
+      },
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -413,11 +412,7 @@
         "symbol": "NSE:PIIND",
         "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-<<<<<<< Updated upstream
-        "close": 1335.0,
-=======
         "close": 1335,
->>>>>>> Stashed changes
         "capCr": 20254.368753
       }
     },
@@ -483,6 +478,12 @@
       "bullValue": "855",
       "recoveryAssessment": "Operations are improving, The next test is whether volumes and costs hold up if metal prices soften, and whether free cash flow stays positive after growth capex.",
       "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Expanding",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Neutral"
+      },
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -734,6 +735,12 @@
       "bullValue": "2560",
       "recoveryAssessment": "Early recovery — Not confirmed.\nSustained improvement in volume, EBITDA, ROCE and free cash flow over two consecutive quarters.",
       "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Recovering",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Tailwind"
+      },
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -1030,6 +1037,12 @@
       "bullValue": "196",
       "recoveryAssessment": "Early Recovery — Unconfirmed\nStrong underlying business performance supports a potential valuation recovery. However, sustainable rerating remains dependent on regulatory clarity, market share retention and transaction fee stability following market coupling.",
       "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Recovery or Base",
+        "businessPhase": "Stabilising",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Tailwind"
+      },
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -1166,11 +1179,7 @@
       "signalDate": "2026-12-14",
       "cap": "28807.34541",
       "equityShares": "263000000",
-<<<<<<< Updated upstream
-      "price": "1095.0",
-=======
       "price": "1095",
->>>>>>> Stashed changes
       "asOf": "2026-12-17",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "968",
@@ -1224,6 +1233,12 @@
       "bullValue": "1922",
       "recoveryAssessment": "Recovery Awaited\nStrong order-book visibility supports recovery potential. However, deteriorating margins, negative cash flow and rising debt indicate that fundamental recovery is not yet established.",
       "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Stabilising",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Headwind"
+      },
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1395,11 +1410,7 @@
         "symbol": "NSE:COCHINSHIP",
         "date": "2026-12-17",
         "source": "NSE daily MCAP report",
-<<<<<<< Updated upstream
-        "close": 1095.0,
-=======
         "close": 1095,
->>>>>>> Stashed changes
         "capCr": 28807.34541
       }
     },
@@ -1465,6 +1476,12 @@
       "bullValue": "411",
       "recoveryAssessment": "Early Recovery — Unconfirmed\n\nPartial fundamental recovery is visible through sequential cigarette profitability improvement, FMCG growth and paperboard recovery. However, declining cigarette volumes and negative YoY operating leverage indicate that the core business turnaround remains unconfirmed.",
       "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Recovery or Base",
+        "businessPhase": "Stabilising",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Neutral"
+      },
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1597,8 +1614,6 @@
         "close": 304.4,
         "capCr": 381428.939976
       }
-<<<<<<< Updated upstream
-=======
     },
     {
       "company": "Tata Steel Ltd",
@@ -1662,6 +1677,12 @@
       "bullValue": "254",
       "recoveryAssessment": "Early Recovery Phase",
       "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Deteriorating",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Neutral"
+      },
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1865,6 +1886,19 @@
           "operatingProfitYoY": "18.39"
         }
       ],
+      "cycleHistory": [
+        {
+          "date": "2026-12-18",
+          "pricePhase": "Down"
+        },
+        {
+          "date": "2026-12-18",
+          "pricePhase": "Down",
+          "businessPhase": "Stabilising",
+          "valuationView": "Fairly valued",
+          "macroImpact": "Neutral"
+        }
+      ],
       "marketQuote": {
         "symbol": "NSE:TATASTEEL",
         "date": "2026-12-17",
@@ -1872,7 +1906,6 @@
         "close": 162.1,
         "capCr": 202370.458969
       }
->>>>>>> Stashed changes
     }
   ],
   "macro": {
