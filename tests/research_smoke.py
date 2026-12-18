@@ -389,6 +389,7 @@ CHECKS = r"""
      check(view==='overview','mobile-return');
    }
    check($('main').querySelector('.overview-stages31 [data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
+   check(!$('main').querySelector('[data-publish-settings]'),'guest-no-publication-settings');
    check(!!$('main').querySelector('.overview-thesis')===filled(current().reratingCatalyst),'guest-thesis-presence');
    check(!!$('main').querySelector('.overview-highlights .cycle-card')===!!current().stockCycle,'guest-published-cycle-only');
    noOverflow(phase);
@@ -540,7 +541,9 @@ CHECKS = r"""
     const savedState=JSON.stringify(state),savedPublic=publicData;
     openCompany(sample.id);
     const dlg=$('publicationEditor');
-    $('main').querySelector('[data-publish-settings]').click();
+    const settings=$('main').querySelector('.overtools4 [data-publish-settings]');
+    check(visible(settings)&&$('main').querySelectorAll('[data-publish-settings]').length===1,'overview-publication-action');
+    settings.click();
     check(dlg.open&&dlg.querySelector('[name=publishMode]').value==='Draft','draft-default');
     dlg.querySelector('[name=analystName]').value='Cancel me';
     dlg.querySelector('[data-close]').click();
@@ -551,6 +554,8 @@ CHECKS = r"""
     dlg.querySelector('[name=publishMode]').value='Published';
     dlg.querySelector('form').requestSubmit();
     check(current().analystName==='Example Team'&&current().publishMode==='Published','publication-saved');
+    check(!/Ready for preview|Public visibility/.test($('main').innerText)&&!$('main').querySelector('.v5-review'),'no-overview-visibility-banner');
+    noOverflow(phase);
     const study=current(),id=study.id;
     study.revision='Legacy private details';
     check(!JSON.stringify(publicResearch(study)).includes('Legacy private details')&&!study.revisions,'keep-legacy-revision-private');
@@ -909,15 +914,20 @@ CHECKS = r"""
   }
   phase='company-events';
   {
-    const example=normalize({...sample,id:'events-example',catalysts:[],monitors:[]});
+    const example=normalize({...sample,id:'events-example',catalysts:[],monitors:[],
+      catalystAvailability:{'Major order wins':'Available','Credit Rating':'Available'}});
     state=validatedLibrary({stocks:[example],selected:example.id});
     ownerBaseline=research4();
     openCompany(example.id);goto(4);
     const eventRows=()=>[...$('readview').querySelectorAll('.event31 [data-event-type31]')];
     check(visible(addCatalyst())&&!filings()&&!eventRows().length&&visible($('readview').querySelector('.event-empty31')),'empty-events');
+    const checkEventEditor=label=>{
+      const form=$('main').querySelector('.scope-target');
+      check(editing&&form&&!form.querySelector('[data-field="importance"]')&&!form.textContent.includes('Event importance'),label);
+    };
     const addFiling=(name,date)=>{
       addCatalyst().click();
-      check(!$('main').querySelector('[data-field="importance"]'),'no-filing-importance-field');
+      checkEventEditor('no-filing-importance-field');
       for(const [field,value] of Object.entries({name,filingDate:date,confidence:'High',confirm:'Filed',notes:'Details <test>'})){
         const el=$('main').querySelector('.scope-target [data-field="'+field+'"]');
         el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
@@ -930,18 +940,27 @@ CHECKS = r"""
     current().catalysts[1].importance='Material';
     current().monitors.push({type:'Major order wins',orderDate:'2025-06-20',item:'Order',importance:'Routine'},
       {type:'Promoter Action',promoterName:'Example promoter'},
-      {type:'Credit Rating',creditEventDate:'2025-04-01',creditAgency:'Example agency'});
+      {type:'Credit Rating',creditEventDate:'2025-04-01',creditAgency:'Example agency',importance:'Material'});
     render();
     const rows=eventRows();
     check(!/Latest material event|· Material|· Routine/.test($('readview').innerText),'no-importance-in-log');
-    check(!monitorForm(current().monitors[0],0).includes('Event importance'),'no-monitor-importance-field');
     check(rows.map(e=>e.dataset.eventType31).join('|')==='Filing|Major order wins|Credit Rating|Filing|Promoter Action'&&
       rows.every(visible)&&rows[4].innerText.includes('Undated'),'show-all-events-newest-first');
     check(rows[0].innerText.includes('Later filing')&&rows[0].textContent.includes('Details <test>')&&!rows[0].querySelector('test'),'filing-text');
     filings().open=true;rows.forEach(e=>e.open=true);noOverflow(phase);
     filings().querySelector('button').click();
     check(editing&&$('main').querySelector('.scope-target [data-field="name"]').value==='Later filing','edit-sorted-filing');
+    checkEventEditor('no-saved-catalyst-importance');
     $('editorCancel').click();
+    for(const type of ['Major order wins','Credit Rating']){
+      const panel=()=>$('readview').querySelector('[data-panel="'+type+'"]');
+      for(const action of ['edit-record','add-monitor']){
+        panel().open=true;
+        panel().querySelector('[data-read-action="'+action+'"]').click();
+        checkEventEditor('no-importance-'+type+'-'+action);
+        $('editorCancel').click();
+      }
+    }
   }
   phase='closing-data';
   {
