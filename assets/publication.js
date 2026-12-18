@@ -64,23 +64,18 @@ function researchNotes(s){
     ${s.publicChangeNote?'<p><b>'+esc(s.publicChangeDate||'Latest')+'</b> · '+esc(s.publicChangeNote)+'</p>':''}
     ${log.slice().reverse().map(i=>'<p>'+esc(i.date)+' · '+esc(i.note)+'</p>').join('')}</details>`;
 }
-function ownerReviews(s){
-  const mode=defaultCoverage(s);
-  const flags=reviewFlags(mode==='Under review'&&lastStudy(s)||shareableStudy(s));
-  const label=mode==='Published'?(publicStudyComplete(s)?'Ready for preview':'Incomplete'):mode;
-  return `<section class="v5-review panel4"><div><b>${esc(label)}</b> · Public visibility
-    ${flags.length?`<details><summary>${flags.length} publication check${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}</div>
-    <button type="button" data-publish-settings>Review &amp; sources</button></section>`;
-}
 function openNotes(){
   if(!canManage()||editing||view!=='overview')return;
   const s=current(),dlg=$('publicationEditor'),form=dlg.querySelector('form');
+  const mode=defaultCoverage(s);
+  const flags=reviewFlags(mode==='Under review'&&lastStudy(s)||shareableStudy(s));
   const reasons=orderedReasons(s);
   const input=(key,label,multi=false)=>`<label>${label}${multi?`<textarea rows="3" maxlength="2000" name="${key}">${esc(s[key])}</textarea>`:`<input maxlength="200" name="${key}" value="${esc(s[key])}">`}</label>`;
   const choices=reasons.map(({r,i})=>`<option value="${i}">${esc(r)}</option>`).join('');
   form.innerHTML=`<h2>Publication settings</h2><p>${esc(s.company)} · Apply saves your choices privately. Review the frozen export before publishing.</p>
-    <label>Visibility<select name="publishMode">${publicationOptions(defaultCoverage(s))}</select></label>
+    <label>Visibility<select name="publishMode">${publicationOptions(mode)}</select></label>
     <p>Only studies with all seven public stages complete can be shared. Draft, Under research and Archived stay private. Under review keeps the last complete public version.</p>
+    ${flags.length?`<details><summary>${flags.length} publication check${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}
     <h3>Public credits and evidence</h3>
     ${input('analystName','Analyst or research team')}${input('analystBio','Analyst profile',true)}
     ${input('disclosure','Conflicts and disclosures',true)}${input('references','References · One HTTPS link or document citation per line',true)}

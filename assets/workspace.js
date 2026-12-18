@@ -2150,6 +2150,7 @@ function overview31(s){
     <div class="row4"><div><div class="eyebrow">${isPublic?'Company research':accessMode==='owner'?'Private research':'Public research'}</div>
     <h2>${label31(s.company||s.ticker)}</h2><p class="muted">${esc([s.ticker,s.sector,s.category].filter(Boolean).join(' · '))}</p></div>
     <div class="overtools4">${isPublic?`<small>${previewSession?'Unpublished preview':'Published '+date4(publicData.publishedAt,true)} · Read-only</small>`:'<button data-view="edit" type="button">Edit profile</button>'}
+    ${canManage()?'<button type="button" data-publish-settings>Review &amp; sources</button>':''}
     <button type="button" data-step="${isPublic?0:step}">${esc(action)} →</button></div></div>
 
 

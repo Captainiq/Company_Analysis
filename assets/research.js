@@ -92,7 +92,7 @@ function companyBrief(s){
     section(4,'Latest development',latest&&date4(latest.date)+' · '+latest.title);
   return (cards?`<section class="v5-brief" aria-label="Research summary">${cards}</section>`:'')+
     (s.coverage==='Under review'?'<p class="insight-alert">Under review · Showing the previous published study'+(s.reviewAsOf?' from '+esc(s.reviewAsOf):'')+'.</p>':'')+
-    (canManage()?ownerReviews(s):'')+researchNotes(s);
+    researchNotes(s);
 }
 function eventHeadline(s){
   const events=eventRecords31(s),dated=events.filter(x=>x.date&&x.date<=today());
