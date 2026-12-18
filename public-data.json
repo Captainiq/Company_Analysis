@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-17T05:43:44.037Z",
+  "publishedAt": "2026-12-18T07:29:49.694Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -84,6 +84,23 @@
       "upside": 1.182654402102501,
       "filingDate": "2026-09-28",
       "progress": 7,
+<<<<<<< Updated upstream
+=======
+      "recovery": false
+    },
+    {
+      "company": "Tata Steel Ltd",
+      "ticker": "TATASTEEL",
+      "sector": "Metals & Mining",
+      "category": "Iron & Steel (Integrated Steel Manufacturing)",
+      "researchDate": "2026-12-16",
+      "method": "Mid-cycle Normalized EV/EBITDA",
+      "fair": 175,
+      "mos": 7.371428571428574,
+      "upside": 7.958050586057985,
+      "filingDate": "2026-12-01",
+      "progress": 7,
+>>>>>>> Stashed changes
       "recovery": false
     }
   ],
@@ -96,7 +113,11 @@
       "signalDate": "2026-12-08",
       "cap": "20254.368753",
       "equityShares": "152000000",
+<<<<<<< Updated upstream
       "price": "1335.0",
+=======
+      "price": "1335",
+>>>>>>> Stashed changes
       "asOf": "2026-12-17",
       "method": "FCFF DCF",
       "manualBase": "773",
@@ -133,7 +154,7 @@
       "reasonYes2": "Yes",
       "reasonNotes2": "1. Commodity cost and pricing dynamics directly impact PI Industries\n2. PI manufactures dozens of distinct, complex molecules across agro chemicals, pharmaceuticals, and specialty chemicals, its raw material basket is fragmented across multiple chemical and agricultural categories.\n3. Monitor crude oil/petrochemical indices (as a proxy for basic solvents and energy), Chinese basic chemical prices (for key starting materials), and global corn/soybean futures (as a proxy for farmer spending power) rather than one specific commodity.\n4. Input costs increased by 5%; energy cost pressure",
       "reasonYes3": "Yes",
-      "reasonNotes3": "1. Institutions have not been selling; instead, there has been a clear FII-to-DII handoff.",
+      "reasonNotes3": "1.There has been a clear FII-to-DII handoff.",
       "reasonYes4": "Yes",
       "reasonNotes4": "1. Profitability Drop but Cash Flow Remains Strong",
       "reasonYes5": "Yes",
@@ -149,12 +170,7 @@
       "bearValue": "449",
       "bullValue": "1233",
       "recoveryAssessment": "I’d call it an early recovery only when export volumes improve without deeper discounts and margins rise for two consecutive quarters.",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Deteriorating",
-        "valuationView": "Overvalued",
-        "macroImpact": "Headwind"
-      },
+      "coverage": "Published",
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -255,7 +271,8 @@
           "filingDate": "2026-10-29",
           "confidence": "High",
           "confirm": "Initial domestic rollout started in selected crops/regions with international expansion subject to overseas regulatory approvals",
-          "notes": "Unveiling and commercial rollout of Pioxaniliprole : Treat it initially as a medium-to-long-term proprietary pipeline milestone rather than an immediate earnings savior"
+          "notes": "Unveiling and commercial rollout of Pioxaniliprole : Treat it initially as a medium-to-long-term proprietary pipeline milestone rather than an immediate earnings savior",
+          "importance": "Material"
         }
       ],
       "catalystAvailability": {
@@ -290,7 +307,8 @@
           "creditRatingAction": "Reaffirmed",
           "creditAgency": "CRISIL",
           "creditEventDate": "2026-07-21",
-          "creditStatusTrigger": "Pace of global innovator channel inventory normalization and reduction of destocking / just-in-time procurement; execution against the USD 1–1.2 billion confirmed order book; ramp-up of new molecules (including NCE Pioxaniliprole), biologicals, and pharma CRDMO; narrowing pharma losses; and ability to counter generic pricing pressure"
+          "creditStatusTrigger": "Pace of global innovator channel inventory normalization and reduction of destocking / just-in-time procurement; execution against the USD 1–1.2 billion confirmed order book; ramp-up of new molecules (including NCE Pioxaniliprole), biologicals, and pharma CRDMO; narrowing pharma losses; and ability to counter generic pricing pressure",
+          "importance": "Material"
         },
         {
           "type": "Management guidance",
@@ -387,14 +405,19 @@
           "creditRatingAction": "Downgraded from AA+/Stable to AA/Stable. Short-term rating A1+ reaffirmed.",
           "creditAgency": "CRISIL Ratings",
           "creditEventDate": "2026-12-16",
-          "creditStatusTrigger": "Long-term rating revised downward following CRISIL's assessment of company performance. Monitor quarterly earnings recovery, operating cash flow, debt coverage and subsequent credit rating reviews."
+          "creditStatusTrigger": "Long-term rating revised downward following CRISIL's assessment of company performance. Monitor quarterly earnings recovery, operating cash flow, debt coverage and subsequent credit rating reviews.",
+          "importance": "Material"
         }
       ],
       "marketQuote": {
         "symbol": "NSE:PIIND",
         "date": "2026-12-17",
         "source": "NSE daily MCAP report",
+<<<<<<< Updated upstream
         "close": 1335.0,
+=======
+        "close": 1335,
+>>>>>>> Stashed changes
         "capCr": 20254.368753
       }
     },
@@ -459,12 +482,7 @@
       "bearValue": "311",
       "bullValue": "855",
       "recoveryAssessment": "Operations are improving, The next test is whether volumes and costs hold up if metal prices soften, and whether free cash flow stays positive after growth capex.",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Expanding",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Neutral"
-      },
+      "coverage": "Published",
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -715,12 +733,7 @@
       "bearValue": "800",
       "bullValue": "2560",
       "recoveryAssessment": "Early recovery — Not confirmed.\nSustained improvement in volume, EBITDA, ROCE and free cash flow over two consecutive quarters.",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Recovering",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Tailwind"
-      },
+      "coverage": "Published",
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -1016,12 +1029,7 @@
       "bearValue": "45",
       "bullValue": "196",
       "recoveryAssessment": "Early Recovery — Unconfirmed\nStrong underlying business performance supports a potential valuation recovery. However, sustainable rerating remains dependent on regulatory clarity, market share retention and transaction fee stability following market coupling.",
-      "stockCycle": {
-        "pricePhase": "Recovery or Base",
-        "businessPhase": "Stabilising",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Tailwind"
-      },
+      "coverage": "Published",
       "scrapProfitable": true,
       "scrapAssetBacked": true,
       "scrapConservative": true,
@@ -1158,7 +1166,11 @@
       "signalDate": "2026-12-14",
       "cap": "28807.34541",
       "equityShares": "263000000",
+<<<<<<< Updated upstream
       "price": "1095.0",
+=======
+      "price": "1095",
+>>>>>>> Stashed changes
       "asOf": "2026-12-17",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "968",
@@ -1211,12 +1223,7 @@
       "bearValue": "428",
       "bullValue": "1922",
       "recoveryAssessment": "Recovery Awaited\nStrong order-book visibility supports recovery potential. However, deteriorating margins, negative cash flow and rising debt indicate that fundamental recovery is not yet established.",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Stabilising",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Headwind"
-      },
+      "coverage": "Published",
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1388,7 +1395,11 @@
         "symbol": "NSE:COCHINSHIP",
         "date": "2026-12-17",
         "source": "NSE daily MCAP report",
+<<<<<<< Updated upstream
         "close": 1095.0,
+=======
+        "close": 1095,
+>>>>>>> Stashed changes
         "capCr": 28807.34541
       }
     },
@@ -1453,12 +1464,7 @@
       "bearValue": "198",
       "bullValue": "411",
       "recoveryAssessment": "Early Recovery — Unconfirmed\n\nPartial fundamental recovery is visible through sequential cigarette profitability improvement, FMCG growth and paperboard recovery. However, declining cigarette volumes and negative YoY operating leverage indicate that the core business turnaround remains unconfirmed.",
-      "stockCycle": {
-        "pricePhase": "Recovery or Base",
-        "businessPhase": "Stabilising",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Neutral"
-      },
+      "coverage": "Published",
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1591,6 +1597,282 @@
         "close": 304.4,
         "capCr": 381428.939976
       }
+<<<<<<< Updated upstream
+=======
+    },
+    {
+      "company": "Tata Steel Ltd",
+      "ticker": "TATASTEEL",
+      "sector": "Metals & Mining",
+      "category": "Iron & Steel (Integrated Steel Manufacturing)",
+      "signalDate": "2026-12-16",
+      "cap": "202370.458969",
+      "equityShares": "12480000000",
+      "price": "162.1",
+      "asOf": "2026-12-17",
+      "method": "Mid-cycle Normalized EV/EBITDA",
+      "manualBase": "175",
+      "valuationLevelRating": "",
+      "valuationNotes": "",
+      "reratingCatalyst": "1. Consolidated EBITDA per tonne exceeding ₹14,000.\n2. Higher steel realisations and easing coking coal costs.\n3. UK operations approaching break-even by Q4 FY27.\n4. ₹7,000 crore cost savings target in FY27.\n5. Net Debt/EBITDA declining below 2x.\n6. Netherlands green steel regulatory clarity.\n7. Successful APL Apollo acquisition and downstream synergies.",
+      "scrapEnabled": "Yes",
+      "scrapInventoryBook": "53557.99",
+      "scrapInventoryRecovery": "34812",
+      "scrapReceivablesBook": "5157.51",
+      "scrapReceivablesRecovery": "4642",
+      "scrapCashBook": "7530.01",
+      "scrapPpeBook": "150700.91",
+      "scrapPpeRecovery": "41099.92",
+      "scrapOtherBook": "50203.88",
+      "scrapOtherRecovery": "21340",
+      "scrapLiabilities": "206839.44",
+      "scrapCosts": "7417",
+      "scrapShares": "1248",
+      "scrapNotes": "",
+      "companyMacroActivity": "Domestic HRC Steel–Raw Material Cost Spread (₹/tonne)",
+      "tradeStatus": "",
+      "tradeNotes": "",
+      "majorDebt": "No",
+      "majorGovernance": "No",
+      "majorStructural": "No",
+      "majorDebtNotes": "",
+      "majorGovernanceNotes": "",
+      "majorStructuralNotes": "",
+      "reasonYes0": "No",
+      "reasonNotes0": "",
+      "reasonYes1": "Yes",
+      "reasonNotes1": "1. Weak global steel demand, particularly in Europe.\n2. Excess Chinese steel supply and export pressure.",
+      "reasonYes2": "Yes",
+      "reasonNotes2": "Primary commodity : Coking Coal\n\n1. Higher imported coking coal prices negatively impacted operating costs. \n2. Coal blending strategies partially mitigated the impact.",
+      "reasonYes3": "Yes",
+      "reasonNotes3": "1. FII ownership declined during Q2 FY27, while domestic mutual funds increased their holdings significantly. \n2. This indicates foreign institutional selling pressure rather than widespread institutional exit.",
+      "reasonYes4": "No",
+      "reasonNotes4": "",
+      "reasonYes5": "Yes",
+      "reasonNotes5": "Kalinganagar Phase II capitalisation has increased depreciation, while higher finance costs and ongoing expansion constrain near-term profitability and free cash flow",
+      "reasonYes6": "No",
+      "reasonNotes6": "",
+      "reasonYes7": "No",
+      "reasonNotes7": "",
+      "reasonYes8": "",
+      "reasonNotes8": "",
+      "reasonYes9": "Yes",
+      "reasonNotes9": "1. Transition from blast furnaces to electric arc furnaces (EAF)\n2. European environmental regulations\n3. Structural decline in Chinese steel demand\n4. Carbon emission costs\n5. Substitution of steel by alternative materials\n6. Netherlands green steel agreement deadline (1 March 2027)",
+      "bearValue": "85",
+      "bullValue": "254",
+      "recoveryAssessment": "Early Recovery Phase",
+      "coverage": "Published",
+      "scrapProfitable": false,
+      "scrapAssetBacked": false,
+      "scrapConservative": false,
+      "rsiCross": false,
+      "kpiImproving": false,
+      "tailwindSupport": false,
+      "legacyRedFlag": false,
+      "kpis": [
+        {
+          "name": "Consolidated EBITDA per Tonne",
+          "period": "2026-09",
+          "unit": "₹/tonne",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "10500",
+          "v1": "11500",
+          "v2": "10100",
+          "v3": "11400",
+          "v4": "12900",
+          "v5": "13500",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "India EBITDA per Tonne",
+          "period": "2026-09",
+          "unit": "₹/tonne",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "15800",
+          "v1": "15600",
+          "v2": "13700",
+          "v3": "15900",
+          "v4": "19200",
+          "v5": "17800",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "India Steel Delivery Volume",
+          "period": "2026-09",
+          "unit": "Million tonnes",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "4.8",
+          "v1": "5.6",
+          "v2": "6",
+          "v3": "6.2",
+          "v4": "5.2",
+          "v5": "6",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "European EBITDA (Netherlands + UK)",
+          "period": "2026-09",
+          "unit": "₹ crore",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "139.7",
+          "v1": "151.5",
+          "v2": "-171.2",
+          "v3": "32.6",
+          "v4": "-301.6",
+          "v5": "71",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Consolidated Net Debt / EBITDA",
+          "period": "2026-09",
+          "unit": "Times",
+          "direction": "Lower",
+          "notes": "",
+          "v0": "3.2",
+          "v1": "3",
+          "v2": "2.6",
+          "v3": "2.3",
+          "v4": "2.3",
+          "v5": "2.4",
+          "legacyQuarter": ""
+        }
+      ],
+      "catalysts": [
+        {
+          "name": "Revised APL Apollo Tubes Stake Acquisition",
+          "filingDate": "2026-12-01",
+          "confidence": "High",
+          "confirm": "Revised transaction approved by the Board. Existing 9.91% stake acquired. Further acquisition and open offer pending regulatory approvals.",
+          "notes": "Tata Steel plans to increase its APL Apollo stake to approximately 42.5%, including an additional 26% open offer at ₹2,301.40/share worth up to ₹16,756 crore. Combined tubes and colour-coated steel capacity could reach 15.5 MTPA. The proposed transfer of existing downstream businesses has been cancelled.",
+          "importance": "Material"
+        }
+      ],
+      "catalystAvailability": {
+        "Quarterly earnings": "Available",
+        "Management guidance": "Available",
+        "Major order wins": "Not Available",
+        "Promoter Action": "Not Available",
+        "Credit Rating": "Available",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [
+        {
+          "type": "Credit Rating",
+          "creditRatingAction": "[ICRA]A1+ — Retained (Unchanged)",
+          "creditAgency": "ICRA Limited",
+          "creditEventDate": "2026-12-03",
+          "creditStatusTrigger": "ICRA retained its A1+ rating on Tata Steel's ₹20,000 crore commercial paper programme despite the proposed APL Apollo acquisition involving a potential ₹26,442 crore cash outflow. Next triggers: acquisition funding structure, open offer acceptance, regulatory approvals, consolidated leverage, liquidity and operational synergies.",
+          "importance": "Material"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Cost transformation savings",
+          "guidancePeriod": "FY27",
+          "revisedGuidance": "₹7,000 Cr"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Iron ore sales volume",
+          "guidancePeriod": "FY27",
+          "revisedGuidance": "10 MT"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Iron ore sales volume",
+          "guidancePeriod": "FY28",
+          "revisedGuidance": "14-15 MT"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Netherlands steel production",
+          "guidancePeriod": "FY27",
+          "revisedGuidance": "6.5 MT"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Netherlands average quarterly production",
+          "guidancePeriod": "H2FY27",
+          "revisedGuidance": "1.7 MT"
+        },
+        {
+          "type": "Management guidance",
+          "item": "UK EBITDA",
+          "guidancePeriod": "Q4FY27",
+          "revisedGuidance": "Near break-even"
+        },
+        {
+          "type": "Management guidance",
+          "item": "UK sales volume required for break-even",
+          "guidancePeriod": "Quarterly",
+          "revisedGuidance": "0.5–0.6 MT"
+        },
+        {
+          "type": "Management guidance",
+          "item": "NINL capacity expansion",
+          "guidancePeriod": "FY30",
+          "revisedGuidance": "4.8 MTPA"
+        },
+        {
+          "type": "Management guidance",
+          "item": "India steel realisation",
+          "guidancePeriod": "Q3FY27",
+          "revisedGuidance": "+₹3,500–3,600/tonne"
+        },
+        {
+          "type": "Management guidance",
+          "item": "UK steel realisation",
+          "guidancePeriod": "Q3FY27",
+          "revisedGuidance": "+£28–30/tonne"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Netherlands blended steel realisation",
+          "guidancePeriod": "Q3FY27",
+          "revisedGuidance": "−€11/tonne"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Netherlands like-for-like steel realisation",
+          "guidancePeriod": "Q3FY27",
+          "revisedGuidance": "+€30/tonne"
+        },
+        {
+          "type": "Management guidance",
+          "item": "India coking coal consumption cost",
+          "guidancePeriod": "Q3FY27",
+          "revisedGuidance": "+$15/tonne"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Netherlands coking coal consumption cost",
+          "guidancePeriod": "Q3FY27",
+          "revisedGuidance": "+$15/tonne"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Netherlands iron ore consumption cost",
+          "guidancePeriod": "Q3FY27",
+          "revisedGuidance": "−$5/tonne"
+        },
+        {
+          "type": "Quarterly earnings",
+          "lastQuarter": "Q1 FY27",
+          "revenueYoY": "12",
+          "operatingProfitYoY": "18.39"
+        }
+      ],
+      "marketQuote": {
+        "symbol": "NSE:TATASTEEL",
+        "date": "2026-12-17",
+        "source": "NSE daily MCAP report",
+        "close": 162.1,
+        "capCr": 202370.458969
+      }
+>>>>>>> Stashed changes
     }
   ],
   "macro": {
