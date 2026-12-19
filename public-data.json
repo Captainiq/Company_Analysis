@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-18T15:40:36.609Z",
+  "publishedAt": "2026-12-19T16:52:09.759Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -108,8 +108,8 @@
       "researchDate": "2026-12-18",
       "method": "Normalized Forward P/E",
       "fair": 308,
-      "mos": 7.694805194805188,
-      "upside": 8.336264509321145,
+      "mos": 8.149350649350662,
+      "upside": 8.872393071756823,
       "filingDate": "2026-12-04",
       "progress": 7,
       "recovery": true
@@ -692,7 +692,7 @@
       "signalDate": "2026-12-11",
       "cap": "10237.232154",
       "equityShares": "73800000",
-      "price": "1387.0",
+      "price": "1387",
       "asOf": "2026-12-18",
       "method": "EV / EBITDA",
       "manualBase": "1505",
@@ -1433,7 +1433,7 @@
       "signalDate": "2026-12-16",
       "cap": "382180.771001",
       "equityShares": "12530000000",
-      "price": "305.0",
+      "price": "305",
       "asOf": "2026-12-18",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "308",
@@ -1893,6 +1893,13 @@
           "lastQuarter": "Q1 FY27",
           "revenueYoY": "12",
           "operatingProfitYoY": "18.39"
+        },
+        {
+          "type": "Credit Rating",
+          "creditRatingAction": "CARE AA+; Stable (Reaffirmed)",
+          "creditAgency": "CareEdge Ratings",
+          "creditEventDate": "2026-12-19",
+          "creditStatusTrigger": "Monitor APL Apollo acquisition/open-offer funding & debt impact, UK/Netherlands restructuring, 2030 captive mine expiries, and mining tax ruling. \nUpgrade triggers: sustained revenue/profitability/cash-flow gains, lower leverage, strong liquidity. \nDowngrade triggers: net debt/PBILDT > 3.0x, overall gearing > 1.50x, or weaker TSPL linkages."
         }
       ],
       "marketQuote": {
@@ -1909,10 +1916,10 @@
       "sector": "Capital Goods",
       "category": "Heavy Electrical Equipment",
       "signalDate": "2026-12-18",
-      "cap": "8533.714661",
+      "cap": "8491.691444",
       "equityShares": "300000000",
-      "price": "284.3",
-      "asOf": "2026-12-17",
+      "price": "282.9",
+      "asOf": "2026-12-18",
       "method": "Normalized Forward P/E",
       "manualBase": "308",
       "valuationLevelRating": "",
@@ -2141,10 +2148,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:TARIL",
-        "date": "2026-12-17",
+        "date": "2026-12-18",
         "source": "NSE daily MCAP report",
-        "close": 284.3,
-        "capCr": 8533.714661
+        "close": 282.9,
+        "capCr": 8491.691444
       }
     }
   ],
