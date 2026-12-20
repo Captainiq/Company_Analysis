@@ -117,6 +117,7 @@ function publicStudyComplete(s){
 function previewRows(){
   const rows=[];
   for(const [i,s] of state.stocks.entries()){
+    if(!SwingData.vftc(s))continue;
     const mode=defaultCoverage(s);
     const prior=lastStudy(s);
     const ready=publicStudyComplete(s),retain=publicStudyComplete(prior);
@@ -137,6 +138,12 @@ function previewRows(){
       <div data-review-flags></div>
     </div>`);
   }
+  const swing=state.stocks.map((s,i)=>{
+    const r=SwingData.share(s);
+    if(!r||SwingData.vftc(s)&&!publicStudyComplete(s))return '';
+    return `<label class="v5-choice"><input type="checkbox" autocomplete="off" data-swing-share="${i}" value="${esc(s.id)}"> ${esc(s.company)} · RSI ${r.rsi} · ${r.fundamental+r.low+r.momentum}/100 · ${esc(r.status)}</label>`;
+  }).join('');
+  if(swing)rows.push('<h3>Swing Trading · optional</h3><p>Share only the company, ticker, sector, screening date, original RSI, three scores and research status. Shared VFTC companies require the current study to be included.</p>'+swing);
   return rows.join('')||'<p>No studies are ready. Complete all seven stages using shareable data, then preview again.</p>';
 }
 function syncPreviewChoices(){
@@ -173,11 +180,21 @@ function syncPreviewChoices(){
   $('previewCount').textContent=[included+' selected',hidden&&hidden+' kept private',unfinished&&unfinished+' incomplete'].filter(Boolean).join(' · ');
   $('selectAllStudies').disabled=!remaining;
   $('clearStudies').disabled=!included;
-  $('cycleSharePreview').disabled=!included;
+  let swingCount=0;
+  for(const el of $('cycleCompanies').querySelectorAll('[data-swing-share]')){
+    const i=Number(el.dataset.swingShare);
+    el.disabled=SwingData.vftc(state.stocks[i])&&$('cycleCompanies').querySelector('[data-mode="'+i+'"]')?.value!=='Published';
+    if(el.disabled)el.checked=false;
+    if(el.checked)swingCount++;
+  }
+  if(swingCount)$('previewCount').textContent+=' · '+swingCount+' swing';
+  $('cycleSharePreview').disabled=!included&&!swingCount;
+  if(swingCount)$('clearStudies').disabled=false;
 }
 function setStudySelection(include){
   if(!$('cycleSharing').open||!canManage()||editing||previewSession)return;
   const active=document.activeElement;
+  if(!include)for(const el of $('cycleCompanies').querySelectorAll('[data-swing-share]'))el.checked=false;
   for(const el of $('cycleCompanies').querySelectorAll('[data-mode]')){
     if(!include)el.value='Draft';
     else if(el.value==='Draft'&&el.dataset.bulk)el.value=el.dataset.bulk;
@@ -192,6 +209,7 @@ function selectPublication(library,modes){
   const stocks=[];
   for(const [i,s] of library.stocks.entries()){
     // A filtered-out or missing row must never fall through to automatic inclusion.
+    if(!SwingData.vftc(s))continue;
     const coverage=modes?(modes[i]??'Draft'):defaultCoverage(s);
     if(!coverageModes.includes(coverage))throw Error('Choose a publication status.');
     if(coverage!=='Published'&&coverage!=='Under review')continue;

@@ -9,7 +9,19 @@ with open(sys.argv[1], encoding="utf-8") as f:
     x=json.load(f)
 legacy=x.get("format")=="panapetty-vftc-public-v1"
 assert legacy or x.get("format")=="panapetty-vftc-public-v2"
-assert set(x)=={"format","publishedAt","watchlist","macro"}|(set() if legacy else {"details"})
+assert set(x)=={"format","publishedAt","watchlist","macro"}|(set() if legacy else {"details"})|({"swing"} if "swing" in x and not legacy else set())
+if "swing" in x:
+    assert isinstance(x["swing"],list)
+    allowed = {"Screening","Oversold Watchlist","Fundamental Research Pending","Fundamental Red Flag",
+               "Waiting for Swing Low","Swing Low Confirmed","Waiting for Buying Momentum","Waiting for Breakout",
+               "Entry Candidate","Setup Expired","Setup Invalidated","Archived","Ambiguous"}
+    for row in x["swing"]:
+        assert set(row)=={"company","ticker","sector","date","rsi","fundamental","low","momentum","status"}
+        assert all(isinstance(row[k],str) and len(row[k])<=300 for k in ("company","ticker","sector"))
+        assert date.fromisoformat(row["date"]).isoformat()==row["date"]
+        assert all(type(row[k]) in (float,int) for k in ("rsi","fundamental","low","momentum"))
+        assert 0<=row["rsi"]<=100 and 0<=row["fundamental"]<=70 and row["fundamental"]*2%1==0
+        assert row["low"] in (0,5) and row["momentum"] in (0,5,10,15,20,25) and row["status"] in allowed
 datetime.fromisoformat(x["publishedAt"].replace("Z","+00:00"))
 assert isinstance(x["watchlist"],list)
 texts={"company","ticker","sector","category","researchDate","method","filingDate"}

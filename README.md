@@ -1,4 +1,10 @@
-# Panapetty v5 · Review build
+# Panapetty v6.0 · Review build
+
+[Review Swing Trading, desktop and mobile previews, data migration and release instructions](docs/swing.md)
+
+VFTC and Swing Trading share company profiles and encrypted backups. Use the Swing Trading menu to start a private cycle. No existing study is opted into Swing research or sharing automatically.
+
+## Panapetty v5 reference
 
 This branch prepares a release for review. It does not switch on a reader service or send analytics. The seven research stages, manual assessments, encrypted backup format and private market updater remain in place. The Pages workflow on the release branch requires a paused public quote file and copies only the listed site assets. Older single-file upgrade instructions below apply only to earlier releases.
 

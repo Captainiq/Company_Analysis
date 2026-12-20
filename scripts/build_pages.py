@@ -35,6 +35,13 @@ def page(path, title, description, content):
 
 
 def build(dest):
+    # Ship only named static assets. Never copy data or backups from the project root.
+    from shutil import copyfile
+    assets = Path(__file__).resolve().parents[1] / 'assets'
+    (dest / 'assets').mkdir(exist_ok=True)
+    for filename in ('swing-core.js', 'swing-data.js', 'swing-analytics.js', 'swing.js', 'swing.css'):
+        if (assets / filename).resolve() != (dest / 'assets' / filename).resolve():
+            copyfile(assets / filename, dest / 'assets' / filename)
     source = dest / 'public-data.json'
     data = json.loads(source.read_text(encoding='utf-8')) if source.exists() else {}
     entries = []

@@ -35,6 +35,16 @@ class Publication(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, valid, result.stderr)
 
+    def test_swing_allowlist(self):
+        self.data['swing']=[dict(company='Demo',ticker='DEMO',sector='Test',date='2025-01-01',
+            rsi=28.5,fundamental=62.5,low=5,momentum=15,status='Waiting for Breakout')]
+        self.validate(self.data, True)
+        for k,v in [('portfolio',1000),('notes','private'),('status','Active Trade'),
+                    ('fundamental',71),('low',True),('momentum',24),('date','2025-02-30')]:
+            bad=copy.deepcopy(self.data)
+            bad['swing'][0][k]=v
+            self.validate(bad,False)
+
     def test_strict_snapshot(self):
         self.validate(self.data, True)
         for key, value in [
