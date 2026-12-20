@@ -55,9 +55,8 @@ const SwingAnalytics=(()=>{
   function table(header,rows){
     return `<table class="sw-gridtable"><thead><tr>${header.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((x,i)=>`<td data-label="${esc(header[i])}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
-  function page(ctx,bottom,s){
+  function page(ctx,s){
     const {ui,all,btn,panel,hint,facts,choose}=ctx;
-    if(bottom)return bottomPage(ctx);
     const type=ui.type,cycles=all().filter(x=>x.c.mode===type&&(!s||s.id===x.s.id));
     const list=cycles.flatMap(x=>x.c.trades),parts=split(list,groups[ui.group]);
     const selected=parts.find(([k])=>k===ui.bucket)?.[1]||list,d=C.stats(selected);
@@ -83,34 +82,8 @@ const SwingAnalytics=(()=>{
         return [side==='down'?'Below 40':'Recovery',items.length,resolved.length,pct(C.pct(resolved.filter(x=>x>0).length,resolved.length)),pct(C.mean(resolved))];
       }))+hint('Original exit rules and percentage costs. Excluded from position-based results.')):'');
   }
-  function observation(c){
-    const b=c.bottom,m=C.bottom(c);
-    return `<p class="sw-hint">${esc(b.window||c.settings.window)} sessions · ${b.complete==='Yes'?'Completed':'Observation pending'}</p>`+
-      table(['Downside','Upside','Days to low','Days +5%','Days +10%','Days +15%'],[[pct(m.down),pct(m.up),fmt(m.days),...m.recover.map(x=>fmt(x))]])+
-      table([5,10,20,40,60].map(x=>x+' sessions'),[m.forwards.map(x=>pct(x))]);
-  }
-  function observationForm(c,modal){
-    modal('Bottom observation',[['episode','Episode ID'],['cross','First threshold crossing',['Yes','No']],['prior','Previous weekly RSI','rsi'],['window','Sessions in window','int'],
-      ['low','Lowest subsequent price','pos'],['lowDate','Low date','date'],['high','Highest subsequent price','pos'],['highDate','High date','date'],
-      'Forward closes',...[5,10,20,40,60].map(i=>['p'+i,'Session '+i,'pos']),'Observed recovery dates',...[5,10,15].map(i=>['d'+i,'First +'+i+'%','date']),
-      ['targetDate','First target reached','date'],['complete','Observation complete',['Yes','No']]],{window:c.settings.window,...c.bottom},(x,y)=>{
-      if(x.complete==='Yes')C.req(x.episode&&x.cross&&x.prior!=='','Record episode, crossing and prior RSI for completed windows.');
-      y.bottom={...y.bottom,...x};
-    },'Use one episode ID per continuous decline. Enter actual dates only. Signal date, close and RSI come from Screening.');
-  }
-  function bottomPage({ui,all,panel,choose,hint,btn,dt,fold}){
-    const rows=all().filter(r=>r.c.screen.date);
-    const periods=[...new Set([40,...rows.map(x=>+(x.c.bottom.window||x.c.settings.window))])].sort((a,b)=>a-b);
-    const results=[40,35,30,25,20].map(k=>C.probability(rows,k,ui.window));
-    return panel('How close was the signal to a bottom?',hint('First completed weekly crossings only · NSE equity above ₹10,000 Cr. Historical signals need historical cap. Each company and episode counts once per threshold. Incomplete windows are excluded.')+
-      table(['RSI below','Sample','Within 3%','Within 5%','Within 10%','Median downside','Recovered 5%','10%','15%','Median days to +5%'],
-        results.map((r,i)=>[[40,35,30,25,20][i],r.count,...r.near.map(x=>pct(x)),pct(r.median),...r.recovery.map(x=>pct(x)),fmt(r.duration)]))+
-      hint('Proximity uses the decline from signal close to window low. Recovery uses the window high. Median duration uses recorded dates only. These are not trade win rates. Samples under 20 are exploratory.'),
-      `<label>Trading sessions<select data-analysis="window">${choose(periods.map(String),String(ui.window))}</select></label>`)+
-      panel('Signal windows',rows.map(({s,c})=>fold(s.company+' · '+dt(c.screen.date)+' · RSI '+(c.screen.rsi||'—'),observation(c)+btn('observe','Open signal',c.id))).join('')||hint('Add the first weekly signal in Swing Trading.'));
-  }
   function csv({trades}){
     return [['Type','Breakdown',...columns],...C.types.flatMap(type=>Object.entries(groups).flatMap(([k,fn])=>split(trades().filter(t=>t.type===type),fn).map(([label,list])=>[type,k,...values(label,list)])))];
   }
-  return {page,observation,observationForm,csv};
+  return {page,csv};
 })();

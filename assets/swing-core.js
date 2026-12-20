@@ -2,7 +2,7 @@
 'use strict';
 const SwingCore=(()=>{
   const defaults={capMin:10000,rsiMax:40,minScore:80,minFund:50,volumeMin:1.5,valid:5,rrMin:2,
-    buffer:'',targetR:2,hold:40,riskPct:0.5,positions:5,window:40};
+    buffer:'',targetR:2,hold:40,riskPct:0.5,positions:5};
   const weights=[10,15,10,10,10,5,10];
   const criteria=['Reason for decline clearly identified','Problem is temporary and reversible','Core fundamentals intact',
     'Financial strength and manageable debt','Attractive valuation','Leading KPIs recovering','Identifiable upcoming catalyst'];
@@ -22,14 +22,13 @@ const SwingCore=(()=>{
   const req=(test,msg)=>{if(!test)throw Error(msg)};
   const validDate=(d,today,msg='Use a valid date on or before today.')=>req(dateOK(d)&&d<=today,msg);
   const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-  const median=a=>{const v=a.filter(Number.isFinite).sort((a,b)=>a-b),m=v.length/2;return m? (v[Math.floor(m)]+v[Math.ceil(m)-1])/2:null};
   const pct=(a,b)=>b?100*a/b:null;
   const change=(a,b)=>good(a)&&good(b)?100*(+a-b)/b:null;
   const rsiBand=x=>n(x)==null?'Awaiting data':x<20?'Extreme oversold':x<30?'Oversold':x<35?'Weak momentum':x<40?'Recovery watch':'Above screening threshold';
   const volBand=x=>x==null?'Awaiting data':x<1?'Below average':x<1.2?'Average':x<1.5?'Moderate':x<2?'Strong':'Very high';
   const grade=x=>x>=90?'Excellent Setup':x>=80?'Strong Setup':x>=70?'Potential Opportunity':x>=60?'Weak Setup':'Insufficient Evidence';
   function cycle(settings={},mode='Paper Trade'){
-    return {id:id(),mode,settings:{...defaults,...settings},screen:{},readings:[],reasons:[],fund:[],flags:[],catalysts:[],summary:{},attempts:[],trades:[],bottom:{}};
+    return {id:id(),mode,settings:{...defaults,...settings},screen:{},readings:[],reasons:[],fund:[],flags:[],catalysts:[],summary:{},attempts:[],trades:[]};
   }
   function settings(c){return {...defaults,...c.settings}}
   function eligible(s,k){
@@ -148,28 +147,39 @@ const SwingCore=(()=>{
       expectancy:num?(w.length*(win||0)+l.length*(loss||0))/num:null,held:mean(r.map(x=>x.held).filter(Number.isFinite)),
       best:w.length?Math.max(...w.map(x=>x.net)):null,worst:l.length?Math.min(...l.map(x=>x.net)):null,up:streak(1),down:streak(-1),net:num?sum(r):null};
   }
-  function bottom(c){
-    const b=c.bottom,s=c.screen,price=s.close,d=s.date;
-    const ret=x=>change(x,price);
-    return {down:ret(b.low),up:ret(b.high),days:days(d,b.lowDate),recover:[5,10,15].map(k=>days(d,b['d'+k])),
-      forwards:[5,10,20,40,60].map(k=>ret(b['p'+k]))};
+  // Three consecutive completed sessions are attested by the owner. A close
+  // marks the latest known session, but can never substitute for its low.
+  function lowSeries(bars,today){
+    return Array.isArray(bars)&&bars.length===3&&bars.every((b,i)=>dateOK(b?.date)&&b.date<=today&&
+      (!i||bars[i-1].date<b.date)&&good(b.low));
   }
-  function probability(cycles,threshold,window){
-    const seen=new Set(),rows=[];
-    for(const {s,c} of [...cycles].sort((x,y)=>(x.c.screen.date||'').localeCompare(y.c.screen.date||''))){
-      const b=c.bottom,v=c.screen;
-      if(v.equity!=='Yes'||v.complete!=='Yes'||!(+v.cap>10000)||!good(v.close)||n(v.rsi)==null||+v.rsi>=threshold||
-         !v.capDate||v.capDate>v.date||v.basis!=='Historical'&&c.mode==='Backtest'||b.cross!=='Yes'||!b.episode||!(+b.prior>=threshold))continue;
-      const key=s.id+'|'+b.episode.trim().toLowerCase();
-      if(seen.has(key))continue;
-      seen.add(key);
-      if(b.complete==='Yes'&&good(b.low)&&good(b.high)&&+(b.window||c.settings.window)===+window)rows.push(bottom(c));
+  function dailyLow(cycles,manual,asOf,today){
+    let bars=null,source='',broken=false,through=dateOK(asOf)&&asOf<=today?asOf:'';
+    for(const c of cycles){
+      if(c.archived||c.mode==='Backtest'||c.legacy)continue;
+      for(const a of c.attempts){
+        if(a.frame!=='Daily'||a.complete!=='Yes')continue;
+        const last=a.bars[2]?.date;
+        if(dateOK(last)&&last<=today&&last>through)through=last;
+        if(!lowSeries(a.bars,today)||bars&&last<bars[2].date)continue;
+        bars=a.bars;source='Saved daily candles';
+        broken=a.intact==='No'||a.sequence==='Low first';
+      }
     }
-    const rate=fn=>pct(rows.filter(fn).length,rows.length);
-    return {count:rows.length,near:[3,5,10].map(k=>rate(x=>x.down>=-k-1e-8)),median:median(rows.map(r=>r.down)),
-      recovery:[5,10,15].map(k=>rate(r=>r.up>=k-1e-8)),duration:median(rows.map(r=>r.recover[0]))};
+    if(lowSeries(manual,today)&&(!bars||manual[2].date>bars[2].date)){
+      bars=manual;source='Manual lows';broken=false;
+    }
+    const stale=!!bars&&bars[2].date<through;
+    const result=!bars||stale?null:!broken&&+bars[1].low<+bars[0].low&&+bars[1].low<+bars[2].low;
+    return {result,bars,source,stale,through,broken};
+  }
+  function threeChecks(dailyLow,trend,close,fair){
+    const kpiImproved=['Improving','Flat','Deteriorating'].includes(trend)?trend==='Improving':null;
+    const undervalued=good(close)&&good(fair)?+close<+fair:null;
+    const values=[dailyLow,kpiImproved,undervalued];
+    return {dailyLow,kpiImproved,undervalued,values,met:values.filter(x=>x===true).length,pending:values.filter(x=>x===null).length};
   }
   return {defaults,criteria,flags,types,strategies,methods,exits,outcomes,weights,n,good,dateOK,validDate,req,days,change,mean,pct,
-    id,cycle,settings,rsiBand,volBand,grade,eligible,fundamental,validateAttempt,technical,plan,evaluate,tradeStatus,variant,outcome,stats,bottom,probability};
+    id,cycle,settings,rsiBand,volBand,grade,eligible,fundamental,validateAttempt,technical,plan,evaluate,tradeStatus,variant,outcome,stats,lowSeries,dailyLow,threeChecks};
 })();
 if(typeof module==='object'&&module.exports)module.exports=SwingCore;

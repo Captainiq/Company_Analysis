@@ -9,9 +9,9 @@ const SwingData=(()=>{
     return stocks.find(x=>x.id!==except&&((key&&marketSymbol(x.ticker)===key)||(label&&marketName(x.company)===label)));
   }
   function validateSettings(k){
-    for(const [key,max] of Object.entries({capMin:1e12,rsiMax:100,minScore:100,minFund:70,volumeMin:1000,valid:1000,rrMin:1000,targetR:1000,hold:10000,riskPct:100,positions:10000,window:10000})){
+    for(const [key,max] of Object.entries({capMin:1e12,rsiMax:100,minScore:100,minFund:70,volumeMin:1000,valid:1000,rrMin:1000,targetR:1000,hold:10000,riskPct:100,positions:10000})){
       req(good(k[key])&&+k[key]<=max,'Check the '+key+' threshold.');
-      if(['valid','hold','positions','window'].includes(key))req(Number.isInteger(+k[key]),'Use whole sessions and position counts.');
+      if(['valid','hold','positions'].includes(key))req(Number.isInteger(+k[key]),'Use whole sessions and position counts.');
     }
     req(!k.buffer||good(k.buffer),'The buffer must be positive.');
   }
@@ -63,11 +63,15 @@ const SwingData=(()=>{
       if(s.researchPurpose)req(purposes.includes(s.researchPurpose),'Invalid research purpose.');
       if(!s.swing){req(!member(s),'Missing Swing research cycles.');continue}
       req(!member(s)||s.swing.cycles?.length,'Missing Swing cycle.');
+      if(Object.hasOwn(s.swing,'manualLows')){
+        req(C.lowSeries(s.swing.manualLows,today()),'Enter three positive lows in date order, oldest first.');
+      }
+      if(Object.hasOwn(s.swing,'leadingKpi'))req(typeof s.swing.leadingKpi==='string'&&s.swing.leadingKpi.trim(),'Invalid leading KPI.');
       req(unique(s.swing.cycles),'Invalid or duplicate Swing cycles.');
       for(const c of s.swing.cycles){
-        req(!ids.has(c.id)&&C.types.includes(c.mode)&&validRecord(c.screen)&&validRecord(c.summary)&&validRecord(c.bottom)&&validRecord(c.settings),'Invalid Swing cycle.');
+        req(!ids.has(c.id)&&C.types.includes(c.mode)&&validRecord(c.screen)&&validRecord(c.summary)&&(!Object.hasOwn(c,'bottom')||validRecord(c.bottom))&&validRecord(c.settings),'Invalid Swing cycle.');
         ids.add(c.id);
-        validateSettings(c.settings);checkScreen(c.screen);checkBottom(c.bottom,c.screen);
+        validateSettings(c.settings);checkScreen(c.screen);if(c.bottom)checkBottom(c.bottom,c.screen); // Legacy vault only
         for(const k of ['fund','reasons','flags','catalysts','readings'])req(Array.isArray(c[k]),'Invalid Swing assessment.');
         req(c.catalysts.every(validRecord)&&c.reasons.every(x=>x==null||validRecord(x))&&c.readings.every(validRecord),'Invalid assessment records.');
         req(c.fund.every(x=>!x||['','Yes','Partial','No'].includes(x.answer))&&c.flags.every(x=>!x||['Yes','No'].includes(x)),'Invalid assessment answer.');
@@ -205,20 +209,33 @@ const SwingData=(()=>{
     state={...draft,swingVersion:1,version:6};save();Swing.open('list');
   }
   const publicStates=C.outcomes.filter(x=>!['Active Trade','Target Achieved','Stop-loss Hit','Time Exit','Fundamental Thesis Failed','Trade Closed'].includes(x));
+  // Project the current company data at render time. Never write a verdict,
+  // modify a VFTC assessment, or mix it into historical trade snapshots.
+  function checks(s){
+    const now=today(),sw=s.swing,low=C.dailyLow(sw.cycles,sw.manualLows,s.asOf,now);
+    const byName=(s.kpis||[]).filter(r=>r.name===sw.leadingKpi);
+    const kpi=sw.leadingKpi?(byName.length===1?byName[0]:null):watchIndicator(s).sample?.r;
+    const trend=kpi&&!hasZeroHistory(kpi)?kpiTrend(kpi):'—';
+    const close=C.dateOK(s.asOf)&&s.asOf<=now&&good(s.price)?n(s.price):null;
+    const fair=valuation(s).base;
+    return {...C.threeChecks(low.result,trend,close,fair),low,kpi,trend,close,fair};
+  }
   function share(s){
-    const c=latest(s);
-    if(!member(s)||!c||c.mode==='Backtest'||c.archived||!c.screen.date||n(c.screen.rsi)==null)return null;
-    const d=C.evaluate({...c,trades:[]});
-    return {company:String(s.company),ticker:String(s.ticker),sector:String(s.sector),date:c.screen.date,rsi:+c.screen.rsi,
-      fundamental:d.f.points,low:d.t.pivot?5:0,momentum:d.t.points,status:d.status};
+    if(!member(s)||!s.swing.cycles.some(c=>!c.archived&&c.mode!=='Backtest'&&!c.legacy))return null;
+    const {dailyLow,kpiImproved,undervalued,pending}=checks(s);
+    if(pending===3)return null;
+    return {company:String(s.company),ticker:String(s.ticker),sector:String(s.sector),dailyLow,kpiImproved,undervalued};
   }
   function validateShares(rows){
-    const keys=['company','ticker','sector','date','rsi','fundamental','low','momentum','status'];
-    req(Array.isArray(rows)&&rows.every(r=>validRecord(r)&&Object.keys(r).length===keys.length&&keys.every(k=>Object.hasOwn(r,k))&&
-      [r.company,r.ticker,r.sector].every(x=>typeof x==='string'&&x.length<=300)&&C.dateOK(r.date)&&Number.isFinite(r.rsi)&&r.rsi>=0&&r.rsi<=100&&
+    const profile=['company','ticker','sector'],checks=['dailyLow','kpiImproved','undervalued'];
+    const legacy=['date','rsi','fundamental','low','momentum','status'];
+    const exact=(r,keys)=>Object.keys(r).length===profile.length+keys.length&&keys.every(k=>Object.hasOwn(r,k));
+    req(Array.isArray(rows)&&rows.every(r=>validRecord(r)&&profile.every(k=>Object.hasOwn(r,k)&&typeof r[k]==='string'&&r[k].length<=300)&&(
+      exact(r,checks)&&checks.every(k=>r[k]===null||typeof r[k]==='boolean')||
+      exact(r,legacy)&&C.dateOK(r.date)&&Number.isFinite(r.rsi)&&r.rsi>=0&&r.rsi<=100&&
       Number.isFinite(r.fundamental)&&r.fundamental>=0&&r.fundamental<=70&&Number.isInteger(r.fundamental*2)&&[0,5].includes(r.low)&&
-      [0,5,10,15,20,25].includes(r.momentum)&&publicStates.includes(r.status)),'Invalid public Swing research.');
+      [0,5,10,15,20,25].includes(r.momentum)&&publicStates.includes(r.status))),'Invalid public Swing research.');
     return rows;
   }
-  return {purposes,vftc,member,latest,duplicate,validateSettings,checkScreen,checkPlan,checkBottom,validate,encryptedCopy,prepare,autosave,restoreCopy,enroll,journal,importJournal,share,validateShares};
+  return {purposes,vftc,member,latest,duplicate,validateSettings,checkScreen,checkPlan,checkBottom,validate,encryptedCopy,prepare,autosave,restoreCopy,enroll,journal,importJournal,checks,share,validateShares};
 })();

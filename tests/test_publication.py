@@ -45,6 +45,16 @@ class Publication(unittest.TestCase):
             bad['swing'][0][k]=v
             self.validate(bad,False)
 
+    def test_swing_three_checks(self):
+        self.data['swing']=[dict(company='Demo',ticker='DEMO',sector='Test',
+                                dailyLow=None,kpiImproved=False,undervalued=True)]
+        self.validate(self.data,True)
+        for key,value in [('dailyLow',1),('kpiImproved','Yes'),('undervalued',[]),
+                          ('manualLows',[]),('bars',[]),('rsi',25),('leadingKpi','Orders')]:
+            bad=copy.deepcopy(self.data)
+            bad['swing'][0][key]=value
+            self.validate(bad,False)
+
     def test_strict_snapshot(self):
         self.validate(self.data, True)
         for key, value in [

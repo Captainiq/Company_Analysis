@@ -62,6 +62,45 @@ with sync_playwright() as pw:
     p.locator('#swDialog [type=submit]').click()
     form({})
     assert ev("state.stocks.length===1&&state.stocks[0].researchPurpose==='Both'")
+    assert ev("SwingData.checks(state.stocks[0]).pending===3")
+    ev("""()=>{
+      const s=state.stocks[0],c=s.swing.cycles[0];
+      Object.assign(s,{method:'Normalized Forward P/E',manualBase:'140',
+        kpis:[kpiRow({name:'Order inflow',unit:'₹ Cr',period:'2024-12',direction:'Higher',v4:'156',v5:'192'}),
+              kpiRow({name:'Net debt',period:'2024-12',direction:'Lower',v4:'80',v5:'92'})]});
+      c.bottom={window:'40',low:'90'};c.settings.window=40;
+      const t=structuredClone(s),check=()=>SwingData.checks(t);
+      t.kpis[0].direction='Closer to zero';t.kpis[0].v4='-114';t.kpis[0].v5='-83';
+      if(!check().kpiImproved)throw Error('Narrowing loss');
+      t.swing.leadingKpi='Order inflow';t.kpis[0].v5='';if(check().kpiImproved!==null)throw Error('Missing KPI');
+      t.asOf='';if(check().undervalued!==null)throw Error('Undated price');
+      t.swing.leadingKpi='missing';if(check().kpiImproved!==null)throw Error('Missing pin');
+    }""")
+    assert ev("SwingData.checks(state.stocks[0]).met===2")
+    ev('render()')
+    act('pin');form(dict(leadingKpi='Net debt'))
+    assert ev("SwingData.checks(state.stocks[0]).kpiImproved===false")
+    act('pin');form(dict(leadingKpi=''))
+    act('source',3)
+    assert ev("view==='workflow'&&step===3")
+    act('return')
+    assert not p.locator('#swStages').count()
+    act('lows')
+    p.locator('#swDialog [name=low0]').fill('103')
+    before=ev('research4()')
+    act('cancel')
+    assert ev('research4()')==before
+    lows=dict(date0='2025-01-01',date1='2025-01-02',date2='2025-01-03',low0='108',low1='103',low2='104')
+    act('lows');form({**lows,'date1':lows['date2']},True)
+    act('lows');form({**lows,'low2':'119'},True)
+    act('lows');form(lows)
+    assert ev("SwingData.checks(state.stocks[0]).met===3")
+    act('clearLows');form({})
+    assert ev("SwingData.checks(state.stocks[0]).dailyLow===null")
+    act('lows');form(lows)
+    assert not p.locator('#swStages').count()
+    act('stage',0)
+    assert 'Bottom observation' not in p.locator('#main').inner_text()
     act('screen')
     form(dict(date='2025-01-03',equity='Yes',complete='Yes',rsi='32.4',rsiDate='2025-01-03',close='110',notes='SECRET'))
     act('reading')
@@ -82,6 +121,24 @@ with sync_playwright() as pw:
     form({**bars,'high2':'105'},True)
     act('attempt')
     form(bars)
+    assert ev("SwingData.checks(state.stocks[0]).low.source==='Saved daily candles'")
+    act('stage',-1)
+    assert '3 of 3 checks met' in p.locator('#main').inner_text()
+    ev("state.stocks[0].asOf='2025-01-09';render()")
+    assert ev("SwingData.checks(state.stocks[0]).dailyLow===null")
+    act('lows')
+    assert ev("Array.from(document.querySelectorAll('#swDialog input')).map(e=>e.value)")==[
+        '2025-01-07','100','2025-01-08','102','2025-01-09','']
+    form(dict(low2='109'))
+    ev("""async()=>{
+      const v=await makeVault(state,ownerUsername,ownerKey,ownerSalt);
+      const lib=validatedLibrary((await unlockWithKey(v,ownerKey,ownerUsername)).backup);
+      if(lib.stocks[0].swing.manualLows[2].low!=='109'||SwingData.checks(lib.stocks[0]).dailyLow!==false)throw Error('Lows restore');
+    }""")
+    assert ev("SwingData.checks(state.stocks[0]).dailyLow===false")
+    act('clearLows');form({})
+    ev("state.stocks[0].asOf='2025-01-08';state.stocks[0].price='112';render()")
+    act('stage',0)
     act('stage',3)
     act('breakout')
     form(dict(date='2025-01-08',high='119',intact='Yes',sessions='1'),True)
@@ -121,21 +178,32 @@ with sync_playwright() as pw:
       const raw=JSON.stringify(sample);
       if(!sample.swing||/PRIVATE|SECRET|portfolio|quantity|300000|trades|Stop-loss Hit|riskPct|snapshot/.test(raw))throw Error('Leak');
       validatePublicData(sample);
+      if(Object.keys(sample.swing[0]).length!==6||!sample.swing[0].dailyLow||!sample.swing[0].kpiImproved||!sample.swing[0].undervalued)throw Error('Check results');
+      if(copy.stocks[0].swing.cycles[0].bottom.low!=='90')throw Error('Legacy vault');
+      SwingData.validateShares([{company:'Old',ticker:'OLD',sector:'Test',date:'2025-01-02',rsi:36,fundamental:50,low:5,momentum:5,status:'Screening'}]);
       sample.swing[0].secret=1;let rejected=false;
       try{validatePublicData(sample)}catch{rejected=true}if(!rejected)throw Error('allowlist');
       publishGuestData();
     }""")
+    assert not p.locator('[data-swing-share]').is_checked()
     p.locator('[data-swing-share]').check()
     p.locator('#cycleSharePreview').click()
     p.locator('#swPreview').click()
     assert ev("!canManage()&&!document.querySelector('#main [data-sw=entry]')&&document.querySelector('#main').innerText.includes('Meridian')")
+    assert 'Leading KPI improved' in p.locator('#main').inner_text()
+    assert not p.locator('#main [data-sw=lows]').count()
     p.locator('#previewExit').click()
     print('Exit, snapshot, encrypted restore and guest preview passed',flush=True)
     ev("""()=>{
       const s=state.stocks[0];s.researchPurpose='Both';
       for(const [i,[company,ticker,sector,price,cap]] of [['Northbay Electricals','NORTHDEMO','Power',352,27750],['Banyan Materials','BANYTEST','Chemicals',763,42847],['Seabrook Logistics','SEADEMO','Logistics',1280,18790],['Crescent Fabrication','CRESDEMO','Industrials',864,34512]].entries()){
         const other=structuredClone(s),c=other.swing.cycles[0];other.id=crypto.randomUUID();c.id=crypto.randomUUID();c.trades=[];c.readings=[];c.screen.rsi=[23,35,29,38][i];
+        delete other.swing.manualLows;
+        other.manualBase=['320','810','1540','830'][i];
+        other.kpis[0].name=['Power volumes','Exports','Freight volume','Order book'][i];
+        other.kpis[0].v5=['155','138','173','162'][i];
         if(i===0)c.attempts=[];
+        if(i===2)other.swing.manualLows=[1180,1190,1200].map((low,j)=>({date:'2025-01-0'+(j+6),low}));
         if(i===1){
           const a=c.attempts[0],ratio=6.8;
           for(const bar of a.bars)for(const key of ['open','high','low','close'])bar[key]=String(+bar[key]*ratio);
@@ -149,14 +217,28 @@ with sync_playwright() as pw:
       Swing.open('list');
     }""")
     screen('swing-desktop')
-    p.locator('[data-filter=sort]').select_option(label='Lowest RSI')
-    assert 'Northbay' in p.locator('.sw-desktop tbody tr').first.inner_text()
+    act('quick',1)
+    assert p.locator('.sw-desktop tbody tr').count()==1
+    act('study','s1')
+    screen('swing-checks')
+    act('list')
+    assert p.locator(".sw-desktop tbody tr").count()==1
+    act("quick",0)
+    p.locator('[data-filter=sort]').select_option(label='Company name')
+    assert 'Banyan' in p.locator('.sw-desktop tbody tr').first.inner_text()
     p.locator('[data-filter=q]').fill('BANY')
     assert p.locator('.sw-desktop tbody tr').count()==1
     act('reset')
     p.set_viewport_size(dict(width=390,height=844))
     screen('swing-mobile')
-    act('study')
+    act('study','s1')
+    screen('swing-checks-mobile')
+    p.set_viewport_size(dict(width=320,height=668))
+    screen('swing-small')
+    act('lows')
+    screen('swing-lows')
+    act('cancel')
+    p.set_viewport_size(dict(width=390,height=844))
     for stage in range(6):
         act('stage',stage)
         screen('mobile-stage-'+str(stage+1))
@@ -170,8 +252,10 @@ with sync_playwright() as pw:
     act('list')
     assert ev("document.documentElement.scrollWidth<=innerWidth+1")
     ev("state.theme='light';render()")
-    act('bottom')
-    screen('mobile-bottom')
+    assert 'Bottom analysis' not in p.locator('#main').inner_text()
+    with p.expect_download() as dl:act('csv','list')
+    csv=Path(dl.value.path()).read_text()
+    assert 'Leading KPI improved' in csv and 'RSI' not in csv
     act('settings')
     with p.expect_download() as dl:act('csv','trades')
     assert 'Stop-loss' in Path(dl.value.path()).read_text()
@@ -208,10 +292,11 @@ with sync_playwright() as pw:
     p.locator('#swDialog [name=query]').fill('Example New Company')
     p.locator('#swDialog button[type=submit]').click()
     form(dict(company='Example New Company',ticker='EXTRA',sector='Construction',mode='Backtest'))
+    assert not p.locator('#swStages').count()
+    act('stage',0)
+    assert 'Bottom observation' not in p.locator('#main').inner_text()
     act('screen')
     form(dict(date='2025-01-03',equity='Yes',complete='Yes',cap='15000',capDate='2025-01-03',rsi='29',rsiDate='2025-01-03',close='110'))
-    act('observation')
-    form(dict(episode='2025-1',prior='44',cross='Yes',low='105',high='126',lowDate='2025-01-09',highDate='2025-01-16',complete='Yes'))
     act('stage',4)
     act('entry')
     form(dict(basis='Available at signal',price='110',stop='104.5',target='121',qty='10',date='2025-01-06'))

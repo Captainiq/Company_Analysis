@@ -1,8 +1,8 @@
-# Panapetty v6.0 · Review build
+# Panapetty v6.1 · Review build
 
 [Review Swing Trading, desktop and mobile previews, data migration and release instructions](docs/swing.md)
 
-VFTC and Swing Trading share company profiles and encrypted backups. Use the Swing Trading menu to start a private cycle. No existing study is opted into Swing research or sharing automatically.
+VFTC and Swing Trading share company profiles and encrypted backups. Swing Trading checks the daily swing low, leading KPI and valuation from existing research. Select a company to see the evidence or enter three dated lows. Older trade records are under Journal & history. No existing study is opted into Swing research or sharing automatically.
 
 ## Panapetty v5 reference
 

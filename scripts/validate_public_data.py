@@ -16,8 +16,11 @@ if "swing" in x:
                "Waiting for Swing Low","Swing Low Confirmed","Waiting for Buying Momentum","Waiting for Breakout",
                "Entry Candidate","Setup Expired","Setup Invalidated","Archived","Ambiguous"}
     for row in x["swing"]:
-        assert set(row)=={"company","ticker","sector","date","rsi","fundamental","low","momentum","status"}
         assert all(isinstance(row[k],str) and len(row[k])<=300 for k in ("company","ticker","sector"))
+        if set(row)=={"company","ticker","sector","dailyLow","kpiImproved","undervalued"}:
+            assert all(row[k] is None or type(row[k]) is bool for k in ("dailyLow","kpiImproved","undervalued"))
+            continue
+        assert set(row)=={"company","ticker","sector","date","rsi","fundamental","low","momentum","status"}
         assert date.fromisoformat(row["date"]).isoformat()==row["date"]
         assert all(type(row[k]) in (float,int) for k in ("rsi","fundamental","low","momentum"))
         assert 0<=row["rsi"]<=100 and 0<=row["fundamental"]<=70 and row["fundamental"]*2%1==0

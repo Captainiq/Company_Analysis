@@ -3,9 +3,10 @@ const Swing=(()=>{
   const C=SwingCore,D=SwingData,{req,n,good}=C;
   const stages=['Screening','Fundamentals','Swing Low','Buying Momentum','Trade & Exit','Performance'];
   const reasons=[...reasonNames,'Other reason'],yn=['Yes','No'],answer=['Yes','Partial','No'];
-  const opts=['Highest score','Lowest RSI','Latest research','Oldest research','Highest R:R','Recently updated','Company name'];
-  const labels=['All companies','Below RSI 40','Fundamentals complete','Waiting for swing low','Swing low confirmed','Waiting for breakout','Entry candidates','Active trades','Closed trades','Historical wins','Entry confirmed','Red flags'];
-  const ui={tab:'list',stage:0,id:'',cid:'',filters:{},type:'Backtest',group:'Strategy',bucket:'',chart:0,window:40};
+  const opts=['Most checks met','Company name','Sector'];
+  const labels=['All companies','All 3 met','Not all met','Data pending'];
+  const questions=['Daily swing low','Leading KPI improved','Undervalued'];
+  const ui={tab:'list',stage:0,id:'',cid:'',filters:{},type:'Backtest',group:'Strategy',bucket:'',chart:0};
   const choose=(items,v,empty='')=>(empty?`<option value="">${esc(empty)}</option>`:'')+items.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
   const btn=(action,label,key='',style='')=>`<button type="button" class="${style}" data-sw="${action}" data-id="${esc(key)}">${esc(label)}</button>`;
   const hint=t=>`<p class="sw-hint">${esc(t)}</p>`,warn=t=>`<p class="sw-warning">${esc(t)}</p>`;
@@ -20,17 +21,13 @@ const Swing=(()=>{
   const trades=()=>all().flatMap(({c})=>c.trades);
   const company=()=>state.stocks.find(s=>s.id===ui.id);
   const active=s=>s.swing.cycles.find(c=>c.id===ui.cid)||D.latest(s);
-  const rows=()=>state.stocks.filter(D.member).map(s=>{
-    const c=D.latest(s),d=C.evaluate(c),latest=c.readings.at(-1)||c.screen;
-    return {s,c,d,rsi:n(latest.rsi),age:days(c.updated||c.screen.date,today()),tr:s.swing.cycles.flatMap(z=>z.trades)};
-  });
-  const matches=(r,i)=>[true,r.rsi!=null&&r.rsi<40,r.d.f.complete,r.d.status==='Waiting for Swing Low',r.d.t.pivot,
-    r.d.status==='Waiting for Breakout',r.d.status==='Entry Candidate',r.tr.some(t=>!t.exit&&!t.ambiguous),r.tr.some(t=>C.outcome(t)),
-    r.tr.some(t=>t.type==='Backtest'&&C.outcome(t)?.net>0),r.d.t.breakout,r.d.f.risks.length>0][i];
+  const rows=()=>state.stocks.filter(D.member).map(s=>({s,d:D.checks(s)}));
+  const matches=({d},i)=>[true,d.met===3,!d.pending&&d.met<3,d.pending>0][i];
+  function totals(list){
+    return labels.map((label,i)=>`<button data-sw="quick" data-id="${i}" aria-pressed="${(ui.filters.quick||labels[0])===label}"><strong>${list.filter(r=>matches(r,i)).length}</strong><span>${label}</span></button>`).join('');
+  }
   function summary(){
-    const items=rows(),hist=C.stats(trades().filter(t=>t.type==='Backtest'));
-    return `<section class="sw sw-summary"><div class="sw-line"><h3>Swing Trading</h3>${btn('list','Open watchlist →','','sw-link')}</div>
-      <div>${labels.slice(0,10).map((label,i)=>`<button data-sw="quick" data-id="${i}"><span>${esc(i===9?'Historical win rate':label)}</span><strong>${i===9?pct(hist.winRate):i===7||i===8?trades().filter(t=>i===7?!t.exit&&!t.ambiguous:C.outcome(t)).length:items.filter(x=>matches(x,i)).length}</strong></button>`).join('')}</div></section>`;
+    return `<section class="sw sw-summary"><div class="sw-line"><h3>Swing Trading</h3>${btn('list','Open watchlist →','','sw-link')}</div><div>${totals(rows())}</div></section>`;
   }
   function navigation(){
     const owner=canManage(),shared=!!publicData?.swing?.length;
@@ -51,7 +48,7 @@ const Swing=(()=>{
       (view==='overview'?$('main'):$('readview')).insertAdjacentHTML('afterbegin',btn('return','← Return to Swing research',ui.id,'sw-return'));
     }
   }
-  function open(tab='list',id='',index=0){
+  function open(tab='list',id='',index=-1){
     if(!accessMode||editing||(!canManage()&&(!publicData?.swing?.length||tab!=='list')))return;
     if(tab==='study'){
       const s=state.stocks.find(x=>x.id===id);
@@ -66,60 +63,87 @@ const Swing=(()=>{
     if(!canManage())return published();
     const s=company();
     if(ui.tab==='study'&&(!s||!D.member(s)))ui.tab='list';
-    const title={list:'Swing Trading',study:s?.company,analytics:'Performance analytics',bottom:'Bottom probability',settings:'Strategy settings'}[ui.tab];
+    const studyOpen=ui.tab==='study',journal=studyOpen&&ui.stage>=0;
+    const title={list:'Swing Trading',study:s?.company,analytics:'Journal performance',settings:'Journal settings & data'}[ui.tab];
     const actions=ui.tab==='list'?btn('add','+ Add company','','primary')+btn('csv','Export CSV','list'):
-      ui.tab==='study'?btn('newCycle','+ New cycle')+btn('profile','Company profile'):btn('list','← Watchlist');
+      journal?btn('stage','← Three checks',-1)+btn('newCycle','+ New cycle')+btn('profile','Company profile'):
+      btn('list','← Watchlist')+(studyOpen?btn('profile','Company profile'):'');
     return `<div class="sw">
-      <div class="sw-line sw-top"><div><small>Panapetty v6.0 &nbsp; / &nbsp; ${ui.tab==='study'?esc([s.ticker,s.sector].filter(Boolean).join(' · ')):'Fundamental recovery trading'}</small><h2>${esc(title)}</h2></div><div class="sw-tools">${actions}</div></div>
-      <nav class="sw-nav" aria-label="Research areas">${btn('vftc','VFTC')+[['list','Swing watchlist'],['analytics','Performance'],['bottom','Bottom analysis'],['settings','Settings & data']].map(([t,name])=>btn(t,name,'',ui.tab===t?'active':'')).join('')}</nav>
-      ${ui.tab==='list'?watch():ui.tab==='study'?study(s,active(s)):ui.tab==='settings'?configuration():SwingAnalytics.page(context(),ui.tab==='bottom')}</div>`;
+      <div class="sw-line sw-top"><div><small>${studyOpen?esc(['Swing Trading',s.ticker,s.sector].filter(Boolean).join(' · ')):'Panapetty v6.1 / Research'}</small><h2>${esc(title)}</h2></div><div class="sw-tools">${actions}</div></div>
+      ${studyOpen?'':`<nav class="sw-nav" aria-label="Research areas">${btn('vftc','VFTC')+[['list','Swing watchlist'],['analytics','Performance'],['settings','Settings & data']].map(([t,name])=>btn(t,name,'',ui.tab===t?'active':'')).join('')}</nav>`}
+      ${ui.tab==='list'?watch():studyOpen?(journal?study(s,active(s)):quickStudy(s)):ui.tab==='settings'?configuration():SwingAnalytics.page(context())}</div>`;
+  }
+  function result(value,i){
+    const label=value===null?'Pending':value?['Formed','Improved','Yes'][i]:['Not formed','Not improved','No'][i];
+    return `<span class="sw-badge ${value===null?'pending':value?'good':'grey'}">${label}</span>`;
   }
   function published(){
     return `<section class="sw"><div class="sw-line sw-top"><h2>Published swing research</h2>${btn('vftc','VFTC watchlist')}</div>
-      ${hint('Read-only · Original weekly RSI and evidence scores. Scores are not probabilities or investment advice.')}
+      ${hint('Read-only snapshot · Research only. These checks do not recommend a trade.')}
       <div class="sw-cols">${(publicData?.swing||[]).map(r=>{
         const i=publicData.details.findIndex(d=>marketSymbol(d.ticker)===marketSymbol(r.ticker)&&marketName(d.company)===marketName(r.company));
-        return panel(r.company,hint([r.ticker,r.sector,dt(r.date)].join(' · '))+bar(r.fundamental,r.low,r.momentum)+
-          facts([['Weekly RSI',r.rsi],['Total',fmt(r.fundamental+r.low+r.momentum)+'/100'],['Fundamental',r.fundamental+'/70'],['Low',r.low+'/5'],['Momentum',r.momentum+'/25']])+
-          (i>=0?btn('sharedStudy','Open VFTC study →',i):''),badge(r.status));
+        const link=i>=0?btn('sharedStudy','Open VFTC study →',i):'';
+        if(Object.hasOwn(r,'dailyLow')){
+          const values=[r.dailyLow,r.kpiImproved,r.undervalued];
+          return panel(r.company,hint([r.ticker,r.sector].join(' · '))+checkList(values)+link);
+        }
+        return panel(r.company,hint([r.ticker,r.sector,dt(r.date),'Earlier journal snapshot'].join(' · '))+bar(r.fundamental,r.low,r.momentum)+
+          facts([['Weekly RSI',r.rsi],['Total',fmt(r.fundamental+r.low+r.momentum)+'/100'],['Fundamental',r.fundamental+'/70'],['Low',r.low+'/5'],['Momentum',r.momentum+'/25']])+link,badge(r.status));
       }).join('')}</div></section>`;
+  }
+  function checkList(values){
+    return questions.map((name,i)=>`<div class="sw-line sw-answer"><span>${name}</span>${result(values[i],i)}</div>`).join('');
   }
   function watch(){
     const list=rows(),filters=ui.filters;
-    const count=i=>list.filter(r=>matches(r,i)).length;
-    if(!list.length)return panel('Start a swing watchlist',hint('Choose an existing VFTC company or create a shared profile. Your first research cycle can be saved in stages.')+btn('add','Find a company','','primary')+btn('import','Import journal'));
-    const filter=(k,label,items)=>`<label>${label}${items?`<select data-filter="${k}">${choose(items,filters[k],k==='sort'||k==='quick'?'':'All')}</select>`:`<input type="${k==='q'?'search':'number'}" value="${esc(filters[k])}" data-filter="${k}" ${k==='q'?'placeholder="Company or NSE symbol"':'min="0" step="any"'}>`}</label>`;
-    return `<div class="sw-pulse">${[[0,'Companies'],[1,'RSI below 40'],[4,'Low confirmed'],[6,'Entry candidates']].map(([i,x])=>`<button data-sw="quick" data-id="${i}"><b>${count(i)}</b> ${x}</button>`).join('')}</div>
-      <section class="sw-panel sw-watch"><div class="sw-filter">${filter('q','Search')+filter('quick','Show',labels)+filter('sort','Sort by',opts)+btn('reset','Reset')}</div>
-    <details ${filters.more?'open':''} id="swMore"><summary>More filters</summary><div class="sw-filter">${filter('sector','Sector',[...new Set(list.map(x=>x.s.sector).filter(Boolean))].sort())+filter('status','Research status',C.outcomes)+filter('min','RSI from')+filter('max','RSI to')+filter('score','Minimum score')+filter('cap','Min cap · ₹ Cr')+filter('capMax','Max cap · ₹ Cr')}</div></details>
-    <div id="swRows">${table(list)}</div></section>${hint('Scores measure evidence and confirmation. They do not estimate the probability of a winning trade.')}`;
+    if(!list.length)return panel('Start a swing watchlist',hint('Select Add company to link an existing VFTC study and check its daily swing low, leading KPI and valuation.')+btn('import','Import journal'));
+    return `<div class="sw-pulse">${totals(list)}</div>
+      <section class="sw-panel sw-watch"><div class="sw-filter">
+        <label>Search<input type="search" value="${esc(filters.q||'')}" data-filter="q" placeholder="Company or ticker"></label>
+        <label>Sort by<select data-filter="sort">${choose(opts,filters.sort)}</select></label>${btn('reset','Reset')}</div>
+      <div id="swRows">${table(list)}</div></section>${hint('Open a company to see the evidence or update daily lows. These checks are for research only.')}`;
   }
   function table(list){
-    const f=ui.filters,sort=Math.max(0,opts.indexOf(f.sort)),key=r=>[-r.d.total,r.rsi,r.c.screen.date,r.c.screen.date,r.d.p.rr,r.c.updated,r.s.company][sort];
-    const filtered=list.filter(r=>{
-      const {s,d,rsi}=r,cap=n(s.cap)??n(r.c.screen.cap);
-      return searchStudy(s,f.q||'')&&(!f.sector||s.sector===f.sector)&&(!f.status||d.status===f.status)&&
-        matches(r,Math.max(0,labels.indexOf(f.quick)))&&(!f.score||d.total>=+f.score)&&
-        (!f.min||rsi!=null&&rsi>=+f.min)&&(!f.max||rsi!=null&&rsi<=+f.max)&&
-        (!f.cap||cap!=null&&cap>=+f.cap)&&(!f.capMax||cap!=null&&cap<=+f.capMax);
-    }).sort((a,b)=>{
-      const x=key(a),y=key(b),missing=v=>v==null||v==='';
-      if(missing(x)||missing(y))return +missing(x)- +missing(y);
-      return (typeof x==='number'?x-y:x.localeCompare(y))*([2,4,5].includes(sort)?-1:1);
+    const f=ui.filters,byName=(a,b)=>a.s.company.localeCompare(b.s.company);
+    const filtered=list.filter(r=>searchStudy(r.s,f.q||'')&&matches(r,Math.max(0,labels.indexOf(f.quick))))
+      .sort((a,b)=>f.sort===opts[1]?byName(a,b):f.sort===opts[2]?(a.s.sector||'').localeCompare(b.s.sector||'')||byName(a,b):b.d.met-a.d.met||a.d.pending-b.d.pending||byName(a,b));
+    if(!filtered.length)return '<p class="sw-hint" role="status">No matches. Reset filters to see all companies.</p>';
+    const cells=filtered.map(({s,d})=>{
+      const who=btn('study',s.company,s.id,'sw-link')+`<small>${esc([s.ticker,s.sector].filter(Boolean).join(' · '))}</small>`;
+      const count=`<strong class="sw-count ${d.met===3?'sw-pos':''}">${d.met}/3</strong>`;
+      const notes=[d.low.bars&&!d.low.stale?'Through '+dt(d.low.bars[2].date):'Needs three recent lows',
+        d.kpi?.name||s.swing.leadingKpi||'Needs KPI history',d.undervalued===null?'Needs close and fair value':rs(d.close)+' vs '+rs(d.fair)];
+      return {row:`<tr><td>${who}</td>${d.values.map((v,i)=>`<td>${result(v,i)}<small>${esc(notes[i])}</small></td>`).join('')}<td>${count}</td></tr>`,
+        card:`<article><div class="sw-line"><div>${who}</div>${count}</div>${checkList(d.values)}</article>`};
     });
-    if(!filtered.length)return hint('No matches. Reset filters to see all companies.');
-    const cells=filtered.map(({s,c,d,rsi,age})=>{
-      const p=d.p,cap=n(s.cap)??n(c.screen.cap),price=n(c.screen.current)??n(s.price);
-      const who=btn('study',s.company,s.id,'sw-link')+`<small>${esc(s.ticker)} · ${esc(s.sector)}</small>`;
-      const when=age==null?'Update pending':age===0?'Updated today':dayCount(age)+' ago';
-      const score=`<strong>${fmt(d.total)}<small>/100</small></strong>${bar(d.f.points,d.t.pivot?5:0,d.t.points)}`;
-      const split=fmt(d.f.points)+'/70 · '+(d.t.pivot?5:0)+'/5 · '+d.t.points+'/25';
-      const next=badge(d.status)+`<small>${d.f.answered}/7 assessed · ${esc(c.mode)}</small>`;
-      return {row:`<tr><td>${who}</td><td>${dt(c.screen.date)}<small>${when}</small></td><td>${rs(price)}<small>${rs(cap)} Cr</small></td><td>${fmt(rsi)}</td><td>${score}<small>${split}</small></td><td>${next}</td><td>${rs(d.t.trigger)}<small>Stop ${rs(p.stop)}</small></td><td>${rs(p.target)}<small>${p.rr?fmt(p.rr)+"R":"—"}</small></td></tr>`,
-        card:`<article>${who}<div class="sw-line">${next}<strong>RSI ${fmt(rsi)}</strong></div>${score}${hint(when+' · '+split)}
-        ${fold('Prices & plan',facts([['Date',dt(c.screen.date)],['Market cap',rs(cap)+' Cr'],['Current',rs(price)],['Trigger',rs(d.t.trigger)],['Stop',rs(p.stop)],['Target',rs(p.target)],['Reward / risk',p.rr?fmt(p.rr)+'R':'—']]))}</article>`};
-    });
-    return `<p class="sw-hint" role="status">${filtered.length} of ${list.length} companies</p><table class="sw-desktop"><thead><tr>${['Company','Screened','Price / cap','RSI','Research score','Status','Trigger','Target'].map((x,i)=>`<th>${[0,1,3,4,7].includes(i)?btn('sort',x+' ↕',[6,2,0,1,0,0,0,4][i],'sw-link'):x}</th>`).join('')}</tr></thead><tbody>${cells.map(x=>x.row).join('')}</tbody></table><div class="sw-mobile">${cells.map(x=>x.card).join('')}</div>`;
+    return `<p class="sw-hint" role="status">${filtered.length} of ${list.length} companies</p><table class="sw-desktop"><thead><tr>${['Company',...questions,'Met'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${cells.map(x=>x.row).join('')}</tbody></table><div class="sw-mobile">${cells.map(x=>x.card).join('')}</div>`;
+  }
+  function lowChart(bars){
+    const points=bars.map(b=>+b.low),min=Math.min(...points),range=Math.max(...points)-min;
+    const y=v=>range?42-32*(v-min)/range:26;
+    return `<svg class="sw-low-chart" viewBox="0 0 300 52" aria-hidden="true"><path d="M50 26H250" stroke="var(--line)" stroke-dasharray="4 4"/>
+      <polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map((v,i)=>[50+i*100,y(v)].join(',')).join(' ')}"/>
+      ${points.map((v,i)=>`<circle cx="${50+i*100}" cy="${y(v)}" r="4" fill="currentColor"/>`).join('')}</svg>`;
+  }
+  function quickStudy(s){
+    const d=D.checks(s),{low,kpi:r,trend,close,fair}=d,bars=low.bars;
+    const card=(i,body,tools)=>`<section class="sw-panel"><div class="sw-line"><h3>${questions[i]}</h3>${result(d.values[i],i)}</div><div>${body}</div><div class="sw-tools">${tools}</div></section>`;
+    const source=(i,label)=>D.vftc(s)?btn('source',label+' →',i,'sw-link'):btn('profile','Link VFTC research');
+    const pin=s.swing.leadingKpi,unit=r?.unit?' '+r.unit:'';
+    const lowBody=(bars?lowChart(bars)+facts(bars.map(b=>[dt(b.date),rs(+b.low)]),'sw-low-values'):'')+
+      hint(low.stale?'Newer session on '+dt(low.through)+'. Update all three lows.':low.broken?'The journal records a break of this low.':
+        bars?low.source+' · The middle low must be below both neighbours.':'Enter the lows of three consecutive completed trading days.');
+    const kpiBody=r?`<strong>${esc(r.name)}</strong>`+facts([4,5].map(i=>[quarterLabel(periodShift(r.period,i-5))||(i===4?'Previous':'Latest'),
+      chartValue(r,i)==null?'—':fmt(chartValue(r,i))+unit]))+hint(trend==='—'?'Check the two latest values and direction in KPI Trends.':r.direction+' is better · '+trend):
+      hint(pin?'Review the selected KPI “'+pin+'”. Its name must match one row.':'Add a named KPI and two quarterly readings in Stage 04.');
+    const valueBody=facts([['Closing price',rs(close)],['Fair value',rs(fair)]])+hint(d.undervalued===null?'Add a dated close and fair value in Stage 03.':
+      'Close on '+dt(s.asOf)+' · '+(close===fair?'Equal to fair value.':pct((close/fair-1)*100)+' relative to fair value.'));
+    return `<div class="sw-line sw-verdict"><strong>${d.met} of 3 checks met</strong><span>${d.pending?d.pending+' pending':'All checks assessed'}</span></div>
+      <div class="sw-three">${card(0,lowBody,btn('lows',low.source==='Manual lows'?'Update lows':bars?'Enter newer lows':'Enter three lows')+
+        (s.swing.manualLows?btn('clearLows','Clear manual lows','','sw-link'):''))}
+      ${card(1,kpiBody,source(3,'KPI Trends')+(pin||s.kpis?.filter(k=>filled(k.name)).length>1?btn('pin','Choose KPI'):''))}
+      ${card(2,valueBody,source(2,'Valuation'))}</div>
+      <div class="sw-line">${hint('Uses saved research. A match is not a trade recommendation.') + btn('stage','Journal & history →',0,'sw-link')}</div>`;
   }
   function study(s,c){
     const d=C.evaluate(c),a=c.attempts.at(-1)||{};
@@ -131,7 +155,7 @@ const Swing=(()=>{
       ${d.f.risks.length?warn('Fundamental Red Flag · '+d.f.risks.join(' • ')+'. Entry qualification blocked.'):''}
       ${c.legacy?.record.flag==='1'?warn('Imported risk flag · Reassess all five risks before evaluating a new trade.'):''}
       ${c.mode==='Backtest'?hint('Historical research · Use only evidence available at the signal. Current VFTC information is excluded.'):''}
-      ${[screening,fundamentals,low,momentum,execution,()=>SwingAnalytics.page(context(),false,s)][ui.stage](s,c,d,a)}
+      ${[screening,fundamentals,low,momentum,execution,()=>SwingAnalytics.page(context(),s)][ui.stage](s,c,d,a)}
       <div class="sw-line sw-foot">${btn('list','← Watchlist')}${btn('archive',c.archived?'Restore cycle':'Archive cycle')}${ui.stage<5?btn('stage',stages[ui.stage+1]+' →',ui.stage+1,'primary'):''}</div>`;
   }
   function screening(s,c,d){
@@ -143,7 +167,7 @@ const Swing=(()=>{
       hint('Requires a completed week, cap above ₹'+fmt(+d.k.capMin)+' Cr and RSI below '+d.k.rsiMax+'. Original readings remain separate from later updates.')+hint(v.notes||''),
       btn('screen','Edit screening'))+
       panel('Weekly RSI history',c.readings.length?facts(c.readings.map(r=>[dt(r.date),r.rsi+' · '+C.rsiBand(r.rsi)])):hint('Add the next completed week without changing the original signal.'),btn('reading','+ Reading'))+
-      panel('Bottom observation',SwingAnalytics.observation(c),btn('observation','Edit window'))+legacy(c);
+      legacy(c);
   }
   function legacy(c){
     const l=c.legacy;
@@ -227,16 +251,16 @@ const Swing=(()=>{
       panel('Private data',hint('Encrypted device recovery uses this browser. Keep the original encrypted file and your credentials. GitHub saves follow your owner sign-in mode.')+
         `<div class="sw-tools">${btn('backup','Encrypted backup')+btn('import','Import backup or journal')+btn('copy','Before Swing','before-swing')+btn('copy','Before import','before-import')+btn('copy','Device autosave','latest')}</div>`+
         hint('To restore a recovery download, use Import while signed in. CSV files are unencrypted. Store them privately.')+
-        `<div class="sw-tools">${btn('csv','Research CSV','list')+btn('csv','Trade CSV','trades')+btn('csv','Performance CSV','analytics')}</div>`)+
+        `<div class="sw-tools">${btn('csv','Journal CSV','journal')+btn('csv','Trade CSV','trades')+btn('csv','Performance CSV','analytics')}</div>`)+
       panel('Strategy definitions',C.strategies.map(x=>hint(x)).join('')+hint('Strategy E also requires RSI below 40. F requires RSI below 40, ≥50 fundamental points and all momentum confirmations. Backtest results require separate recorded observations.'));
   }
-  const settingFields=[['capMin','Cap threshold · ₹ Cr','pos'],['rsiMax','Weekly RSI below','pos'],['minScore','Score required','pos'],['minFund','Fundamental minimum','pos'],['volumeMin','Relative volume · ×','pos'],['valid','Breakout sessions','int'],['rrMin','Minimum reward / risk','pos'],['buffer','Stop buffer · ₹','pos'],['targetR','Target multiple · R','pos'],['hold','Holding sessions','int'],['riskPct','Risk per trade · %','pos'],['positions','Active position limit','int'],['window','Bottom window · sessions','int']];
+  const settingFields=[['capMin','Cap threshold · ₹ Cr','pos'],['rsiMax','Weekly RSI below','pos'],['minScore','Score required','pos'],['minFund','Fundamental minimum','pos'],['volumeMin','Relative volume · ×','pos'],['valid','Breakout sessions','int'],['rrMin','Minimum reward / risk','pos'],['buffer','Stop buffer · ₹','pos'],['targetR','Target multiple · R','pos'],['hold','Holding sessions','int'],['riskPct','Risk per trade · %','pos'],['positions','Active position limit','int']];
   const dialog=$('swDialog'),form=dialog.querySelector('form');
   let handler=null,source=null,after=null;
   function field([key,name,kind='text',required=false],values){
     const value=values[key]??'',attr=`name="${esc(key)}" ${required?'required':''}`;
     let control;
-    if(Array.isArray(kind))control=`<select ${attr}>${choose(kind,value,'Not assessed')}</select>`;
+    if(Array.isArray(kind))control=`<select ${attr}>${choose(kind,value,key==='leadingKpi'?'Automatic · VFTC watchlist':'Not assessed')}</select>`;
     else if(kind==='note')control=`<textarea ${attr} rows="2" maxlength="4000">${esc(value)}</textarea>`;
     else{
       const number=['pos','int','num','count','rsi'].includes(kind);
@@ -305,11 +329,11 @@ const Swing=(()=>{
     (search.oninput=()=>{select.innerHTML=state.stocks.filter(s=>searchStudy(s,search.value)).map(s=>`<option value="${esc(s.id)}">${esc(s.company+' · '+s.ticker)}</option>`).join('')+'<option value="">Create a new company…</option>'})();
   }
   function associate(item){
-    modal('Link '+item.company,[['mode','First research cycle',C.types,true]],{mode:'Paper Trade'},(x,c,s,copy)=>{
+    modal('Link '+item.company,[],{},(x,c,s,copy)=>{
       const match=copy.stocks.find(x=>x.id===item.id);
-      D.enroll(match,'Both',copy.swingSettings,x.mode);
+      D.enroll(match,'Both',copy.swingSettings,'Paper Trade');
       after=()=>open('study',match.id);
-    },'The existing profile and research will be shared. Earlier swing cycles will be retained.','Add to Swing');
+    },'Use this company’s existing KPI and valuation. Your journal stays private.','Add to Swing');
   }
   function profile(item){
     modal(item?'Shared company profile':'Create company',item?profileFields:[...profileFields,['mode','First cycle',C.types,true]],item||{mode:'Paper Trade',researchPurpose:'Swing Trading'},(x,c,s,copy)=>{
@@ -330,12 +354,43 @@ const Swing=(()=>{
     const set=field=>(x,y)=>{y[field]={...y[field],...x}};
     const record=field=>(x,y)=>{const list=y[field],j=key===''?list.length:i;list[j]={...list[j],...x}};
     switch(action){
+      case 'lows':{
+        const fields=[],values={},last=D.checks(s).low;
+        // Only roll known sessions forward across a single calendar day.
+        // Longer gaps may include missing sessions. Ask for all three again.
+        const nextDay=last.stale&&C.days(last.bars[2].date,last.through)===1;
+        const previous=nextDay?last.bars.slice(1):!last.stale&&last.source==='Manual lows'?last.bars:[];
+        if(last.through&&(!last.bars||last.stale))values.date2=last.through;
+        for(let j=0;j<3;j++){
+          fields.push(['date'+j,['First session','Middle session','Latest session'][j],'date',true],['low'+j,'Low '+(j+1)+' · ₹','pos',true]);
+          const b=previous[j];
+          if(b){values['date'+j]=b.date;values['low'+j]=b.low}
+        }
+        return modal('Three daily lows',fields,values,(x,y,r)=>{
+          const bars=[0,1,2].map(j=>({date:x['date'+j],low:x['low'+j]}));
+          req(C.lowSeries(bars,today()),'Check all three dates and lows. Enter the oldest session first.');
+          const current=C.dailyLow(r.swing.cycles,null,r.asOf,today());
+          req(bars[2].date>=current.through,'Use the latest known session or later, from '+dt(current.through)+'.');
+          req(!current.bars||bars[2].date>current.bars[2].date,'Saved candles already cover this date. Use a newer set or edit the journal.');
+          req(!good(r.price)||bars.every(b=>b.date!==r.asOf||+b.low<=+r.price),'A daily low cannot exceed the recorded close for that session.');
+          r.swing.manualLows=bars;
+        },nextDay?'The previous two lows are filled in. Check the dates and enter the latest completed session’s low.':
+          'Use three consecutive, completed trading days, oldest first. Applying confirms the sessions are complete. Saved candles take priority for the same date.');
+      }
+      case 'clearLows':return modal('Clear manual lows?',[],{},(_,y,r)=>{delete r.swing.manualLows},'The check will use saved daily candles when available. Your journal stays intact.','Clear lows');
+      case 'pin':{
+        const names=(s.kpis||[]).map(r=>r.name).filter(filled);
+        return modal('Choose leading KPI',[['leadingKpi','Leading indicator',names.filter(x=>names.indexOf(x)===names.lastIndexOf(x))]],s.swing,(x,y,r)=>{
+          if(x.leadingKpi)r.swing.leadingKpi=x.leadingKpi;
+          else delete r.swing.leadingKpi;
+        },'By default, the same KPI as the VFTC watchlist is used. Only unique names can be selected.');
+      }
       case 'add':return newCompany();
       case 'associate':return associate(state.stocks.find(r=>r.id===key));
       case 'profile':return profile(s);
       case 'newCycle':return modal('Start another research cycle',[['mode','Research mode',C.types,true]],{mode:c.mode},(x,y,r,lib)=>{
         const cycle=C.cycle(lib.swingSettings,x.mode);r.swing.cycles.push(cycle);
-        after=()=>{ui.cid=cycle.id;open('study',r.id)};
+        after=()=>{ui.cid=cycle.id;open('study',r.id,0)};
       },'A new cycle uses current defaults. Previous signals, attempts and trades remain available.','Start cycle');
       case 'archive':return modal(c.archived?'Restore cycle':'Archive cycle',[],{},(_,y)=>y.archived=!y.archived,'All research and trades will be retained.');
       case 'screen':{
@@ -402,7 +457,6 @@ const Swing=(()=>{
       });
       case 'exit':return exitForm(c.trades[i],i);
       case 'review':return modal('Post-trade review',[['lessons','Lessons','note'],['review','Review notes','note']],c.trades[i].exit,(x,y)=>Object.assign(y.trades[i].exit,x));
-      case 'observation':return SwingAnalytics.observationForm(c,modal);
       case 'settingsEdit':return modal('New cycle defaults',settingFields.map(f=>[...f,f[0]!=='buffer']),{...C.defaults,...state.swingSettings},(x,y,r,lib)=>{
         const settings=Object.fromEntries(Object.entries(x).map(([k,v])=>[k,v===''?'':+v]));D.validateSettings(settings);lib.swingSettings=settings;
       });
@@ -486,7 +540,9 @@ const Swing=(()=>{
   function context(){return {ui,all,trades,btn,panel,hint,warn,badge,fold,facts,choose,dt}}
   function csvExport(type){
     let data;
-    if(type==='list')data=[['Company','Symbol','Cycle','Type','Date','Original RSI','Cap Cr','Fundamental','Low','Momentum','Total','Status','Trigger','Stop','Target','R:R','Legacy net %'],
+    if(type==='list')data=[['Company','Symbol','Sector',...questions,'Checks met','Pending'],
+      ...rows().map(({s,d})=>[s.company,s.ticker,s.sector,...d.values.map(v=>v===null?'Pending':v?'Yes':'No'),d.met,d.pending])];
+    if(type==='journal')data=[['Company','Symbol','Cycle','Type','Date','Original RSI','Cap Cr','Fundamental','Low','Momentum','Total','Status','Trigger','Stop','Target','R:R','Legacy net %'],
       ...all().map(({s,c})=>{const d=C.evaluate(c);return [s.company,s.ticker,c.id,c.mode,c.screen.date,c.screen.rsi,c.screen.cap,d.f.points,d.t.pivot?5:0,d.t.points,d.total,d.status,d.t.trigger,d.p.stop,d.p.target,d.p.rr,c.legacy?.net]})];
     if(type==='trades')data=[['ID','Company ID','Ticker','Cycle','Type','Strategy','Model','Entry','Price','Quantity','Stop','Target','Status','Exit','Fill','Reason','Charges','Slippage','Gross','Net','Return %','R','Sessions','Review'],
       ...trades().map(t=>{const {entry:e,exit:x}=t,m=C.outcome(t);return [t.id,t.companyId,t.snapshot.ticker,t.cycleId,t.type,e.strategy,e.method,e.date,e.price,e.qty,e.stop,e.target,C.tradeStatus(t),x?.date,x?.price,x?.reason,x?.cost,x?.slip,m?.gross,m?.net,m?.ret,m?.r,m?.held,x?.review]})];
@@ -498,7 +554,7 @@ const Swing=(()=>{
     const b=event.target.closest('button[data-sw]');
     if(!b||!accessMode||editing||b.disabled)return;
     const action=b.dataset.sw,key=b.dataset.id||'';
-    if(action==='list'){ui.filters={};open();return}
+    if(action==='list'){if(view!=='swing'||ui.tab!=='study')ui.filters={};open();return}
     if(action==='vftc'){viewTo(canManage()?'watchlist':'public');return}
     if(!canManage()){
       if(action==='sharedStudy'&&view==='swing')openPublished(+key);
@@ -507,24 +563,18 @@ const Swing=(()=>{
     if(action==='cancel'){dialog.close();return}
     const s=company(),c=s?.swing&&active(s);
     try{
-      if(['settings','analytics','bottom'].includes(action)){ui.bucket='';ui.type='Backtest';open(action);return}
-      if(action==='study'){
-        const r=state.stocks.find(v=>v.id===key);
-        const mode=ui.filters.quick;
-        ui.cid='';
-        if(r&&['Active trades','Closed trades','Historical wins'].includes(mode)){
-          const c=r.swing.cycles.findLast(v=>v.trades.some(t=>mode==='Active trades'?!t.exit&&!t.ambiguous:mode==='Closed trades'?C.outcome(t):t.type==='Backtest'&&C.outcome(t)?.net>0));
-          if(c){ui.id=key;ui.cid=c.id;open('study',key,4);return}
-        }
-        open('study',key);return
-      }
+      if(['settings','analytics'].includes(action)){ui.bucket='';ui.type='Backtest';open(action);return}
+      if(action==='study'){ui.cid='';open('study',key);return}
+      if(action==='source'&&s&&D.vftc(s)){openCompany(s.id);goto(+key);return}
       if(action==='return'||action==='stage'){open('study',ui.id,action==='stage'?+key:ui.stage);return}
-      if(action==='observe'){const row=all().find(r=>r.c.id===key);ui.id=row.s.id;ui.cid=key;open('study',ui.id);return}
       if(action==='underlying'){openCompany(s.id);return}
-      if(action==='quick'){ui.filters={quick:labels[+key]};open();return}
-      if(action==='reset'||action==='sort'){
-        ui.filters=action==='reset'?{}:{...ui.filters,sort:opts[+key]};render();return;
+      if(action==='quick'){
+        ui.filters={...ui.filters,quick:labels[+key]};
+        if(view!=='swing'){ui.filters={quick:labels[+key]};open();return}
+        document.querySelectorAll('.sw-pulse button').forEach(el=>el.setAttribute('aria-pressed',String(b===el)));
+        $('swRows').innerHTML=table(rows());return;
       }
+      if(action==='reset'){ui.filters={};render();$('main').querySelector('[data-filter=q]')?.focus({preventScroll:true});return}
       if(action==='import'){$('file').click();return}
       if(action==='backup'){await exportOwner();return}
       if(action==='copy'){await D.restoreCopy(key);return}
@@ -536,14 +586,14 @@ const Swing=(()=>{
   $('main').addEventListener('input',e=>{
     if(view!=='swing'||!canManage())return;
     const el=e.target,key=el.dataset.filter;
-    if(key){ui.filters[key]=el.value;ui.filters.more=$('swMore').open;$('swRows').innerHTML=table(rows())}
+    if(key){ui.filters[key]=el.value;$('swRows').innerHTML=table(rows())}
   });
   $('main').addEventListener('change',e=>{
     if(view!=='swing'||!canManage())return;
     const el=e.target,key=el.dataset.analysis;
     if(el.id==='swCycles'){ui.cid=el.value;open('study',ui.id,ui.stage)}
-    if(key&&['type','group','bucket','chart','window'].includes(key)){
-      ui[key]=['chart','window'].includes(key)?+el.value:el.value;
+    if(key&&['type','group','bucket','chart'].includes(key)){
+      ui[key]=['chart'].includes(key)?+el.value:el.value;
       if(key==='type'||key==='group')ui.bucket='';
       const y=scrollY;render();$('main').querySelector('[data-analysis="'+key+'"]')?.focus({preventScroll:true});window.scrollTo(0,y);
     }

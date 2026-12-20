@@ -77,12 +77,32 @@ test('actual gap fill, net win/loss classification, exclusion of open and ambigu
   assert.equal(d.winRate,100/3);assert.equal(d.factor,130/110);assert.equal(d.expectancy,2/3);
   assert.equal(C.stats([active]).winRate,null);assert.equal(C.stats([tr(115,0)]).factor,null);
 });
-test('one crossing per episode at each threshold and completed windows only',()=>{
-  const c=setup();c.bottom={window:40,prior:41,episode:'first',cross:'Yes',complete:'Yes',low:96,high:113,lowDate:'2025-01-05',d5:'2025-01-09',p5:'110'};
-  const original={s:{id:'s'},c},duplicate=structuredClone(original),pending=structuredClone(original);
-  duplicate.c.screen.date='2025-01-10';pending.c.bottom.episode='second';pending.c.bottom.complete='No';
-  const r=C.probability([duplicate,pending,original],40,40);
-  assert.equal(r.count,1);assert.deepEqual(r.near,[0,100,100]);assert.deepEqual(r.recovery,[100,100,0]);
-  assert.equal(r.duration,6);assert.equal(C.bottom(c).recover[1],null);assert.equal(C.bottom(c).forwards[0],10);
-  assert.equal(C.probability([original],25,40).count,0);
+test('daily lows must be positive, ordered, complete, recent and from the live journal',()=>{
+  const today='2025-01-10',bars=[105,100,102].map((low,i)=>({low,date:'2025-01-0'+(6+i)}));
+  const a={bars,frame:'Daily',complete:'Yes'},cycle={attempts:[a],mode:'Paper Trade'};
+  const evaluate=(attempt={},c={},asOf='',manual)=>C.dailyLow([{...cycle,attempts:[{...a,...attempt}],...c}],manual,asOf,today).result;
+  assert.equal(evaluate(),true);
+  for(const v of [{frame:'Weekly'},{complete:'No'},{bars:[]},{bars:bars.slice(0,2)}])assert.equal(evaluate(v),null);
+  for(const v of [{mode:'Backtest'},{archived:true},{legacy:{}}])assert.equal(evaluate({},v),null);
+  for(const v of [{intact:'No'},{sequence:'Low first'}])assert.equal(evaluate(v),false);
+  for(const v of [{date:bars[2].date},{date:'2025-01-12'},{low:0},{low:' '},{low:-1},{low:Infinity}]){
+    assert.equal(evaluate({bars:[bars[0],{...bars[1],...v},bars[2]]}),null);
+  }
+  for(const low of [102,105,110])assert.equal(evaluate({bars:[bars[0],{...bars[1],low},bars[2]]}),false);
+  assert.equal(evaluate({}, {},'2025-01-09'),null);
+  const manual=[bars[1],bars[2],{date:'2025-01-09',low:98}];
+  assert.equal(evaluate({}, {},'2025-01-09',manual),false);
+  assert.equal(evaluate({}, {},'2025-01-10',manual),null);
+  assert.equal(evaluate({}, {},'2025-01-08',bars.map(b=>({...b,low:101}))),true);
+  assert.equal(C.dailyLow([],bars,'',today).result,true);
+  const recent={...a,bars:manual};
+  assert.equal(evaluate({},{attempts:[recent,a]}),false);
+});
+test('each result is independent and missing evidence never counts as a match',()=>{
+  assert.deepEqual(C.threeChecks(null,'—',null,10).values,[null,null,null]);
+  assert.deepEqual(C.threeChecks(true,'Improving',99,100).values,[true,true,true]);
+  assert.deepEqual(C.threeChecks(false,'Flat',100,100).values,[false,false,false]);
+  assert.deepEqual(C.threeChecks(null,'Deteriorating',120,100).values,[null,false,false]);
+  assert.equal(C.threeChecks(true,'Improving','',100).met,2);
+  assert.equal(C.threeChecks(true,'Improving',120,0).pending,1);
 });

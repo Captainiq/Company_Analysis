@@ -141,9 +141,9 @@ function previewRows(){
   const swing=state.stocks.map((s,i)=>{
     const r=SwingData.share(s);
     if(!r||SwingData.vftc(s)&&!publicStudyComplete(s))return '';
-    return `<label class="v5-choice"><input type="checkbox" autocomplete="off" data-swing-share="${i}" value="${esc(s.id)}"> ${esc(s.company)} · RSI ${r.rsi} · ${r.fundamental+r.low+r.momentum}/100 · ${esc(r.status)}</label>`;
+    return `<label class="v5-choice"><input type="checkbox" autocomplete="off" data-swing-share="${i}" value="${esc(s.id)}"> ${esc(s.company)} · ${[r.dailyLow,r.kpiImproved,r.undervalued].map(v=>v===null?'Pending':v?'Yes':'No').join(' / ')}</label>`;
   }).join('');
-  if(swing)rows.push('<h3>Swing Trading · optional</h3><p>Share only the company, ticker, sector, screening date, original RSI, three scores and research status. Shared VFTC companies require the current study to be included.</p>'+swing);
+  if(swing)rows.push('<h3>Swing Trading · optional</h3><p>Share the company, ticker, sector and three results in order — daily swing low, leading KPI improved and undervalued. Candle prices and journal entries stay private. Shared VFTC companies require the current study to be included.</p>'+swing);
   return rows.join('')||'<p>No studies are ready. Complete all seven stages using shareable data, then preview again.</p>';
 }
 function syncPreviewChoices(){
