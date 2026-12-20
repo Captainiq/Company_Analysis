@@ -57,7 +57,17 @@ with sync_playwright() as pw:
         assert ev("document.documentElement.scrollWidth<=innerWidth+1"),(name,ev('document.documentElement.scrollWidth'))
         if os.environ.get('SWING_PREVIEWS'):
             p.screenshot(path=Path(os.environ['SWING_PREVIEWS'])/(name+'.png'),animations='disabled')
+    def clean_watchlist():
+        assert p.locator('.sw-nav button').all_text_contents()==['VFTC','Swing watchlist']
+        assert not p.locator('#main [data-sw=analytics],#main [data-sw=settings],#main [data-sw=settingsEdit],#main [data-analysis]').count()
+        assert ev("typeof SwingAnalytics==='undefined'&&!document.querySelector('script[src*=swing-analytics]')")
+        assert p.locator('#main [data-sw=csv]').count()==1
+        assert 'Performance' not in p.locator('#main').inner_text()
+        assert 'Settings & data' not in p.locator('#main').inner_text()
     p.locator('#swNav').click()
+    clean_watchlist()
+    ev("Swing.open('analytics');Swing.open('settings')")
+    clean_watchlist()
     act('add')
     p.locator('#swDialog [type=submit]').click()
     form({})
@@ -155,12 +165,16 @@ with sync_playwright() as pw:
     form(dict(current='125',held='4',low='107',high='128'))
     act('exit',0)
     form(dict(both='Yes',first='Unknown'))
-    assert ev("SwingCore.stats(state.stocks[0].swing.cycles[0].trades).closed===0")
+    assert ev("SwingCore.outcome(state.stocks[0].swing.cycles[0].trades[0])===null")
     act('exit',0)
     form(dict(both='Yes',first='Stop',date='2025-01-17',price='95',held='7',cost='40',slip='10',reason='Stop-loss'))
-    act('stage',5)
+    assert p.locator('#swStages button').count()==5
+    assert 'Trade & Exit' in p.locator('#swStages button').last.inner_text()
+    assert not p.locator('[data-sw=stage][data-id="5"]').count()
+    ev("Swing.open('study','s1',5)")
+    assert 'Trade & Exit' in p.locator('#swStages [aria-current]').inner_text()
     assert '₹1,950' in p.locator('#main').inner_text() or '1,950' in p.locator('#main').inner_text()
-    act('inspect')
+    assert 'Stop-loss' in p.locator('#main').inner_text()
     act('stage',1)
     act('flags');form({'f0':'Yes'})
     assert ev("""()=>{const s=state.stocks[0],c=s.swing.cycles[0];return c.trades[0].snapshot.flags[0]==='No'&&!SwingCore.evaluate(c).qualified&&SwingCore.evaluate(c).status==='Stop-loss Hit'}""")
@@ -192,6 +206,7 @@ with sync_playwright() as pw:
     assert ev("!canManage()&&!document.querySelector('#main [data-sw=entry]')&&document.querySelector('#main').innerText.includes('Meridian')")
     assert 'Leading KPI improved' in p.locator('#main').inner_text()
     assert not p.locator('#main [data-sw=lows]').count()
+    assert ev("document.getElementById('swRecovery').hidden")
     p.locator('#previewExit').click()
     print('Exit, snapshot, encrypted restore and guest preview passed',flush=True)
     ev("""()=>{
@@ -216,6 +231,7 @@ with sync_playwright() as pw:
       ownerBaseline=research4();clearTimeout(toastTimer);$("productToast").hidden=true;
       Swing.open('list');
     }""")
+    clean_watchlist()
     screen('swing-desktop')
     act('quick',1)
     assert p.locator('.sw-desktop tbody tr').count()==1
@@ -230,6 +246,7 @@ with sync_playwright() as pw:
     assert p.locator('.sw-desktop tbody tr').count()==1
     act('reset')
     p.set_viewport_size(dict(width=390,height=844))
+    clean_watchlist()
     screen('swing-mobile')
     act('study','s1')
     screen('swing-checks-mobile')
@@ -239,7 +256,7 @@ with sync_playwright() as pw:
     screen('swing-lows')
     act('cancel')
     p.set_viewport_size(dict(width=390,height=844))
-    for stage in range(6):
+    for stage in range(5):
         act('stage',stage)
         screen('mobile-stage-'+str(stage+1))
         if stage==2:
@@ -256,9 +273,7 @@ with sync_playwright() as pw:
     with p.expect_download() as dl:act('csv','list')
     csv=Path(dl.value.path()).read_text()
     assert 'Leading KPI improved' in csv and 'RSI' not in csv
-    act('settings')
-    with p.expect_download() as dl:act('csv','trades')
-    assert 'Stop-loss' in Path(dl.value.path()).read_text()
+    clean_watchlist()
     # Exercise the original file formats and encrypted pre-migration recovery.
     p.on('dialog',lambda d:d.accept())
     ev("""async()=>{
@@ -277,8 +292,12 @@ with sync_playwright() as pw:
       if(!SwingData.duplicate(state.stocks,'NSE:MERIDEX','')||!SwingData.duplicate(state.stocks,'','Meridian Precision Limited'))throw Error('Company identity');
       const snapshot=structuredClone(state);snapshot.stocks[0].swing.cycles.at(-1).trades[0].entry.qty=-1;
       failed=false;try{validatedLibrary(snapshot)}catch{failed=true}if(!failed)throw Error('Invalid trade');
-      Swing.open('settings');
+      Swing.open('list');
     }""")
+    p.locator('#mobileMenu31').click()
+    p.locator('#help').click()
+    p.locator('#swRecovery summary').click()
+    assert p.locator('#helpDialog').is_visible()
     for slot in ['before-swing','before-import','latest']:
         with p.expect_download() as dl:act('copy',slot)
         vault=json.loads(Path(dl.value.path()).read_text())
@@ -286,6 +305,7 @@ with sync_playwright() as pw:
         restored=ev("async v=>(await unlockWithKey(v,ownerKey,ownerUsername)).backup",vault)
         if slot=='before-swing':assert 'swing' not in restored['stocks'][0]
         if slot=='latest':assert restored['stocks'][-1]['ticker']=='EXATEST'
+    p.locator('#helpClose').click()
     print('Both journal imports, duplicate protection and three recovery files passed',flush=True)
     act('list')
     act('add')

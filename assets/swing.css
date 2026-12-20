@@ -1,4 +1,4 @@
-/* Swing Trading v6.1 • shared VFTC theme */
+/* Swing Trading v6.2 • shared VFTC theme */
 body.swing-view #content{display:block;max-width:100%;width:100%;min-height:70vh}
 body.swing-view #sidebar,body.swing-view #mobileStage{display:none!important}
 body.swing-view #main{display:block;width:min(100%,1420px);padding:24px clamp(14px,3vw,46px) 100px;max-width:none;min-width:0;margin:auto}
@@ -104,13 +104,6 @@ body.swing-view #main{display:block;width:min(100%,1420px);padding:24px clamp(14
 .sw-desktop td:first-child button:hover{text-decoration:underline;color:var(--accent)}
 .sw-desktop tbody tr:hover{background:var(--bg)}
 .sw-mobile{display:none}
-.sw .sw-bars{display:grid;gap:5px;max-height:400px;overflow:auto}
-.sw .sw-bars button{display:grid;grid-template-columns:1fr 2fr 85px 55px;gap:10px;justify-items:stretch;align-items:center;text-align:left;background:var(--bg);border-color:transparent;min-height:46px}
-.sw-bars button:hover{border-color:var(--accent)}
-.sw .sw-meter{position:relative;height:12px;border-radius:4px;background:var(--line)}
-.sw-meter i{position:absolute;height:100%;background:var(--accent);border-radius:4px}
-.sw-meter i.loss{background:#c84e56}
-.sw #swInspect{color:var(--accent);font-weight:620}
 #swDialog{width:min(660px,95vw);max-height:92dvh;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);color:var(--ink)}
 #swDialog::backdrop{background:#051b2eb0}
 #swDialog form{display:flex;flex-direction:column;max-height:90dvh;margin:0}
@@ -126,10 +119,6 @@ body.swing-view #main{display:block;width:min(100%,1420px);padding:24px clamp(14
  .sw .sw-desktop{display:none}.sw-mobile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .sw-watch{border:none;padding:0;background:transparent;box-shadow:none}.sw-mobile article{margin:0}
  .sw-mobile .sw-line{margin:12px 0}.sw-mobile .sw-link{font-size:16px}.sw-mobile details{padding-bottom:0}
- .sw .sw-gridtable{display:block}.sw-gridtable thead{display:none}.sw-gridtable tbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}
- .sw .sw-gridtable tr{display:block;background:var(--bg);border-radius:10px;padding:6px 12px}
- .sw .sw-gridtable td{display:flex;justify-content:space-between;gap:10px;padding:7px 0;text-align:right}
- .sw .sw-gridtable td:before{content:attr(data-label);color:var(--muted);text-align:left}
 }
 @media(max-width:720px){
  body.swing-view #main{padding:16px 12px 98px}
@@ -137,13 +126,12 @@ body.swing-view #main{display:block;width:min(100%,1420px);padding:24px clamp(14
  .sw .sw-filter:has([data-filter=q]) label:first-child{grid-column:1/-1}
  .sw .sw-filter button{grid-column:1/-1}
  .sw-mobile,.sw-cols{grid-template-columns:minmax(0,1fr)}
- .sw .sw-nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;margin:9px 0;scrollbar-width:thin}
- .sw-nav button{flex:none;min-height:44px;padding-inline:9px}
+ .sw .sw-nav{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:9px 0}
+ .sw .sw-nav button{min-height:44px;font-size:13px;padding-inline:6px}
  .sw .sw-banner{padding:15px}.sw-banner strong{font-size:28px}
  .sw .sw-banner .sw-line{gap:9px;font-size:13px}
  .sw .sw-banner select{width:100%}
  .sw .sw-facts div{padding:10px}.sw-facts dd{font-size:14px}
- .sw .sw-bars button{grid-template-columns:1.1fr 1fr auto;gap:8px}.sw-bars small{grid-column:1/-1}
  .sw label{font-size:12px}
  #swDialog .sw-scroll{padding-inline:14px}
  #swDialog :is(input,select,textarea){font-size:16px}
@@ -181,8 +169,6 @@ body.swing-view #main{display:block;width:min(100%,1420px);padding:24px clamp(14
  .sw .sw-watch label{gap:3px}
  .sw .sw-top{gap:6px}
  .sw-top>div>small{letter-spacing:.04em;font-size:10px}
- .sw .sw-nav{gap:2px;scrollbar-width:none}
- .sw .sw-nav button{font-size:13px;min-height:38px;padding-inline:8px}
  .sw .sw-banner .sw-line>span{font-size:12px;line-height:1.55}
  .sw .sw-banner .sw-track{margin:12px 0}
  .sw .sw-mobile .sw-line{margin:6px 0}
@@ -190,8 +176,6 @@ body.swing-view #main{display:block;width:min(100%,1420px);padding:24px clamp(14
 }
 
 @media(max-width:720px){
- .sw .sw-nav{display:grid;grid-template-columns:.65fr 1fr 1.2fr 1.2fr;gap:2px}
- .sw .sw-nav button{font-size:12px;padding:5px 1px;min-height:44px}
  .sw .sw-watch>.sw-filter button{grid-column:2;min-height:40px}
  .sw .sw-watch #swRows>p.sw-hint{margin:-40px 0 12px;width:72%;min-height:24px}
  .sw .sw-mobile article{padding:10px 16px}
@@ -202,8 +186,11 @@ body.swing-view #main{display:block;width:min(100%,1420px);padding:24px clamp(14
  #swStages{scroll-padding-inline:12px}
 }
 @media(max-width:360px){
- .sw .sw-nav{grid-template-columns:1fr 1fr}
  .sw .sw-watch>.sw-filter>label:first-child{grid-column:1/-1}
  .sw .sw-watch>.sw-filter button{align-self:end}
  .sw .sw-watch #swRows>p.sw-hint{margin:4px 0 10px;width:100%}
 }
+
+#swRecovery{margin:14px 0}
+#swRecovery summary{cursor:pointer;color:var(--accent);font-weight:600}
+#swRecovery button{min-height:44px}

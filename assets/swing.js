@@ -1,12 +1,12 @@
 'use strict';
 const Swing=(()=>{
   const C=SwingCore,D=SwingData,{req,n,good}=C;
-  const stages=['Screening','Fundamentals','Swing Low','Buying Momentum','Trade & Exit','Performance'];
+  const stages=['Screening','Fundamentals','Swing Low','Buying Momentum','Trade & Exit'];
   const reasons=[...reasonNames,'Other reason'],yn=['Yes','No'],answer=['Yes','Partial','No'];
   const opts=['Most checks met','Company name','Sector'];
   const labels=['All companies','All 3 met','Not all met','Data pending'];
   const questions=['Daily swing low','Leading KPI improved','Undervalued'];
-  const ui={tab:'list',stage:0,id:'',cid:'',filters:{},type:'Backtest',group:'Strategy',bucket:'',chart:0};
+  const ui={tab:'list',stage:0,id:'',cid:'',filters:{}};
   const choose=(items,v,empty='')=>(empty?`<option value="">${esc(empty)}</option>`:'')+items.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
   const btn=(action,label,key='',style='')=>`<button type="button" class="${style}" data-sw="${action}" data-id="${esc(key)}">${esc(label)}</button>`;
   const hint=t=>`<p class="sw-hint">${esc(t)}</p>`,warn=t=>`<p class="sw-warning">${esc(t)}</p>`;
@@ -17,8 +17,6 @@ const Swing=(()=>{
   const fold=(name,body)=>`<details><summary>${esc(name)}</summary>${body}</details>`;
   const badge=status=>`<span class="sw-badge ${/Flag|Invalid|Stop-loss|Failed|Ambiguous/.test(status)?'risk':/Target|Candidate|Eligible|^Confirmed/.test(status)?'good':/Archived|Closed|Expired|Time Exit/.test(status)?'grey':/Pending|Screening|Incomplete/.test(status)?'pending':/Confirmed|Active/.test(status)?'blue':'watch'}">${esc(status)}</span>`;
   const bar=(f,l,m)=>`<div class="sw-track" role="img" aria-label="${f} fundamental, ${l} low, ${m} momentum"><i style="width:${f}%"></i><i style="width:${l}%"></i><i style="width:${m}%"></i></div>`;
-  const all=()=>state.stocks.flatMap(s=>(s.swing?.cycles||[]).map(c=>({s,c})));
-  const trades=()=>all().flatMap(({c})=>c.trades);
   const company=()=>state.stocks.find(s=>s.id===ui.id);
   const active=s=>s.swing.cycles.find(c=>c.id===ui.cid)||D.latest(s);
   const rows=()=>state.stocks.filter(D.member).map(s=>({s,d:D.checks(s)}));
@@ -31,6 +29,8 @@ const Swing=(()=>{
   }
   function navigation(){
     const owner=canManage(),shared=!!publicData?.swing?.length;
+    $('swRecovery').hidden=!owner||state.swingVersion!==1;
+    if(!owner){$('swRecovery').open=false;$('swRecoveryStatus').textContent=''}
     $('swNav').hidden=!accessMode||!!previewSession||(!owner&&!shared);
     $('swPreview').hidden=!previewSession||!shared;
     $('swNav').setAttribute('aria-pressed',String(view==='swing'));
@@ -49,12 +49,13 @@ const Swing=(()=>{
     }
   }
   function open(tab='list',id='',index=-1){
+    if(!['list','study'].includes(tab))return;
     if(!accessMode||editing||(!canManage()&&(!publicData?.swing?.length||tab!=='list')))return;
     if(tab==='study'){
       const s=state.stocks.find(x=>x.id===id);
-      if(!s||!D.member(s))return;
+      if(!s||!D.member(s)||!Number.isInteger(index)||index< -1||index>=stages.length)return;
       if(ui.id!==id)ui.cid='';
-      ui.id=id;ui.stage=index;ui.type=active(s).mode;
+      ui.id=id;ui.stage=index;
     }
     ui.tab=tab;view='swing';publicIndex=null;menu31(false);render();focusView4();
     if(tab==='study')$('swStages')?.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -64,14 +65,14 @@ const Swing=(()=>{
     const s=company();
     if(ui.tab==='study'&&(!s||!D.member(s)))ui.tab='list';
     const studyOpen=ui.tab==='study',journal=studyOpen&&ui.stage>=0;
-    const title={list:'Swing Trading',study:s?.company,analytics:'Journal performance',settings:'Journal settings & data'}[ui.tab];
+    const title=studyOpen?s.company:'Swing Trading';
     const actions=ui.tab==='list'?btn('add','+ Add company','','primary')+btn('csv','Export CSV','list'):
       journal?btn('stage','← Three checks',-1)+btn('newCycle','+ New cycle')+btn('profile','Company profile'):
-      btn('list','← Watchlist')+(studyOpen?btn('profile','Company profile'):'');
+      btn('list','← Watchlist')+btn('profile','Company profile');
     return `<div class="sw">
-      <div class="sw-line sw-top"><div><small>${studyOpen?esc(['Swing Trading',s.ticker,s.sector].filter(Boolean).join(' · ')):'Panapetty v6.1 / Research'}</small><h2>${esc(title)}</h2></div><div class="sw-tools">${actions}</div></div>
-      ${studyOpen?'':`<nav class="sw-nav" aria-label="Research areas">${btn('vftc','VFTC')+[['list','Swing watchlist'],['analytics','Performance'],['settings','Settings & data']].map(([t,name])=>btn(t,name,'',ui.tab===t?'active':'')).join('')}</nav>`}
-      ${ui.tab==='list'?watch():studyOpen?(journal?study(s,active(s)):quickStudy(s)):ui.tab==='settings'?configuration():SwingAnalytics.page(context())}</div>`;
+      <div class="sw-line sw-top"><div><small>${studyOpen?esc(['Swing Trading',s.ticker,s.sector].filter(Boolean).join(' · ')):'Panapetty v6.2 / Research'}</small><h2>${esc(title)}</h2></div><div class="sw-tools">${actions}</div></div>
+      ${studyOpen?'':`<nav class="sw-nav" aria-label="Research areas">${btn('vftc','VFTC')}<button type="button" data-sw="list" class="active" aria-current="page">Swing watchlist</button></nav>`}
+      ${!studyOpen?watch():journal?study(s,active(s)):quickStudy(s)}</div>`;
   }
   function result(value,i){
     const label=value===null?'Pending':value?['Formed','Improved','Yes'][i]:['Not formed','Not improved','No'][i];
@@ -155,8 +156,8 @@ const Swing=(()=>{
       ${d.f.risks.length?warn('Fundamental Red Flag · '+d.f.risks.join(' • ')+'. Entry qualification blocked.'):''}
       ${c.legacy?.record.flag==='1'?warn('Imported risk flag · Reassess all five risks before evaluating a new trade.'):''}
       ${c.mode==='Backtest'?hint('Historical research · Use only evidence available at the signal. Current VFTC information is excluded.'):''}
-      ${[screening,fundamentals,low,momentum,execution,()=>SwingAnalytics.page(context(),s)][ui.stage](s,c,d,a)}
-      <div class="sw-line sw-foot">${btn('list','← Watchlist')}${btn('archive',c.archived?'Restore cycle':'Archive cycle')}${ui.stage<5?btn('stage',stages[ui.stage+1]+' →',ui.stage+1,'primary'):''}</div>`;
+      ${[screening,fundamentals,low,momentum,execution][ui.stage](s,c,d,a)}
+      <div class="sw-line sw-foot">${btn('list','← Watchlist')}${btn('archive',c.archived?'Restore cycle':'Archive cycle')}${ui.stage<stages.length-1?btn('stage',stages[ui.stage+1]+' →',ui.stage+1,'primary'):''}</div>`;
   }
   function screening(s,c,d){
     const v=c.screen;
@@ -245,16 +246,6 @@ const Swing=(()=>{
           ${fold('Frozen entry snapshot',facts([['Company',t.snapshot.company],['Sector',t.snapshot.sector],['Signal',dt(t.snapshot.screen.date)],['Original RSI',t.snapshot.screen.rsi],['Score',t.snapshot.score.total],['Evidence basis',t.snapshot.basis],['Notes',e.notes]])+`<pre>${esc(JSON.stringify(t.snapshot,null,2))}</pre>`)}</article>`;
       }).join('')||hint('Only a manual entry creates a trade. No broker connection.'),btn('entry','Record entry','','primary'))+checklist(d);
   }
-  function configuration(){
-    const k={...C.defaults,...state.swingSettings};
-    return panel('Defaults for new research cycles',facts(settingFields.map(([key,label])=>[label,k[key]]))+hint('New defaults apply to future cycles. Existing cycles and entry snapshots keep their assumptions. The 70 / 5 / 25 weights stay fixed.'),btn('settingsEdit','Edit defaults'))+
-      panel('Private data',hint('Encrypted device recovery uses this browser. Keep the original encrypted file and your credentials. GitHub saves follow your owner sign-in mode.')+
-        `<div class="sw-tools">${btn('backup','Encrypted backup')+btn('import','Import backup or journal')+btn('copy','Before Swing','before-swing')+btn('copy','Before import','before-import')+btn('copy','Device autosave','latest')}</div>`+
-        hint('To restore a recovery download, use Import while signed in. CSV files are unencrypted. Store them privately.')+
-        `<div class="sw-tools">${btn('csv','Journal CSV','journal')+btn('csv','Trade CSV','trades')+btn('csv','Performance CSV','analytics')}</div>`)+
-      panel('Strategy definitions',C.strategies.map(x=>hint(x)).join('')+hint('Strategy E also requires RSI below 40. F requires RSI below 40, ≥50 fundamental points and all momentum confirmations. Backtest results require separate recorded observations.'));
-  }
-  const settingFields=[['capMin','Cap threshold · ₹ Cr','pos'],['rsiMax','Weekly RSI below','pos'],['minScore','Score required','pos'],['minFund','Fundamental minimum','pos'],['volumeMin','Relative volume · ×','pos'],['valid','Breakout sessions','int'],['rrMin','Minimum reward / risk','pos'],['buffer','Stop buffer · ₹','pos'],['targetR','Target multiple · R','pos'],['hold','Holding sessions','int'],['riskPct','Risk per trade · %','pos'],['positions','Active position limit','int']];
   const dialog=$('swDialog'),form=dialog.querySelector('form');
   let handler=null,source=null,after=null;
   function field([key,name,kind='text',required=false],values){
@@ -457,9 +448,6 @@ const Swing=(()=>{
       });
       case 'exit':return exitForm(c.trades[i],i);
       case 'review':return modal('Post-trade review',[['lessons','Lessons','note'],['review','Review notes','note']],c.trades[i].exit,(x,y)=>Object.assign(y.trades[i].exit,x));
-      case 'settingsEdit':return modal('New cycle defaults',settingFields.map(f=>[...f,f[0]!=='buffer']),{...C.defaults,...state.swingSettings},(x,y,r,lib)=>{
-        const settings=Object.fromEntries(Object.entries(x).map(([k,v])=>[k,v===''?'':+v]));D.validateSettings(settings);lib.swingSettings=settings;
-      });
     }
   }
   function entryForm(c,d,a){
@@ -537,18 +525,11 @@ const Swing=(()=>{
         tr.exit=x;delete tr.ambiguous;delete tr.pending;
       },'Use the actual fill, including any gap. Only add slippage that is not already reflected in the fill. Unknown order stays unresolved.','Save outcome');
   }
-  function context(){return {ui,all,trades,btn,panel,hint,warn,badge,fold,facts,choose,dt}}
-  function csvExport(type){
-    let data;
-    if(type==='list')data=[['Company','Symbol','Sector',...questions,'Checks met','Pending'],
+  function csvExport(){
+    const data=[['Company','Symbol','Sector',...questions,'Checks met','Pending'],
       ...rows().map(({s,d})=>[s.company,s.ticker,s.sector,...d.values.map(v=>v===null?'Pending':v?'Yes':'No'),d.met,d.pending])];
-    if(type==='journal')data=[['Company','Symbol','Cycle','Type','Date','Original RSI','Cap Cr','Fundamental','Low','Momentum','Total','Status','Trigger','Stop','Target','R:R','Legacy net %'],
-      ...all().map(({s,c})=>{const d=C.evaluate(c);return [s.company,s.ticker,c.id,c.mode,c.screen.date,c.screen.rsi,c.screen.cap,d.f.points,d.t.pivot?5:0,d.t.points,d.total,d.status,d.t.trigger,d.p.stop,d.p.target,d.p.rr,c.legacy?.net]})];
-    if(type==='trades')data=[['ID','Company ID','Ticker','Cycle','Type','Strategy','Model','Entry','Price','Quantity','Stop','Target','Status','Exit','Fill','Reason','Charges','Slippage','Gross','Net','Return %','R','Sessions','Review'],
-      ...trades().map(t=>{const {entry:e,exit:x}=t,m=C.outcome(t);return [t.id,t.companyId,t.snapshot.ticker,t.cycleId,t.type,e.strategy,e.method,e.date,e.price,e.qty,e.stop,e.target,C.tradeStatus(t),x?.date,x?.price,x?.reason,x?.cost,x?.slip,m?.gross,m?.net,m?.ret,m?.r,m?.held,x?.review]})];
-    if(type==='analytics')data=SwingAnalytics.csv(context());
     const cell=v=>'"'+String(v??'').replace(/^[\s]*[=+@-]/,m=>typeof v==='number'?m:"'"+m).replaceAll('"','""')+'"';
-    download('Panapetty-'+type+'-'+today()+'.csv','\uFEFF'+data.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+    download('Panapetty-list-'+today()+'.csv','\uFEFF'+data.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
   }
   document.addEventListener('click',async event=>{
     const b=event.target.closest('button[data-sw]');
@@ -563,7 +544,6 @@ const Swing=(()=>{
     if(action==='cancel'){dialog.close();return}
     const s=company(),c=s?.swing&&active(s);
     try{
-      if(['settings','analytics'].includes(action)){ui.bucket='';ui.type='Backtest';open(action);return}
       if(action==='study'){ui.cid='';open('study',key);return}
       if(action==='source'&&s&&D.vftc(s)){openCompany(s.id);goto(+key);return}
       if(action==='return'||action==='stage'){open('study',ui.id,action==='stage'?+key:ui.stage);return}
@@ -576,10 +556,14 @@ const Swing=(()=>{
       }
       if(action==='reset'){ui.filters={};render();$('main').querySelector('[data-filter=q]')?.focus({preventScroll:true});return}
       if(action==='import'){$('file').click();return}
-      if(action==='backup'){await exportOwner();return}
-      if(action==='copy'){await D.restoreCopy(key);return}
-      if(action==='csv'){csvExport(key);return}
-      if(action==='inspect'){$('swInspect').textContent=key;return}
+      if(action==='copy'){
+        const message=$('swRecoveryStatus');
+        message.textContent='';
+        try{await D.restoreCopy(key);message.textContent='Encrypted download requested.'}
+        catch(error){message.textContent=error.message}
+        return;
+      }
+      if(action==='csv'&&key==='list'){csvExport();return}
       source=b;original=JSON.stringify(state);edit(action,key,s,c);
     }catch(error){toast(error.message)}
   });
@@ -590,13 +574,7 @@ const Swing=(()=>{
   });
   $('main').addEventListener('change',e=>{
     if(view!=='swing'||!canManage())return;
-    const el=e.target,key=el.dataset.analysis;
-    if(el.id==='swCycles'){ui.cid=el.value;open('study',ui.id,ui.stage)}
-    if(key&&['type','group','bucket','chart'].includes(key)){
-      ui[key]=['chart'].includes(key)?+el.value:el.value;
-      if(key==='type'||key==='group')ui.bucket='';
-      const y=scrollY;render();$('main').querySelector('[data-analysis="'+key+'"]')?.focus({preventScroll:true});window.scrollTo(0,y);
-    }
+    if(e.target.id==='swCycles'){ui.cid=e.target.value;open('study',ui.id,ui.stage)}
   });
   return {open,page,navigation};
 })();

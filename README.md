@@ -1,4 +1,4 @@
-# Panapetty v6.1 · Review build
+# Panapetty v6.2 · Review build
 
 [Review Swing Trading, desktop and mobile previews, data migration and release instructions](docs/swing.md)
 

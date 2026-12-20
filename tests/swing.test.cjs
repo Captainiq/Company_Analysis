@@ -68,14 +68,15 @@ test('risk, buffer, sizing, cash ceiling, and invalid denominator',()=>{
   assert.equal(C.plan({entry:10,stop:8,target:9}).rr,null);
   assert.equal(C.plan({entry:10,stop:8,capital:1,portfolio:100}).qty,0);
 });
-test('actual gap fill, net win/loss classification, exclusion of open and ambiguous positions',()=>{
+test('actual gap fill, net trade results, exclusion of open and ambiguous positions',()=>{
   const tr=(price,cost)=>({entry:{price:100,qty:10,stop:95},exit:{date:'2025-02-02',price,held:4,cost,slip:0}});
   const gap=tr(90,10),active={entry:{}};
   assert.equal(C.outcome(gap).r,-2.2);
-  const d=C.stats([tr(115,20),gap,tr(101,10),active,{...gap,ambiguous:true}]);
-  assert.deepEqual([d.total,d.closed,d.wins,d.losses,d.flat,d.active],[5,3,1,1,1,1]);
-  assert.equal(d.winRate,100/3);assert.equal(d.factor,130/110);assert.equal(d.expectancy,2/3);
-  assert.equal(C.stats([active]).winRate,null);assert.equal(C.stats([tr(115,0)]).factor,null);
+  assert.equal(C.outcome(tr(115,20)).net,130);
+  assert.equal(C.outcome(tr(101,10)).net,0);
+  assert.equal(C.outcome(gap).net,-110);
+  assert.equal(C.outcome(active),null);
+  assert.equal(C.outcome({...gap,ambiguous:true}),null);
 });
 test('daily lows must be positive, ordered, complete, recent and from the live journal',()=>{
   const today='2025-01-10',bars=[105,100,102].map((low,i)=>({low,date:'2025-01-0'+(6+i)}));

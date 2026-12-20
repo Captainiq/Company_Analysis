@@ -21,7 +21,6 @@ const SwingCore=(()=>{
   const dateOK=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
   const req=(test,msg)=>{if(!test)throw Error(msg)};
   const validDate=(d,today,msg='Use a valid date on or before today.')=>req(dateOK(d)&&d<=today,msg);
-  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const pct=(a,b)=>b?100*a/b:null;
   const change=(a,b)=>good(a)&&good(b)?100*(+a-b)/b:null;
   const rsiBand=x=>n(x)==null?'Awaiting data':x<20?'Extreme oversold':x<30?'Oversold':x<35?'Weak momentum':x<40?'Recovery watch':'Above screening threshold';
@@ -136,17 +135,6 @@ const SwingCore=(()=>{
     const e=tr.entry,x=tr.exit,gross=(x.price-e.price)*e.qty,net=+(gross-(+x.cost||0)-(+x.slip||0)).toFixed(8);
     return {gross,net,ret:pct(net,e.price*e.qty),r:net/((e.price-e.stop)*e.qty),held:n(x.held)};
   }
-  function stats(trades){
-    const rows=trades.filter(t=>outcome(t)).sort((a,b)=>a.exit.date.localeCompare(b.exit.date)),r=rows.map(outcome);
-    const w=r.filter(x=>x.net>0),l=r.filter(x=>x.net<0),num=r.length;
-    const sum=a=>a.reduce((v,x)=>v+x.net,0);
-    const streak=sign=>{let run=0,best=0;for(const x of r){run=Math.sign(x.net)===sign?run+1:0;best=Math.max(run,best)}return best};
-    const win=mean(w.map(x=>x.ret)),loss=mean(l.map(x=>x.ret));
-    return {total:trades.length,active:trades.filter(x=>!x.exit&&!x.ambiguous).length,closed:num,wins:w.length,losses:l.length,flat:num-w.length-l.length,
-      winRate:pct(w.length,num),win,loss,avg:mean(r.map(x=>x.ret)),r:mean(r.map(x=>x.r)),factor:l.length?sum(w)/-sum(l):null,
-      expectancy:num?(w.length*(win||0)+l.length*(loss||0))/num:null,held:mean(r.map(x=>x.held).filter(Number.isFinite)),
-      best:w.length?Math.max(...w.map(x=>x.net)):null,worst:l.length?Math.min(...l.map(x=>x.net)):null,up:streak(1),down:streak(-1),net:num?sum(r):null};
-  }
   // Three consecutive completed sessions are attested by the owner. A close
   // marks the latest known session, but can never substitute for its low.
   function lowSeries(bars,today){
@@ -179,7 +167,7 @@ const SwingCore=(()=>{
     const values=[dailyLow,kpiImproved,undervalued];
     return {dailyLow,kpiImproved,undervalued,values,met:values.filter(x=>x===true).length,pending:values.filter(x=>x===null).length};
   }
-  return {defaults,criteria,flags,types,strategies,methods,exits,outcomes,weights,n,good,dateOK,validDate,req,days,change,mean,pct,
-    id,cycle,settings,rsiBand,volBand,grade,eligible,fundamental,validateAttempt,technical,plan,evaluate,tradeStatus,variant,outcome,stats,lowSeries,dailyLow,threeChecks};
+  return {defaults,criteria,flags,types,strategies,methods,exits,outcomes,weights,n,good,dateOK,validDate,req,days,change,pct,
+    id,cycle,settings,rsiBand,volBand,grade,eligible,fundamental,validateAttempt,technical,plan,evaluate,tradeStatus,variant,outcome,lowSeries,dailyLow,threeChecks};
 })();
 if(typeof module==='object'&&module.exports)module.exports=SwingCore;
