@@ -1,6 +1,6 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-19T16:52:09.759Z",
+  "publishedAt": "2026-12-20T19:43:03.021Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
@@ -2171,5 +2171,15 @@
     "macroGdp2": 7.8,
     "macroGdp3": 7.8,
     "macroGdp4": 7.9
-  }
+  },
+  "swing": [
+    {
+      "company": "P I Industries Ltd",
+      "ticker": "PIIND",
+      "sector": "Chemicals",
+      "dailyLow": false,
+      "kpiImproved": true,
+      "undervalued": false
+    }
+  ]
 }
