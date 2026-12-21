@@ -290,7 +290,9 @@ CHECKS = r"""
     const first=publicData.details[0];
     first.stockCycle={pricePhase:'Recovery or Base',businessPhase:'Deteriorating'};
     document.querySelector('[data-columns="cycle"]').click();
-    check(visible(document.querySelector('.v5-cycle'))&&$('main').textContent.includes('Recovery or Base'),'cycle-mode');
+    check(visible(document.querySelector('.v5-cycle'))&&
+      [...$('main').querySelectorAll('.v5-cycle')].some(row=>row.textContent.includes('Recovery / Base'))&&
+      document.querySelector('[data-reader-filter="pricePhase"] option[value="Recovery or Base"]').textContent==='Recovery / Base','cycle-mode');
     noOverflow('cycle-columns');
     const filter=document.querySelector('[data-reader-filter="businessPhase"]');
     filter.closest('details').open=true;
