@@ -1,7 +1,7 @@
 // Read-only projections. The caller supplies either a frozen public pair or a private study.
 const Investor = (() => {
   const labels = {all:'Total companies', confirmed:'Recovery confirmed', early:'Early recovery',
-    awaited:'Recovery awaited', deteriorating:'Deteriorating', unknown:'Not assessed'};
+    awaited:'Recovery awaited', deteriorating:'Deteriorating', unknown:'Not assessed', expansion:'Expansion', invalid:'Thesis invalidated'};
   const filters = {all:'All companies', value:'Undervalued', early:labels.early, confirmed:labels.confirmed,
     improving:'Improving KPIs', upcoming:'Upcoming catalysts', recent:'Recently updated',
     risk:'High risk', overdue:'Overdue research', saved:'Saved companies'};
@@ -19,22 +19,18 @@ const Investor = (() => {
     if(heading==='deteriorating')return 'deteriorating';
     return 'unknown';
   }
+  function statusKey(detail){
+    const status=detail?.finalRecovery;
+    if(status==='Thesis Invalidated')return 'invalid';
+    if(status==='Expansion')return 'expansion';
+    return recovery(status||detail?.recoveryAssessment);
+  }
   function statusTag(detail){
-    const key=recovery(detail?.recoveryAssessment);
+    const key=statusKey(detail);
     return `<span class="recovery7 tone-${key}">${labels[key]}</span>`;
   }
   function updated(row,detail){
     return [row?.researchDate,detail?.signalDate,detail?.publicChangeDate].filter(validOrderDate).sort().at(-1)||'';
-  }
-  // Compare explicit Stage 06 periods by their start. Do not schedule from filing dates.
-  function period(value){
-    const text=String(value||'').trim();
-    if(validOrderDate(text))return {start:text,label:date4(text)};
-    const m=/^(?:(Q[1-4]|H[12])\s*)?FY\s*(?:20)?(\d{2})$/i.exec(text);
-    if(!m)return null;
-    const part=m[1]?.toUpperCase(), q=part==='H2'?3:part==='H1'?1:Number(part?.[1]||1);
-    const year=2000+Number(m[2])-(q===4?0:1);
-    return {start:year+'-'+['','04','07','10','01'][q]+'-01',label:(part?part+' ':'')+'FY'+m[2]};
   }
   const compact=(value,max=136)=>{
     const text=String(value||'').trim().replace(/\s+/g,' ');
@@ -43,7 +39,11 @@ const Investor = (() => {
     return (head.replace(/\s+\S*$/,'')||head)+'…';
   };
   function catalysts(s){
-    // Stage 06 stores one catalyst per line, in the author's priority order.
+    const entries=(s?.thesisItems||[]).filter(r=>filled(r.description)&&!Tracking7.closed(r))
+      .sort((a,b)=>Tracking7.priority(a)-Tracking7.priority(b));
+    if(s?.thesisItems?.length)return entries.slice(0,3).map((r,i)=>({
+      number:(i+1)+'.',title:compact(r.description,98),period:r.expectedPeriod||'',when:r.expectedPeriod||''}));
+    // Preserve the original note and its order for legacy studies.
     return String(s?.reratingCatalyst||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean).slice(0,3).map((line,i)=>{
       const match=line.match(/^(\d{1,3}[.)])\s+(.+)$/);
       const point=match?.[2]||line.replace(/^[•*-]\s+/,'');
@@ -52,24 +52,25 @@ const Investor = (() => {
       return {number:match?.[1]||(i+1)+'.',title,period:title.includes(period)?'':period,when:period};
     });
   }
-  function nextCatalyst(detail,now){
+  function nextCatalyst(detail,now=today(),includeGuidance=true){
+    const scheduled=Tracking7.nextMilestone(detail,now);
+    if(scheduled)return scheduled;
     let next=null;
-    for(const item of catalysts(detail)){
-      const when=period(item.when);
-      if(when&&when.start>=now&&(!next||when.start<next.start))next={...when,name:item.title};
-    }
-    if(detail?.catalystAvailability?.['Management guidance']==='Not Available')return next;
-    for(const entry of detail?.monitors||[]){
-      if(entry.type!=='Management guidance'||!entry.item?.trim()||['Met','Missed','Withdrawn','Delayed'].includes(entry.outcome))continue;
-      const when=period(entry.guidancePeriod);
-      if(when&&when.start>=now&&(!next||when.start<next.start))next={...when,name:entry.item};
+    const consider=(value,name)=>{
+      const when=Tracking7.period(value);
+      if(when&&when.end>=now&&(!next||when.start<next.start))next={...when,name};
+    };
+    for(const item of catalysts(detail))consider(item.when,item.title);
+    if(!next&&includeGuidance)for(const entry of Tracking7.available(detail,'Management guidance')){
+      if(filled(entry.item)&&!['Met','Achieved','Missed','Withdrawn','Delayed','Unavailable'].includes(entry.outcome))
+        consider(entry.guidancePeriod,entry.item);
     }
     return next;
   }
   function facts(row,detail,now=today()){
     const trends=(detail?.kpis||[]).filter(r=>r.name?.trim()&&!hasZeroHistory(r)).map(r=>kpiTrend(r)).filter(t=>t!=='—');
     const date=updated(row,detail),age=days(date,now),cycle=detail?.stockCycle;
-    return {recovery:recovery(detail?.recoveryAssessment),business:cycle?.businessPhase||labels.unknown,
+    return {recovery:statusKey(detail),business:cycle?.businessPhase||labels.unknown,
       value:cycle?.valuationView==='Undervalued',date,age,upcoming:nextCatalyst(detail,now),
       risk:riskChecks.some(([k])=>detail?.[k]==='Yes'),
       improving:trends.filter(t=>t==='Improving').length,known:trends.length};
@@ -96,10 +97,10 @@ const Investor = (() => {
     </div>`;
   }
   const definitions=`<details class="rules7"><summary>How filters work</summary>
-    <p>Recovery comes from the assessment heading. Narrative notes alone count as not assessed. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
-    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use dated Stage 06 thesis entries and management guidance, including future fiscal periods.</p>
+    <p>The owner selects recovery in Stage 07. Older studies use explicit Stage 02 assessment headings only. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
+    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use open Stage 06 milestones and dated thesis or guidance periods.</p>
     <p>Recently updated covers the last 7 calendar days. Overdue means the recorded review date has passed, or more than 90 days since the last update if no review date was set.</p></details>`;
-  return {labels,compact,catalysts,price,recovery,statusTag,updated,facts,matches,quick,definitions};
+  return {labels,compact,catalysts,nextCatalyst,price,recovery,statusKey,statusTag,updated,facts,matches,quick,definitions};
 })();
 
 let dashboardFilter='all';
@@ -109,14 +110,18 @@ function dashboard7(ids,filtered){
   counts.all=ids.length;
   const groups=new Map();
   for(const i of ids){
-    const key=Investor.recovery(details[i]?.recoveryAssessment);
+    const key=Investor.statusKey(details[i]);
     counts[key]++;
     groups.set(i,key);
   }
   $('dashboard7').hidden=false;
   const buttons=$('statuses7');
-  if(!buttons.childElementCount)buttons.innerHTML=Object.entries(Investor.labels).map(([k,label])=>
+  const shown=Object.entries(Investor.labels).filter(([k])=>!['expansion','invalid'].includes(k)||counts[k]>0);
+  if(!shown.some(([k])=>k===dashboardFilter))dashboardFilter='all';
+  const groupKey=shown.map(([k])=>k).join(',');
+  if(buttons.dataset.groups!==groupKey)buttons.innerHTML=shown.map(([k,label])=>
     `<button type="button" aria-controls="samples4" class="tone-${k}" data-recovery="${k}"><span>${label}</span><strong></strong></button>`).join('');
+  buttons.dataset.groups=groupKey;
   for(const b of buttons.children){
     const key=b.dataset.recovery;
     b.setAttribute('aria-pressed',String(key===dashboardFilter));

@@ -25,7 +25,7 @@ def serve(route):
 def fits(page, section, width):
     errors = page.evaluate("""() => {
       const boxes = [document.documentElement,...document.querySelectorAll(
-        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs, .table74, .table74 th, .table74 td, .reason74')];
+        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs, .table74, .table74 th, .table74 td, .reason74, .track75, .fold75, .delivery75')];
       return boxes.filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1)
         .map(e=>[e.id||e.className||e.tagName,e.scrollWidth,e.clientWidth]);
     }""")
@@ -87,7 +87,7 @@ def check_snapshot(page, width):
       check(q('.snap-revision').textContent.includes('Prior note')&&el.textContent.split('Latest note').length===2,'revision');
       check(q('.snap-kpi').textContent.includes('+25%')&&q('.snap-kpi').textContent.includes('+150%')&&
         !q('[data-quarter="3"] i')&&q('.snap-kpi').textContent.includes('Improving'),'KPI comparisons and gaps');
-      check(all('.cycle-plot').length===1&&q('.cycle-axis .is-selected').textContent==='Down','one cycle');
+      check(all('.cycle-plot').length===1&&q('.cycle-axis .is-selected').textContent==='Downtrend','one cycle');
       check(Investor.matches('overdue',{}, {reviewDate:'2026-01-01'},'2026-01-02'),'explicit review overdue');
       check(!Investor.matches('overdue',{researchDate:'2024-01-01'},s,'2026-01-02'),'upcoming review takes precedence');
     }""")
@@ -121,11 +121,28 @@ def check_stages(page, width):
         horizon2:'Temporary',reasonSeverity2:'Medium',reasonDirection2:'Improving',
         reasonNotes2:'Material costs declined during the quarter.',reasonDate2:'2025-01-02',
         reasonSource2:'https://example.org/filing'});
-      publicData.details[publicIndex]=validateResearch(publicResearch(s),publicIndex);
+      Object.assign(s,{shareMonitoring:true,finalRecovery:'Early Recovery',originalThesis:'Export volumes support fixed cost absorption.',
+        thesisStatus:'Strengthening',thesisContradictions:'Order intake remains uneven.',
+        stockCycle:{pricePhase:'Recovery or Base',macroImpact:'Strong tailwind',businessPhase:'Recovering'},
+        macroDrivers:[{name:'Steel prices',direction:'Falling',expectedImpact:'Tailwind',lastReviewed:'2025-01-03'}],
+        catalysts:[{name:'Production line commissioned',eventDate:'2025-01-03',eventCategory:'Expansion',materiality:'High',
+          eventImpact:'Positive',notes:'New line commissioned at the western site.',eventId:'EV-1',relatedCatalystId:'CAT-1'}],
+        upcoming:[{name:'Production line commissioned',status:'Achieved',expectedPeriod:'Q3 FY25',achievementDate:'2025-01-03',
+          category:'Expansion',catalystId:'CAT-1',relatedEventId:'EV-1',actualAchievement:'Phase one complete'},
+          {name:'Second line ramp-up',status:'In progress',expectedPeriod:'Q2 FY29',priority:'High',category:'Expansion'},
+          {name:'Export approval',status:'Upcoming',expectedPeriod:'After inspection'}],
+        thesisItems:[{description:'More capacity could lower conversion costs',evidence:'The first line reached full utilisation.',relatedKpi:'Operating margin',priority:'High',expectedPeriod:'FY29',status:'In progress'}],
+        catalystAvailability:{'Management guidance':'Available','Quarterly earnings':'Available'},
+        monitors:[{type:'Quarterly earnings',lastQuarter:'2025-06',revenueYoY:'12',operatingProfitYoY:'18',operatingMargin:'15',netProfitYoY:'9',debtMovement:'Decreasing'},
+          {type:'Quarterly earnings',lastQuarter:'2025-03',revenueYoY:'4',operatingProfitYoY:'9'},
+          {type:'Management guidance',item:'Margin target',revisedGuidance:'Maintain a margin of at least 14%.',
+            guidancePeriod:'FY25',targetType:'Numeric',targetRule:'At least',targetValue:'14',targetUnit:'%',actualValue:'15'},
+          {type:'Management guidance',item:'Export volumes',guidancePeriod:'FY25',outcome:'Partially achieved'}]});
+      publicData.details[publicIndex]=validateResearch(publicResearch(s,true),publicIndex);
       publicData.watchlist[publicIndex]={...publicData.watchlist[publicIndex],company:s.company,ticker:s.ticker,sector:s.sector};
     }""")
     root=page.locator("#readview")
-    for step, name in enumerate(["screening","decline","valuation","indicators"]):
+    for step, name in enumerate(["screening","decline","valuation","indicators","events","catalysts","recovery"]):
         page.evaluate("i=>goto(i)",step)
         assert not root.locator("[data-read-action]").count()
         if step == 0:
@@ -150,11 +167,24 @@ def check_stages(page, width):
             page.wait_for_function("document.querySelectorAll('.trend-dot').length===2")
             root.locator("[data-kpi-pick]").first.click()
             page.wait_for_function("document.querySelectorAll('.trend-dot').length===6")
+        if step >= 4:
+            assert not root.locator(".track75 :is(input,select,textarea,button)").count()
+            if root.locator(".fold75").first.get_attribute("open") is None:
+                root.locator(".fold75 summary").first.click()
+        if step == 4:
+            assert "New line commissioned" in root.inner_text()
+        if step == 5:
+            assert "50%" in root.locator(".delivery75").inner_text()
+            assert "Q2 FY29" in root.inner_text() and "After inspection" in root.inner_text()
+        if step == 6:
+            assert "Early recovery" in root.locator(".final75").inner_text()
+            assert "Strong tailwind" in root.locator(".evidence75").inner_text()
+            assert not root.locator(".cycle-plot").count()
         page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
         page.wait_for_selector("#productToast",state="hidden")
         fits(page,name,width)
     page.evaluate("goto(6)")
-    assert "2 of 2 improving" in root.locator(".pulse74").inner_text()
+    assert "2 of 2 improving" in root.locator(".evidence75").inner_text()
     page.evaluate("overviewOpen31()")
     assert "Operating margin" in page.locator(".snap-kpi").inner_text()
 

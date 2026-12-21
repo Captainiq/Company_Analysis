@@ -91,37 +91,16 @@ function orderedReasons(s){
 function headlineReasons(s){
   return orderedReasons(s).slice(0,3).map(({r,i})=>r+(i===3&&sellingConflict(s)?' (under review)':'')+(s['horizon'+i]?' ('+s['horizon'+i]+')':'')).join(' · ');
 }
-function eventHeadline(s){
-  const events=eventRecords31(s),dated=events.filter(x=>x.date&&x.date<=today());
-  if(!events.length)return '';
-  const recent=dated[0];
-  return `<div class="v5-highlights"><span><b>${events.length}</b> total event${events.length===1?'':'s'}</span>
-    ${recent?`<span>Latest event · ${date4(recent.date)}<strong>${esc(recent.title)}</strong></span>`:''}</div>`;
-}
-function guidanceSummary(rows){
-  const counts=new Map();
-  for(const r of rows){const x=r.outcome||'Awaiting review';counts.set(x,(counts.get(x)||0)+1)}
-  return `<div class="v5-line">${Array.from(counts,([name,n])=>`<span>${esc(name)} <b>${n}</b></span>`).join('')}</div>`;
-}
-function guidanceGroups(rows){
-  const buckets=new Map();
-  for(const r of rows){
-    const key=(r.guidancePeriod||'').trim()||'Timing not specified';
-    if(!buckets.has(key))buckets.set(key,[]);
-    buckets.get(key).push(r);
-  }
-  return [...buckets].sort(([a],[b])=>a.localeCompare(b,'en-IN',{numeric:true})).flatMap(([,items])=>items);
-}
 function earningsChart(s){
   if(availability(s,'Quarterly earnings')!=='Available')return '';
   const rows=s.monitors.filter(r=>r.type==='Quarterly earnings'&&r.lastQuarter)
     .sort((a,b)=>(parseQuarter(a.lastQuarter)||a.lastQuarter).localeCompare(parseQuarter(b.lastQuarter)||b.lastQuarter)).slice(-8);
   if(!rows.length)return '';
   const high=Math.max(1,...rows.flatMap(r=>[Math.abs(num(r.revenueYoY)),Math.abs(num(r.operatingProfitYoY))]));
-  const bar=(name,n)=>`<div class="v5-earning"><span>${name}</span><div aria-hidden="true"><i style="width:${Math.abs(n)/high*50}%;${n<0?'right':'left'}:50%"></i></div><b>${n==null?'—':pct(n)}</b></div>`;
-  return `<section class="card v5-earnings"><h3>Quarterly performance</h3><p class="hint">Year-over-year change${rows.length===1?' · One quarter recorded':''}</p>
+  const bar=(name,n)=>`<div class="v5-earning"><span>${name}</span><div aria-hidden="true"><i style="display:${n==null?'none':'block'};width:${Math.abs(n)/high*50}%;${n<0?'right':'left'}:50%"></i></div><b>${n==null?'—':pct(n)}</b></div>`;
+  return `<div class="v5-earnings"><p class="hint">Year-over-year change${rows.length===1?' · One quarter recorded':''}</p>
     ${rows.map(r=>`<div><strong>${esc(quarterLabel(r.lastQuarter)||r.lastQuarter)}</strong>
-      ${bar('Revenue',num(r.revenueYoY))}${bar('Operating profit',num(r.operatingProfitYoY))}</div>`).join('')}</section>`;
+      ${bar('Revenue',num(r.revenueYoY))}${bar('Operating profit',num(r.operatingProfitYoY))}</div>`).join('')}</div>`;
 }
 function stagePolish(clone,s){
   const publicView=publishedDetail();
@@ -134,15 +113,6 @@ function stagePolish(clone,s){
   }
   if(step===1){
     if(publicView)for(const p of clone.querySelectorAll('.hint,.note'))if(/A Yes answer|Review each risk|Review the nine/.test(p.textContent))p.remove();
-  }
-  if(step===4)clone.querySelector('.event31 h3')?.insertAdjacentHTML('afterend',eventHeadline(s));
-  if(step===5){
-    const rows=s.monitors.filter(r=>r.type==='Management guidance');
-    if(rows.length&&availability(s,'Management guidance')==='Available')clone.querySelector('.timeline-panels')?.insertAdjacentHTML('beforebegin',guidanceSummary(rows));
-  }
-  if(step===6){
-    const quarter=clone.querySelector('[data-panel="Quarterly earnings"]')?.closest('.card');
-    quarter?.insertAdjacentHTML('beforebegin',earningsChart(s));
   }
   if(publicView){
     for(const p of clone.querySelectorAll('.hint,.note,.muted')){

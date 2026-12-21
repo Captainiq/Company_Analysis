@@ -38,12 +38,14 @@ const Snapshot7=(()=>{
     const known=riskChecks.every(([key])=>['Yes','No'].includes(s[key]));
     const flags=major.length?major.length+' flagged':governanceReview(s)||s.legacyRedFlag?'Review required':known?'None recorded':'Not assessed';
     const items=major.map(([key,label])=>[label,s[key+'Notes'],1]);
-    if(cycle.macroImpact==='Headwind')items.push(['Macro headwind',s.companyMacroActivity,6]);
+    if(['Headwind','Strong headwind'].includes(cycle.macroImpact))
+      items.push([cycle.macroImpact==='Strong headwind'?'Strong macro headwind':'Macro headwind',s.companyMacroActivity,6]);
+    if(['Weakening','Invalidated'].includes(s.thesisStatus))items.push(['Thesis '+s.thesisStatus.toLowerCase(),s.thesisContradictions,6]);
     if(cycle.businessPhase==='Deteriorating')items.push(['Business deterioration','',6]);
     return {flags,items:items.slice(0,3)};
   }
   function assessment(f,cycle,risks){
-    const entries=[['Price phase',cycle.pricePhase],['Business phase',cycle.businessPhase],
+    const entries=[['Price phase',phaseName(cycle.pricePhase)],['Business phase',cycle.businessPhase],
       ['Valuation assessment',cycle.valuationView],['Macro impact',cycle.macroImpact],
       ['KPI improvement',f.known?f.improving+' of '+f.known+' improving':''],['Major risk flags',risks.flags]];
     if(!canManage()&&entries.every(([,v])=>!v||v==='Not assessed'))return '';
@@ -58,7 +60,7 @@ const Snapshot7=(()=>{
   }
   function recovery(s,owner){
     const note=recoveryText(s);
-    if(!note&&!owner)return '';
+    if(!note&&!owner&&!s.finalRecovery)return '';
     const lines=note.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
     if(Investor.recovery(note)!=='unknown')lines.shift();
     // Respect explicit labels. Do not turn a condition in the analyst's note into a finding.
@@ -81,9 +83,10 @@ const Snapshot7=(()=>{
     const unresolved=weakness?field(marked.weakness?'Unresolved weakness':'Unresolved weakness · KPI',compact(weakness,110)):'';
     const edit=owner?`<button type="button" class="edit43" data-read-action="edit-review">${note?'Edit':'Add assessment'}</button>`:'';
     return panel('recovery','Recovery assessment',`${Investor.statusTag(s)}
-      ${summary?`<p class="snap-summary">${esc(summary)}</p>`:!note?pending('Not entered'):''}
+      ${summary?`<p class="snap-summary">${esc(summary)}</p>`:!note&&!s.finalRecovery?pending('Not entered'):''}
       ${supporting||unresolved?`<dl>${supporting}${unresolved}</dl>`:''}
-      <button class="stage-link43 snap-link" type="button" data-step="1">Full assessment →</button>`,edit);
+      ${note?'<button class="stage-link43 snap-link" type="button" data-step="1">Assessment notes →</button>':''}
+      <button class="snap-link" type="button" data-step="6">Recovery evidence →</button>`,edit);
   }
   function catalystsPanel(list,owner){
     const points=list.map(({number,title,period})=>`<li><span>${esc(number)}</span><div>${esc(title)}${period?`<small>${esc(period)}</small>`:''}</div></li>`);
@@ -114,7 +117,7 @@ const Snapshot7=(()=>{
   function diagram(cycle,owner){
     if(!owner&&!cycle.pricePhase&&!cycle.businessPhase)return '';
     return panel('diagram','Stock cycle',cycleGraphic(cycle.pricePhase)+`<dl class="snap-phases">
-      ${field('Price phase',cycle.pricePhase)}${field('Business phase',cycle.businessPhase)}</dl>`,
+      ${field('Price phase',phaseName(cycle.pricePhase))}${field('Business phase',cycle.businessPhase)}</dl>`,
       link(6,'Stage 07','aria-label="Stock cycle assessment in Stage 07"'));
   }
   function revisions(s,owner){
@@ -128,8 +131,9 @@ const Snapshot7=(()=>{
       owner?pending('Add a revision note in Review & sources.'):'');
   }
   function monitor(s,f,leader,list,owner){
-    const due=f.upcoming;
-    const undated=list.find(item=>!item.when);
+    const due=Investor.nextCatalyst(s,today(),false);
+    const eventBased=Tracking7.timeline(s).find(x=>x.group===3);
+    const undated=eventBased?{title:eventBased.row.name}:list.find(item=>!item.when);
     const catalyst=due?due.name+(due.name.includes(due.label)?'':' · '+due.label):undated?.title;
     const nextDate=d=>validOrderDate(d)&&d>=today()?date4(d):'';
     const review=nextDate(s.reviewDate)||(validOrderDate(s.reviewDate)?'Overdue · '+date4(s.reviewDate):'');
