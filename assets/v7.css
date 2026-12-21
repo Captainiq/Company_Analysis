@@ -186,7 +186,7 @@ body.watch31 #main .watch-totals dd{font-size:24px}
   #main .investor7 :is(table.watchlist-table,tbody){display:block;width:100%}
   #main .investor7 thead{position:absolute;width:1px;height:1px;white-space:nowrap;overflow:hidden;clip-path:inset(50%)}
   #main .investor7 tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap7);align-items:start}
-  #main .investor7 tr:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;padding:16px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+  #main .investor7 tbody tr:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;padding:16px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
   #main .investor7 tr td:is(.c0,.c1,.c2,.c3,.c4,.c5,.c6,.c7,.c8,.c9){width:auto;padding:0;margin:0;border:0;grid-column:1/-1;min-width:0;font-size:15px}
   #main .investor7 tr td.c0{display:contents}
   #main .investor7 .identity7{grid-column:1/-1;grid-row:1;gap:10px}

@@ -21,11 +21,30 @@ jobs:
             /tests/
       - run: |
           python3 -m venv "$RUNNER_TEMP/pw"
-          "$RUNNER_TEMP/pw/bin/pip" install --quiet playwright==1.55.0
+          "$RUNNER_TEMP/pw/bin/pip" install --quiet playwright==1.55.0 Pillow==11.3.0
       - name: Check investor layouts in Chrome
         env:
           LAYOUT_SHOTS: review
         run: '"$RUNNER_TEMP/pw/bin/python" tests/investor_v7.py'
+      - name: Public layout thumbnails
+        if: always()
+        run: |
+          "$RUNNER_TEMP/pw/bin/python" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import io, base64
+          for name in ('home-390','watchlist-390','home-1440','watchlist-1440'):
+              path=Path("review")/(name+".png")
+              if not path.exists():continue
+              img=Image.open(path)
+              img=img.crop((0,0,img.width,min(img.height,1100)))
+              img.thumbnail((1050,1100))
+              data=io.BytesIO()
+              img.save(data,format="WEBP",quality=72)
+              out=base64.b64encode(data.getvalue()).decode()
+              for i in range(0,len(out),4800):
+                  print("SCREEN-"+name+" "+out[i:i+4800])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:

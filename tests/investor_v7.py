@@ -25,13 +25,13 @@ def serve(route):
 def fits(page, section, width):
     errors = page.evaluate("""() => {
       const boxes = [document.documentElement,...document.querySelectorAll(
-        '.investor7, .investor7 tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs')];
+        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs')];
       return boxes.filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1)
         .map(e=>[e.id||e.className||e.tagName,e.scrollWidth,e.clientWidth]);
     }""")
-    assert not errors, (section, width, errors)
     if SHOTS:
         page.screenshot(path=f"{SHOTS}/{section}-{width}.png", full_page=True, animations="disabled")
+    assert not errors, (section, width, errors)
 
 
 def check(page, width):
