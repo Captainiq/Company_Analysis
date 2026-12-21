@@ -359,7 +359,7 @@ function scrap(s){let eligible=scrapEligible(s),rows=scrapItems.map(([k])=>{let 
 function isScrapMethod(s){return String(s.method??'').trim().toLowerCase()==='scrap / liquidation value';}
 function valuation(s){let sc=scrap(s),base=isScrapMethod(s)?(sc.perShare>0?sc.perShare:null):s.method&&pos(s.manualBase)?num(s.manualBase):null;return{base,up:base!=null&&pos(s.price)?(base/num(s.price)-1)*100:null,mos:base!=null&&pos(s.price)?(1-num(s.price)/base)*100:null};}
 
-function change(a,b,unit=''){a=num(a);b=num(b);if(a==null||b==null)return '—';if(unit.trim()==='%')return fmt(a-b,2)+' pp';return b===0?'—':pct((a-b)/Math.abs(b)*100);}
+function change(a,b,unit=''){a=num(a);b=num(b);if(a==null||b==null)return '—';if(unit.trim()==='%')return macroPP(a-b);return b===0?'—':pct((a-b)/Math.abs(b)*100);}
 function latestFiling(s){return s.catalysts.filter(c=>c.filingDate&&c.filingDate<=today()).sort((a,b)=>b.filingDate.localeCompare(a.filingDate))[0];}function catalystNames(){return ['Quarterly earnings','Management guidance','Major order wins','Promoter Action','Credit Rating'];}
 function filled(v){return v!==undefined&&v!==null&&String(v).trim()!=='';}
 function hasFields(r,keys){return keys.every(k=>filled(r[k]));}
@@ -615,9 +615,9 @@ function cycleCard(s,overview=false){
   </section>`;
   const evidence=recoveryText(s),v=valuation(s),close=num(s.price);
   const facts=[
-    ['Closing price',close==null?'':rs(close)],
+    ['Closing price',close==null?'':Investor.price(close)],
     ['Price date',s.asOf?date4(s.asOf):''],
-    ['Fair value',v.base==null?'':rs(v.base)],
+    ['Fair value',v.base==null?'':Investor.price(v.base)],
     ['Implied upside/downside',v.up==null?'':difference4(v.up)]
   ];
   return `<section class="card cycle-card" aria-label="Stock Cycle Assessment">
@@ -680,7 +680,7 @@ function stageBody(s,index){
   return [screeningView,riskview,valview,fundamental,eventView,timelineview,earningsMacroView][index](s);
 }
 let watchQuery='',watchFilter='all';
-function filterWatch(){let count=0;for(let row of document.querySelectorAll('[data-watch-id]')){let s=state.stocks.find(x=>x.id===row.dataset.watchId);if(!s)continue;let match=[s.company,s.ticker,s.sector,s.category].join(' ').toLowerCase().includes(watchQuery.trim().toLowerCase())&&(watchFilter==='all'||(watchFilter==='complete')===(status(s)===stages.length));row.hidden=!match;if(match&&row.tagName==='TR')count++;}put('watchCount',count+' of '+state.stocks.length+' companies');let empty=$('watchNoMatch');if(empty)empty.hidden=count!==0;}
+function filterWatch(){let count=0,total=0;for(let row of document.querySelectorAll('[data-watch-id]')){let s=state.stocks.find(x=>x.id===row.dataset.watchId);if(!s)continue;if(row.tagName==='TR')total++;let match=Investor.matches(ownerQuick7,s,s)&&searchStudy(s,watchQuery)&&(watchFilter==='all'||(watchFilter==='complete')===(status(s)===stages.length));row.hidden=!match;if(match&&row.tagName==='TR')count++;}put('watchCount',count+' of '+total+' companies');let empty=$('watchNoMatch');if(empty)empty.hidden=count!==0;}
 const PUBLIC_FORMAT='panapetty-vftc-public-v2';
 const PUBLIC_SCHEMA={"strings":["company","ticker","sector","category","signalDate","cap","equityShares","price","asOf","method","manualBase","valuationLevelRating","valuationNotes","reratingCatalyst","scrapEnabled","scrapInventoryBook","scrapInventoryRecovery","scrapReceivablesBook","scrapReceivablesRecovery","scrapCashBook","scrapPpeBook","scrapPpeRecovery","scrapOtherBook","scrapOtherRecovery","scrapLiabilities","scrapCosts","scrapShares","scrapNotes","companyMacroActivity","tradeStatus","tradeNotes","majorDebt","majorGovernance","majorStructural","majorDebtNotes","majorGovernanceNotes","majorStructuralNotes","reasonYes0","reasonNotes0","reasonYes1","reasonNotes1","reasonYes2","reasonNotes2","reasonYes3","reasonNotes3","reasonYes4","reasonNotes4","reasonYes5","reasonNotes5","reasonYes6","reasonNotes6","reasonYes7","reasonNotes7","reasonYes8","reasonNotes8","reasonYes9","reasonNotes9"],"bools":["scrapProfitable","scrapAssetBacked","scrapConservative","rsiCross","kpiImproving","tailwindSupport","legacyRedFlag"],"kpis":["name","period","unit","direction","notes","v0","v1","v2","v3","v4","v5","legacyQuarter"],"catalysts":["name","filingDate","confidence","confirm","notes"],"monitors":{"Quarterly earnings":["lastQuarter","revenueYoY","operatingProfitYoY"],"Management guidance":["item","guidancePeriod","revisedGuidance"],"Major order wins":["item","orderValue","executionYears","orderMargin"],"Promoter Action":["promoterName","ownershipAction","ownershipPct"],"Credit Rating":["creditRatingAction","creditAgency","creditEventDate","creditStatusTrigger"]},"other":["type","item","observed","expected","last","next","event","status","notes"],"quote":["symbol","date","source","close","capCr"],"availability":["Quarterly earnings","Management guidance","Major order wins","Promoter Action","Credit Rating","Other / imported catalysts"],"extensions":{"strings":["screenSource","assessmentSource","bearValue","bullValue","modelDate","valuationSource","sensitivity","decisionNote","decisionKpi","reviewTrigger","reviewDate","decisionSource","recoveryAssessment","analystName","analystBio","disclosure","references","publicChangeNote","publicChangeDate","focusReasons","horizon0","horizon1","horizon2","horizon3","horizon4","horizon5","horizon6","horizon7","horizon9","coverage","reviewAsOf"],"kpis":["sourceUrl","signReviewed","zerosVerified"],"catalysts":["sourceUrl","importance"],"guidance":["announced","due","outcome","sourceUrl","actual"],"orders":["orderDate","importance"],"events":["importance"]},"stockCycle":{"pricePhase":["Down","Recovery or Base","Up","Distribution"],"businessPhase":["Deteriorating","Stabilising","Recovering","Expanding","Decelerating"],"valuationView":["Undervalued","Fairly valued","Overvalued"],"macroImpact":["Headwind","Neutral","Tailwind"]}};
 function publicRecord(r,keys){return Object.fromEntries(keys.map(k=>[k,String(r?.[k]??'')]));}
@@ -854,6 +854,7 @@ function chooseSector(key){
   filterPublic();
 }
 function watchRows4(indices){
+  if(readerMode==='research')return investorTable7(indices);
   const rows=publicData.watchlist;
   function row(i){
     const r=rows[i], detail=publicData.details[i], name=esc(r.company||r.ticker), symbol=esc([r.ticker,sectorLabel(r.sector)].filter(Boolean).join(' · '));
@@ -861,16 +862,16 @@ function watchRows4(indices){
     const attr=' data-public-index="'+i+'"';
     const trigger=`<button type="button" data-public-open="${i}"`;
     const end='</button>';
-    const badge=r.progress===7?'7/7 ✓':r.progress?r.progress+'/7':'Profile';
+    const badge=Investor.statusTag(detail);
     const delta=`<span class="recorded-gap">${difference4(r.upside)}</span>`;
     const link=detail?`${trigger} class="study4" aria-label="${action} — ${name}">${action} →${end}`:'<span class="fine4">Summary only</span>';
     const title=detail?trigger+' class="name4">'+name+end:'<strong>'+name+'</strong>';
     const company=title+'<div class="company-meta43"><small>'+symbol+'</small></div>'+readerActions(i);
     const identity=`<div class="watch-company">${sectorIcon(sectorKey(r.sector))}<div>${company}</div></div>`;
     if(readerMode==='cycle')return cycleRow(attr,identity,detail,link);
-    return `<tr${attr}><td data-label="Company">${identity}</td><td data-label="Research date">${r.researchDate?date4(r.researchDate):'Pending'}</td><td data-label="Coverage"><span class="${r.progress===7?'complete4':''}">${badge}</span></td><td data-label="Fair value">${rs(r.fair)}</td><td data-label="Estimate vs. close">${delta}</td><td class="spark-cell44" data-label="KPI · 6 quarters">${watchTrend44(detail)}</td><td data-label="Research">${link}</td></tr>`;
+    return `<tr${attr}><td data-label="Company">${identity}</td><td data-label="Research date">${r.researchDate?date4(r.researchDate):'Pending'}</td><td data-label="Recovery status">${badge}</td><td data-label="Fair value">${Investor.price(r.fair)}</td><td data-label="Estimate vs. close">${delta}</td><td class="spark-cell44" data-label="KPI · 6 quarters">${watchTrend44(detail)}</td><td data-label="Research">${link}</td></tr>`;
   }
-  return `<div class="table4"><table class="watchlist-table grid4 ${readerMode==='cycle'?'cycle-list':''}"><thead><tr>${(readerMode==='cycle'?cycleHeaders:['Company','Research date','Stages','Fair value','Estimate vs. close','KPI · 6 quarters','Study']).map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${indices.map(row).join('')}</tbody></table></div>`
+  return `<div class="table4"><table class="watchlist-table grid4 ${readerMode==='cycle'?'cycle-list':''}"><thead><tr>${(readerMode==='cycle'?cycleHeaders:['Company','Research date','Recovery status','Fair value','Estimate vs. close','KPI · 6 quarters','Study']).map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${indices.map(row).join('')}</tbody></table></div>`
 }
 function publishedBanner(){
   if(!publicData)return '<div class="note published-note">'+esc(publicError||'No published research available.')+'</div>';
@@ -954,21 +955,24 @@ function homeStudy(i){
     <header>${sectorIcon(sectorKey(row.sector))}
       <div><h3>${detail?`<a href="${href}">${name}</a>`:name}</h3>
       <small>${esc([row.ticker,sector].filter(Boolean).join(' · '))}</small></div>
-      <span class="home-stages" aria-label="${row.progress} of 7 stages complete">${isProfile(i)?'Profile':row.progress+'/7'+(row.progress===7?' ✓':'')}</span>
+      ${Investor.statusTag(detail)}
     </header>
-    ${isProfile(i)?'<p>Research in progress</p>':`<dl><div><dt>Fair value</dt><dd>${rs(row.fair)}</dd></div>
+    ${isProfile(i)?'<p>Research in progress</p>':`<dl><div><dt>Fair value</dt><dd>${Investor.price(row.fair)}</dd></div>
         <div><dt>Estimate vs. close</dt><dd>${difference4(row.upside)}</dd></div></dl>
     ${homeStudyChart(detail,i)}`}
-    <footer><div>Research date<strong>${row.researchDate?date4(row.researchDate):'Pending'}</strong></div>${study}</footer>
+    <footer><div>Updated<strong>${Investor.updated(row,detail)?date4(Investor.updated(row,detail)):'Pending'}</strong></div>${study}</footer>
   </article>`;
 }
 function filterHomeStudies(appendFrom=0){
   const query=$('homeQuery').value.trim().toLowerCase(),sector=$('homeSector').value;
   const rows=publicData?.watchlist||[];
-  const ids=rows.map((_,i)=>i).filter(i=>{
+  const matches=rows.map((_,i)=>i).filter(i=>{
     const r=rows[i];
     return (!sector||sectorKey(r.sector)===sector)&&searchStudy(r,query);
-  }).sort((a,b)=>rows[b].progress-rows[a].progress||rows[b].researchDate.localeCompare(rows[a].researchDate));
+  }).sort((a,b)=>Investor.updated(rows[b],publicData.details[b]).localeCompare(Investor.updated(rows[a],publicData.details[a])));
+  const ids=dashboard7(matches,!!(query||sector));
+  // Keep the full directory stable while the recency strip changes with each update.
+  ids.sort((a,b)=>(rows[a].company||rows[a].ticker).localeCompare(rows[b].company||rows[b].ticker,'en-IN',{sensitivity:'base'}));
   const shown=ids.slice(0,homeLimit);
   $('homeCount').textContent=shown.length+' of '+ids.length+' matching companies shown';
   if(appendFrom){
@@ -998,15 +1002,13 @@ $('moreStudies').addEventListener('click',()=>{
 samples.addEventListener('click',e=>{
   if(e.target.id!=='clearHome')return;
   $('homeQuery').value=$('homeSector').value='';
+  dashboardFilter='all';
   resetHomeResults();
   $('homeQuery').focus();
 });
-$('findStudy').addEventListener('click',()=>{
-  const target=$('homeFilters').hidden?$('homeStudies'):$('homeQuery');
-  target.focus({preventScroll:true});
-  $('homeStudies').scrollIntoView({block:'start'});
-});
+
 function homeLoading(){
+  $('dashboard7').hidden=$('recent7').hidden=true;
   $('homeLoad').hidden=false;
   $('homeFilters').hidden=false;
   $('homeSector').disabled=true;
@@ -1028,11 +1030,12 @@ function showSamples4(){
   $('homeFilters').hidden=!!publicData&&!rows.length;
   $('date4').textContent=publicData?'Published '+date4(publicData.publishedAt,true)+' · No account needed':'Read-only studies · No account needed';
   if(rows.length){
-    const complete=rows.filter(row=>row.progress===7).length;
-    $('date4').textContent=rows.length+' companies · '+complete+' complete · '+groups.length+' sectors · '+date4(publicData.publishedAt,true)+' · No account needed';
+
+    $('date4').textContent=rows.length+' companies · A–Z · '+date4(publicData.publishedAt,true);
     filterHomeStudies();
   }
   else{
+    $('dashboard7').hidden=$('recent7').hidden=true;
     samples.innerHTML=missing4();
     $('moreStudies').hidden=true;
     $('homeCount').textContent=publicData?'No companies published yet':'Research unavailable. Retry loading.';
@@ -1052,7 +1055,7 @@ skyline.addEventListener('pointermove',e=>{
 function publicWatchlist(){
   const rows=publicData?.watchlist||[],groups=watchSectors(rows);
   if(!groups.some(g=>g.key===publicSector))publicSector='';
-  const completed=rows.filter(r=>r.progress===7).length;
+  const early=rows.filter((_,i)=>Investor.recovery(publicData.details[i]?.recoveryAssessment)==='early').length;
   const stamp=previewSession?'Unpublished preview':publicData?'Published '+date4(publicData.publishedAt,true)+' · Read-only':'Published research';
   return `<div class="pubhead4 watch-banner">
     ${researchWave()}
@@ -1060,7 +1063,7 @@ function publicWatchlist(){
     ${rows.length?`<dl class="watch-totals">
       <div><dt>${rows.length===1?'Company':'Companies'}</dt><dd>${rows.length}</dd></div>
       <div><dt>${groups.length===1?'Sector':'Sectors'}</dt><dd>${groups.length}</dd></div>
-      <div><dt>Completed</dt><dd>${completed}<span> / ${rows.length}</span></dd></div>
+      <div><dt>Early recovery</dt><dd>${early}</dd></div>
     </dl>`:''}
     ${previewSession?'':`<div class="actions"><button type="button" data-request-company class="primary compact-request" aria-label="Request a company">Request<span>&nbsp;a company</span></button>
       <button id="publicRefresh" type="button" aria-label="Refresh watchlist" title="Refresh watchlist">${watchIcon('M20.5 9a9 9 0 1 0-.4 7M21 3v6h-6')}<span>Refresh</span></button></div>`}
@@ -1078,6 +1081,7 @@ function publicWatchlist(){
     ${readerTools()}
     ${watchRows4(rows.map((_,i)=>i))}
     <p class="empty" id="publicNoMatch" hidden>No matches. ${previewSession?'':'<button type="button" class="primary" data-request-company>Request a company</button> '}<button type="button" id="clear4">Clear search and filters</button></p>
+    ${Investor.definitions}
     <p class="fine4">Estimates use the recorded closing price in each study. <button class="text4" data-method4>How to read a study</button></p>
   </section>`:missing4()}`;
 }
@@ -1145,7 +1149,7 @@ function freezeGuestPreview(includedCycles,modes=null,swingIds=new Set()){
     publicIndex=lastPublished31=null;
     publicQuery=publicSector=publicError='';
     readerFilters={};
-    readerMode='valuation';
+  readerMode='research';
     readerSelection.clear();
     filtersOpen4=false;
     lastY4=0;
@@ -1180,7 +1184,7 @@ function closeGuestPreview(){
 }
 function exportGuestPreview(){if(accessMode!=='owner'||!previewSession)return;if(!confirm('Download the exact previewed snapshot? All published company research, visible notes and valuation assumptions will be public when you upload this file to GitHub.'))return;download('public-data.json',previewSession.raw,'application/json');toast('Previewed snapshot exported. Upload public-data.json to GitHub.');}
 const requestInbox='<a class="requests-inbox" target="_blank" rel="noopener noreferrer" href="https://github.com/Captainiq/Company_Analysis/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20%22Company%20request%22">Earlier GitHub requests</a> <a class="requests-inbox" target="_blank" rel="noopener noreferrer" href="https://panapetty-requests.centeredchair8.chatgpt.site/inbox">Request inbox</a>';
-function watchlist(){const list=state.stocks.filter(SwingData.vftc);if(!list.length)return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Build and monitor your turnaround research.</p></div></div><section class="card"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Start your research library</h3><p>Add a company to begin the seven-stage research process, or import a previous JSON backup.</p><button data-view="intro" class="primary">Add first company</button> <button id="emptyImport">Import backup</button> ${requestInbox}</div></section>`;return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Review your candidates and compare the turnaround evidence.</p></div><div class="actions">${requestInbox}<button id="csv">Export CSV</button><button data-view="intro" class="primary">+ New company</button></div></div>${metrics(metric('Companies','nStocks'),metric('Recovery assessments entered','nPass'),metric('Companies with dated research','nOver'))}<div class="card">${list.length?`<div class="watch-tools"><div class="field"><label for="watchQuery">Find a company</label><input id="watchQuery" type="search" placeholder="Company, ticker or sector" value="${esc(watchQuery)}"></div><div class="field"><label for="watchFilter">Research progress</label><select id="watchFilter"><option value="all" ${watchFilter==='all'?'selected':''}>All companies</option><option value="open" ${watchFilter==='open'?'selected':''}>In progress</option><option value="complete" ${watchFilter==='complete'?'selected':''}>Completed</option></select></div><small id="watchCount" aria-live="polite"></small></div>`:''}<p class="table-scroll-hint">Select a company name to open its research. <span class="scroll-note44">Scroll the table horizontally for more metrics.</span></p><div class="tablewrap" tabindex="0" role="region" aria-label="Company comparison table"><table class="watchlist-table owner-table44"><thead><tr><th>Company</th><th>Research date</th><th>KPI · 6 quarters</th><th>Fair value</th><th>Margin of safety</th><th>Upside</th><th>Latest filing</th><th>Stages</th><th>Actions</th></tr></thead><tbody>${list.map(s=>`<tr data-watch-id="${esc(s.id)}"><td><button class="company-link" data-open="${esc(s.id)}">${esc(s.company||s.ticker)}</button><br><small>${esc(s.sector)}${s.category?' · '+esc(s.category):''}</small></td><td>${s.signalDate?date4(s.signalDate):'—'}<small>${signal(s)==null?'':signal(s)===0?'Today':fmt(signal(s),0)+(signal(s)===1?' day ago':' days ago')}</small></td><td class="spark-cell44">${watchTrend44(s)}</td><td>${rs(valuation(s).base)}<small>${esc(s.method||'—')}</small></td><td>${pct(valuation(s).mos)}</td><td>${pct(valuation(s).up)}</td><td>${latestFiling(s)?.filingDate?date4(latestFiling(s).filingDate):'—'}</td><td>${status(s)}/${stages.length}</td><td><button aria-label="Open ${esc(s.company||s.ticker)}" data-open="${esc(s.id)}">Open</button> <button class="remove" aria-label="Delete ${esc(s.company||s.ticker)}" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="9"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Build your research library</h3><p>Add your first company or import an existing VFTC backup.</p><button data-view="intro" class="primary">Add first company</button></div></td></tr>'}</tbody></table></div><div class="mobile-watch-list">${list.map(s=>{let v=valuation(s);return mobileWatchCard({company:s.company||s.ticker,sector:s.sector,category:s.category,fair:v.base,upside:v.up,progress:status(s),kpis:s.kpis},`data-watch-id="${esc(s.id)}"`,`data-open="${esc(s.id)}"`,s.id);}).join('')}</div><p id="watchNoMatch" class="empty" hidden>No companies match your search or filter.</p></div>`;}
+function watchlist(){const list=state.stocks.filter(SwingData.vftc);if(!list.length)return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Build and monitor your turnaround research.</p></div></div><section class="card"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Start your research library</h3><p>Add a company to begin the seven-stage research process, or import a previous JSON backup.</p><button data-view="intro" class="primary">Add first company</button> <button id="emptyImport">Import backup</button> ${requestInbox}</div></section>`;return `<div class="hero"><div><div class="eyebrow">Research library</div><h2>Company watchlist</h2><p>Review your candidates and compare the turnaround evidence.</p></div><div class="actions">${requestInbox}<button id="csv">Export CSV</button><button data-view="intro" class="primary">+ New company</button></div></div>${metrics(metric('Companies','nStocks'),metric('Recovery assessments entered','nPass'),metric('Companies with dated research','nOver'))}<div class="card">${list.length?`<div class="watch-tools"><div class="field"><label for="watchQuery">Find a company</label><input id="watchQuery" type="search" placeholder="Company, ticker or sector" value="${esc(watchQuery)}"></div><div class="field"><label for="watchFilter">Research progress</label><select id="watchFilter"><option value="all" ${watchFilter==='all'?'selected':''}>All companies</option><option value="open" ${watchFilter==='open'?'selected':''}>In progress</option><option value="complete" ${watchFilter==='complete'?'selected':''}>Completed</option></select></div><small id="watchCount" aria-live="polite"></small></div>`:''}${ownerTools7()}${ownerColumns7==='research'?investorTable7(list,true):`<p class="table-scroll-hint">Select a company name to open its research. <span class="scroll-note44">Scroll the table horizontally for more metrics.</span></p><div class="tablewrap" tabindex="0" role="region" aria-label="Company comparison table"><table class="watchlist-table owner-table44"><thead><tr><th>Company</th><th>Research date</th><th>KPI · 6 quarters</th><th>Fair value</th><th>Margin of safety</th><th>Upside</th><th>Latest filing</th><th>Stages</th><th>Actions</th></tr></thead><tbody>${list.map(s=>`<tr data-watch-id="${esc(s.id)}"><td><button class="company-link" data-open="${esc(s.id)}">${esc(s.company||s.ticker)}</button><br><small>${esc(s.sector)}${s.category?' · '+esc(s.category):''}</small></td><td>${s.signalDate?date4(s.signalDate):'—'}<small>${signal(s)==null?'':signal(s)===0?'Today':fmt(signal(s),0)+(signal(s)===1?' day ago':' days ago')}</small></td><td class="spark-cell44">${watchTrend44(s)}</td><td>${Investor.price(valuation(s).base)}<small>${esc(s.method||'—')}</small></td><td>${pct(valuation(s).mos)}</td><td>${pct(valuation(s).up)}</td><td>${latestFiling(s)?.filingDate?date4(latestFiling(s).filingDate):'—'}</td><td>${status(s)}/${stages.length}</td><td><button aria-label="Open ${esc(s.company||s.ticker)}" data-open="${esc(s.id)}">Open</button> <button class="remove" aria-label="Delete ${esc(s.company||s.ticker)}" data-delete="${esc(s.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="9"><div class="empty-state"><div class="empty-icon" aria-hidden="true">＋</div><h3>Build your research library</h3><p>Add your first company or import an existing VFTC backup.</p><button data-view="intro" class="primary">Add first company</button></div></td></tr>'}</tbody></table></div><div class="mobile-watch-list">${list.map(s=>{let v=valuation(s);return mobileWatchCard({company:s.company||s.ticker,sector:s.sector,category:s.category,fair:v.base,upside:v.up,progress:status(s),kpis:s.kpis},`data-watch-id="${esc(s.id)}"`,`data-open="${esc(s.id)}"`,s.id);}).join('')}</div>`}${Investor.definitions}<p id="watchNoMatch" class="empty" hidden>No companies match your search or filter.</p></div>`;}
 function macroview(s){return `<div class="hero"><div><div class="eyebrow">Macro research · Shared workspace</div><h2>Macroeconomic</h2><p>One shared set of macroeconomic readings for all companies. Independent of your selected stock.</p></div>${s?`<button data-step="${step}" class="ghost">← Return to research</button>`:''}</div>${(accessMode==='guest'||previewSession)?publishedBanner()+macroCard(publicData?.macro||cleanSharedMacro()):macroCard(state.macro)}`;}
 function renderBase(){
   if(!accessMode){$('main').replaceChildren();$('sidebar').replaceChildren();return}
@@ -1210,7 +1214,7 @@ function renderBase(){
   }
   document.body.classList.toggle('dark',state.theme==='dark');sidebar();let s=current();if(view==='public'){ $('main').innerHTML=publicWatchlist();filterPublic();return;}if(view==='watchlist'){$('main').innerHTML=watchlist();put('nStocks',state.stocks.filter(SwingData.vftc).length);put('nPass',state.stocks.filter(SwingData.vftc).filter(x=>recoveryText(x)).length);put('nOver',state.stocks.filter(SwingData.vftc).filter(x=>signal(x)!=null).length);filterWatch();return;}if(view==='macro'){$('main').innerHTML=macroview(s);update();return;}if(view==='overview'&&s){$('main').innerHTML=overview31(s);return;}if(view==='intro'||view==='edit'||!s){$('main').innerHTML=intro(view==='edit'&&!!s);return;}let [n,t,d]=stages[step];$('main').innerHTML=`${stageBanner(s,n,t)}<div class="progress"><div class="track"><span id="bar" style="width:${status(s)/stages.length*100}%"></span></div><small id="progressText">${status(s)} of ${stages.length} completed</small></div>${stageBody(s,step)}<div class="footer"><button data-prev ${step===0?'disabled':''}>← Back</button><small id="stageCompletion" class="muted">${s.done[step]?'Stage complete ✓':'Complete required fields to finish stage'}</small><button class="primary" data-next>${step===stages.length-1?'Save & view watchlist':'Save & next →'}</button></div>`;update();}
 function updateMacro(s){let macro=macroSummary(s);put('currentRateDisplay',currentMacroValue(s,'Rate'));put('currentCpiDisplay',currentMacroValue(s,'Cpi'));put('currentGdpDisplay',currentMacroValue(s,'Gdp'));put('currentRealRateDisplay',realPolicyRateDisplay(s));put('currentRealRateNote',realPolicyRateNote(s));put('macroInflation',macro.inflation);put('macroGrowth',macro.growth);put('macroPolicy',macro.policy);put('macroQuadrant',macro.asset);if($('macroDiagram'))$('macroDiagram').innerHTML=macroDiagram(s);if($('macroHistoryCharts'))$('macroHistoryCharts').innerHTML=macroHistoryCharts(s);}
-function update(){if(view==='macro'){updateMacro((accessMode==='guest'||previewSession)?(publicData?.macro||cleanSharedMacro()):state.macro);return;}let s=current();if(!s)return;if(view!=='workflow')return;updateCorrection(s);let v=valuation(s),d=signal(s),c=latestFiling(s),elapsed=days(s.signalDate,s.reversalDate);put('elapsed',d==null?'—':dayCount(d));put('dateHint',s.signalDate&&d==null?'Select a valid date no later than today.':'Enter or update the research date manually.');put('original',fmt(num(s.signalRsi)));put('screening',screeningResult(s));put('revDays',d!=null&&elapsed!=null&&elapsed>=0&&days(s.reversalDate,today())>=0?dayCount(elapsed):'—');put('flags',recoveryProfile(s));put('correctionGate',correctionGate(s));put('selectedReason',s.fallType);if($('correctionGate'))$('correctionGate').dataset.level=correctionGate(s);document.querySelectorAll('[data-reason-row]').forEach(r=>r.classList.toggle('selected-reason',r.dataset.reasonRow===s.fallType));put('valuationCmp',rs(num(s.price)));put('fair',rs(v.base));put('upside',pct(v.up));put('mos',pct(v.mos));updateScrap(s);let improving=0,tracked=0,filled=0,comparable=0;s.kpis.forEach((r,i)=>{let selected=!!String(r.name??'').trim();put('kpiTitle_'+i,String(r.name??'').trim()||'New KPI');let stat=kpiStats(r);if(selected){tracked++;filled+=Array.from({length:6},(_,j)=>num(r['v'+j])).filter(v=>v!=null).length;if(r.period&&stat.trend!=='—'){comparable++;if(stat.trend==='Improving')improving++;}}put('q_'+i,r.period&&selected?stat.q:'—');put('y_'+i,r.period&&selected?stat.y:'—');put('trend_'+i,r.period&&selected?stat.trend:'—');if($('trend_'+i))$('trend_'+i).dataset.level=r.period&&selected?stat.trend:'';if($('kchart_'+i))$('kchart_'+i).innerHTML=kpiChart(r);});put('kpiCount',tracked);put('improving',improving+'/'+comparable);put('kpiFilled',filled+'/'+(tracked*6));put('nextName',c?.name||'—');put('latestFilingDate',c?.filingDate?date4(c.filingDate):'—');put('eventCount',s.catalysts.length);s.catalysts.forEach((r,i)=>put('catalystTitle_'+i,catalystTitle(r)));if(editing&&editScope?.array==='catalysts'&&s.catalysts[editScope.index])put('editorTitle',catalystTitle(s.catalysts[editScope.index]));if(stageMonitorNames[step])updateTimeline(s);status(s);put('stageCompletion',s.done[step]?'Stage complete ✓':'Complete required fields to finish stage');sidebar();put('progressText',status(s)+' of '+stages.length+' completed');if($('bar'))$('bar').style.width=(status(s)/stages.length*100)+'%';}
+function update(){if(view==='macro'){updateMacro((accessMode==='guest'||previewSession)?(publicData?.macro||cleanSharedMacro()):state.macro);return;}let s=current();if(!s)return;if(view!=='workflow')return;updateCorrection(s);let v=valuation(s),d=signal(s),c=latestFiling(s),elapsed=days(s.signalDate,s.reversalDate);put('elapsed',d==null?'—':dayCount(d));put('dateHint',s.signalDate&&d==null?'Select a valid date no later than today.':'Enter or update the research date manually.');put('original',fmt(num(s.signalRsi)));put('screening',screeningResult(s));put('revDays',d!=null&&elapsed!=null&&elapsed>=0&&days(s.reversalDate,today())>=0?dayCount(elapsed):'—');put('flags',recoveryProfile(s));put('correctionGate',correctionGate(s));put('selectedReason',s.fallType);if($('correctionGate'))$('correctionGate').dataset.level=correctionGate(s);document.querySelectorAll('[data-reason-row]').forEach(r=>r.classList.toggle('selected-reason',r.dataset.reasonRow===s.fallType));put('valuationCmp',Investor.price(s.price));put('fair',Investor.price(v.base));put('upside',pct(v.up));put('mos',pct(v.mos));updateScrap(s);let improving=0,tracked=0,filled=0,comparable=0;s.kpis.forEach((r,i)=>{let selected=!!String(r.name??'').trim();put('kpiTitle_'+i,String(r.name??'').trim()||'New KPI');let stat=kpiStats(r);if(selected){tracked++;filled+=Array.from({length:6},(_,j)=>num(r['v'+j])).filter(v=>v!=null).length;if(r.period&&stat.trend!=='—'){comparable++;if(stat.trend==='Improving')improving++;}}put('q_'+i,r.period&&selected?stat.q:'—');put('y_'+i,r.period&&selected?stat.y:'—');put('trend_'+i,r.period&&selected?stat.trend:'—');if($('trend_'+i))$('trend_'+i).dataset.level=r.period&&selected?stat.trend:'';if($('kchart_'+i))$('kchart_'+i).innerHTML=kpiChart(r);});put('kpiCount',tracked);put('improving',improving+'/'+comparable);put('kpiFilled',filled+'/'+(tracked*6));put('nextName',c?.name||'—');put('latestFilingDate',c?.filingDate?date4(c.filingDate):'—');put('eventCount',s.catalysts.length);s.catalysts.forEach((r,i)=>put('catalystTitle_'+i,catalystTitle(r)));if(editing&&editScope?.array==='catalysts'&&s.catalysts[editScope.index])put('editorTitle',catalystTitle(s.catalysts[editScope.index]));if(stageMonitorNames[step])updateTimeline(s);status(s);put('stageCompletion',s.done[step]?'Stage complete ✓':'Complete required fields to finish stage');sidebar();put('progressText',status(s)+' of '+stages.length+' completed');if($('bar'))$('bar').style.width=(status(s)/stages.length*100)+'%';}
 function followStageLink(button){
   goto(Number(button.dataset.step));
   if(!button.hasAttribute('data-open-thesis'))return;
@@ -1301,7 +1305,11 @@ function qLabel(r,i){return quarterLabel(periodShift(r.period,i-5))||'Period '+(
 function formatUnit41(value){const unit=String(value||'').trim().replace(/^\(([^)]+)\)$/,'$1');return /^((₹|rs\.?)\s*)?cr(ore)?$/i.test(unit)?'₹ Cr':unit}
 function recordedValue(r,i){
   const v=chartValue(r,i);
-  return v==null?'—':v.toLocaleString('en-IN',{maximumFractionDigits:10})+(r.unit?.trim()==='%'?'%':r.unit?' '+formatUnit41(r.unit):'');
+  if(v==null)return '—';
+  const unit=formatUnit41(r.unit),amount=v.toLocaleString('en-IN',{maximumFractionDigits:10});
+  if(unit==='₹ Cr')return '₹'+amount+' Cr';
+  if(unit.startsWith('₹'))return '₹'+amount+unit.slice(1);
+  return amount+(unit==='%'?'%':unit?' '+unit:'');
 }
 function comparison44(r,index,label,delta){
   const latest=num(r.v5),prior=num(r['v'+index]);
@@ -2196,8 +2204,8 @@ function overview31(s){
 
 
     <div class="stats4 panel4">
-    ${stat(isPublic?'Closing price':'Current market price',rs(num(s.price)),isPublic?publicCloseDate(s):s.asOf?'Close · '+date4(s.asOf):'Date pending')}
-    ${stat('Estimated fair value',rs(v.base),s.method||'Method pending')}
+    ${stat(isPublic?'Closing price':'Current market price',Investor.price(s.price),isPublic?publicCloseDate(s):s.asOf?'Close · '+date4(s.asOf):'Date pending')}
+    ${stat('Estimated fair value',Investor.price(v.base),s.method||'Method pending')}
     ${stat('Value vs. close',difference4(v.up),'Model estimate')}
     ${stat('Margin of safety',pct(v.mos),'Relative to fair value',v.mos>0?'pos4':v.mos<0?'neg4':'')}</div>
     ${isPublic?'':marketInfo(s)}
@@ -2217,7 +2225,7 @@ function enhanceRead31(clone){if(view==='workflow'){let s=current();if(!s)return
   }
 }
  if(view==='macro'){let m=(accessMode==='guest'||previewSession)?publicData?.macro||cleanSharedMacro():state.macro,summary=macroSummary(m),tracker=clone.querySelector('.macro-tracker');if(!tracker)return;let current=tracker.querySelector('.macro-current'),results=tracker.querySelector('.macro-results');if(!current||!results)return;let status=document.createElement('section');status.className='macro-status31';status.innerHTML=`<h3>Recorded economic trends</h3><div class="summary-grid31"><div><small>Growth momentum</small><strong>${label31(summary.growth)}</strong></div><div><small>Inflation pressure</small><strong>${label31(summary.inflation)}</strong></div><div><small>Monetary policy direction</small><strong>${label31(summary.policy)}</strong></div><div><small>Illustrative asset regime</small><strong>${label31(summary.asset)}</strong></div></div><p class="hint">${esc(summary.growth)} · ${esc(summary.inflation)}. ${summary.quadrant==='Mixed'?'No clear quadrant from the latest contiguous readings.':'The displayed asset regime is a historical heuristic, not an investment signal.'} Readings are manually entered and may refer to different periods.</p>`;current.after(status);results.querySelector('.metrics')?.remove();let old=results.querySelector(':scope > .metric');old?.remove();let histories=[...tracker.querySelectorAll('.macro-history')];if(histories.length){let d=document.createElement('details');d.className='history31';let title=document.createElement('summary');title.textContent='Historical readings · View all 15 values';d.append(title,...histories);results.after(d);}let heading=tracker.querySelector('h3');if(heading)heading.textContent='India Macro Pulse';}}
-function sortWatch31(){if(!['watchlist','public'].includes(view))return;let root=$('main'),mode=view,sort=sort31[mode],isPub=mode==='public';let get=el=>{if(isPub){let i=Number(el.dataset.publicIndex),r=publicData.watchlist[i],d=publicData.details?.[i];return {n:r.company||r.ticker,sector:sectorKey(r.sector),u:r.upside,age:r.researchDate?days(r.researchDate,today()):null,p:r.progress,price:num(d?.price),order:i};}let i=state.stocks.findIndex(s=>s.id===el.dataset.watchId),s=state.stocks[i];return {n:s.company,u:valuation(s).up,age:signal(s),p:status(s),price:num(s.price),order:i};};let compare=(a,b)=>{let x=get(a),y=get(b);
+function sortWatch31(){if(!['watchlist','public'].includes(view))return;let root=$('main'),mode=view,sort=sort31[mode],isPub=mode==='public';let get=el=>{if(isPub){let i=Number(el.dataset.publicIndex),r=publicData.watchlist[i],d=publicData.details?.[i];return {n:r.company||r.ticker,sector:sectorKey(r.sector),u:r.upside,age:days(Investor.updated(r,d),today()),p:r.progress,price:num(d?.price),order:i};}let i=state.stocks.findIndex(s=>s.id===el.dataset.watchId),s=state.stocks[i];return {n:s.company,u:valuation(s).up,age:days(Investor.updated(s,s),today()),p:status(s),price:num(s.price),order:i};};let compare=(a,b)=>{let x=get(a),y=get(b);
   if(isPub&&sort==='sector')return compareSectors(x.sector,y.sector)||x.n.localeCompare(y.n,'en-IN',{sensitivity:'base'})||x.order-y.order;
   if(sort==='name')return x.n.localeCompare(y.n);if(sort==='original')return x.order-y.order;let k=sort==='upside'?'u':sort==='age'?'age':'p';return (y[k]??-Infinity)-(x[k]??-Infinity)||(sort==='progress'?x.order-y.order:x.n.localeCompare(y.n));};for(let parent of root.querySelectorAll('.watchlist-table tbody,.mobile-watch-list')){let rows=[...parent.children].filter(e=>e.matches('[data-watch-id],[data-public-index]'));rows.sort(compare).forEach(el=>parent.append(el));}for(let el of root.querySelectorAll('.mobile-watch-item')){let x=get(el),body=el.querySelector('.mobile-watch-card');if(!body.querySelector('.watch-card-extra31'))body.insertAdjacentHTML('beforeend',`<span class="watch-card-extra31"><span>CMP <b>${label31(rs(x.price))}</b></span><span>${x.age==null?'Age unknown':esc(x.age+' days')}</span></span>`);let actions=el.querySelector('.mobile-watch-actions');if(actions&&!actions.querySelector('details')){let d=document.createElement('details'),q=document.createElement('summary');q.textContent='Company options';d.append(q,...actions.childNodes);actions.append(d);}}}
 function overviewOpen31(){if(editing||!current())return;view='overview';render();focusView4();}
@@ -2372,11 +2380,11 @@ async function route4(){
     if(!publicData){
       const button=$('guest-enter');
       button.setAttribute('aria-busy','true');
-      button.querySelector('b').textContent='Loading research…';
+      button.querySelector('b').textContent='Loading';
       try{await refreshPublic4()}
       finally{
         button.removeAttribute('aria-busy');
-        button.querySelector('b').textContent='Explore company research';
+        button.querySelector('b').textContent='Search';
       }
     }
     if(location.hash!==hash||accessMode||accessBusy)return;
@@ -2414,7 +2422,7 @@ $('ownerDialog4').addEventListener('close',()=>{
   if(location.hash==='#owner')history.replaceState(null,'',location.pathname+location.search);
 });
 $('closeMethod4').onclick=()=>$('method4').close();
-$('guest-enter').onclick=()=>{if(!accessBusy)location.hash='watchlist'};
+
 
 $('macro4').onclick=()=>viewTo('macro');
 

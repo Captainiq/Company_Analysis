@@ -1,0 +1,211 @@
+// Read-only projections. The caller supplies either a frozen public pair or a private study.
+const Investor = (() => {
+  const labels = {all:'Total companies', confirmed:'Recovery confirmed', early:'Early recovery',
+    awaited:'Recovery awaited', deteriorating:'Deteriorating', unknown:'Not assessed'};
+  const filters = {all:'All companies', value:'Undervalued', early:labels.early, confirmed:labels.confirmed,
+    improving:'Improving KPIs', upcoming:'Upcoming catalysts', recent:'Recently updated',
+    risk:'High risk', overdue:'Overdue research', saved:'Saved companies'};
+  const money = new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const price = x => num(x)==null ? '—' : '₹'+money.format(num(x));
+
+  // A heading is evidence. Matching a phrase inside a conditional sentence is not.
+  function recovery(note){
+    const heading = String(note||'').trim().split(/\r?\n/,1)[0].toLowerCase()
+      .replace(/^#{1,6}\s+/,'').replace(/\*\*/g,'').replace(/\s+/g,' ')
+      .replace(/^recovery (?:assessment|status)\s*:\s*/,'').replace(/[.:\s]+$/,'');
+    if(/^(?:early (?:fundamental )?recovery)(?: phase)?(?:\s*[-–—]\s*(?:unconfirmed|not confirmed))?$/.test(heading))return 'early';
+    if(/^(?:recovery confirmed|confirmed recovery)$/.test(heading))return 'confirmed';
+    if(heading==='recovery awaited')return 'awaited';
+    if(heading==='deteriorating')return 'deteriorating';
+    return 'unknown';
+  }
+  function statusTag(detail){
+    const key=recovery(detail?.recoveryAssessment);
+    return `<span class="recovery7 tone-${key}">${labels[key]}</span>`;
+  }
+  function updated(row,detail){
+    return [row?.researchDate,detail?.signalDate,detail?.publicChangeDate].filter(validOrderDate).sort().at(-1)||'';
+  }
+  // Only explicitly dated guidance is forward-looking. Never treat a filing date
+  // as a future event or guess a date from narrative notes.
+  function period(value){
+    const text=String(value||'').trim();
+    if(validOrderDate(text))return {start:text,label:date4(text)};
+    const m=/^(?:Q([1-4])\s*)?FY\s*(?:20)?(\d{2})$/i.exec(text);
+    if(!m)return null;
+    const q=Number(m[1]||1), year=2000+Number(m[2])-(q===4?0:1);
+    return {start:year+'-'+['','04','07','10','01'][q]+'-01',label:(m[1]?'Q'+q+' ':'')+'FY'+m[2]};
+  }
+  function nextCatalyst(detail,now){
+    let next=null;
+    for(const entry of detail?.monitors||[]){
+      if(entry.type!=='Management guidance'||!entry.item?.trim()||['Met','Missed','Withdrawn','Delayed'].includes(entry.outcome))continue;
+      const when=period(entry.guidancePeriod);
+      if(when&&when.start>=now&&(!next||when.start<next.start))next={...when,name:entry.item};
+    }
+    return next;
+  }
+  function facts(row,detail,now=today()){
+    const trends=(detail?.kpis||[]).filter(r=>r.name?.trim()&&!hasZeroHistory(r)).map(r=>kpiTrend(r)).filter(t=>t!=='—');
+    const date=updated(row,detail),age=days(date,now),cycle=detail?.stockCycle;
+    return {recovery:recovery(detail?.recoveryAssessment),business:cycle?.businessPhase||labels.unknown,
+      value:cycle?.valuationView==='Undervalued',date,age,upcoming:nextCatalyst(detail,now),
+      risk:riskChecks.some(([k])=>detail?.[k]==='Yes'),
+      improving:trends.filter(t=>t==='Improving').length,known:trends.length};
+  }
+  function matches(key,row,detail,now=today()){
+    if(!key||key==='all')return true;
+    if(key==='saved')return publicReader()&&savedStudies.has(studyKey(row));
+    const f=facts(row,detail,now);
+    switch(key){
+      case 'early':case 'confirmed':return f.recovery===key;
+      case 'recent':return f.age!=null&&f.age>=0&&f.age<7;
+      case 'overdue':return f.age!=null&&f.age>90;
+      case 'improving':return f.improving>0;
+      case 'upcoming':return !!f.upcoming;
+      case 'risk':case 'value':return f[key];
+      default:return false;
+    }
+  }
+  function quick(selected='all',guest=false){
+    const items=Object.entries(filters).filter(([key])=>key!=='saved'||guest);
+    return `<div class="quick7" role="group" aria-label="Quick filters">
+      <select aria-label="Quick filter">${items.map(([k,v])=>`<option value="${k}" ${selected===k?'selected':''}>${v}</option>`).join('')}</select>
+      ${items.map(([k,v])=>`<button type="button" data-quick="${k}" aria-pressed="${selected===k}">${v}</button>`).join('')}
+    </div>`;
+  }
+  const definitions=`<details class="rules7"><summary>How filters work</summary>
+    <p>Recovery comes from the assessment heading. Narrative notes alone count as not assessed. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
+    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use the next dated management guidance, including future fiscal periods.</p>
+    <p>Recently updated covers the last 7 calendar days. Overdue means more than 90 days since the latest research date or published revision. Missing dates match neither filter.</p></details>`;
+  return {labels,price,recovery,statusTag,updated,facts,matches,quick,definitions};
+})();
+
+let dashboardFilter='all';
+function dashboard7(ids,filtered){
+  const {watchlist:rows,details}=publicData;
+  const counts=Object.fromEntries(Object.keys(Investor.labels).map(key=>[key,0]));
+  counts.all=ids.length;
+  const groups=new Map();
+  for(const i of ids){
+    const key=Investor.recovery(details[i]?.recoveryAssessment);
+    counts[key]++;
+    groups.set(i,key);
+  }
+  $('dashboard7').hidden=false;
+  const buttons=$('statuses7');
+  if(!buttons.childElementCount)buttons.innerHTML=Object.entries(Investor.labels).map(([k,label])=>
+    `<button type="button" aria-controls="samples4" class="tone-${k}" data-recovery="${k}"><span>${label}</span><strong></strong></button>`).join('');
+  for(const b of buttons.children){
+    const key=b.dataset.recovery;
+    b.setAttribute('aria-pressed',String(key===dashboardFilter));
+    b.querySelector('strong').textContent=counts[key];
+  }
+  const result=ids.filter(i=>dashboardFilter==='all'||groups.get(i)===dashboardFilter);
+  const recent=filtered||dashboardFilter!=='all'?[]:result.filter(i=>details[i]&&Investor.updated(rows[i],details[i])&&Investor.updated(rows[i],details[i])<=today()).slice(0,3);
+  $('recent7').hidden=!recent.length;
+  $('updates7').innerHTML=recent.map(i=>{
+    const row=rows[i],date=Investor.updated(row,details[i]);
+    return `<a href="${researchHash4(i)}">${sectorIcon(sectorKey(row.sector))}<span>${esc(row.company||row.ticker)}
+      <time datetime="${date}">${date4(date)}</time></span><b aria-hidden="true">→</b></a>`;
+  }).join('');
+  return result;
+}
+$('statuses7').addEventListener('click',event=>{
+  const b=event.target.closest('[data-recovery]');
+  if(!b)return;
+  dashboardFilter=dashboardFilter===b.dataset.recovery?'all':b.dataset.recovery;
+  resetHomeResults();
+});
+$('homeFilters').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(accessBusy)return;
+  if(!$('homeQuery').value.trim()&&!$('homeSector').value&&dashboardFilter==='all'){
+    location.hash='watchlist';
+    return;
+  }
+  resetHomeResults();
+  $('homeStudies').focus({preventScroll:true});
+  $('homeStudies').scrollIntoView({block:'start'});
+});
+const homeMenu7=$('homeMenu7');
+function toggleLinks7(open){homeMenu7.setAttribute('aria-expanded',String(open))}
+document.addEventListener('click',event=>{
+  toggleLinks7(homeMenu7.contains(event.target)&&homeMenu7.getAttribute('aria-expanded')==='false');
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&homeMenu7.getAttribute('aria-expanded')==='true'){
+    toggleLinks7(false);
+    homeMenu7.focus();
+  }
+});
+document.addEventListener('focusin',event=>{
+  if(!event.target.closest('.cap4'))toggleLinks7(false);
+});
+$('ownerDialog4').addEventListener('close',()=>{
+  if(homeMenu7.offsetWidth)homeMenu7.focus({preventScroll:true});
+});
+
+function investorTable7(rows,owner=false){
+  const headings=['Company','Sector','Closing price','Fair value','Upside / downside','Business phase','Recovery status','KPI improvement','Next catalyst','Research update'];
+  const amount=text=>'<strong'+(text.length>8?' class="long7"':'')+'>'+text+'</strong>';
+  const header=headings.map((name,i)=>`<th scope="col" class="c${i}">${name}</th>`).join('');
+  return `<div class="table4 investor7"><table class="watchlist-table" aria-label="Company research">
+    <thead><tr>${header}</tr></thead><tbody>${rows.map(item=>{
+      const detail=owner?item:publicData.details[item],row=owner?item:publicData.watchlist[item];
+      const v=owner?valuation(detail):null;
+      const fair=owner?v.base:row.fair,upside=owner?v.up:row.upside;
+      const f=Investor.facts(row,detail);
+      const name=esc(row.company||row.ticker),sector=esc(sectorLabel(row.sector)),id=owner?esc(item.id):item;
+      const attr=owner?'data-watch-id':'data-public-index',open=owner?'data-open':'data-public-open';
+      const action=`type="button" ${open}="${id}"`;
+      const title=detail?`<button ${action} class="name4">${name}</button>`:`<strong>${name}</strong>`;
+      const controls=owner?`<span class="progress7">${status(item)}/${stages.length} stages</span>
+        <button class="remove" type="button" data-delete="${id}" aria-label="Delete ${name}">Delete</button>`:readerActions(item);
+      const link=detail?`<button ${action} class="study4" aria-label="View research for ${name}">View research <span aria-hidden="true">→</span></button>`:'Summary only';
+      const upcoming=f.upcoming?`${esc(f.upcoming.name)}<small>${esc(f.upcoming.label)}</small>`:'No date set';
+      const improving=f.known?`${f.improving} of ${f.known}`:'Not assessed';
+      return `<tr ${attr}="${id}">
+        <td class="c0"><div class="identity7">${sectorIcon(sectorKey(row.sector))}
+          <div>${title}<small>${esc(row.ticker)}<span>${row.ticker?' · ':''}${sector}</span></small></div></div><div class="rowTools7">${controls}</div></td>
+        <td class="c1">${sector}</td>
+        <td class="c2"><span class="label7">Closing price</span>${amount(Investor.price(detail?.price))}</td>
+        <td class="c3"><span class="label7">Fair value</span>${amount(Investor.price(fair))}</td>
+        <td class="c4"><span class="label7">Upside / downside</span>${amount(difference4(upside))}</td>
+        <td class="c5"><span class="label7">Business phase</span>${esc(f.business)}</td>
+        <td class="c6">${Investor.statusTag(detail)}</td>
+        <td class="c7"><span class="label7">KPI improvement</span>${improving}</td>
+        <td class="c8"><span class="label7">Next catalyst</span><div>${upcoming}</div></td>
+        <td class="c9"><span class="label7">Last research update</span>${f.date?date4(f.date):'—'}<div class="rowLink7">${link}</div></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+let ownerQuick7='all',ownerColumns7='research';
+function ownerTools7(){
+  return `<div class="v5-reader"><div class="v5-tabs" role="group" aria-label="Watchlist columns">
+    ${['research','valuation'].map((k,i)=>`<button type="button" data-owner-columns="${k}" aria-pressed="${ownerColumns7===k}">${i?'Valuation & progress':'Research'}</button>`).join('')}
+    </div></div>${Investor.quick(ownerQuick7)}`;
+}
+function changeQuick7(key){
+  if(view==='public')readerFilters.quick=key;
+  else if(view==='watchlist'&&canManage())ownerQuick7=key;
+  else return;
+  for(const b of document.querySelectorAll('#main [data-quick]'))b.setAttribute('aria-pressed',String(key===b.dataset.quick));
+  document.querySelector('#main .quick7 select').value=key;
+  if(view==='public')filterPublic();
+  else filterWatch();
+}
+$('main').addEventListener('click',event=>{
+  const b=event.target.closest('[data-quick],[data-owner-columns]');
+  if(!b)return;
+  if(b.dataset.quick)changeQuick7(b.dataset.quick);
+  else if(view==='watchlist'&&canManage()){
+    ownerColumns7=b.dataset.ownerColumns;
+    render();
+    document.querySelector('[data-owner-columns][aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+});
+$('main').addEventListener('change',event=>{
+  if(event.target.matches('.quick7 select'))changeQuick7(event.target.value);
+});

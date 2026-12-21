@@ -54,7 +54,8 @@ CHECKS = r"""
    const pending=refreshPublic4();
    check(visible($('homeLoad'))&&$('samples4').getAttribute('aria-busy')==='true'&&$('homeSector').disabled,'loading');
    noOverflow('loading');
-   $('findStudy').click();
+   check(!document.getElementById('findStudy')&&$('homeQuery').form===$('homeFilters'),'unified-search');
+   $('homeQuery').focus();
    check(document.activeElement===$('homeQuery'),'search-focus');
    search('xyz3');
    finish(new Response('',{status:503}));
@@ -638,6 +639,8 @@ CHECKS = r"""
   phase='owner-create';
   check(canManage()&&!$('new').hidden&&$('request4').hidden,'owner-controls');
   viewTo('watchlist');
+  check(document.querySelector('.investor7 .progress7')?.textContent.includes('/7 stages'),'owner-completion');
+  document.querySelector('[data-owner-columns="valuation"]').click();
   const comparison=$('main').querySelector('.watchlist-table');
   check(!!comparison.querySelector('.spark44 svg')&&!!document.querySelector('.mobile-watch-card .spark44'),'owner-sparkline');
   const gapChart=watchTrend44({kpis:[{name:'Sample',period:'2026-06',v0:'12',v1:'11',v4:'16',v5:'14'}]});
@@ -1083,7 +1086,7 @@ CHECKS = r"""
   check(!cyclePanel().querySelector('details').open&&cyclePanel().querySelector('svg[role="img"]'),'collapsed-accessible-guide');
   check(visibleChoices().every(v=>v==='Not assessed')&&!cyclePanel().querySelector('.is-selected,.cycle-sentence'),'unset-no-inference');
   const refs=[...cyclePanel().querySelectorAll('.cycle-valuation dd')].map(el=>el.textContent);
-  check(refs.join('|')===[rs(100),date4(oldStudy.asOf),rs(valuation(current()).base),difference4(valuation(current()).up)].join('|'),'valuation-linked');
+  check(refs.join('|')===['₹100.00',date4(oldStudy.asOf),Investor.price(valuation(current()).base),difference4(valuation(current()).up)].join('|'),'valuation-linked');
   check(cyclePanel().querySelector('.cycle-evidence p').textContent===oldStudy.recoveryAssessment,'recovery-original');
   cyclePanel().querySelector('[data-read-action="cycle-evidence"]').click();
   check(editing&&step===1&&$('recoveryDraft43').value===oldStudy.recoveryAssessment,'edit-at-source');
