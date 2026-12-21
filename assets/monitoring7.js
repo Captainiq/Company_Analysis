@@ -69,6 +69,7 @@ const Monitoring7=(()=>{
       const amounts=order?information([['Order value',price(r.orderValue)],['Execution years',number(r.executionYears)],
         ['Operating margin',rate(r.orderMargin)],['Annual revenue',price(order.annual)],['Annual operating profit',price(order.profit)]]):'';
       const body=detail+line('Event summary',e.type==='Filing'?r.notes:r.eventSummary)+line('Status & next trigger',r.creditStatusTrigger)+
+        (canEdit()&&Values7.kinds.includes(category)?information([['Ex-date',date(r.actionExDate)],['Shares before',r.sharesBefore],['Shares after',r.sharesAfter]]):'')+
         amounts+line('Financial impact',r.financialImpact)+source(r.eventSource)+information([['Event ID',r.eventId],
           ['Related catalyst',linkLabel(r.relatedCatalystId,c?.name)]])+
         (e.availability&&e.availability!=='Available'?hint('Retained record · '+e.availability):'')+
@@ -266,7 +267,10 @@ const Monitoring7=(()=>{
     const links=s.upcoming.filter(c=>c.catalystId).map(c=>[c.catalystId,meta(c.name,c.catalystId)]);
     const eventFields=generic?grid(input('name','Event title'),input('eventCategory','Category',categories),
       input('eventDate','Event date','date'),input('filingDate','Filing date','date'))+
-      `<div class="order75">${grid(input('orderValue','Order value (₹ Cr)','number'),input('executionYears','Execution years','number'),
+      `<div class="basis76"><h4>Share basis · private valuation history</h4>
+        ${grid(input('actionExDate','Ex-date','date'),input('sharesBefore','Shares before','number'),input('sharesAfter','Total shares after','number'))}
+        <p class="hint">For a 1-for-1 bonus, enter 1 before and 2 after. Use an effective ex-date, not the announcement.</p></div>
+      <div class="order75">${grid(input('orderValue','Order value (₹ Cr)','number'),input('executionYears','Execution years','number'),
         input('orderMargin','Expected operating margin (%)','number'))}<p class="hint" aria-live="polite"></p></div>`:
       existing(monitorForm(r,i))+grid(order?'':input('eventTitle','Event title'),input('filingDate','Filing date','date'),
         order||credit?'':input('eventDate','Event date','date'));
@@ -287,6 +291,8 @@ const Monitoring7=(()=>{
       if(input.defaultValue>today())input.removeAttribute('max');
     }
     const order=root.querySelector('.order75');
+    const basis=root.querySelector('.basis76');
+    if(basis)basis.hidden=!Values7.kinds.includes(r.eventCategory);
     if(order){
       order.hidden=r.eventCategory!=='Major order wins';
       const calc=orderStats(r);

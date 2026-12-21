@@ -161,6 +161,7 @@ function previewRows(){
       <small data-public-close></small>
       ${s.shareMonitoring?'<small>Current study includes Stage 05–07 monitoring details.</small>':''}
       ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
+      ${s.approvedReview?`<small>Approved review changes · ${s.approvedReview.rows.length} rows</small>`:''}
       <div data-review-flags></div>
     </div>`);
   }
@@ -254,6 +255,7 @@ function selectPublication(library,modes){
   return {...library,stocks};
 }
 function validateLogs(d){
+  if(Object.hasOwn(d,'reviewComparison'))Reviews7.validate(d.reviewComparison);
   if(Object.hasOwn(d,'coverage')&&!['Published','Under review','Under research'].includes(d.coverage))throw Error('Invalid publication status');
   if(d.nextResultsDate&&!validOrderDate(d.nextResultsDate))throw Error('Invalid results date');
   if(d.publicChangeDate&&!validOrderDate(d.publicChangeDate)||d.reviewAsOf&&!validOrderDate(d.reviewAsOf))throw Error('Invalid publication date');
@@ -263,6 +265,7 @@ function validateLogs(d){
     !d.revisions.every(item=>exactKeys(item,['date','note'])&&validOrderDate(item.date)&&typeof item.note==='string')))throw Error('Invalid revision log');
 }
 function visibleLogs(s,d){
+  Reviews7.publish(s,d);
   if(s.revisions?.length)d.revisions=s.revisions.slice(-20).map(({date,note})=>({date,note}));
   validateLogs(d);
 }

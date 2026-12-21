@@ -126,9 +126,8 @@ const Snapshot7=(()=>{
       .filter(x=>filled(x?.note));
     const row=x=>`<div>${validOrderDate(x.date)?`<time datetime="${x.date}">${date4(x.date)}</time>`:''}<p>${esc(x.note)}</p></div>`;
     const earlier=changes.slice(1).map(row).join('');
-    return panel('revision','What changed since last review',changes.length?
-      row(changes[0])+(earlier?`<details><summary>Earlier revisions (${changes.length-1})</summary>${earlier}</details>`:''):
-      owner?pending('Add a revision note in Review & sources.'):'');
+    const notes=changes.length?row(changes[0])+(earlier?`<details><summary>Earlier revisions (${changes.length-1})</summary>${earlier}</details>`:''):'';
+    return panel('revision','What changed since last review',Reviews7.panel(s,owner)+notes);
   }
   function monitor(s,f,leader,list,owner){
     const due=Investor.nextCatalyst(s,today(),false);
@@ -166,7 +165,7 @@ const Snapshot7=(()=>{
       ${pairs(reasons(s,owner),recovery(s,owner))}
       ${pairs(catalystsPanel(list,owner),riskPanel(risks,owner))}
       ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}
-      ${pairs(revisions(s,owner),monitor(s,f,leader,list,owner))}
+      ${revisions(s,owner)}${monitor(s,f,leader,list,owner)}
       ${navigation(s,owner)}${context(s,owner)}</section>`;
   }
   return {render};

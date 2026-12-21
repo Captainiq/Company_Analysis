@@ -1,0 +1,110 @@
+/* Research review, pricing and calendar views */
+body:has(.dialog76[open]){overflow:hidden}
+.dialog76{background:var(--surface);color:var(--ink);margin:auto;width:min(1020px,calc(100% - 32px));max-width:none;max-height:90dvh;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 90px #02172633;padding:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.dialog76::backdrop{background:#06192699}
+.dialog76 h2{font-size:24px;letter-spacing:-.03em;line-height:1.2;margin:0}
+.dialog76 h3{display:flex;align-items:center;gap:10px;font-size:17px;margin:20px 0 10px}
+.dialog76 h3 small{font-size:13px;background:var(--soft);color:var(--accent);padding:2px 8px;border-radius:8px}
+.dialog76 :is(select,input:not([type=checkbox])){min-width:0;width:100%;height:44px;font-size:15px}
+.dialog76 label{color:var(--muted);font-size:14px;display:grid;gap:6px;min-width:0}
+.dialog76 label:has([type=checkbox]){display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--ink)}
+.dialog76 [type=checkbox]{accent-color:var(--accent);width:18px;height:18px;margin:0;flex-shrink:0}
+.dialog76 button,.tools76 button{min-height:44px}
+.dialog76 button:focus-visible,.tools76 button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dialog76 button[aria-pressed=true],.dialog76 button[aria-expanded=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.tools76,.tabs76,.calTop76,#review76 footer,.vchart76 figcaption,.legend76,.range76{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs76{gap:4px;background:var(--bg);border-radius:10px;padding:4px}
+.tabs76 button{border:0}
+.tools76 [role=status]{color:var(--muted);font-size:14px;margin-left:auto}
+#review76:not(:has(.changes76)){max-width:550px}
+#review76 form,.calBody76{padding:var(--inset7)}
+#review76 form{padding-bottom:0}
+#review76 ul{margin-block:14px;padding-left:20px;font-size:14px;columns:2;line-height:1.8}
+#review76 footer{justify-content:flex-end;position:sticky;bottom:0;z-index:1;background:var(--surface);padding:12px 0;border-top:1px solid var(--line)}
+#review76 [role=alert],.calRecord76 b{color:var(--danger)}
+.caption76,.vchart76 small{font-size:14px;color:var(--muted);font-weight:450}
+.snapshot7 .snap-revision .caption76{margin:12px 0 6px}
+.past76 dd{white-space:pre-line;overflow-wrap:anywhere}
+.past76 details{padding-inline-start:12px}
+.snap-monitor dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.snapshot7 .snap-monitor dl>div{display:block;border:0;padding:4px 0}
+.snapshot7 .snap-monitor dd{text-align:left;margin:4px 0 0}
+.table76{width:100%;table-layout:fixed;margin:12px 0;border-collapse:collapse;overflow-wrap:anywhere;color:var(--ink)}
+.table76 caption,.vchart76 figcaption{font-size:16px;text-align:left;font-weight:650;padding-block:10px}
+.table76 td,.table76 th{padding:12px;text-align:left;font-size:14px;white-space:pre-line;vertical-align:top;border-bottom:1px solid var(--line)}
+.table76 thead th{font-size:13px;background:var(--bg);color:var(--muted)}
+.changes76 thead :is(th:first-child,th:last-child){width:18%}
+.prices76 :is(td,th):is(:nth-child(2),:nth-child(3),:nth-child(4)){text-align:right}
+.table76 td:last-child{font-weight:600}
+.calTop76{position:sticky;top:0;z-index:1;padding:16px var(--inset7);background:var(--nav);color:white;justify-content:space-between;flex-wrap:nowrap}
+.calTop76 small{display:block;font-weight:650;font-size:13px;color:#71e5c7;margin-bottom:5px}
+.calTop76 button{background:transparent;color:white;font-size:23px;border-color:#ffffff66;width:44px;flex-shrink:0;padding:0}
+#filters76:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0;padding:16px;border-radius:12px;background:var(--bg)}
+#filters76 .tools76{grid-column:1/-1;gap:12px}
+#filters76 button{margin-left:auto}
+.calBody76 .calRecord76{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:start;gap:12px;width:100%;text-align:left;font-weight:500;font-size:15px;white-space:normal;overflow-wrap:anywhere;border-radius:0;border:0;border-top:1px solid var(--line);padding:14px 6px;line-height:1.45}
+.calRecord76 span{min-width:0}
+.calRecord76 small,.calRecord76 b{display:block;font-size:13px;margin-top:3px}
+.calRecord76 small{color:var(--muted);font-weight:450}
+.calRecord76 span:last-child{text-align:right}
+.calRecord76 strong{color:var(--accent)}
+.calBody76 button.calRecord76:hover{background:var(--bg)}
+.calMonth76{justify-content:center;margin:16px 0}
+.calMonth76 button{width:44px;padding:0}
+#calendar76 .calMonth76 input{width:min(195px,calc(100% - 104px));padding:6px}
+.calGrid76{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calGrid76 :is(span,button){display:flex;justify-content:center;align-items:center;gap:5px;font-size:14px;min-height:48px;padding:0}
+.calGrid76 span{background:var(--bg);border-radius:6px}
+.calGrid76 span:nth-child(-n+7){background:transparent;font-weight:600;color:var(--muted);min-height:26px}
+.calGrid76 button{background:var(--soft);color:var(--accent);border:1px solid var(--accent);min-width:0}
+.calGrid76 b{border-radius:8px;font-size:12px;line-height:1.25;background:var(--surface);padding:0 6px;color:var(--accent)}
+.vh76{margin-top:18px}
+.vchart76{border-block:1px solid var(--line);margin:0 0 12px;padding:10px 0}
+.vchart76 figcaption,.range76{justify-content:space-between}
+.vchart76 .s0{--series:var(--warn)}
+.vchart76 .s1{--series:var(--accent)}
+.vchart76 .s2{--series:#456fcb}
+.vchart76 .s3{--series:var(--muted)}
+.legend76{gap:6px 15px;font-size:13px}
+.legend76 span:before{content:"";display:inline-block;width:13px;height:3px;background:var(--series);vertical-align:middle;margin-right:5px}
+.plot76{display:flex;gap:12px;height:175px;margin:22px 5px 14px 0}
+.axis76{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:13px;color:var(--muted);max-width:34%;overflow-wrap:anywhere}
+.axis76 span:first-child{transform:translateY(-50%)}
+.axis76 span:last-child{transform:translateY(50%)}
+.drawing76{position:relative;flex:1;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%;border-bottom:1px solid var(--line)}
+.drawing76 svg{display:block;width:100%;height:100%;overflow:visible}
+.vline76{fill:none;stroke:var(--series);stroke-width:2}
+.vline76.s3{stroke-dasharray:5 4}
+#readview .drawing76 button{display:block;position:absolute;top:0;height:100%;transform:translateX(-50%);padding:0;min-width:0;background:none;border:0}
+.drawing76 button i{background:var(--series);width:9px;height:9px;border:1.5px solid var(--surface);position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%}
+.drawing76 button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--series)}
+.range76{font-size:13px;color:var(--muted)}
+.vchart76 output{display:block;font-size:14px;background:var(--soft);margin:12px 0 6px;padding:12px;border-radius:8px;font-weight:600}
+body [data-short76]{display:none!important}
+@media(min-width:1001px) and (max-width:1200px){
+ body.view-only .header .actions{gap:4px}
+ body.view-only .header .actions button{font-size:13px;padding-inline:8px}
+}
+@media(max-width:1000px){
+ body.view-only .header.menu31 [data-short76]:not([hidden]){display:inline-flex!important}
+}
+@media(max-width:760px){
+ .table76,.table76 :is(tbody,tr,th,td){display:block;width:100%;box-sizing:border-box}
+ .table76 thead{display:none}
+ .table76 tr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+ .table76 tbody th{padding:4px 0 9px}
+ .table76 tbody td{display:grid;grid-template-columns:minmax(72px,29%) minmax(0,1fr);gap:8px;border:0;text-align:left;padding:6px 0;overflow-wrap:anywhere}
+ .table76 td:before{content:attr(data-label);font-size:13px;color:var(--muted);text-align:left;font-weight:450}
+ #filters76:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+ .calBody76 .calRecord76{grid-template-columns:1fr auto;gap:6px}
+ .calRecord76 span:nth-child(2){grid-column:1/-1;grid-row:1}
+ .calRecord76 span:last-child{max-width:135px}
+ .dialog76{width:calc(100% - 16px);max-height:94dvh}
+ .dialog76 h2{font-size:20px}
+ #review76 ul{columns:1}
+ .calGrid76{gap:2px}
+ .calGrid76 button{flex-direction:column;gap:2px}
+ .calGrid76 b{font-size:11px}
+ .tools76 [role=status]{margin-left:0}
+ .dialog76 .tools76 button{padding-inline:10px}
+}

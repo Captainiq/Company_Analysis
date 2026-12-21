@@ -216,6 +216,9 @@ const Tracking7=(()=>{
       remember(r,old,schema.records.upcoming.filter(k=>!['relatedEventId','catalystId'].includes(k)));
     }else if(array==='catalysts'||eventTypes.includes(r.type)){
       if(array==='catalysts'&&!filled(r.name))throw Error('Enter an event title.');
+      if(array==='catalysts'&&Values7.kinds.includes(r.eventCategory)&&
+        (['sharesBefore','sharesAfter'].some(k=>filled(r[k])&&!pos(r[k]))||r.actionExDate&&(!validOrderDate(r.actionExDate)||r.actionExDate>today())))
+        throw Error('Use positive share counts and a valid effective ex-date.');
       connect(s,r,false,old);
     }else if(r.type==='Management guidance'){
       if(r.targetType==='Range'&&num(r.targetValue)!=null&&num(r.targetHigh)!=null&&num(r.targetHigh)<num(r.targetValue))
