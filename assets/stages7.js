@@ -30,13 +30,14 @@ const Stages7=(()=>{
         </div><div id="screenMetrics74">${screenMetrics(s)}</div></div>`);
   }
   function screenMetrics(s){
-    const cap=pos(s.screeningCapCr)?num(s.screeningCapCr):screeningCap(s);
+    const historical=filled(s.screeningDate)||filled(s.screeningPrice)||filled(s.screeningCapCr);
+    const cap=historical?num(s.screeningCapCr):screeningCap(s);
     const rsi=num(s.signalRsi),fall=delta(s.screeningPrice,s.screeningHigh);
     const read=(name,value,known,met)=>`<div><dt>${name}</dt><dd>${esc(value)}<span class="tag74" data-state="${known&&met?'yes':''}">${!known?'Unknown':met?'Met':'Outside'}</span></dd></div>`;
     return `<dl class="checks74">
       ${line('Fall from 52-week high',difference4(fall))}
       ${read('Weekly RSI below 30',fmt(rsi),rsi!==null&&rsi>=0&&rsi<=100,rsi<30)}
-      ${read((pos(s.screeningCapCr)?'Screening':pos(s.cap)?'Current':'Available')+' cap above ₹5,000 Cr',cap>0?'₹'+fmt(cap,0)+' Cr':'—',cap>0,cap>5000)}
+      ${read((historical?'Screening':pos(s.cap)?'Current':'Available')+' cap above ₹5,000 Cr',cap>0?'₹'+fmt(cap,0)+' Cr':'—',cap>0,cap>5000)}
     </dl>${fall>0?'<p class="hint">Check the high. The screening close exceeds it.</p>':''}`;
   }
   function screenRead(root,s){
@@ -167,7 +168,7 @@ const Stages7=(()=>{
   }
   function scenarios(s){
     const base=valuation(s).base;
-    return `<table class="table74 scenarios74"><thead><tr><th scope="col">Scenario</th><th scope="col">Fair value</th>
+    return `<table class="table74 scenarios74" aria-label="Valuation scenarios"><thead><tr><th scope="col">Scenario</th><th scope="col">Fair value</th>
         <th scope="col">Upside / downside</th></tr></thead><tbody>
       ${[['Bear',s.bearValue],['Base',base],['Bull',s.bullValue]].map(([name,value])=>
         `<tr><th scope="row">${name}</th><td>${pos(value)?Investor.price(value):'—'}</td><td>${difference4(delta(value,s.price))}</td></tr>`).join('')}
@@ -187,7 +188,7 @@ const Stages7=(()=>{
       .replace(/(<option [^>]*>)(Higher|Lower)(<\/option>)/g,(_,a,key,b)=>a+choices[key]+b);
     return select+`<div class="range74 grid wide" ${r.direction==='Target range'?'':'hidden'}>
       ${entry('targetMin','Target minimum','number')}${entry('targetMax','Target maximum','number')}</div>
-      ${arrayfield('kpis',i,r,'primary','Primary leading indicator','select',['','Yes'])}
+      ${arrayfield('kpis',i,r,'primary','Primary leading indicator','select',['','Yes']).replace('Select…','No')}
       ${entry('managementTarget','Management target')}${entry('targetPeriod','Target period')}
       ${entry('kpiSource','Source')}`;
   }

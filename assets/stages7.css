@@ -30,7 +30,7 @@
 .reasons74-editor .question-detail .grid {margin-top:12px}
 .range74 {grid-column:1/-1}
 #readview .table74 {width:100%;border-collapse:collapse;margin-block:12px 0;table-layout:fixed}
-#readview .table74 :is(th,td) {padding:10px;font-size:14px;text-align:right;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
+#readview .table74 :is(th,td) {padding:10px;font-size:14px;white-space:normal;overflow-wrap:anywhere;text-align:right;border:0;border-bottom:1px solid var(--line);color:var(--ink)}
 #readview .table74 thead th {font-size:13px;color:var(--muted)}
 #readview .table74 tr > :first-child,#readview .kpis74 tr > :nth-child(n+5) {text-align:left}
 #readview .scenarios74 tbody tr:nth-child(2),#readview .kpis74 tr:has([aria-pressed=true]) {background:var(--soft);font-weight:650}
@@ -63,7 +63,7 @@
   .checks74 > div {padding:10px 12px}
   .checks74 dd {justify-content:space-between}
   .facts74 {gap:10px}
-  .facts74 div:has(dd:only-child),.screen74 .facts74 div:nth-child(n+4) {grid-column:1/-1}
+  .screen74 .facts74 div:nth-child(n+4) {grid-column:1/-1}
   .reason74.labels74 {display:none}
   .reason74 {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-inline:0}
   .reason74 strong {grid-column:1/-1}
@@ -76,3 +76,13 @@
   #readview .kpis74 tbody tr td:last-child::before {display:none}
   .head74 .indicator-tools44 {justify-content:start}
 }
+
+#readview .kpis74 tbody tr {cursor:pointer}
+#readview .table74 tbody th {background:transparent}
+#readview .kpis74 .tag74 {display:inline-block;margin-inline-start:6px}
+#readview .scenarios74 th:first-child {width:27%}
+#readview .scenarios74 th:last-child {width:39%}
+#readview[data-stage="1"] .screening-grid .metric.focus {grid-column:auto}
+#readview .card:has(.reasons74) {scroll-margin-top:128px}
+#readview .facts74 dd {overflow-wrap:anywhere}
+#readview .brief41:has(.scenarios74) {border-radius:var(--radius7);margin-block:var(--gap7);padding:var(--inset7)}

@@ -25,7 +25,7 @@ def serve(route):
 def fits(page, section, width):
     errors = page.evaluate("""() => {
       const boxes = [document.documentElement,...document.querySelectorAll(
-        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs')];
+        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs, .table74, .table74 th, .table74 td, .reason74')];
       return boxes.filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1)
         .map(e=>[e.id||e.className||e.tagName,e.scrollWidth,e.clientWidth]);
     }""")
@@ -122,6 +122,7 @@ def check_stages(page, width):
         reasonNotes2:'Material costs declined during the quarter.',reasonDate2:'2025-01-02',
         reasonSource2:'https://example.org/filing'});
       publicData.details[publicIndex]=validateResearch(publicResearch(s),publicIndex);
+      publicData.watchlist[publicIndex]={...publicData.watchlist[publicIndex],company:s.company,ticker:s.ticker,sector:s.sector};
     }""")
     root=page.locator("#readview")
     for step, name in enumerate(["screening","decline","valuation","indicators"]):
@@ -146,6 +147,8 @@ def check_stages(page, width):
             page.wait_for_function("document.querySelectorAll('.trend-dot').length===2")
             root.locator("[data-kpi-pick]").first.click()
             page.wait_for_function("document.querySelectorAll('.trend-dot').length===6")
+        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+        page.wait_for_selector("#productToast",state="hidden")
         fits(page,name,width)
     page.evaluate("goto(6)")
     assert "2 of 2 improving" in root.locator(".pulse74").inner_text()
