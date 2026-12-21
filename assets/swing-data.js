@@ -213,7 +213,7 @@ const SwingData=(()=>{
   // modify a VFTC assessment, or mix it into historical trade snapshots.
   function checks(s){
     const now=today(),sw=s.swing,low=C.dailyLow(sw.cycles,sw.manualLows,s.asOf,now);
-    const kpi=leadingKpi7(s);
+    const kpi=leadingKpi7(s,true);
     const trend=kpi&&!hasZeroHistory(kpi)?kpiTrend(kpi):'—';
     const close=C.dateOK(s.asOf)&&s.asOf<=now&&good(s.price)?n(s.price):null;
     const fair=valuation(s).base;

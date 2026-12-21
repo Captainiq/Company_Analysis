@@ -121,6 +121,14 @@ if not legacy:
         assert all(d[k]==w[k] or (k=='company' and not d[k] and d['ticker']==w[k]) for k in ('company','ticker','sector','category'))
         for key in ('kpis','catalysts'):
             assert isinstance(d[key],list) and all(text(r,p[key],key) for r in d[key])
+        assert all('primary' not in r or r['primary']=='Yes' for r in d['kpis'])
+        assert sum('primary' in r for r in d['kpis']) <= 1
+        for key in ('screeningDate','valuationReviewDate'):
+            assert not d.get(key) or iso_date(d[key])
+        for i in '012345679':
+            assert not d.get('reasonDate'+i) or iso_date(d['reasonDate'+i])
+            if d['reasonYes'+i]!='Yes':
+                assert not any(k+i in d for k in ('reasonDate','reasonSeverity','reasonDirection','reasonSource'))
         assert isinstance(d['monitors'],list) and all(valid_monitor(r) for r in d['monitors'])
         a=d['catalystAvailability'];assert set(a)==set(p['availability']) and all(v in ('','Available','Not Available') for v in a.values())
         q=d['marketQuote']

@@ -23,7 +23,7 @@ CHECKS = r"""
    for(const [k] of riskChecks)s[k]='No';
    for(const {i} of declineReasons)s['reasonYes'+i]='No';
    s.catalystAvailability={...Object.fromEntries(catalystNames().map(k=>[k,'Not Available'])),...s.catalystAvailability};
-   s.kpis=[kpiRow({name:'Test volume',unit:'MT',period:'2025-01',v0:'12',v1:'18',v2:'32',v3:'20',v4:'15',v5:'42'})];
+   s.kpis=[kpiRow({name:'Test volume',unit:'MT',direction:'Higher',period:'2025-01',v0:'12',v1:'18',v2:'32',v3:'20',v4:'15',v5:'42'})];
    if(!s.catalysts.length)s.catalysts=[{name:'New facility',filingDate:'2025-01-02',confidence:'High',confirm:'In progress',notes:'Test'}];
    return s;
  };
@@ -408,7 +408,7 @@ CHECKS = r"""
      check(!/Screening rule|Screening evidence|Risk screen|Risk evidence|Valuation Rating|Public filing URL|Analyst assessment|Trade status|Execution & exit/i.test(stage.textContent),'retired-panels');
      check(!!stage.querySelector('[data-panel="Quarterly earnings"]')===(i===6),'earnings-in-stage-seven');
      check(!!stage.querySelector('[data-disclosure-key$=":rerating"]')===(i===5),'guest-thesis-in-six');
-     if(i===2)check(stage.querySelectorAll('.scenarios41 > div').length===3&&stage.innerText.includes('Margin of safety'),'three-estimates');
+     if(i===2)check(stage.querySelectorAll('.scenarios74 tbody tr').length===3&&stage.innerText.includes('Margin of safety'),'three-estimates');
      if(i===5)check(!/Statement date pending|Review by|Actual result or update|Announced|Filing URL/.test(stage.textContent),'guidance-fields');
      if(i===6){
        check(stage.querySelector('.chapter h2').textContent==='Earnings & Macro','earnings-heading');
@@ -423,8 +423,9 @@ CHECKS = r"""
      if(i===1){
        check(!stage.querySelector('.priority-pill')&&!/correction priority/i.test(stage.textContent),'no-correction-priority');
        check(stage.querySelectorAll('.correction-facts43 > div').length===2&&stage.textContent.includes('Major risk flags'),'two-stage-metrics');
-       const questions=[...stage.querySelectorAll('.question-row:not(.risk-check) h3')];
-       check(questions.length===9&&questions.some(h=>h.textContent.includes('09. Structural industry disruption')),'nine-decline-reasons');
+       const questions=[...stage.querySelectorAll('.reasons74 details summary strong')];
+       const selected=orderedReasons(current());
+       check(questions.length===selected.length&&questions.every((h,j)=>h.textContent===selected[j].r),'selected-decline-reasons');
        check(!stage.textContent.includes('Accounting or governance issues')&&stage.querySelectorAll('.risk-check').length===3,'one-governance-check');
        check((stage.querySelector('.recovery43 p')?.textContent||'')===overviewText&&!!stage.querySelector('.recovery43')===!!overviewText,'shared-guest-recovery');
        check(stage.querySelector('.summary-grid31').textContent.includes('/9'),'reasons-count');
@@ -448,11 +449,11 @@ CHECKS = r"""
      const focus=stage.querySelector('.trend-focus');
      check(visible(focus)&&stage.querySelectorAll('.trend-line').length===1,'one-chart');
      for(let j=0;j<current().kpis.length;j++){
-       const picker=$('trend-pick');
-       if(visible(picker)){picker.value=String(j);picker.dispatchEvent(new Event('change',{bubbles:true}))}
-       else stage.querySelector('[data-kpi-pick="'+j+'"]').click();
+       const picker=stage.querySelector('[data-kpi-pick="'+j+'"]');
+       check(visible(picker),'selectable-row');
+       picker.click();
        const row=current().kpis[j];
-       check(focus.querySelector('h3').textContent===kpiLabel(row,j)&&stage.querySelector('.choice44').textContent===kpiLabel(row,j),'selected-title');
+       check(focus.querySelector('h3').textContent===kpiLabel(row,j)&&picker.getAttribute('aria-pressed')==='true','selected-title');
        check(focus.querySelectorAll('.period44').length===3,'comparison-periods');
        check(focus.querySelectorAll('tbody tr').length===6,'table');
        let count=Array.from({length:6},(_,n)=>chartValue(row,n)).filter(x=>x!=null).length;
@@ -730,7 +731,8 @@ CHECKS = r"""
     check(visible(action),'visible-action');
     action.click();
     check(editing&&visible($('editorSave')),'editor');
-    check(!$('main').querySelector('[data-key="tradeStatus"],[data-key="valuationLevelRating"],[data-field="sourceUrl"],[data-field="announced"],[data-field="due"],[data-field="actual"]'),'retired-inputs');
+    check(!$('main').querySelector('[data-key="tradeStatus"],[data-field="sourceUrl"],[data-field="announced"],[data-field="due"],[data-field="actual"]'),'retired-inputs');
+    if(stage===2)check(!!$('main').querySelector('[data-key="valuationLevelRating"]'),'private-rating');
     if(stage===5)check(!!$('main').querySelector('[data-field="outcome"]'),'outcome-retained');
     check($('editorBody').scrollWidth<=$('editorBody').clientWidth+1,'editor-width');
     $('editorCancel').click();
@@ -744,6 +746,70 @@ CHECKS = r"""
   check(editing&&current().kpis.length===2,'add-kpi');
   $('editorCancel').click();
   check(!editing&&!ownerDirty()&&current().kpis.length===1,'cancel-add-kpi');
+  phase='upgraded-stages';
+  {
+    const previous=state,fixture=fullStudy({id:'stage-test',company:'Example Alloy',ticker:'DEMO',price:'100',cap:'6001',
+      bearValue:'75',bullValue:'160',modelDate:'2025-01-01',valuationLevelRating:'PRIVATE RATING',signalRsi:'30'});
+    state=validatedLibrary({...previous,stocks:[fixture],selected:fixture.id});
+    const root=$('readview'),saveEdit=()=>$('editorSave').click();
+    const enter=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
+    const set=(k,v)=>enter($('f_'+k),v);
+    const edit=i=>root.querySelector('[data-section="'+i+'"]').click();
+    goto(0);edit(2);
+    $('main').querySelector('[data-copy-screen]').click();set('screeningHigh','125');set('dailyValueMn','0');
+    set('watchlistReason','Selective results');set('sectorComparison','Testing');
+    check($('screenMetrics74').textContent.includes('-20%')&&$('screenMetrics74').textContent.includes('Outside'),'screening-fall-and-boundary');
+    set('signalRsi','29');saveEdit();
+    check(!editing&&root.querySelectorAll('.checks74 [data-state=yes]').length===2,'screening-cutoffs');
+    const s=current();
+    check(applyMarketQuote(s,{quotes:{'NSE:DEMO':{date:'2025-01-03',capCr:4500,close:110}}},true)&&
+      s.screeningPrice==='100'&&s.screeningDate==='2025-01-02'&&s.screeningCapCr==='6001'&&s.signalDate==='2025-01-02'&&s.price==='110','independent-screening');
+    goto(1);edit(1);
+    check($('detail_reasonYes2').hidden,'conditional-reason');
+    $('main').querySelector('[data-key=reasonYes2][value=Yes]').click();
+    check(!$('detail_reasonYes2').hidden,'selected-reason');
+    set('horizon2','Temporary');set('reasonDirection2','Improving');set('reasonSeverity2','High');
+    set('reasonNotes2','Commodity evidence');set('reasonSource2','https://example.org/source');set('reasonDate2','2025-01-03');saveEdit();
+    check(root.querySelectorAll('.reasons74 details').length===1&&root.querySelector('.evidence74 a')?.hostname==='example.org','reason-evidence');
+    root.querySelector('[data-array=commodities]').click();
+    const arraySet=(key,x)=>enter($('main').querySelector('.scope-target [data-field="'+key+'"]'),x);
+    arraySet('name','Private mineral');arraySet('qHistory4','80');saveEdit();
+    check(current().commodities[0]?.qHistory4==='80'&&root.querySelector('.kpi-chart svg'),'commodity-history');
+    goto(2);
+    check(!root.querySelector('[data-disclosure-key$=":scrap"]').open,'scrap-starts-collapsed');
+    const confirmOriginal=window.confirm;
+    edit(0);set('manualBase','150');window.confirm=()=>false;saveEdit();
+    check(editing&&!current().valuationHistory,'declined-change');
+    $('editorCancel').click();check(current().manualBase==='125'&&!current().valuationHistory,'valuation-cancel');
+    edit(0);set('manualBase','150');set('valuationRevisionReason','New model');window.confirm=()=>true;saveEdit();
+    window.confirm=confirmOriginal;
+    check(!editing&&current().valuationHistory?.length===1&&current().valuationHistory[0].fairValue===125&&
+      root.querySelector('.facts74').textContent.includes('+20%'),'confirmed-revision');
+    check(root.querySelector('.scenarios74').textContent.includes('+36.4%')&&pct(valuation(current()).mos)==='26.7%','scenario-denominators');
+    const k=kpiRow({period:'2025-06',name:'Margin',direction:'Higher',v4:'10',v5:'12',unit:'%'});
+    check(kpiStats(k).q==='+2 pp'&&kpiStats(k).y==='—'&&kpiTrend({...k,direction:'Context dependent'})==='—','gap-and-context');
+    const range={...k,direction:'Target range',targetMin:'12',targetMax:'13'};
+    check(kpiTrend(range)==='Improving'&&kpiTrend({...range,v5:'17'})==='Deteriorating'&&
+      kpiTrend({...range,v4:'13'})==='Flat'&&kpiTrend({...range,targetMin:''})==='—','target-distances');
+    current().kpis[0].primary='Yes';current().kpis.push(k);
+    goto(3);root.querySelector('[data-kpi-pick="1"]').click();root.querySelector('[data-read-action="edit-record"]').click();
+    arraySet('primary','Yes');arraySet('managementTarget','14%');arraySet('targetPeriod','FY28');arraySet('kpiSource','Meeting');saveEdit();
+    check(!editing&&current().kpis.filter(r=>r.primary==='Yes').length===1&&leadingKpi7(current()).name==='Margin'&&
+      root.querySelector('.kpis74').textContent.includes('2 of 6 quarters available')&&root.querySelectorAll('.trend-dot').length===2,'primary-kpi-partial');
+    goto(6);check(root.querySelector('.pulse74').textContent.includes('2 of 2 improving'),'earnings-summary');
+    const owner=current(),hidden=publicResearch(owner);
+    check(!hidden.screeningDate&&!hidden.reasonDate2&&!hidden.kpis[1].managementTarget&&!hidden.valuationHistory,'private-extra-fields');
+    const shared=publicResearch({...owner,shareStageDetails:true,reasonNotes1:'Hidden cause',reasonSeverity1:'High'});
+    const read=validateResearch(shared,0);
+    check(read.screeningPrice==='100'&&read.previousFairValue==='125'&&read.reasonDate2==='2025-01-03'&&
+      leadingKpi7(read).managementTarget==='14%'&&!shared.reasonSeverity1&&!shared.reasonNotes1&&
+      !/PRIVATE RATING|Private mineral|valuationHistory|shareStageDetails/.test(JSON.stringify(shared)),'shared-stage-details');
+    const sealed=await makeVault(state,'Test',key,b64(salt));
+    const restored=validatedLibrary((await unlockWithKey(sealed,key,'Test')).backup).stocks[0];
+    check(restored.valuationHistory[0].fairValue===125&&restored.screeningPrice==='100'&&
+      restored.commodities[0].qHistory4==='80'&&leadingKpi7(restored).name==='Margin','v7-encrypted-restore');
+    state=previous;
+  }
   phase='rerating-thesis';
   goto(2);
   const thesisDisclosure=()=>$('readview').querySelector('[data-disclosure-key$=":rerating"]');

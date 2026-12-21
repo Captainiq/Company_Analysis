@@ -108,7 +108,7 @@ const Snapshot7=(()=>{
     const changeText=x=>x!=='—'&&Number.parseFloat(x)>0&&!x.startsWith('+')?'+'+x:x;
     const body=`<h4>${esc(r.name)}</h4>${homeStudyChart(null,'snapshot',{sample:{r,values}})}
       <dl class="snap-changes">${field('QoQ change',changeText(stats.q))}${field('YoY change',changeText(stats.y))}
-      ${field('Direction',stats.trend)}</dl>`;
+      ${field('Direction',Stages7.displayTrend(stats.trend))}</dl>`;
     return panel('kpi','Primary leading KPI',body,action);
   }
   function diagram(cycle,owner){

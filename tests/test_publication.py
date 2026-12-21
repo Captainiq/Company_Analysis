@@ -72,6 +72,21 @@ class Publication(unittest.TestCase):
                            ('releaseCpi0','2024-01-01'),('periodGdp2','2025-02')]:
             self.validate({**self.data,'macro':{**self.data['macro'],key:value}},False)
 
+    def test_stage_extensions(self):
+        self.example.update(screeningDate='2025-01-01', signalRsi='29', screeningHigh='120',
+                            reasonYes2='Yes', reasonSeverity2='High', reasonDate2='2025-01-02',
+                            previousFairValue='100', valuationReviewDate='2025-04-02')
+        kpis=self.example['kpis']
+        kpis[0].update(primary='Yes', managementTarget='20%', targetPeriod='FY28')
+        self.validate(self.data, True)
+        for fields in (dict(reasonYes2='No'), dict(valuationHistory=[]), dict(shareStageDetails='Yes'),
+                       dict(screeningDate='2025-02-30'), dict(reasonDate2='not a date')):
+            invalid=copy.deepcopy(self.data)
+            invalid['details'][0].update(fields)
+            self.validate(invalid,False)
+        kpis.append(dict(kpis[0]))
+        self.validate(self.data,False)
+
     def test_search_pages(self):
         self.data['details'][1]['coverage']='Under review'
         self.data['watchlist'][2]['progress']=6

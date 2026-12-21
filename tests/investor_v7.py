@@ -93,12 +93,64 @@ def check_snapshot(page, width):
     }""")
     if root.locator("[data-all-reasons]").count():
         root.locator("[data-all-reasons]").click()
-        assert page.locator("#readview .causes43").evaluate("e=>e.open")
+        assert page.locator("#readview .reasons74 summary").first.evaluate("e=>e===document.activeElement")
         page.evaluate("overviewOpen31()")
     root.locator('.snap-stages [data-step="6"]').click()
     assert not page.locator("#readview .cycle-valuation, #readview .cycle-plot, #readview .cycle-evidence").count()
     assert page.locator("#readview .company-macro7 label").count() == 0
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+
+
+def check_stages(page, width):
+    # Use an isolated fictional study. No request leaves the locally intercepted tab.
+    page.evaluate("""() => {
+      const s=blank();
+      Object.assign(s,{company:'Example Engineering',ticker:'DEMO',sector:'Industrials',category:'Capital goods',
+        cap:'8090',equityShares:'125000000',signalDate:'2025-01-03',screeningDate:'2025-01-02',
+        screeningPrice:'90',screeningHigh:'120',screeningCapCr:'6100',dailyValueMn:'10',signalRsi:'29',
+        watchlistReason:'Demand fell as dealers reduced inventory.',sectorComparison:'Six months · Shares −25%, sector −6%',
+        majorDebt:'No',majorStructural:'No',majorGovernance:'No',complianceDelay:'One filing submitted late.',
+        shareStageDetails:true,price:'100',asOf:'2025-01-03',method:'Forward P/E',modelDate:'2025-01-02',
+        previousFairValue:'100',manualBase:'120',bearValue:'85',bullValue:'145',valuationReviewDate:'2025-04-01',
+        valuationDriver:'Export orders',sensitivity:'Operating margin',scrapEnabled:'No',
+        kpis:[kpiRow({name:'Operating margin',primary:'Yes',direction:'Higher',period:'2025-06',unit:'%',
+          v0:'11',v1:'13',v2:'14',v3:'12',v4:'13',v5:'15',managementTarget:'17%',targetPeriod:'FY27'}),
+          kpiRow({name:'Net debt',direction:'Lower',unit:'₹ Cr',period:'2025-06',v4:'300',v5:'245'})]});
+      for(const {i} of declineReasons)s['reasonYes'+i]=[0,2].includes(i)?'Yes':'No';
+      Object.assign(s,{horizon0:'Uncertain',reasonSeverity0:'High',reasonDirection0:'Insufficient evidence',
+        horizon2:'Temporary',reasonSeverity2:'Medium',reasonDirection2:'Improving',
+        reasonNotes2:'Material costs declined during the quarter.',reasonDate2:'2025-01-02',
+        reasonSource2:'https://example.org/filing'});
+      publicData.details[publicIndex]=validateResearch(publicResearch(s),publicIndex);
+    }""")
+    root=page.locator("#readview")
+    for step, name in enumerate(["screening","decline","valuation","indicators"]):
+        page.evaluate("i=>goto(i)",step)
+        assert not root.locator("[data-read-action]").count()
+        if step == 0:
+            assert root.locator(".shares74:not([open])").count()
+            assert "-25%" in root.locator(".checks74").inner_text()
+            assert root.locator(".checks74 [data-state=yes]").count() == 2
+        if step == 1:
+            assert root.locator(".reasons74 details").count() == 2
+            root.locator(".reasons74 summary").last.click()
+            assert root.locator(".evidence74 a").last.is_visible()
+        if step == 2:
+            assert root.locator(".scenarios74 tbody tr").count() == 3
+            assert "+20%" in root.locator(".facts74").inner_text()
+            assert not root.locator(".history74").count()
+        if step == 3:
+            assert "2 of 6 quarters available" in root.locator(".kpis74").inner_text()
+            assert "+2 pp" in root.locator(".kpis74").inner_text()
+            root.locator("[data-kpi-pick]").last.click()
+            page.wait_for_function("document.querySelectorAll('.trend-dot').length===2")
+            root.locator("[data-kpi-pick]").first.click()
+            page.wait_for_function("document.querySelectorAll('.trend-dot').length===6")
+        fits(page,name,width)
+    page.evaluate("goto(6)")
+    assert "2 of 2 improving" in root.locator(".pulse74").inner_text()
+    page.evaluate("overviewOpen31()")
+    assert "Operating margin" in page.locator(".snap-kpi").inner_text()
 
 
 def check(page, width):
@@ -202,6 +254,7 @@ def check(page, width):
     page.wait_for_function("view==='overview'")
     assert page.evaluate("!canManage()")
     check_snapshot(page, width)
+    check_stages(page, width)
     assert not errors, errors
     print("Passed", width, flush=True)
 
