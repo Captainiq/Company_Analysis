@@ -61,7 +61,7 @@ function readerMatch(i){
   return true;
 }
 function cycleRow(attr,identity,d,link){
-  const values=Object.keys(cycleLabels).map(k=>d?.stockCycle?.[k]||'Not assessed');
+  const values=Object.keys(cycleLabels).map(k=>phaseName(d?.stockCycle?.[k])||'Not assessed');
   values.push(d?.recoveryAssessment?.trim()?'Recorded':'Missing');
   return `<tr${attr} class="v5-cycle"><td data-label="Company">${identity}</td>
     ${values.map((value,i)=>`<td data-label="${cycleHeaders[i+1]}">${esc(value)}</td>`).join('')}
@@ -86,7 +86,7 @@ function readerTools(){
   }
   for(const key of readerSelection)if(!ids.includes(key))readerSelection.delete(key);
   const select=(k,label,choices)=>`<label>${label}<select data-reader-filter="${k}"><option value="">All</option>
-    ${choices.map(v=>`<option ${readerFilters[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
+    ${choices.map(v=>`<option value="${esc(v)}" ${readerFilters[k]===v?'selected':''}>${esc(phaseName(v))}</option>`).join('')}</select></label>`;
   const count=Object.keys(readerFilters).filter(k=>k!=='quick'&&readerFilters[k]).length;
   return `<div class="v5-reader">
     <div class="v5-tabs" role="group" aria-label="Watchlist columns">
@@ -121,8 +121,8 @@ function compareStudies(){
   const cols=ids.map(i=>{
     const row=publicData.watchlist[i],d=publicData.details[i];
     const pairs=[['Research update',date4(Investor.updated(row,d))],['Fair value',Investor.price(row.fair)],['Estimate vs. close',difference4(row.upside)],
-      ...Object.entries(cycleLabels).map(([k,v])=>[v,d?.stockCycle?.[k]||'Not assessed']),
-      ['Recovery assessment',Investor.labels[Investor.recovery(d?.recoveryAssessment)]],['Priority catalyst',Investor.catalysts(d)[0]?.title||'Not recorded']];
+      ...Object.entries(cycleLabels).map(([k,v])=>[v,phaseName(d?.stockCycle?.[k])||'Not assessed']),
+      ['Recovery assessment',Investor.labels[Investor.statusKey(d)]],['Priority catalyst',Investor.catalysts(d)[0]?.title||'Not recorded']];
     const context=pairs.splice(-2);
     return `<article><h3>${esc(row.company)}</h3><dl>${pairs.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <details class="v5-history"><summary>Recovery &amp; rerating</summary>

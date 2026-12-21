@@ -87,6 +87,8 @@ function openNotes(){
     <label class="share-dates7"><input name="shareStageDetails" type="checkbox" ${s.shareStageDetails===true?'checked':''}>Include additional Stage 01–04 research in public previews and exports</label>
     <p>Includes screening readings and notes, reason assessments and source links, compliance delays, current valuation assumptions and previous fair value, and KPI targets and sources. Valuation history and ratings stay private.</p>
     <p>Selected reasons, their nature and evidence, KPI notes, primary designation and target range used for direction are part of the standard study.</p>
+    <label class="share-dates7"><input name="shareMonitoring" type="checkbox" ${s.shareMonitoring===true?'checked':''}>Include Stage 05–07 monitoring details in public previews and exports</label>
+    <p>Includes event assessments, achieved milestones and linked events, rerating entries, guidance targets and results, sources, earnings details, macro drivers, final recovery status and investment thesis. Revision history stays private. Share cycle selections separately in Preview.</p>
     ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three. Assess their nature in Stage 02.</p>
       ${reasons.slice(0,3).map((_,i)=>`<label>Reason ${i+1}<select name="reason${i}"><option value="">Use study order</option>${choices}</select></label>`).join('')}
       `:''}
@@ -104,6 +106,8 @@ function openNotes(){
       const value=data.get(k);
       if(value||validOrderDate(s[k]))s[k]=value;
     }
+    if(data.has('shareMonitoring'))s.shareMonitoring=true;
+    else delete s.shareMonitoring;
     if(data.has('shareStageDetails'))s.shareStageDetails=true;
     else delete s.shareStageDetails;
     if(data.has('shareSchedule'))s.shareSchedule=true;
@@ -127,7 +131,13 @@ function openNotes(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-publish-settings]'))openNotes()});
 // Always evaluate the version a reader could see, including the public cap estimate.
 function publicStudyComplete(s){
-  return !!s&&s.coverage!=='Under research'&&completion(shareableStudy(s),true).every(Boolean);
+  if(!s||s.coverage==='Under research')return false;
+  const study=shareableStudy(s);
+  if(!Tracking7.shared(s)){
+    // Check eligibility after withholding unshared thesis entries and achievement events.
+    return completion({...study,thesisItems:[],catalysts:study.catalysts.filter(r=>!r.generatedEvent)},true).every(Boolean);
+  }
+  return completion(study,true).every(Boolean);
 }
 function previewRows(){
   const rows=[];
@@ -149,6 +159,7 @@ function previewRows(){
       </label>
       ${!ready?'<small>Only the previous public version is complete.</small>':''}
       <small data-public-close></small>
+      ${s.shareMonitoring?'<small>Current study includes Stage 05–07 monitoring details.</small>':''}
       ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
       <div data-review-flags></div>
     </div>`);
@@ -235,6 +246,7 @@ function selectPublication(library,modes){
     if(coverage==='Under review'){
       study.reviewAsOf=source.reviewAsOf||publicData.publishedAt.slice(0,10);
       study.shareStageDetails=true;
+      study.shareMonitoring=true;
       study.shareSchedule=true; // Only the previously published copy can contribute these dates.
     }
     stocks.push(study);

@@ -36,6 +36,23 @@ class Publication(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, valid, result.stderr)
 
+    def test_monitoring(self):
+        schema=json.loads((ROOT/'scripts/public_research_schema.json').read_text())['tracking']
+        for field,keys in schema['records'].items():
+            self.example[field]=[dict.fromkeys(keys,'')]
+        self.example['upcoming'][0].update(name='New line',catalystId='CAT-1',status='Achieved',
+                                           expectedPeriod='FY25',achievementDate='2025-02-28')
+        self.example.update(finalRecovery='Expansion',thesisStatus='Intact')
+        self.validate(self.data,True)
+        for changes in [dict(status='Done'),dict(achievementDate='2025-02-29'),
+                        dict(trackingHistory=[]),dict(targetValue=0),dict(backup='x')]:
+            bad=copy.deepcopy(self.data)
+            bad['details'][0]['upcoming'][0].update(changes)
+            self.validate(bad,False)
+        bad=copy.deepcopy(self.data)
+        bad['details'][0]['upcoming']*=2
+        self.validate(bad,False)
+
     def test_swing_allowlist(self):
         self.data['swing']=[dict(company='Demo',ticker='DEMO',sector='Test',date='2025-01-01',
             rsi=28.5,fundamental=62.5,low=5,momentum=15,status='Waiting for Breakout')]

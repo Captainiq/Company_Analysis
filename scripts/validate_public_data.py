@@ -74,7 +74,7 @@ if not legacy:
             return False
         name=r.get('type')
         fields=['type']+p['monitors'][name] if name in p['monitors'] else p['other']
-        group={'Management guidance':'guidance','Major order wins':'orders','Credit Rating':'events','Promoter Action':'events'}.get(name,'')
+        group={'Quarterly earnings':'earnings','Management guidance':'guidance','Major order wins':'orders','Credit Rating':'events','Promoter Action':'events'}.get(name,'')
         if not text(r,fields,group):
             return False
         if group=='orders' and r.get('orderDate'):
@@ -84,7 +84,7 @@ if not legacy:
                 return False
         return True
     def extended(r,keys,group):
-        return keys+[k for k in p['extensions'].get(group,[]) if k in r]
+        return keys+[k for k in p['extensions'].get(group,[])+p['tracking']['fields'].get(group,[]) if k in r]
     def text(r,keys,group):
         keys=extended(r,keys,group)
         return isinstance(r,dict) and set(r)==set(keys) and all(isinstance(v,str) for v in r.values())
@@ -94,6 +94,20 @@ if not legacy:
         text_keys=extended(d,text_keys,'strings')
         assert not d.get('tradeNotes'), 'Keep internal trade notes out of public snapshots'
         optional = []
+        t=p['tracking']
+        for key,fields in t['records'].items():
+            if key not in d:
+                continue
+            optional.append(key)
+            assert isinstance(d[key],list)
+            for row in d[key]:
+                assert isinstance(row,dict) and set(row)==set(fields) and all(isinstance(v,str) for v in row.values())
+        assert not d.get('finalRecovery') or d['finalRecovery'] in t['recovery']
+        for entry in d.get('upcoming',[]):
+            assert not entry['status'] or entry['status'] in t['statuses']
+            assert all(not entry[k] or iso_date(entry[k]) for k in ('announcementDate','achievementDate','nextReviewDate'))
+        for row in d.get('macroDrivers',[]):
+            assert not row['lastReviewed'] or iso_date(row['lastReviewed'])
         assert d.get('coverage','Published') in ('Published','Under research','Under review')
         for field in ('publicChangeDate','reviewAsOf','nextResultsDate'):
             assert not d.get(field) or iso_date(d[field])
@@ -130,6 +144,13 @@ if not legacy:
             if d['reasonYes'+i]!='Yes':
                 assert not any(k+i in d for k in ('reasonDate','reasonSeverity','reasonDirection','reasonSource'))
         assert isinstance(d['monitors'],list) and all(valid_monitor(r) for r in d['monitors'])
+        records=d['catalysts']+d['monitors']
+        for group,key in ((records,'eventId'),(d.get('upcoming',[]),'catalystId')):
+            ids=[r[key] for r in group if r.get(key)]
+            assert len(ids)==len(set(ids))
+        for row in records:
+            assert not row.get('eventCategory') or row['eventCategory'] in t['categories']
+            assert all(not row.get(k) or iso_date(row[k]) for k in ('eventDate','guidanceDate'))
         a=d['catalystAvailability'];assert set(a)==set(p['availability']) and all(v in ('','Available','Not Available') for v in a.values())
         q=d['marketQuote']
         if q is not None:
