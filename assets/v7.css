@@ -9,10 +9,10 @@ body #main>.card{padding:var(--inset7);margin-bottom:var(--gap7)}
 body :is(.card,.metric) h3,#readview[data-stage] .card h3{font-size:17px}
 body :is(.metric,.card) .metric-value{font-size:clamp(22px,1.8vw,28px)}
 body :is(.metric-label,.field>label,.field>span:first-child){font-size:13px}
-body #content button:not(.quarter-plot button,.point,.chart-dot,[role="switch"]),
+body #content button:not(.quarter-plot button,.point,.chart-dot,.inspect-point,[role="switch"]),
 body button:is(.primary,.danger,.remove),#access-gate button:not(.quarter-plot button),
 body .v5-reader summary,body .v5-actions label,body .editor-dialog :is(button,select,input:not([type=checkbox],[type=radio])){min-height:44px}
-:is(.scrap-table,.guidance-table,.financial-table,.kpi-table) :is(th,td):not(:first-child),
+:is(.scrap-table,.guidance-table,.trend-history) :is(th,td):not(:first-child),
 #main .owner-table44 :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(6)),
 #main .watch4 .grid4:not(.cycle-list) :is(th,td):is(:nth-child(4),:nth-child(5)){text-align:right;font-variant-numeric:tabular-nums}
 
@@ -95,13 +95,13 @@ body .v5-reader summary,body .v5-actions label,body .editor-dialog :is(button,se
   #access-gate .sky4{width:40%}
 }
 @media(max-width:730px){
-  #access-gate .fold4{padding:17px 0 20px}
+  #access-gate .fold4{padding:22px 0 24px}
   #access-gate .copy4{width:100%;max-width:none}
   #access-gate .copy4>div:first-child{display:none}
-  #access-gate h1{font-size:clamp(27px,6.85vw,40px);line-height:1.1;max-width:75%;margin:0 0 12px;text-wrap:initial}
-  #access-gate h1 em{display:inline}
-  #access-gate .sky4{top:1px;bottom:auto;right:-6px;width:32%;height:clamp(90px,23vw,120px);mask-image:linear-gradient(to right,transparent,#000 24%);opacity:.92}
-  #access-gate .copy4 p{font-size:15px;line-height:1.42;margin-bottom:15px;max-width:none}
+  #access-gate h1{font-size:clamp(27px,8.5vw,40px);line-height:1.075;max-width:66%;margin:0 0 15px;text-wrap:initial}
+  #access-gate h1 span,#access-gate h1 em{display:block}
+  #access-gate .sky4{top:20px;bottom:auto;right:-7px;width:44%;height:clamp(92px,28vw,130px);mask-image:linear-gradient(to right,transparent,#000 24%);opacity:.92}
+  #access-gate .copy4 p{font-size:15px;line-height:1.45;margin-bottom:17px;max-width:none}
   #access-gate #guest-enter{padding:8px 14px}
   #access-gate #guest-enter span{display:none}
   #access-gate .home-search input{padding-left:31px}
@@ -124,10 +124,11 @@ body .v5-reader summary,body .v5-actions label,body .editor-dialog :is(button,se
 @media(max-width:419px){
   #statuses7{grid-template-columns:repeat(2,minmax(0,1fr))}
   #statuses7 button{padding:16px;flex-direction:row;align-items:center;gap:6px}
+  #statuses7 button span{max-width:100%;overflow-wrap:anywhere}
 }
 @media(max-width:360px){
   #statuses7 button{flex-direction:column;align-items:flex-start}
-  #access-gate h1{font-size:24px}
+  #access-gate h1{font-size:27px}
   #access-gate .word4{font-size:20px}
   #access-gate .latest4 h2{font-size:18px}
   #access-gate .bar7{flex-wrap:wrap}
@@ -153,12 +154,13 @@ body.watch31 #main .watch-totals dd{font-size:24px}
 #main .investor7 table.watchlist-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;background:transparent}
 #main .investor7 :is(th,td){min-width:0;max-width:none;padding:12px 7px;font-size:14px;line-height:1.4;vertical-align:top;white-space:normal;overflow-wrap:anywhere;text-align:left;border:0;border-bottom:1px solid var(--line);background:none}
 #main .investor7 th{color:var(--muted);font-size:13px;font-weight:580;vertical-align:bottom}
-#main .investor7 .c0{width:18%;padding-left:0}
-#main .investor7 .c1{width:9%}
+#main .investor7 .c0{width:17%;padding-left:0}
+#main .investor7 .c1{width:8%}
 #main .investor7 :is(.c2,.c3,.c4){width:9%;text-align:right;font-variant-numeric:tabular-nums}
 #main .investor7 .c5{width:10%;padding-left:16px}
 #main .investor7 .c6{width:10%}
-#main .investor7 .c7{width:7%;text-align:right}
+#main .investor7 .c7{width:9.5%;text-align:right}
+#main .investor7 .c4{width:8.5%}
 #main .investor7 .c8{width:10%;padding-left:14px}
 #main .investor7 .c9{width:9%;padding-right:0;text-align:right}
 #main .investor7 tr[hidden]{display:none!important}
@@ -195,7 +197,7 @@ body.watch31 #main .watch-totals dd{font-size:24px}
   #main .investor7 td.c1{display:none}
   #main .investor7 tr td.c6{grid-row:2}
   #main .investor7 tr td:is(.c2,.c3,.c4){display:flex;flex-direction:column;justify-content:space-between;grid-row:3;grid-column:auto;border-block:1px solid var(--line);padding:12px 0;gap:7px;text-align:right}
-  #main .investor7 td strong{font-size:clamp(15px,4.45vw,22px);line-height:1.25}
+  #main .investor7 td strong{font-size:clamp(16px,5.15vw,22px);line-height:1.25}
   #main .investor7 .label7{display:block;font-size:13px;color:var(--muted);font-weight:500;line-height:1.35}
   #main .investor7 tr td:is(.c5,.c7,.c8,.c9){display:grid;grid-template-columns:43% minmax(0,1fr);gap:10px;align-items:baseline;text-align:right}
   #main .investor7 tr td:is(.c5,.c7,.c8,.c9) .label7{text-align:left}
@@ -212,6 +214,9 @@ body.watch31 #main .watch-totals dd{font-size:24px}
   #main .investor7 tbody{grid-template-columns:minmax(0,1fr)}
   body.watch31 #main .watch-banner{padding:16px}
   #main .watch-banner .watch-totals{display:none}
+  #main .watch-banner .watch-title h2{font-size:clamp(20px,6vw,26px);white-space:nowrap}
+  #main .watch-banner .actions{display:flex;gap:6px;flex-wrap:nowrap}
+  #main .watch-banner .actions .compact-request{font-size:13px;padding-inline:10px}
   body.watch31 #main .watch4 .watch-tools,#main .watch4 .sector-bar{margin-bottom:8px}
   #main .watch4 .sector-bar #publicSector{flex:1;min-width:0;max-width:100%;font-size:16px}
   #main .v5-reader{gap:5px;padding:0 0 8px}
@@ -220,6 +225,9 @@ body.watch31 #main .watch-totals dd{font-size:24px}
   #main .v5-reader>button,#main .v5-reader summary{padding:8px 6px}
   #main .quick7 select{width:100%}
   #main .watch4 .grid4 .recovery7{max-width:100%}
+}
+@media(max-width:459px){
+  #main .watch-banner .compact-request span{display:none}
 }
 @media(max-width:359px){
   #main .investor7 td strong{font-size:14px}

@@ -50,6 +50,8 @@ def check(page, width):
     print("Hero", width, hero, flush=True)
     if width < 680:
         assert hero < 420, (width, hero)
+        assert page.locator(".sky4").bounding_box()["height"] >= 88
+        assert page.locator("#access-title").evaluate("e=>e.offsetHeight<=3*parseFloat(getComputedStyle(e).lineHeight)+1")
         assert page.locator("#ownerOpen4").is_hidden()
         page.click("#homeMenu7")
         assert page.locator("#ownerOpen4").is_visible()
@@ -77,6 +79,7 @@ def check(page, width):
       check(Investor.recovery('Recovery confirmed only if margins improve')==='unknown','conditional');
       check(Investor.recovery('Early recovery if costs decline')==='unknown','future');
       check(Investor.recovery('Recovery awaited')==='awaited'&&Investor.recovery('Deteriorating')==='deteriorating','status');
+      check(recordedValue({unit:'₹ Cr',v5:'125000'},5)==='₹1,25,000 Cr'&&change(15.7,12.5,'%')==='+3.2 pp','units');
       check(Investor.price('')==='—'&&Investor.price(1094.5)==='₹1,094.50','money');
       check(!matches('upcoming',{monitors:[{...d.monitors[0],outcome:'Met'}]}),'closed');
       check(!matches('upcoming',{monitors:[{...d.monitors[0],guidancePeriod:'Next year'}]}),'ambiguous');
@@ -97,6 +100,7 @@ def check(page, width):
     page.wait_for_selector(".investor7 tr[data-public-index]")
     assert page.locator(".investor7 thead th").count() == 10
     assert "7/7" not in page.locator(".investor7").inner_text()
+    assert page.locator(".watch-title h2").evaluate("e=>e.offsetHeight<=parseFloat(getComputedStyle(e).lineHeight)+1")
     fits(page, "watchlist", width)
     row = page.locator(".investor7 tbody tr").first
     if width <= 1150:
