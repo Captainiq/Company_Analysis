@@ -1086,7 +1086,7 @@ CHECKS = r"""
   check(!cyclePanel().querySelector('details').open&&cyclePanel().querySelector('svg[role="img"]'),'collapsed-accessible-guide');
   check(visibleChoices().every(v=>v==='Not assessed')&&!cyclePanel().querySelector('.is-selected,.cycle-sentence'),'unset-no-inference');
   const refs=[...cyclePanel().querySelectorAll('.cycle-valuation dd')].map(el=>el.textContent);
-  check(refs.join('|')===[rs(100),date4(oldStudy.asOf),rs(valuation(current()).base),difference4(valuation(current()).up)].join('|'),'valuation-linked');
+  check(refs.join('|')===['₹100.00',date4(oldStudy.asOf),Investor.price(valuation(current()).base),difference4(valuation(current()).up)].join('|'),'valuation-linked');
   check(cyclePanel().querySelector('.cycle-evidence p').textContent===oldStudy.recoveryAssessment,'recovery-original');
   cyclePanel().querySelector('[data-read-action="cycle-evidence"]').click();
   check(editing&&step===1&&$('recoveryDraft43').value===oldStudy.recoveryAssessment,'edit-at-source');

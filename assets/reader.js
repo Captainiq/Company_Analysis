@@ -120,7 +120,7 @@ function compareStudies(){
   if(ids.length<2||ids.length>3)return;
   const cols=ids.map(i=>{
     const row=publicData.watchlist[i],d=publicData.details[i];
-    const pairs=[['Research date',date4(row.researchDate)||'Pending'],['Fair value',rs(row.fair)],['Estimate vs. close',difference4(row.upside)],
+    const pairs=[['Research update',date4(Investor.updated(row,d))],['Fair value',Investor.price(row.fair)],['Estimate vs. close',difference4(row.upside)],
       ...Object.entries(cycleLabels).map(([k,v])=>[v,d?.stockCycle?.[k]||'Not assessed']),
       ['Recovery assessment',d?.recoveryAssessment||'Not assessed'],['Rerating thesis',d?.reratingCatalyst||'Not recorded']];
     const context=pairs.splice(-2);

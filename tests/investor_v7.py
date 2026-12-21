@@ -104,6 +104,10 @@ def check(page, width):
     fits(page, "watchlist", width)
     row = page.locator(".investor7 tbody tr").first
     if width <= 1150:
+        assert page.locator(".investor7 tbody").evaluate("""e=>{
+          const s=getComputedStyle(e);
+          return s.display==='grid'&&parseFloat(s.rowGap)>=12&&parseFloat(s.rowGap)<=16;
+        }""")
         coords = [row.locator(".c"+str(n)).bounding_box() for n in (2,3,4)]
         assert len({b["y"] for b in coords}) == 1
         assert coords[0]["x"] < coords[1]["x"] < coords[2]["x"]

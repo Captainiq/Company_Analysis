@@ -182,12 +182,12 @@ body.watch31 #main .watch-totals dd{font-size:24px}
   #main .investor7 :is(th,td){padding-inline:5px;font-size:13px}
   #main .investor7 .c5,#main .investor7 .c8{padding-left:9px}
   #main .identity7 .sector-icon{display:none}
-  #main .investor7 td strong{font-size:14px}
+  #main .investor7 td strong{font-size:16px}
 }
 @media(max-width:1150px){
-  #main .investor7 :is(table.watchlist-table,tbody){display:block;width:100%}
+  #main .investor7 table.watchlist-table{display:block;width:100%}
   #main .investor7 thead{position:absolute;width:1px;height:1px;white-space:nowrap;overflow:hidden;clip-path:inset(50%)}
-  #main .investor7 tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap7);align-items:start}
+  #main .investor7 tbody{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap7);align-items:stretch}
   #main .investor7 tbody tr:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;padding:16px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
   #main .investor7 tr td:is(.c0,.c1,.c2,.c3,.c4,.c5,.c6,.c7,.c8,.c9){width:auto;padding:0;margin:0;border:0;grid-column:1/-1;min-width:0;font-size:15px}
   #main .investor7 tr td.c0{display:contents}
@@ -198,6 +198,7 @@ body.watch31 #main .watch-totals dd{font-size:24px}
   #main .investor7 tr td.c6{grid-row:2}
   #main .investor7 tr td:is(.c2,.c3,.c4){display:flex;flex-direction:column;justify-content:space-between;grid-row:3;grid-column:auto;border-block:1px solid var(--line);padding:12px 0;gap:7px;text-align:right}
   #main .investor7 td strong{font-size:clamp(16px,5.15vw,22px);line-height:1.25}
+  #main .investor7 td strong.long7{font-size:clamp(14px,4.35vw,19px)}
   #main .investor7 .label7{display:block;font-size:13px;color:var(--muted);font-weight:500;line-height:1.35}
   #main .investor7 tr td:is(.c5,.c7,.c8,.c9){display:grid;grid-template-columns:43% minmax(0,1fr);gap:10px;align-items:baseline;text-align:right}
   #main .investor7 tr td:is(.c5,.c7,.c8,.c9) .label7{text-align:left}

@@ -148,6 +148,7 @@ $('ownerDialog4').addEventListener('close',()=>{
 
 function investorTable7(rows,owner=false){
   const headings=['Company','Sector','Closing price','Fair value','Upside / downside','Business phase','Recovery status','KPI improvement','Next catalyst','Research update'];
+  const amount=text=>'<strong'+(text.length>8?' class="long7"':'')+'>'+text+'</strong>';
   const header=headings.map((name,i)=>`<th scope="col" class="c${i}">${name}</th>`).join('');
   return `<div class="table4 investor7"><table class="watchlist-table" aria-label="Company research">
     <thead><tr>${header}</tr></thead><tbody>${rows.map(item=>{
@@ -168,9 +169,9 @@ function investorTable7(rows,owner=false){
         <td class="c0"><div class="identity7">${sectorIcon(sectorKey(row.sector))}
           <div>${title}<small>${esc(row.ticker)}<span>${row.ticker?' · ':''}${sector}</span></small></div></div><div class="rowTools7">${controls}</div></td>
         <td class="c1">${sector}</td>
-        <td class="c2"><span class="label7">Closing price</span><strong>${Investor.price(detail?.price)}</strong></td>
-        <td class="c3"><span class="label7">Fair value</span><strong>${Investor.price(fair)}</strong></td>
-        <td class="c4"><span class="label7">Upside / downside</span><strong>${difference4(upside)}</strong></td>
+        <td class="c2"><span class="label7">Closing price</span>${amount(Investor.price(detail?.price))}</td>
+        <td class="c3"><span class="label7">Fair value</span>${amount(Investor.price(fair))}</td>
+        <td class="c4"><span class="label7">Upside / downside</span>${amount(difference4(upside))}</td>
         <td class="c5"><span class="label7">Business phase</span>${esc(f.business)}</td>
         <td class="c6">${Investor.statusTag(detail)}</td>
         <td class="c7"><span class="label7">KPI improvement</span>${improving}</td>
