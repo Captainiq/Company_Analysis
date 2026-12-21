@@ -23,6 +23,7 @@ class Publication(unittest.TestCase):
         self.example.update({
             'publicChangeNote': 'Changes reviewed', 'publicChangeDate': '2025-06-01',
             'revisions': [{'date': '2025-04-01', 'note': 'Check completed'}],
+            'nextResultsDate': '2027-01-21', 'reviewDate': '2027-02-12',
             'coverage': 'Published', 'analystName': 'Fictional <Analyst>',
             'stockCycle': {'macroImpact': 'Neutral'},
             'cycleHistory': [{'date': '2025-02-10', 'pricePhase': 'Down'}],
@@ -60,6 +61,7 @@ class Publication(unittest.TestCase):
         for key, value in [
             ('coverage','Draft'), ('cycleHistory',[{'date':'2025-05-10','privateNote':'test'}]),
             ('revisions',[{'date':'2025-05-10','note':'test','secret':1}]),
+            ('nextResultsDate','2027-02-30'), ('shareSchedule', True),
             ('publicChangeDate','2025-02-30'), ('revision','legacy private text'),
             ('beforeOwnerQuote',{}), ('publishMode','Published')
         ]:

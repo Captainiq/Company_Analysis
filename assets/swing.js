@@ -180,7 +180,7 @@ const Swing=(()=>{
   }
   function vftcEvidence(s){
     const v=linked(s);
-    return panel('Linked VFTC evidence',facts([['Why it fell',v.summary],['Recovery',v.recovery],['Valuation',v.valuation.method],['Fair value',rs(v.valuation.fair)],['Rerating catalyst',v.catalyst],['Company macro',v.macro]])+
+    return panel('Linked VFTC evidence',facts([['Why it fell',v.summary],['Recovery',Investor.labels[Investor.recovery(v.recovery)]],['Valuation',v.valuation.method],['Fair value',rs(v.valuation.fair)],['Rerating catalyst',Investor.catalysts(s)[0]?.title],['Company macro',v.macro]])+
       fold('KPI history & events',facts([...s.kpis.map(r=>[r.name,[0,1,2,3,4,5].map(i=>r['v'+i]||'—').join(' · ')+' '+(r.unit||'')]),...v.events.map(e=>[e.type,dt(e.date)+' · '+e.title+' '+(e.detail||'')])]))+
       fold('Catalyst timeline',s.monitors.length?s.monitors.map(m=>facts([['Type',m.type],['Event',m.item||m.observed||m.guidancePeriod],['Expected',m.expected||m.revisedGuidance],['Next',m.next||m.event]])).join(''):hint('No timeline records.'))+
       hint('Read-only context. Only your Swing assessments earn points.'),D.vftc(s)?btn('underlying','Open VFTC →'):'');

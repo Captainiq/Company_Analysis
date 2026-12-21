@@ -26,18 +26,39 @@ const Investor = (() => {
   function updated(row,detail){
     return [row?.researchDate,detail?.signalDate,detail?.publicChangeDate].filter(validOrderDate).sort().at(-1)||'';
   }
-  // Only explicitly dated guidance is forward-looking. Never treat a filing date
-  // as a future event or guess a date from narrative notes.
+  // Compare explicit Stage 06 periods by their start. Do not schedule from filing dates.
   function period(value){
     const text=String(value||'').trim();
     if(validOrderDate(text))return {start:text,label:date4(text)};
-    const m=/^(?:Q([1-4])\s*)?FY\s*(?:20)?(\d{2})$/i.exec(text);
+    const m=/^(?:(Q[1-4]|H[12])\s*)?FY\s*(?:20)?(\d{2})$/i.exec(text);
     if(!m)return null;
-    const q=Number(m[1]||1), year=2000+Number(m[2])-(q===4?0:1);
-    return {start:year+'-'+['','04','07','10','01'][q]+'-01',label:(m[1]?'Q'+q+' ':'')+'FY'+m[2]};
+    const part=m[1]?.toUpperCase(), q=part==='H2'?3:part==='H1'?1:Number(part?.[1]||1);
+    const year=2000+Number(m[2])-(q===4?0:1);
+    return {start:year+'-'+['','04','07','10','01'][q]+'-01',label:(part?part+' ':'')+'FY'+m[2]};
+  }
+  const compact=(value,max=136)=>{
+    const text=String(value||'').trim().replace(/\s+/g,' ');
+    if(text.length<=max)return text;
+    const head=text.slice(0,max-1);
+    return (head.replace(/\s+\S*$/,'')||head)+'…';
+  };
+  function catalysts(s){
+    // Stage 06 stores one catalyst per line, in the author's priority order.
+    return String(s?.reratingCatalyst||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean).slice(0,3).map((line,i)=>{
+      const match=line.match(/^(\d{1,3}[.)])\s+(.+)$/);
+      const point=match?.[2]||line.replace(/^[•*-]\s+/,'');
+      const period=point.match(/\b(?:(?:Q[1-4]|H[12])(?:\s*[-–]\s*(?:Q[1-4]|H[12]))?\s*)?FY\s*(?:20)?\d{2}\b|\b\d{4}-\d\d-\d\d\b/i)?.[0]||'';
+      const title=compact(point.split(/:\s+/)[0],98);
+      return {number:match?.[1]||(i+1)+'.',title,period:title.includes(period)?'':period,when:period};
+    });
   }
   function nextCatalyst(detail,now){
     let next=null;
+    for(const item of catalysts(detail)){
+      const when=period(item.when);
+      if(when&&when.start>=now&&(!next||when.start<next.start))next={...when,name:item.title};
+    }
+    if(detail?.catalystAvailability?.['Management guidance']==='Not Available')return next;
     for(const entry of detail?.monitors||[]){
       if(entry.type!=='Management guidance'||!entry.item?.trim()||['Met','Missed','Withdrawn','Delayed'].includes(entry.outcome))continue;
       const when=period(entry.guidancePeriod);
@@ -60,7 +81,7 @@ const Investor = (() => {
     switch(key){
       case 'early':case 'confirmed':return f.recovery===key;
       case 'recent':return f.age!=null&&f.age>=0&&f.age<7;
-      case 'overdue':return f.age!=null&&f.age>90;
+      case 'overdue':return validOrderDate(detail?.reviewDate)?detail.reviewDate<now:f.age!=null&&f.age>90;
       case 'improving':return f.improving>0;
       case 'upcoming':return !!f.upcoming;
       case 'risk':case 'value':return f[key];
@@ -76,9 +97,9 @@ const Investor = (() => {
   }
   const definitions=`<details class="rules7"><summary>How filters work</summary>
     <p>Recovery comes from the assessment heading. Narrative notes alone count as not assessed. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
-    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use the next dated management guidance, including future fiscal periods.</p>
-    <p>Recently updated covers the last 7 calendar days. Overdue means more than 90 days since the latest research date or published revision. Missing dates match neither filter.</p></details>`;
-  return {labels,price,recovery,statusTag,updated,facts,matches,quick,definitions};
+    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use dated Stage 06 thesis entries and management guidance, including future fiscal periods.</p>
+    <p>Recently updated covers the last 7 calendar days. Overdue means the recorded review date has passed, or more than 90 days since the last update if no review date was set.</p></details>`;
+  return {labels,compact,catalysts,price,recovery,statusTag,updated,facts,matches,quick,definitions};
 })();
 
 let dashboardFilter='all';

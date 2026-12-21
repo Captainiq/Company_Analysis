@@ -178,6 +178,7 @@ CHECKS = r"""
     raw.watchlist[0].progress=0; // Simulate an older snapshot that skipped the estimate.
     publicData=validatePublicData(raw);
     openPublished(0);
+    $('main').querySelector('.snap-footer details').open=true;
     check($('main').innerText.includes('Estimated market cap')&&$('main').innerText.includes('₹3,73,394 Cr'),'cap-overview-estimate');
     goto(0);
     const stage=$('readview').innerText;
@@ -373,11 +374,11 @@ CHECKS = r"""
    phase='overview';
    check(publishedDetail()&&view==='overview','detail');
    check(!$('main').querySelector('.assessment4')&&!/Trade & Exit|Research assessment|Valuation rating/i.test($('main').innerText),'simplified-overview');
-   const overviewCorrection=$('main').querySelector('.correction43');
-   check(visible(overviewCorrection)&&!overviewCorrection.querySelector('button[data-read-action]'),'guest-correction');
-   check(overviewCorrection.querySelectorAll('.correction-facts43 > div').length===2&&!/Correction priority/i.test(overviewCorrection.textContent),'two-overview-metrics');
-   const overviewText=overviewCorrection.querySelector('.recovery43 p')?.textContent||'';
-   check(overviewText===recoveryText(current())&&!!overviewCorrection.querySelector('.recovery43')===!!overviewText,'guest-recovery');
+   const overviewText=recoveryText(current());
+   check(!$('main').querySelector('.correction43,[data-read-action]'),'no-guest-correction-or-edits');
+   check(!!$('main').querySelector('.snap-recovery')===!!overviewText,'guest-recovery');
+   check($('main').querySelectorAll('.snap-values dd').length===3&&!$('main').textContent.includes('Margin of safety'),'three-primary-metrics');
+
    const visibleAssessment={...current(),recoveryAssessment:'Published <note>'};
    check(overview31(visibleAssessment).includes('Published &lt;note&gt;')&&reasons31(visibleAssessment).includes('Published &lt;note&gt;'),'published-assessment-preserved');
    check(!document.querySelector('.header .release')&&!/Version [0-9]/.test($('sidebar').innerText),'clean-branding');
@@ -389,12 +390,12 @@ CHECKS = r"""
      nav.value='overview';nav.dispatchEvent(new Event('change',{bubbles:true}));
      check(view==='overview','mobile-return');
    }
-   check($('main').querySelector('.overview-stages31 [data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
+   check($('main').querySelector('.snap-stages [data-step="6"]').textContent.includes('Earnings & Macro'),'seventh-stage-link');
    check(!$('main').querySelector('[data-publish-settings]'),'guest-no-publication-settings');
-   check(!!$('main').querySelector('.overview-thesis')===filled(current().reratingCatalyst),'guest-thesis-presence');
-   check(!!$('main').querySelector('.overview-highlights .cycle-card')===!!current().stockCycle,'guest-published-cycle-only');
+   check(!!$('main').querySelector('.snap-catalysts')===filled(current().reratingCatalyst),'guest-thesis-presence');
+   check(!!$('main').querySelector('.snap-diagram')===!!(current().stockCycle?.pricePhase||current().stockCycle?.businessPhase),'guest-published-cycle-only');
    noOverflow(phase);
-   const trend=document.querySelector('.plots4 .line');
+   const trend=document.querySelector('.snap-kpi path[stroke]');
    if(trend)check(getComputedStyle(trend).stroke!=='none','trend-line');
    for(let i=0;i<7;i++){
      phase='stage-'+i;goto(i);
@@ -407,11 +408,11 @@ CHECKS = r"""
      check(!/Screening rule|Screening evidence|Risk screen|Risk evidence|Valuation Rating|Public filing URL|Analyst assessment|Trade status|Execution & exit/i.test(stage.textContent),'retired-panels');
      check(!!stage.querySelector('[data-panel="Quarterly earnings"]')===(i===6),'earnings-in-stage-seven');
      check(!!stage.querySelector('[data-disclosure-key$=":rerating"]')===(i===5),'guest-thesis-in-six');
-     if(i===2)check(stage.querySelectorAll('.scenarios41 > div').length===3,'three-estimates');
+     if(i===2)check(stage.querySelectorAll('.scenarios41 > div').length===3&&stage.innerText.includes('Margin of safety'),'three-estimates');
      if(i===5)check(!/Statement date pending|Review by|Actual result or update|Announced|Filing URL/.test(stage.textContent),'guidance-fields');
      if(i===6){
        check(stage.querySelector('.chapter h2').textContent==='Earnings & Macro','earnings-heading');
-       check(stage.textContent.includes('Relevant macro/economic activity for this company')&&stage.textContent.includes('Quarterly earnings review'),'earnings-and-macro');
+       check(!!stage.querySelector('.company-macro7')===filled(current().companyMacroActivity)&&stage.textContent.includes('Quarterly earnings review'),'earnings-and-macro');
      }
      for(const table of stage.querySelectorAll('.scrap-table,.guidance-table')){
        if(!visible(table))continue;
@@ -546,10 +547,14 @@ CHECKS = r"""
     check(visible(settings)&&$('main').querySelectorAll('[data-publish-settings]').length===1,'overview-publication-action');
     settings.click();
     check(dlg.open&&dlg.querySelector('[name=publishMode]').value==='Draft','draft-default');
+    dlg.querySelector('[name=nextResultsDate]').value='2099-01-21';
     dlg.querySelector('[name=analystName]').value='Cancel me';
     dlg.querySelector('[data-close]').click();
-    check(!current().analystName,'cancel-publication');
+    check(!current().analystName&&!current().nextResultsDate,'cancel-publication');
+    const priorStatus=completion(current()).join();
     $('main').querySelector('[data-publish-settings]').click();
+    dlg.querySelector('[name=nextResultsDate]').value='2099-01-21';
+    dlg.querySelector('[name=reviewDate]').value='2099-01-25';
     dlg.querySelector('[name=analystName]').value='Example Team';
     dlg.querySelector('[name=publicChangeNote]').value='Initial review';
     dlg.querySelector('[name=publishMode]').value='Published';
@@ -558,6 +563,15 @@ CHECKS = r"""
     check(!/Ready for preview|Public visibility/.test($('main').innerText)&&!$('main').querySelector('.v5-review'),'no-overview-visibility-banner');
     noOverflow(phase);
     const study=current(),id=study.id;
+    check(study.nextResultsDate==='2099-01-21'&&study.reviewDate==='2099-01-25'&&
+      $('main').querySelector('.snap-monitor').textContent.includes('25 Jan 2099')&&
+      !publicResearch(study).reviewDate&&!publicResearch(study).nextResultsDate,'private-schedule-default');
+    $('main').querySelector('[data-publish-settings]').click();
+    dlg.querySelector('[name=shareSchedule]').click();
+    dlg.querySelector('form').requestSubmit();
+    const exportDates=publicResearch(current());
+    check(!('shareSchedule' in exportDates)&&exportDates.nextResultsDate===study.nextResultsDate&&
+      validateResearch(exportDates,0).reviewDate===study.reviewDate&&priorStatus===completion(study).join(),'shared-dates-no-completion-change');
     study.revision='Legacy private details';
     check(!JSON.stringify(publicResearch(study)).includes('Legacy private details')&&!study.revisions,'keep-legacy-revision-private');
     study.stockCycle={pricePhase:'Recovery or Base',businessPhase:'Deteriorating'};
@@ -611,16 +625,16 @@ CHECKS = r"""
   }
   phase='recovery';
   openCompany(sample.id);
-  check(visible($('main').querySelector('.correction43 .edit43')),'overview-assessment-action');
-  check($('main').querySelector('.recovery43 p').textContent==='Not entered','no-generated-assessment');
+  check(visible($('main').querySelector('.snap-recovery .edit43')),'overview-assessment-action');
+  check($('main').querySelector('.snap-recovery p').textContent==='Not entered','no-generated-assessment');
   const originalRisk=correctionGate(current()), note43='Monitor operating margins & debt.\nCheck <orders>.';
-  $('main').querySelector('.correction43 .edit43').click();
+  $('main').querySelector('.snap-recovery .edit43').click();
   check(editing&&document.activeElement===$('recoveryDraft43'),'assessment-focus');
   $('recoveryDraft43').value=note43;
   $('editorSave').click();
   check(!editing&&ownerDirty()&&current().recoveryAssessment===note43,'assessment-commit');
   check(document.activeElement===$('main').querySelector('.edit43'),'return-assessment-focus');
-  check($('main').querySelector('.recovery43 p').textContent===note43,'overview-manual-text');
+  check($('main').querySelector('.snap-summary').textContent===note43.replace(/\s+/g,' '),'overview-manual-text');
   check(correctionGate(current())===originalRisk,'independent-risk-check');
   check(validateResearch(publicResearch(current()),0).recoveryAssessment===note43,'publish-assessment');
   noOverflow('overview-summary');
@@ -745,7 +759,7 @@ CHECKS = r"""
   check(noThesis[2]&&!noThesis[5]&&completion(completeTimeline)[5],'thesis-required-only-in-six');
   const openThesis=()=>{
     overviewOpen31();
-    const button=$('main').querySelector('.overview-thesis [data-open-thesis]');
+    const button=$('main').querySelector('.snap-catalysts [data-open-thesis]');
     check(visible(button),'thesis-shortcut');
     button.click();
     check(step===5&&thesisDisclosure()?.open&&document.activeElement===thesisDisclosure().querySelector('summary'),'thesis-expanded');
@@ -765,10 +779,10 @@ CHECKS = r"""
   const newThesis='01. Improve <test> margins\n02. Recover demand & volumes';
   editThesis(newThesis);$('editorSave').click();
   overviewOpen31();
-  const points=$('main').querySelectorAll('.thesis-points li');
+  const points=$('main').querySelectorAll('.snap-points li');
   check(points.length===2&&points[0].querySelector('span').textContent==='01.'&&points[0].textContent.includes('<test>')&&!points[0].querySelector('test'),'numbered-safe-thesis');
   check(publicResearch(current()).reratingCatalyst===newThesis,'shared-thesis-text');
-  check($('main').querySelectorAll('.cycle-unset').length===4&&!$('main').querySelector('.cycle-card .is-selected'),'blank-overview-cycle');
+  check([...$('main').querySelectorAll('.snap-grid dd')].slice(0,4).every(el=>el.textContent==='Not assessed')&&!$('main').querySelector('.snap-diagram .is-selected'),'blank-overview-cycle');
   noOverflow('thesis-overview');
   openThesis();
   editThesis(sample.reratingCatalyst);$('editorSave').click();
@@ -1066,7 +1080,7 @@ CHECKS = r"""
   const rv=$('readview'),visibleChoices=()=>[...cyclePanel().querySelectorAll('.cycle-choices dd')].map(el=>el.textContent);
   const emptyCard=document.createElement('div');
   emptyCard.innerHTML=cycleCard(blank());
-  check([...emptyCard.querySelectorAll('dd,.cycle-evidence p')].length===9&&
+  check([...emptyCard.querySelectorAll('dd,.cycle-evidence p')].length===4&&
     [...emptyCard.querySelectorAll('dd,.cycle-evidence p')].every(e=>e.textContent==='Not assessed'),'unset-source-fields');
   const checkCycleChart=(root,chosen)=>{
     const plot=root.querySelector('.cycle-plot');
@@ -1075,19 +1089,20 @@ CHECKS = r"""
     check(plot.querySelectorAll('.cycle-marker').length===(chosen?1:0)&&plot.querySelectorAll('.cycle-current').length===(chosen?1:0),'manual-marker');
     if(chosen)check(plot.querySelectorAll('svg g')[positions.indexOf(chosen)].classList.contains('cycle-current'),'selected-segment');
   };
+  emptyCard.innerHTML=overview31({...oldStudy,stockCycle:undefined});
   checkCycleChart(emptyCard);
   for(const phaseName of PUBLIC_SCHEMA.stockCycle.pricePhase){
-    emptyCard.innerHTML=cycleCard({...oldStudy,stockCycle:{pricePhase:phaseName}});
+    emptyCard.innerHTML=overview31({...oldStudy,stockCycle:{pricePhase:phaseName}});
     checkCycleChart(emptyCard,phaseName);
     check(emptyCard.querySelectorAll('.is-selected').length===1&&!emptyCard.querySelector('.cycle-sentence'),'price-alone');
   }
   check(visible(cyclePanel())&&rv.querySelector('.card')===cyclePanel()&&!cyclePanel().querySelector('input,select,textarea'),'cycle-first-read-only');
   check(cyclePanel().nextElementSibling.textContent.includes('Freight rates')&&rv.textContent.includes('Quarterly earnings review'),'existing-sections');
-  check(!cyclePanel().querySelector('details').open&&cyclePanel().querySelector('svg[role="img"]'),'collapsed-accessible-guide');
+  check(!cyclePanel().querySelector('details').open&&!cyclePanel().querySelector('svg[role="img"]'),'collapsed-accessible-guide');
   check(visibleChoices().every(v=>v==='Not assessed')&&!cyclePanel().querySelector('.is-selected,.cycle-sentence'),'unset-no-inference');
-  const refs=[...cyclePanel().querySelectorAll('.cycle-valuation dd')].map(el=>el.textContent);
-  check(refs.join('|')===['₹100.00',date4(oldStudy.asOf),Investor.price(valuation(current()).base),difference4(valuation(current()).up)].join('|'),'valuation-linked');
-  check(cyclePanel().querySelector('.cycle-evidence p').textContent===oldStudy.recoveryAssessment,'recovery-original');
+  check(!cyclePanel().querySelector('.cycle-valuation,.cycle-plot,.cycle-evidence')&&cyclePanel().querySelector('[data-step="2"]'),'no-repeated-cycle-references');
+  check(!cyclePanel().textContent.includes(oldStudy.recoveryAssessment),'no-repeat-recovery');
+
   cyclePanel().querySelector('[data-read-action="cycle-evidence"]').click();
   check(editing&&step===1&&$('recoveryDraft43').value===oldStudy.recoveryAssessment,'edit-at-source');
   $('editorCancel').click();goto(6);
@@ -1096,7 +1111,7 @@ CHECKS = r"""
   checkCycleChart($('main'),sampleCycle.pricePhase);
   check(!current().stockCycle,'uncommitted-cycle');
   $('editorCancel').click();
-  checkCycleChart(cyclePanel());
+  check(!cyclePanel().querySelector('.cycle-plot')&&!current().stockCycle,'no-cycle-after-cancel');
   check(!ownerDirty()&&!current().stockCycle,'cancel-cycle');
   cycleDraft({businessPhase:'Deteriorating'});$('editorSave').click();
   check(!cyclePanel().querySelector('.is-selected,.cycle-sentence')&&visibleChoices()[0]==='Not assessed','business-only');
@@ -1104,13 +1119,13 @@ CHECKS = r"""
   check(ownerDirty()&&visibleChoices().join()===Object.values(sampleCycle).join(),'cycle-applied');
   check(!current().cycleHistory&&!cyclePanel().textContent.includes('Assessment history'),'no-recorded-history');
   overviewOpen31();
-  const overviewChoices=()=>[...$('main').querySelectorAll('.overview-highlights .cycle-choices dd')].map(el=>el.textContent);
+  const overviewChoices=()=>[...$('main').querySelectorAll('.snap-grid dd')].slice(0,4).map(el=>el.textContent);
   checkCycleChart($('main'),sampleCycle.pricePhase);
   check(overviewChoices().join()===Object.values(sampleCycle).join(),'owner-overview-cycle');
-  check($('main').querySelectorAll('.cycle-card .is-selected').length===1&&!$('main').querySelector('.cycle-card select,.cycle-card [data-read-action]'),'overview-cycle-read-only');
-  $('main').querySelector('.cycle-card [data-step="6"]').click();
+  check($('main').querySelectorAll('.snap-diagram .is-selected').length===1&&!$('main').querySelector('.snap-diagram select,.snap-diagram [data-read-action]'),'overview-cycle-read-only');
+  $('main').querySelector('.snap-diagram [data-step="6"]').click();
   check(step===6&&view==='workflow'&&visible(cyclePanel()),'cycle-shortcut');
-  check(cyclePanel().querySelectorAll('.is-selected').length===1&&cyclePanel().querySelector('.is-selected').textContent.trim()==='Recovery / Base','only-price-highlighted');
+  check(!cyclePanel().querySelector('.cycle-plot'),'one-investor-cycle');
   check(cyclePanel().querySelectorAll('.cycle-sentence').length===1&&cyclePanel().querySelector('.cycle-sentence').textContent.includes('deteriorating'),'neutral-summary');
   check(current().monitors.length===1&&current().monitors[0].revenueYoY==='20','quarterly-data-preserved');
   check(completion(current()).join()===priorCompletion&&current().recoveryAssessment===oldStudy.recoveryAssessment&&current().companyMacroActivity===oldStudy.companyMacroActivity,'existing-data-preserved');
@@ -1157,9 +1172,9 @@ CHECKS = r"""
       }
     }
     openPublished(0);
-    check(!!$('main').querySelector('.overview-highlights .cycle-card')===include,'preview-overview-privacy');
-    check(!$('main').querySelector('.overview-highlights [data-read-action]'),'preview-overview-read-only');
-    check($('main').querySelector('.overview-thesis').textContent.includes(oldStudy.reratingCatalyst),'preview-thesis');
+    check(!!$('main').querySelector('.snap-diagram')===include,'preview-overview-privacy');
+    check(!$('main').querySelector('.snapshot7 [data-read-action]'),'preview-overview-read-only');
+    check($('main').querySelector('.snap-catalysts').textContent.includes(oldStudy.reratingCatalyst),'preview-thesis');
     if(include)check(overviewChoices().join()===Object.values(sampleCycle).join(),'preview-overview-shared-values');
     noOverflow('cycle-overview-preview');
     $('main').querySelector('[data-open-thesis]').click();
@@ -1169,7 +1184,7 @@ CHECKS = r"""
     goto(6);
     check(!canManage()&&!!cyclePanel()===include&&!rv.querySelector('[data-read-action]'),'guest-cycle-visibility');
     if(include)check(visibleChoices().join()===Object.values(sampleCycle).join(),'guest-cycle-values');
-    if(include)checkCycleChart(cyclePanel(),sampleCycle.pricePhase);
+    if(include)check(!cyclePanel().querySelector('.cycle-plot'),'no-preview-cycle-duplicate');
     noOverflow('cycle-preview');
     goto(2);
     check(!rv.querySelector('[data-read-action="edit-market"],[data-market-refresh]'),'guest-no-market-actions');
@@ -1430,8 +1445,8 @@ CHECKS = r"""
     window.dispatchEvent(new Event('online'));
     await wait(()=>owner.price==='190.5'&&!marketFetch);
     check(quoteReads===priorReads+1&&other.price==='161.12'&&other.asOf===quote.date,'retry-online-keep-newer');
-    check($('readview').querySelector('.cycle-reference').innerText.includes('₹190.5')&&
-      $('readview').querySelector('.cycle-reference').innerText.includes('6 Feb 2025'),'cycle-price-refresh');
+    check(!$('readview').querySelector('.cycle-reference')&&valuation(owner).up===(valuation(owner).base/190.5-1)*100,'cycle-price-refresh');
+
     check(JSON.stringify(publicResearch(owner))===before,'repeat-auto-stays-private');
     await wait(()=>!cloud4.busy());
     const savedWrites=puts;
