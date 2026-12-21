@@ -9,6 +9,8 @@ body #main>.card{padding:var(--inset7);margin-bottom:var(--gap7)}
 body :is(.card,.metric) h3,#readview[data-stage] .card h3{font-size:17px}
 body :is(.metric,.card) .metric-value{font-size:clamp(22px,1.8vw,28px)}
 body :is(.metric-label,.field>label,.field>span:first-child){font-size:13px}
+body .header .actions button,body .header #extra44 button,body .header #mobileMenu31,
+body #ownerBar4 button,body .preview-toolbar .preview-actions button,body #sidebar .side-button,
 body #content button:not(.quarter-plot button,.point,.chart-dot,.inspect-point,[role="switch"]),
 body button:is(.primary,.danger,.remove),#access-gate button:not(.quarter-plot button),
 body .v5-reader summary,body .v5-actions label,body .editor-dialog :is(button,select,input:not([type=checkbox],[type=radio])){min-height:44px}

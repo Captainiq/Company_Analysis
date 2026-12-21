@@ -33,7 +33,7 @@ jobs:
           from PIL import Image
           from pathlib import Path
           import io, base64
-          for name in ('home-390','watchlist-390','home-1440','watchlist-1440'):
+          for name in ('home-390','watchlist-390','home-1440','watchlist-1440','home-320','watchlist-320'):
               path=Path("review")/(name+".png")
               if not path.exists():continue
               img=Image.open(path)
@@ -103,6 +103,15 @@ jobs:
       - name: Swing module and reader
         run: |
           node --test tests/swing.test.cjs tests/reader.test.mjs
+      - name: Validate staged assets and Swing in isolation
+        run: |
+          mkdir -p "$RUNNER_TEMP/build"
+          cp public-data.json "$RUNNER_TEMP/build/"
+          python3 scripts/build_pages.py "$RUNNER_TEMP/build"
+          cmp assets/v7.js "$RUNNER_TEMP/build/assets/v7.js"
+          cmp assets/v7.css "$RUNNER_TEMP/build/assets/v7.css"
+          sed "s|/usr/bin/chromium|$RUNNER_TEMP/pw/bin/chromium|" tests/swing_browser.py > tests/swing_chrome.py
+          "$RUNNER_TEMP/pw/bin/python" tests/swing_chrome.py
       - name: Check controls and encrypted restore with synthetic data
         if: always()
         run: |

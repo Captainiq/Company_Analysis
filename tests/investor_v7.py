@@ -101,6 +101,8 @@ def check(page, width):
     assert page.locator(".investor7 thead th").count() == 10
     assert "7/7" not in page.locator(".investor7").inner_text()
     assert page.locator(".watch-title h2").evaluate("e=>e.offsetHeight<=parseFloat(getComputedStyle(e).lineHeight)+1")
+    assert page.evaluate("""[...document.querySelectorAll('.header .actions button, .quick7 button, .v5-tabs button')]
+        .every(b=>!b.offsetWidth||b.offsetHeight>=44)""")
     fits(page, "watchlist", width)
     row = page.locator(".investor7 tbody tr").first
     if width <= 1150:
