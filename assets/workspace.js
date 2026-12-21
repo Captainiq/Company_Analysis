@@ -2041,9 +2041,9 @@ function stageContext41(s){
 
   if(step===2){
     const v=valuation(s),method=isScrapMethod(s)?'Calculated liquidation value':'Analyst-entered estimate';
-    const valid=pos(s.bearValue)&&pos(s.bullValue)&&v.base!=null&&num(s.bearValue)<=v.base&&num(s.bullValue)>=v.base;
+    const valid=num(s.bearValue)!=null&&num(s.bearValue)>=0&&pos(s.bullValue)&&v.base!=null&&num(s.bearValue)<=v.base&&num(s.bullValue)>=v.base;
     const table=Stages7.scenarios(s);
-    return summary(method,table+scenarioRange(s)+(!valid&&(filled(s.bearValue)||filled(s.bullValue))?p('Check that the base falls between positive downside and upside estimates.'):''));
+    return summary(method,table+scenarioRange(s)+(!valid&&(filled(s.bearValue)||filled(s.bullValue))?p('Check that the base falls between the bear and bull estimates.'):''));
 
   }
   if(step===5){

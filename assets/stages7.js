@@ -11,7 +11,7 @@ const Stages7=(()=>{
   const bounded=(s,key,label,min,max)=>f(s,key,label,'number').replace('step="any"',
     `step="any" min="${min}"${max!=null?' max="'+max+'"':''}`);
   const dated=(s,key,label)=>f(s,key,label,'date').replace('type="date"',`type="date" max="${today()}"`);
-  const delta=(a,b)=>pos(a)&&pos(b)?(num(a)/num(b)-1)*100:null;
+  const delta=(a,b)=>num(a)!=null&&num(a)>=0&&pos(b)?(num(a)/num(b)-1)*100:null;
   const measured=(n,unit)=>num(n)==null?'—':fmt(num(n))+unit;
   function screening(s){
     const canCopy=!publishedDetail()&&validOrderDate(s.asOf)&&s.asOf<=today()&&pos(s.price);
@@ -32,7 +32,7 @@ const Stages7=(()=>{
   function screenMetrics(s){
     const historical=filled(s.screeningDate)||filled(s.screeningPrice)||filled(s.screeningCapCr);
     const cap=historical?num(s.screeningCapCr):screeningCap(s);
-    const rsi=num(s.signalRsi),fall=delta(s.screeningPrice,s.screeningHigh);
+    const rsi=num(s.signalRsi),fall=pos(s.screeningPrice)?delta(s.screeningPrice,s.screeningHigh):null;
     const read=(name,value,known,met)=>`<div><dt>${name}</dt><dd>${esc(value)}<span class="tag74" data-state="${known&&met?'yes':''}">${!known?'Unknown':met?'Met':'Outside'}</span></dd></div>`;
     return `<dl class="checks74">
       ${line('Fall from 52-week high',difference4(fall))}
@@ -171,7 +171,7 @@ const Stages7=(()=>{
     return `<table class="table74 scenarios74" aria-label="Valuation scenarios"><thead><tr><th scope="col">Scenario</th><th scope="col">Fair value</th>
         <th scope="col">Upside / downside</th></tr></thead><tbody>
       ${[['Bear',s.bearValue],['Base',base],['Bull',s.bullValue]].map(([name,value])=>
-        `<tr><th scope="row">${name}</th><td>${pos(value)?Investor.price(value):'—'}</td><td>${difference4(delta(value,s.price))}</td></tr>`).join('')}
+        `<tr><th scope="row">${name}</th><td>${num(value)!=null&&num(value)>=0?Investor.price(value):'—'}</td><td>${difference4(delta(value,s.price))}</td></tr>`).join('')}
         </tbody></table>${reviewFacts(s)}${historyPanel(s)}`;
   }
 

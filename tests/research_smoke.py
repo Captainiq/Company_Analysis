@@ -786,6 +786,8 @@ CHECKS = r"""
     check(!editing&&current().valuationHistory?.length===1&&current().valuationHistory[0].fairValue===125&&
       root.querySelector('.facts74').textContent.includes('+20%'),'confirmed-revision');
     check(root.querySelector('.scenarios74').textContent.includes('+36.4%')&&pct(valuation(current()).mos)==='26.7%','scenario-denominators');
+    check(Stages7.scenarios({...current(),bearValue:'0'}).includes('-100%')&&
+      !Stages7.scenarios({...current(),bearValue:''}).includes('-100%'),'explicit-zero-vs-missing');
     const k=kpiRow({period:'2025-06',name:'Margin',direction:'Higher',v4:'10',v5:'12',unit:'%'});
     check(kpiStats(k).q==='+2 pp'&&kpiStats(k).y==='—'&&kpiTrend({...k,direction:'Context dependent'})==='—','gap-and-context');
     const range={...k,direction:'Target range',targetMin:'12',targetMax:'13'};

@@ -142,6 +142,9 @@ def check_stages(page, width):
             assert not root.locator(".history74").count()
         if step == 3:
             assert "2 of 6 quarters available" in root.locator(".kpis74").inner_text()
+            if width <= 680:
+                assert root.locator(".kpis74 tbody tr").first.evaluate(
+                    "row=>row.lastElementChild.clientWidth > row.clientWidth*.9")
             assert "+2 pp" in root.locator(".kpis74").inner_text()
             root.locator("[data-kpi-pick]").last.click()
             page.wait_for_function("document.querySelectorAll('.trend-dot').length===2")

@@ -35,7 +35,7 @@
 #readview .table74 tr > :first-child,#readview .kpis74 tr > :nth-child(n+5) {text-align:left}
 #readview .scenarios74 tbody tr:nth-child(2),#readview .kpis74 tr:has([aria-pressed=true]) {background:var(--soft);font-weight:650}
 #readview .kpis74 tr th:first-child {width:24%}
-#readview .kpis74 tr > :last-child {width:20%}
+@media(min-width:1001px){#readview .kpis74 tr > :last-child {width:20%}}
 #readview .kpis74 tbody th {padding:0}
 #readview .kpis74 button {width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;color:var(--accent);background:none;border:0;border-radius:0;padding:10px;border-inline-start:3px solid transparent}
 #readview .kpis74 button[aria-pressed=true] {border-color:var(--accent)}
@@ -54,7 +54,7 @@
   #readview .kpis74 tbody tr th:first-child {grid-column:1/-1;width:auto}
   #readview .kpis74 tbody tr td {display:block;text-align:left;padding:4px 8px;font-size:14px;border:0;width:auto}
   #readview .kpis74 tbody tr td:nth-child(5) {grid-column:1/3}
-  #readview .kpis74 tbody tr td:last-child {grid-column:3;grid-row:3;font-size:13px}
+  #readview .kpis74 tbody tr td:last-child {grid-column:3;grid-row:3;font-size:13px;width:auto}
   #readview .kpis74 td::before {content:attr(data-label);display:block;font-size:13px;color:var(--muted);font-weight:400}
   .checks74,.facts74 {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -74,6 +74,10 @@
   #readview .kpis74 tbody tr td:nth-child(5),#readview .kpis74 tbody tr td:last-child {grid-column:1/-1;grid-row:auto}
   #readview .kpis74 tbody tr td:nth-child(n+5)::before {display:inline;margin-right:8px}
   #readview .kpis74 tbody tr td:last-child::before {display:none}
+  #readview[data-stage="1"] .screening-grid .metric small {display:none}
+  #readview[data-stage="1"] .screening-grid .metric {padding:12px}
+  #readview[data-stage="1"] .screening-grid .metric-value {margin-top:auto;padding-top:6px}
+  #readview[data-stage="1"] .screening-grid .signal-input .field {height:100%;display:flex;flex-direction:column;justify-content:space-between}
   .head74 .indicator-tools44 {justify-content:start}
 }
 
