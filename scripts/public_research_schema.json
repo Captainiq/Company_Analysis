@@ -175,12 +175,68 @@
       "horizon7",
       "horizon9",
       "coverage",
-      "reviewAsOf"
+      "reviewAsOf",
+      "nextResultsDate",
+      "signalRsi",
+      "screeningDate",
+      "screeningPrice",
+      "screeningHigh",
+      "screeningCapCr",
+      "sectorComparison",
+      "watchlistReason",
+      "dailyValueMn",
+      "complianceDelay",
+      "valuationDriver",
+      "valuationRevisionReason",
+      "valuationReviewDate",
+      "previousFairValue",
+      "reasonSeverity0",
+      "reasonDirection0",
+      "reasonSource0",
+      "reasonDate0",
+      "reasonSeverity1",
+      "reasonDirection1",
+      "reasonSource1",
+      "reasonDate1",
+      "reasonSeverity2",
+      "reasonDirection2",
+      "reasonSource2",
+      "reasonDate2",
+      "reasonSeverity3",
+      "reasonDirection3",
+      "reasonSource3",
+      "reasonDate3",
+      "reasonSeverity4",
+      "reasonDirection4",
+      "reasonSource4",
+      "reasonDate4",
+      "reasonSeverity5",
+      "reasonDirection5",
+      "reasonSource5",
+      "reasonDate5",
+      "reasonSeverity6",
+      "reasonDirection6",
+      "reasonSource6",
+      "reasonDate6",
+      "reasonSeverity7",
+      "reasonDirection7",
+      "reasonSource7",
+      "reasonDate7",
+      "reasonSeverity9",
+      "reasonDirection9",
+      "reasonSource9",
+      "reasonDate9"
     ],
     "kpis": [
       "sourceUrl",
       "signReviewed",
-      "zerosVerified"
+      "zerosVerified",
+      "managementTarget",
+      "targetPeriod",
+      "targetMin",
+      "targetMax",
+      "kpiSource",
+      "primary"
     ],
     "catalysts": [
       "sourceUrl",
@@ -221,9 +277,151 @@
       "Overvalued"
     ],
     "macroImpact": [
-      "Headwind",
+      "Strong tailwind",
+      "Tailwind",
       "Neutral",
-      "Tailwind"
+      "Headwind",
+      "Strong headwind",
+      "Uncertain"
+    ]
+  },
+  "tracking": {
+    "records": {
+      "thesisItems": [
+        "description",
+        "priority",
+        "expectedPeriod",
+        "evidence",
+        "relatedKpi",
+        "status"
+      ],
+      "upcoming": [
+        "catalystId",
+        "name",
+        "category",
+        "announcementDate",
+        "expectedPeriod",
+        "priority",
+        "financialImpact",
+        "targetValue",
+        "unit",
+        "status",
+        "actualAchievement",
+        "achievementDate",
+        "delayReason",
+        "nextReviewDate",
+        "source",
+        "relatedEventId"
+      ],
+      "macroDrivers": [
+        "name",
+        "direction",
+        "expectedImpact",
+        "evidence",
+        "lastReviewed"
+      ]
+    },
+    "fields": {
+      "strings": [
+        "finalRecovery",
+        "originalThesis",
+        "thesisAssessment",
+        "thesisSupport",
+        "thesisContradictions",
+        "thesisInvalidation",
+        "thesisStatus"
+      ],
+      "catalysts": [
+        "eventId",
+        "eventDate",
+        "financialImpact",
+        "eventImpact",
+        "materiality",
+        "thesisImpact",
+        "eventSource",
+        "relatedCatalystId",
+        "eventCategory",
+        "orderValue",
+        "executionYears",
+        "orderMargin"
+      ],
+      "guidance": [
+        "guidanceDate",
+        "targetType",
+        "targetValue",
+        "targetHigh",
+        "targetRule",
+        "targetUnit",
+        "actualValue",
+        "guidanceSource",
+        "guidanceNotes"
+      ],
+      "earnings": [
+        "operatingMargin",
+        "netProfitYoY",
+        "cashFlowDirection",
+        "debtMovement"
+      ],
+      "orders": [
+        "eventId",
+        "eventSummary",
+        "financialImpact",
+        "eventImpact",
+        "materiality",
+        "thesisImpact",
+        "eventSource",
+        "relatedCatalystId",
+        "filingDate"
+      ],
+      "events": [
+        "eventId",
+        "eventDate",
+        "eventTitle",
+        "eventSummary",
+        "financialImpact",
+        "eventImpact",
+        "materiality",
+        "thesisImpact",
+        "eventSource",
+        "relatedCatalystId",
+        "filingDate"
+      ]
+    },
+    "recovery": [
+      "Deteriorating",
+      "Recovery Awaited",
+      "Early Recovery",
+      "Recovery Confirmed",
+      "Expansion",
+      "Thesis Invalidated",
+      "Not Assessed"
+    ],
+    "statuses": [
+      "Upcoming",
+      "In progress",
+      "Achieved",
+      "Partially achieved",
+      "Delayed",
+      "Cancelled",
+      "Overdue for review"
+    ],
+    "categories": [
+      "Major order wins",
+      "Credit rating",
+      "Promoter action",
+      "Capital expenditure",
+      "Expansion",
+      "Dividend",
+      "Bonus",
+      "Stock split",
+      "Buyback",
+      "Fundraising",
+      "Merger",
+      "Demerger",
+      "Acquisition",
+      "Regulatory developments",
+      "Management change",
+      "Other material events"
     ]
   }
 }

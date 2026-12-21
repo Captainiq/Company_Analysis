@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 SITE = 'https://captainiq.github.io/Company_Analysis/'
 STAGES = ['Screening', 'Why it fell', 'Valuation', 'KPI trends', 'Event log',
-          'Catalyst timeline', 'Earnings & macro']
+          'Catalyst timeline', 'Recovery Assessment']
 
 
 def page(path, title, description, content):
@@ -39,7 +39,7 @@ def build(dest):
     from shutil import copyfile
     assets = Path(__file__).resolve().parents[1] / 'assets'
     (dest / 'assets').mkdir(exist_ok=True)
-    for filename in ('swing-core.js', 'swing-data.js', 'swing.js', 'swing.css'):
+    for filename in ('swing-core.js', 'swing-data.js', 'swing.js', 'swing.css', 'v7.css', 'v7.js', 'snapshot.js', 'stages7.js', 'stages7.css', 'tracking7.js', 'monitoring7.js', 'monitoring7.css'):
         if (assets / filename).resolve() != (dest / 'assets' / filename).resolve():
             copyfile(assets / filename, dest / 'assets' / filename)
     source = dest / 'public-data.json'
@@ -67,7 +67,7 @@ def build(dest):
         content = f'<p class="kicker">{escape(sector)} · {escape(r["ticker"])}</p><h1>{escape(name)}</h1>'
         content += f'<p>Research date · {escape(r["researchDate"] or "Pending")} &nbsp; {r["progress"]}/7 stages complete</p>'
         content += f'<a class="primary" href="{url}">Open the full study →</a>'
-        for label, key in [('Recovery assessment', 'recoveryAssessment'), ('Rerating thesis', 'reratingCatalyst'),
+        for label, key in [('Recovery status', 'finalRecovery'), ('Recovery assessment', 'recoveryAssessment'), ('Rerating thesis', 'reratingCatalyst'),
                            ('Valuation method', 'method'), ('Research team', 'analystName'),
                            ('Disclosures', 'disclosure')]:
             if d.get(key, '').strip():

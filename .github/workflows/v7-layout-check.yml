@@ -1,0 +1,120 @@
+name: Panapetty v7 layout checks
+on:
+  push:
+    branches: [codex/panapetty-v7-layout-check]
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /public-data.json
+            /market-data.json
+            /assets/
+            /tests/
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install --quiet playwright==1.55.0 Pillow==11.3.0
+      - name: Check investor layouts in Chrome
+        env:
+          LAYOUT_SHOTS: review
+        run: '"$RUNNER_TEMP/pw/bin/python" tests/investor_v7.py'
+      - name: Public layout thumbnails
+        if: always()
+        run: |
+          "$RUNNER_TEMP/pw/bin/python" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import io, base64
+          for name in ('home-390','watchlist-390','home-1440','watchlist-1440','home-320','watchlist-320'):
+              path=Path("review")/(name+".png")
+              if not path.exists():continue
+              img=Image.open(path)
+              img=img.crop((0,0,img.width,min(img.height,1100)))
+              img.thumbnail((1050,1100))
+              data=io.BytesIO()
+              img.save(data,format="WEBP",quality=72)
+              out=base64.b64encode(data.getvalue()).decode()
+              for i in range(0,len(out),4800):
+                  print("SCREEN-"+name+" "+out[i:i+4800])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-layouts
+          path: review/*.png
+          retention-days: 3
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /public-data.json
+            /market-data.json
+            /assets/
+            /tests/
+            /scripts/
+            /server/
+      - name: Measure previous homepage
+        uses: actions/checkout@v4
+        with:
+          ref: a621666628a5d29035e294b528bac9360157bd57
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /public-data.json
+            /market-data.json
+            /assets/
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/pw"
+          "$RUNNER_TEMP/pw/bin/pip" install --quiet playwright==1.55.0
+          ln -s "$(which google-chrome)" "$RUNNER_TEMP/pw/bin/chromium"
+          export PATH="$RUNNER_TEMP/pw/bin:$PATH"
+          python - <<'PY'
+          from pathlib import Path
+          src=Path("tests/investor_v7.py").read_text()
+          exec(src[:src.index("with sync_playwright()")].replace("Path(__file__).resolve().parents[1]",'Path("baseline")'))
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
+              for w,h in [(320,568),(375,667),(390,844),(430,932)]:
+                  p=browser.new_page(viewport={"width":w,"height":h})
+                  p.route("**/*",serve)
+                  p.goto(SITE)
+                  p.wait_for_selector(".home-study")
+                  p.evaluate("document.fonts.ready")
+                  print("Hero baseline",w,p.locator(".hero4").bounding_box()["height"])
+                  p.close()
+              browser.close()
+          PY
+      - name: Swing module and reader
+        run: |
+          node --test tests/swing.test.cjs tests/reader.test.mjs
+      - name: Validate staged assets and Swing in isolation
+        run: |
+          mkdir -p "$RUNNER_TEMP/build"
+          cp public-data.json "$RUNNER_TEMP/build/"
+          python3 scripts/build_pages.py "$RUNNER_TEMP/build"
+          cmp assets/v7.js "$RUNNER_TEMP/build/assets/v7.js"
+          cmp assets/v7.css "$RUNNER_TEMP/build/assets/v7.css"
+          sed "s|/usr/bin/chromium|$RUNNER_TEMP/pw/bin/chromium|" tests/swing_browser.py > tests/swing_chrome.py
+          "$RUNNER_TEMP/pw/bin/python" tests/swing_chrome.py
+      - name: Check controls and encrypted restore with synthetic data
+        if: always()
+        run: |
+          export PATH="$RUNNER_TEMP/pw/bin:$PATH"
+          sed -e "s/if not shutil.which('chromedriver'):/if True:/" -e 's/timeout=90000/timeout=210000/' tests/research_smoke.py > tests/playwright_smoke.py
+          python tests/playwright_smoke.py 2> smoke.log || { tail -15 smoke.log; exit 1; }

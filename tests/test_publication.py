@@ -23,6 +23,7 @@ class Publication(unittest.TestCase):
         self.example.update({
             'publicChangeNote': 'Changes reviewed', 'publicChangeDate': '2025-06-01',
             'revisions': [{'date': '2025-04-01', 'note': 'Check completed'}],
+            'nextResultsDate': '2027-01-21', 'reviewDate': '2027-02-12',
             'coverage': 'Published', 'analystName': 'Fictional <Analyst>',
             'stockCycle': {'macroImpact': 'Neutral'},
             'cycleHistory': [{'date': '2025-02-10', 'pricePhase': 'Down'}],
@@ -34,6 +35,23 @@ class Publication(unittest.TestCase):
         result = subprocess.run([sys.executable,ROOT/'scripts/validate_public_data.py',self.snapshot],
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, valid, result.stderr)
+
+    def test_monitoring(self):
+        schema=json.loads((ROOT/'scripts/public_research_schema.json').read_text())['tracking']
+        for field,keys in schema['records'].items():
+            self.example[field]=[dict.fromkeys(keys,'')]
+        self.example['upcoming'][0].update(name='New line',catalystId='CAT-1',status='Achieved',
+                                           expectedPeriod='FY25',achievementDate='2025-02-28')
+        self.example.update(finalRecovery='Expansion',thesisStatus='Intact')
+        self.validate(self.data,True)
+        for changes in [dict(status='Done'),dict(achievementDate='2025-02-29'),
+                        dict(trackingHistory=[]),dict(targetValue=0),dict(backup='x')]:
+            bad=copy.deepcopy(self.data)
+            bad['details'][0]['upcoming'][0].update(changes)
+            self.validate(bad,False)
+        bad=copy.deepcopy(self.data)
+        bad['details'][0]['upcoming']*=2
+        self.validate(bad,False)
 
     def test_swing_allowlist(self):
         self.data['swing']=[dict(company='Demo',ticker='DEMO',sector='Test',date='2025-01-01',
@@ -60,6 +78,7 @@ class Publication(unittest.TestCase):
         for key, value in [
             ('coverage','Draft'), ('cycleHistory',[{'date':'2025-05-10','privateNote':'test'}]),
             ('revisions',[{'date':'2025-05-10','note':'test','secret':1}]),
+            ('nextResultsDate','2027-02-30'), ('shareSchedule', True),
             ('publicChangeDate','2025-02-30'), ('revision','legacy private text'),
             ('beforeOwnerQuote',{}), ('publishMode','Published')
         ]:
@@ -69,6 +88,21 @@ class Publication(unittest.TestCase):
         for key, value in [('macroPolicyNotes','private'),('periodCpi1','2024-12'),
                            ('releaseCpi0','2024-01-01'),('periodGdp2','2025-02')]:
             self.validate({**self.data,'macro':{**self.data['macro'],key:value}},False)
+
+    def test_stage_extensions(self):
+        self.example.update(screeningDate='2025-01-01', signalRsi='29', screeningHigh='120',
+                            reasonYes2='Yes', reasonSeverity2='High', reasonDate2='2025-01-02',
+                            previousFairValue='100', valuationReviewDate='2025-04-02')
+        kpis=self.example['kpis']
+        kpis[0].update(primary='Yes', managementTarget='20%', targetPeriod='FY28')
+        self.validate(self.data, True)
+        for fields in (dict(reasonYes2='No'), dict(valuationHistory=[]), dict(shareStageDetails='Yes'),
+                       dict(screeningDate='2025-02-30'), dict(reasonDate2='not a date')):
+            invalid=copy.deepcopy(self.data)
+            invalid['details'][0].update(fields)
+            self.validate(invalid,False)
+        kpis.append(dict(kpis[0]))
+        self.validate(self.data,False)
 
     def test_search_pages(self):
         self.data['details'][1]['coverage']='Under review'

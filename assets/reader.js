@@ -1,7 +1,7 @@
 // Public readers only. Saved studies are opt-in. The optional service stays disconnected in this build.
 const readerEndpoint='';
 const cycleHeaders=['Company','Price phase','Business phase','Valuation','Macro','Recovery note','Study'];
-let readerMode='valuation',readerFilters={},readerSession='',readerConsent=false;
+let readerMode='research',readerFilters={},readerSession='',readerConsent=false;
 const readerSelection=new Set();
 const readerKey='panapetty.public.saved.v1';
 const publicReader=()=>accessMode==='guest'&&!previewSession;
@@ -44,10 +44,12 @@ function readerOpened(i){
 }
 function readerMatch(i){
   const d=publicData.details[i],row=publicData.watchlist[i];
-  const diff=days(row.researchDate,today());
+  const diff=days(Investor.updated(row,d),today());
   for(const [k,v] of Object.entries(readerFilters)){
     if(!v)continue;
-    if(k==='recovery'){
+    if(k==='quick'){
+      if(!Investor.matches(v,row,d))return false;
+    }else if(k==='recovery'){
       if((d?.recoveryAssessment?.trim()?'Recorded':'Missing')!==v)return false;
     }else if(k==='recent'){
       if(diff==null||diff<0||diff>=7)return false;
@@ -59,7 +61,7 @@ function readerMatch(i){
   return true;
 }
 function cycleRow(attr,identity,d,link){
-  const values=Object.keys(cycleLabels).map(k=>d?.stockCycle?.[k]||'Not assessed');
+  const values=Object.keys(cycleLabels).map(k=>phaseName(d?.stockCycle?.[k])||'Not assessed');
   values.push(d?.recoveryAssessment?.trim()?'Recorded':'Missing');
   return `<tr${attr} class="v5-cycle"><td data-label="Company">${identity}</td>
     ${values.map((value,i)=>`<td data-label="${cycleHeaders[i+1]}">${esc(value)}</td>`).join('')}
@@ -84,11 +86,11 @@ function readerTools(){
   }
   for(const key of readerSelection)if(!ids.includes(key))readerSelection.delete(key);
   const select=(k,label,choices)=>`<label>${label}<select data-reader-filter="${k}"><option value="">All</option>
-    ${choices.map(v=>`<option ${readerFilters[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
-  const count=Object.values(readerFilters).filter(Boolean).length;
+    ${choices.map(v=>`<option value="${esc(v)}" ${readerFilters[k]===v?'selected':''}>${esc(phaseName(v))}</option>`).join('')}</select></label>`;
+  const count=Object.keys(readerFilters).filter(k=>k!=='quick'&&readerFilters[k]).length;
   return `<div class="v5-reader">
     <div class="v5-tabs" role="group" aria-label="Watchlist columns">
-    ${['valuation','cycle'].map((k,i)=>`<button type="button" data-columns="${k}" aria-pressed="${readerMode===k}">${i?'Stock cycle':'Valuation'}</button>`).join('')}</div>
+    ${['research','valuation','cycle'].map((k,i)=>`<button type="button" data-columns="${k}" aria-pressed="${readerMode===k}">${['Research','Valuation','Stock cycle'][i]}</button>`).join('')}</div>
     <button type="button" id="compareStudies" ${readerSelection.size<2?'disabled':''}>Compare (${readerSelection.size}/3)</button>
     ${publicReader()?'<button id="savedReader" type="button">Saved ('+ids.filter(key=>savedStudies.has(key)).length+')</button>':''}
     <details><summary id="moreFilters">More filters${count?' ('+count+')':''}</summary>
@@ -97,7 +99,7 @@ function readerTools(){
     ${select('recovery','Recovery note',['Recorded','Missing'])}
     ${select('recent','Research date',['Last 7 days'])}
     ${publicReader()?select('saved','Saved studies',['Saved','Updated']):''}
-    <button type="button" id="resetReader">Clear these filters</button></div></details></div>`;
+    <button type="button" id="resetReader">Clear these filters</button></div></details></div>${Investor.quick(readerFilters.quick,publicReader())}`;
 }
 function readerActions(i){
   const row=publicData.watchlist[i],key=studyKey(row),saved=savedStudies.has(key);
@@ -118,9 +120,9 @@ function compareStudies(){
   if(ids.length<2||ids.length>3)return;
   const cols=ids.map(i=>{
     const row=publicData.watchlist[i],d=publicData.details[i];
-    const pairs=[['Research date',date4(row.researchDate)||'Pending'],['Fair value',rs(row.fair)],['Estimate vs. close',difference4(row.upside)],
-      ...Object.entries(cycleLabels).map(([k,v])=>[v,d?.stockCycle?.[k]||'Not assessed']),
-      ['Recovery assessment',d?.recoveryAssessment||'Not assessed'],['Rerating thesis',d?.reratingCatalyst||'Not recorded']];
+    const pairs=[['Research update',date4(Investor.updated(row,d))],['Fair value',Investor.price(row.fair)],['Estimate vs. close',difference4(row.upside)],
+      ...Object.entries(cycleLabels).map(([k,v])=>[v,phaseName(d?.stockCycle?.[k])||'Not assessed']),
+      ['Recovery assessment',Investor.labels[Investor.statusKey(d)]],['Priority catalyst',Investor.catalysts(d)[0]?.title||'Not recorded']];
     const context=pairs.splice(-2);
     return `<article><h3>${esc(row.company)}</h3><dl>${pairs.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <details class="v5-history"><summary>Recovery &amp; rerating</summary>
@@ -145,25 +147,40 @@ document.addEventListener('change',event=>{
     $('compareStudies').disabled=readerSelection.size<2;
   }else if(el.matches('[data-reader-filter]')){
     readerFilters[el.dataset.readerFilter]=el.value;
-    const n=Object.values(readerFilters).filter(Boolean).length;
+    const n=Object.keys(readerFilters).filter(k=>k!=='quick'&&readerFilters[k]).length;
     $('moreFilters').textContent='More filters'+(n?' ('+n+')':'');
     filterPublic();
   }
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
-  if(!b||view!=='public')return;
+  if(!b)return;
+  if(view==='overview'&&publicReader()&&publishedDetail()&&b.hasAttribute('data-save-study')&&Number(b.dataset.saveStudy)===publicIndex){
+    const saved=toggleSavedStudy(publicIndex);
+    b.setAttribute('aria-pressed',String(saved));
+    b.textContent=saved?'★ Saved':'☆ Save company';
+    return;
+  }
+  if(view!=='public')return;
   if(b.dataset.columns){
     readerMode=b.dataset.columns;rerenderReader('[data-columns="'+readerMode+'"]');
-  }else if(b.id==='resetReader'){readerFilters={};rerenderReader('#moreFilters')}
+  }else if(b.id==='resetReader'){readerFilters={quick:readerFilters.quick};rerenderReader('#moreFilters')}
   else if(b.id==='compareStudies')compareStudies();
   else if(publicReader()&&b.hasAttribute('data-save-study')){
-    const i=Number(b.dataset.saveStudy),key=studyKey(publicData.watchlist[i]);
-    if(savedStudies.has(key))savedStudies.delete(key);
-    else{savedStudies.set(key,studyVersion(i));toast('Saved on this device. Updates appear on your next visit.')}
-    writeSaved();rerenderReader('[data-save-study="'+i+'"]');
+    const i=Number(b.dataset.saveStudy);
+    toggleSavedStudy(i);
+    rerenderReader('[data-save-study="'+i+'"]');
   }else if(publicReader()&&b.id==='savedReader')savedDialog();
 });
+function toggleSavedStudy(i){
+  if(!publicReader())return false;
+  readSaved();
+  const key=studyKey(publicData.watchlist[i]);
+  if(savedStudies.has(key))savedStudies.delete(key);
+  else{savedStudies.set(key,studyVersion(i));toast('Saved on this device. Updates appear on your next visit.')}
+  writeSaved();
+  return savedStudies.has(key);
+}
 function savedDialog(){
   const remote=readerEndpoint?`<h3>Optional account</h3><p>Only saved public symbols and revision fingerprints sync. Keep your sign-in key private. It cannot be recovered.</p>
     ${readerSession?'<button data-api="push">Replace cloud list with this device</button><button data-api="pull">Add cloud saves to this device</button><button data-api="logout">Sign out</button><button data-api="delete">Delete account</button>':'<button data-api="create">Create account</button><label>Sign-in key<input type="password" autocomplete="off" id="readerSecret"></label><button data-api="login">Sign in</button>'}
