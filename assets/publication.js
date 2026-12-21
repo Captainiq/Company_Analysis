@@ -1,5 +1,6 @@
 // The publication editor never modifies a frozen preview. Only the selected public fields cross the boundary.
 const coverageModes=['Draft','Under research','Published','Under review','Archived'];
+const scheduleKeys7=['nextResultsDate','reviewDate'];
 const evidenceFields=['analystName','analystBio','disclosure','references','publicChangeNote','publicChangeDate','focusReasons',...declineReasons.map(({i})=>'horizon'+i)];
 const publicationOptions=mode=>coverageModes.map(v=>`<option ${v===mode?'selected':''}>${v}</option>`).join('');
 function lastStudy(s){
@@ -56,13 +57,11 @@ function researchNotes(s){
     const url=safeReference(item.trim());
     return url?`<li><a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(item)}</a></li>`:`<li>${esc(item)}</li>`;
   });
-  const log=Array.isArray(s.revisions)?s.revisions:[];
-  if(!credits&&!refs.length&&!s.disclosure&&!s.publicChangeNote&&!log.length)return '';
-  return `<details class="panel4 v5-history"><summary>Analyst, sources &amp; revisions</summary>
+  if(!credits&&!refs.length&&!s.disclosure)return '';
+  return `<details class="panel4 v5-history"><summary>Analyst, sources &amp; disclosures</summary>
     ${credits?'<p>'+credits+'</p>':''}<p>Disclosures · ${esc(s.disclosure||'Not supplied')}</p>
     ${refs.length?'<ul>'+refs.join('')+'</ul>':''}
-    ${s.publicChangeNote?'<p><b>'+esc(s.publicChangeDate||'Latest')+'</b> · '+esc(s.publicChangeNote)+'</p>':''}
-    ${log.slice().reverse().map(i=>'<p>'+esc(i.date)+' · '+esc(i.note)+'</p>').join('')}</details>`;
+    </details>`;
 }
 function openNotes(){
   if(!canManage()||editing||view!=='overview')return;
@@ -80,6 +79,11 @@ function openNotes(){
     ${input('analystName','Analyst or research team')}${input('analystBio','Analyst profile',true)}
     ${input('disclosure','Conflicts and disclosures',true)}${input('references','References · One HTTPS link or document citation per line',true)}
     ${input('publicChangeNote','What changed in this revision?',true)}
+    <h3>Monitoring dates</h3>
+    <p>Optional. Use confirmed calendar dates. Leave unknown dates blank.</p>
+    ${scheduleKeys7.map((key,i)=>`<label>${i?'Next research review':'Next expected quarterly result'}
+      <input type="date" name="${key}" value="${validOrderDate(s[key])?s[key]:''}"></label>`).join('')}
+    <label class="share-dates7"><input name="shareSchedule" type="checkbox" ${s.shareSchedule===true?'checked':''}>Include monitoring dates in public previews and exports</label>
     ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three and classify the time horizon when known.</p>
       ${reasons.slice(0,3).map((_,i)=>`<label>Reason ${i+1}<select name="reason${i}"><option value="">Use study order</option>${choices}</select></label>`).join('')}
       ${reasons.map(({r,i})=>`<label>${esc(r)}<select name="horizon${i}"><option value="">Not assessed</option><option>Temporary</option><option>Structural</option><option>Mixed</option></select></label>`).join('')}`:''}
@@ -93,6 +97,13 @@ function openNotes(){
     const warn=t=>form.querySelector('[role="alert"]').textContent=t;
     if(new Set(prefs).size!==prefs.length)return warn('Select each reason only once.');
     if(data.get('publishMode')==='Under review'&&!lastStudy(s))return warn('There is no matching published study to retain.');
+    for(const k of scheduleKeys7)if(data.get(k)&&!validOrderDate(data.get(k)))return warn('Check the monitoring date.');
+    for(const k of scheduleKeys7){
+      const value=data.get(k);
+      if(value||validOrderDate(s[k]))s[k]=value;
+    }
+    if(data.has('shareSchedule'))s.shareSchedule=true;
+    else delete s.shareSchedule;
     const prior=lastStudy(s),note=data.get('publicChangeNote').trim();
     if((s.publicChangeNote||'')!==note){
       s.publicChangeDate=note?today():'';
@@ -217,13 +228,17 @@ function selectPublication(library,modes){
     if(!publicStudyComplete(source))continue;
     const selected=!!modes&&coverage==='Published'&&canManage();
     const study={...shareableStudy(source,selected),id:s.id,coverage};
-    if(coverage==='Under review')study.reviewAsOf=source.reviewAsOf||publicData.publishedAt.slice(0,10);
+    if(coverage==='Under review'){
+      study.reviewAsOf=source.reviewAsOf||publicData.publishedAt.slice(0,10);
+      study.shareSchedule=true; // Only the previously published copy can contribute these dates.
+    }
     stocks.push(study);
   }
   return {...library,stocks};
 }
 function validateLogs(d){
   if(Object.hasOwn(d,'coverage')&&!['Published','Under review','Under research'].includes(d.coverage))throw Error('Invalid publication status');
+  if(d.nextResultsDate&&!validOrderDate(d.nextResultsDate))throw Error('Invalid results date');
   if(d.publicChangeDate&&!validOrderDate(d.publicChangeDate)||d.reviewAsOf&&!validOrderDate(d.reviewAsOf))throw Error('Invalid publication date');
   if(Object.hasOwn(d,'cycleHistory')&&(!d.stockCycle||!Array.isArray(d.cycleHistory)||d.cycleHistory.length>24||
     !d.cycleHistory.every(item=>{if(!item||!validOrderDate(item.date))return false;const {date,...phase}=item;return validCycle(phase)})))throw Error('Invalid assessment history');

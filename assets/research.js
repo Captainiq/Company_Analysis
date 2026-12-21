@@ -84,16 +84,6 @@ function orderedReasons(s){
 function headlineReasons(s){
   return orderedReasons(s).slice(0,3).map(({r,i})=>r+(i===3&&sellingConflict(s)?' (under review)':'')+(s['horizon'+i]?' ('+s['horizon'+i]+')':'')).join(' · ');
 }
-function companyBrief(s){
-  const reasons=headlineReasons(s),latest=eventRecords31(s).find(x=>x.date&&x.date<=today());
-  const test=String(s.recoveryAssessment||'').trim().split('\n')[0];
-  const section=(i,label,body)=>body?`<button type="button" data-step="${i}"><small>${label}</small><span>${esc(body)}</span></button>`:'';
-  const cards=section(1,'Why it fell',reasons)+section(1,'Recovery assessment',test)+
-    section(4,'Latest development',latest&&date4(latest.date)+' · '+latest.title);
-  return (cards?`<section class="v5-brief" aria-label="Research summary">${cards}</section>`:'')+
-    (s.coverage==='Under review'?'<p class="insight-alert">Under review · Showing the previous published study'+(s.reviewAsOf?' from '+esc(s.reviewAsOf):'')+'.</p>':'')+
-    researchNotes(s);
-}
 function eventHeadline(s){
   const events=eventRecords31(s),dated=events.filter(x=>x.date&&x.date<=today());
   if(!events.length)return '';

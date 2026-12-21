@@ -175,7 +175,8 @@
       "horizon7",
       "horizon9",
       "coverage",
-      "reviewAsOf"
+      "reviewAsOf",
+      "nextResultsDate"
     ],
     "kpis": [
       "sourceUrl",

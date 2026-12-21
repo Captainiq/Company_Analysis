@@ -95,7 +95,7 @@ if not legacy:
         assert not d.get('tradeNotes'), 'Keep internal trade notes out of public snapshots'
         optional = []
         assert d.get('coverage','Published') in ('Published','Under research','Under review')
-        for field in ('publicChangeDate','reviewAsOf'):
+        for field in ('publicChangeDate','reviewAsOf','nextResultsDate'):
             assert not d.get(field) or iso_date(d[field])
         if 'cycleHistory' in d:
             optional.append('cycleHistory')

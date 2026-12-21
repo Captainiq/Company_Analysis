@@ -122,7 +122,7 @@ function compareStudies(){
     const row=publicData.watchlist[i],d=publicData.details[i];
     const pairs=[['Research update',date4(Investor.updated(row,d))],['Fair value',Investor.price(row.fair)],['Estimate vs. close',difference4(row.upside)],
       ...Object.entries(cycleLabels).map(([k,v])=>[v,d?.stockCycle?.[k]||'Not assessed']),
-      ['Recovery assessment',d?.recoveryAssessment||'Not assessed'],['Rerating thesis',d?.reratingCatalyst||'Not recorded']];
+      ['Recovery assessment',Investor.labels[Investor.recovery(d?.recoveryAssessment)]],['Priority catalyst',Investor.catalysts(d)[0]?.title||'Not recorded']];
     const context=pairs.splice(-2);
     return `<article><h3>${esc(row.company)}</h3><dl>${pairs.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       <details class="v5-history"><summary>Recovery &amp; rerating</summary>
@@ -154,18 +154,33 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
-  if(!b||view!=='public')return;
+  if(!b)return;
+  if(view==='overview'&&publicReader()&&publishedDetail()&&b.hasAttribute('data-save-study')&&Number(b.dataset.saveStudy)===publicIndex){
+    const saved=toggleSavedStudy(publicIndex);
+    b.setAttribute('aria-pressed',String(saved));
+    b.textContent=saved?'★ Saved':'☆ Save company';
+    return;
+  }
+  if(view!=='public')return;
   if(b.dataset.columns){
     readerMode=b.dataset.columns;rerenderReader('[data-columns="'+readerMode+'"]');
   }else if(b.id==='resetReader'){readerFilters={quick:readerFilters.quick};rerenderReader('#moreFilters')}
   else if(b.id==='compareStudies')compareStudies();
   else if(publicReader()&&b.hasAttribute('data-save-study')){
-    const i=Number(b.dataset.saveStudy),key=studyKey(publicData.watchlist[i]);
-    if(savedStudies.has(key))savedStudies.delete(key);
-    else{savedStudies.set(key,studyVersion(i));toast('Saved on this device. Updates appear on your next visit.')}
-    writeSaved();rerenderReader('[data-save-study="'+i+'"]');
+    const i=Number(b.dataset.saveStudy);
+    toggleSavedStudy(i);
+    rerenderReader('[data-save-study="'+i+'"]');
   }else if(publicReader()&&b.id==='savedReader')savedDialog();
 });
+function toggleSavedStudy(i){
+  if(!publicReader())return false;
+  readSaved();
+  const key=studyKey(publicData.watchlist[i]);
+  if(savedStudies.has(key))savedStudies.delete(key);
+  else{savedStudies.set(key,studyVersion(i));toast('Saved on this device. Updates appear on your next visit.')}
+  writeSaved();
+  return savedStudies.has(key);
+}
 function savedDialog(){
   const remote=readerEndpoint?`<h3>Optional account</h3><p>Only saved public symbols and revision fingerprints sync. Keep your sign-in key private. It cannot be recovered.</p>
     ${readerSession?'<button data-api="push">Replace cloud list with this device</button><button data-api="pull">Add cloud saves to this device</button><button data-api="logout">Sign out</button><button data-api="delete">Delete account</button>':'<button data-api="create">Create account</button><label>Sign-in key<input type="password" autocomplete="off" id="readerSecret"></label><button data-api="login">Sign in</button>'}

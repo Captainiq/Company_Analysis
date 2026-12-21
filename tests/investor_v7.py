@@ -34,6 +34,73 @@ def fits(page, section, width):
     assert not errors, (section, width, errors)
 
 
+def check_snapshot(page, width):
+    root = page.locator(".snapshot7")
+    assert root.locator(".snap-stages button").count() == 7
+    assert root.locator(".snap-values dd").count() == 3
+    assert not root.locator(".correction43, [data-read-action], .progress").count()
+    assert root.locator(".snap-diagram svg").count() <= 1
+    assert root.locator(".snap-reasons li").count() <= 3
+    assert root.locator(".snap-risks li").count() <= 3
+    assert root.locator(".snap-catalysts li").count() <= 3
+    fits(page, "snapshot", width)
+    assert page.locator(".snapshot7 .cycle-plot").count() <= 1
+    assert page.evaluate("document.querySelector('.snapshot7 h2').textContent===current().company")
+    save = root.locator("[data-save-study]")
+    assert save.get_attribute("aria-pressed") == "true"
+    save.click()
+    assert save.get_attribute("aria-pressed") == "false"
+    assert not page.evaluate("savedStudies.has(studyKey(publicData.watchlist[publicIndex]))")
+    save.click()
+    assert save.get_attribute("aria-pressed") == "true"
+    points = root.locator(".quarter-plot button")
+    if points.count():
+        assert points.count() == 6
+        points.last.focus()
+        page.keyboard.press("ArrowLeft")
+        assert points.nth(4).get_attribute("aria-pressed") == "true", page.evaluate('''() => [document.activeElement.outerHTML.slice(0,170),document.querySelector('.snap-kpi [aria-pressed=true]')?.dataset.quarter]''')
+        assert root.locator(".chart-caption strong").text_content() == points.nth(4).get_attribute("data-reading")
+    page.evaluate(r"""() => {
+      const check=(b,msg)=>{if(!b)throw Error(msg)};
+      const make=s=>{const el=document.createElement('div');el.innerHTML=Snapshot7.render(s);return el};
+      const sparse=make(blank());
+      check(!sparse.querySelector('.snap-recovery,.snap-monitor,.snap-risks,.snap-diagram,.snap-catalysts,.snap-kpi,.snap-revision'),'hide optional');
+      check([...sparse.querySelectorAll('.snap-values dd')].every(x=>x.textContent==='—'),'no artificial prices');
+      const s={...blank(),company:'Example <test>',price:'100',manualBase:'125',method:'DCF',asOf:'2026-01-01',
+        reasonYes0:'Yes',reasonYes1:'Yes',reasonYes2:'Yes',reasonYes3:'Yes',focusReasons:'2,1,0',
+        recoveryAssessment:'Early recovery\nSummary: Two quarters\nEvidence: Orders increased\nWeakness: Receivables',
+        majorDebt:'Yes',majorGovernance:'Yes',majorStructural:'Yes',
+        stockCycle:{pricePhase:'Down',businessPhase:'Deteriorating',macroImpact:'Headwind'},
+        reratingCatalyst:'01. Orders: pilot by Q1 FY98\n02. Expansion\n03. Sales\n04. Fourth entry',
+        monitors:[{type:'Management guidance',item:'Margin',guidancePeriod:'FY99'}],
+        kpis:[{name:'Units',unit:'MT',period:'2026-09',direction:'Higher',v1:'40',v2:'60',v4:'80',v5:'100'}],
+        publicChangeDate:'2026-01-01',publicChangeNote:'Latest note',revisions:[{date:'2025-12-01',note:'Prior note'}],
+        nextResultsDate:'2099-01-21',reviewDate:'2099-01-25'};
+      const before=JSON.stringify(s),el=make(s),q=sel=>el.querySelector(sel),all=sel=>[...el.querySelectorAll(sel)];
+      check(before===JSON.stringify(s)&&!q('test'),'immutable and escaped');
+      check(q('.snap-values').textContent.includes('+25%')&&!el.textContent.includes('Margin of safety'),'valuation');
+      check(all('.snap-reasons li').length===3&&q('.snap-reasons li').textContent.includes(declineReasons[2].r),'reasons');
+      check(q('.snap-recovery').textContent.includes('Orders increased')&&q('.snap-recovery').textContent.includes('Receivables'),'recovery');
+      check(all('.snap-risks li').length===3&&all('.snap-catalysts li').length===3&&!el.textContent.includes('Fourth entry'),'limits');
+      check(!el.textContent.includes('pilot')&&q('.snap-monitor').textContent.includes('Q1 FY98'),'priority catalyst');
+      check(q('.snap-monitor').textContent.includes('21 Jan 2099')&&q('.snap-monitor').textContent.includes('25 Jan 2099'),'calendar');
+      check(q('.snap-revision').textContent.includes('Prior note')&&el.textContent.split('Latest note').length===2,'revision');
+      check(q('.snap-kpi').textContent.includes('+25%')&&q('.snap-kpi').textContent.includes('+150%')&&
+        !q('[data-quarter="3"] i')&&q('.snap-kpi').textContent.includes('Improving'),'KPI comparisons and gaps');
+      check(all('.cycle-plot').length===1&&q('.cycle-axis .is-selected').textContent==='Down','one cycle');
+      check(Investor.matches('overdue',{}, {reviewDate:'2026-01-01'},'2026-01-02'),'explicit review overdue');
+      check(!Investor.matches('overdue',{researchDate:'2024-01-01'},s,'2026-01-02'),'upcoming review takes precedence');
+    }""")
+    if root.locator("[data-all-reasons]").count():
+        root.locator("[data-all-reasons]").click()
+        assert page.locator("#readview .causes43").evaluate("e=>e.open")
+        page.evaluate("overviewOpen31()")
+    root.locator('.snap-stages [data-step="6"]').click()
+    assert not page.locator("#readview .cycle-valuation, #readview .cycle-plot, #readview .cycle-evidence").count()
+    assert page.locator("#readview .company-macro7 label").count() == 0
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+
+
 def check(page, width):
     page.set_default_timeout(12000)
     errors = []
@@ -134,6 +201,7 @@ def check(page, width):
     page.locator(".investor7 .study4").first.click()
     page.wait_for_function("view==='overview'")
     assert page.evaluate("!canManage()")
+    check_snapshot(page, width)
     assert not errors, errors
     print("Passed", width, flush=True)
 

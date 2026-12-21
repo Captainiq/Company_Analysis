@@ -386,7 +386,7 @@ function macroDiagram(s){let m=macroSummary(s),dx=m.gdp.delta,dy=m.cpi.delta,has
 function latestMacroValue(s,key){return macroSeries(s,key).filter(v=>v!=null).at(-1)??null;}
 function currentMacroValue(s,key){let v=latestMacroValue(s,key);return v==null?'—':fmt(v,2)+'%';}
 function macroCard(s){let rows=[['Rate','Last 5 repo rates (%)','Last five recorded policy-rate levels'],['Cpi','Last 5 CPI inflation YoY (%)','Five consecutive monthly releases'],['Gdp','Last 5 real GDP growth YoY (%)','Five consecutive quarterly releases']];return card('Macroeconomic','Manual entry · Enter each history from oldest to latest. The three histories are independent and need not share dates.',`<div class="macro-current"><div class="field"><label for="currentRateDisplay">Recorded Repo rate (%)</label><output class="readonly-value current-derived" id="currentRateDisplay">${esc(currentMacroValue(s,'Rate'))}</output><small>Latest entered repo-rate reading</small></div><div class="field"><label for="currentCpiDisplay">Recorded CPI inflation YoY (%)</label><output class="readonly-value current-derived" id="currentCpiDisplay">${esc(currentMacroValue(s,'Cpi'))}</output><small>Latest entered monthly reading</small></div><div class="field"><label for="currentGdpDisplay">Recorded real GDP growth YoY (%)</label><output class="readonly-value current-derived" id="currentGdpDisplay">${esc(currentMacroValue(s,'Gdp'))}</output><small>Latest entered quarterly reading</small></div><div class="field macro-real-field"><label for="currentRealRateDisplay">Real Interest Rate (%)</label><output class="readonly-value current-derived" id="currentRealRateDisplay">${esc(realPolicyRateDisplay(s))}</output><small id="currentRealRateNote">${esc(realPolicyRateNote(s))}</small><small class="macro-formula">Repo rate − CPI inflation YoY</small></div></div><p class="macro-real-caution muted">Approximate backward-looking real policy rate using the latest entered readings. Repo and CPI dates may differ; this is not a forecast or a policy decision signal.</p>${rows.map(([key,label,desc])=>`<div class="macro-history"><h3>${label}</h3><p class="hint">${desc}</p><div class="macro-five">${Array.from({length:5},(_,i)=>'<div class="v5-period">'+f(s,'macro'+key+i,i===4?'5 · Latest':i===0?'1 · Oldest':String(i+1),'number')+datedMacroFields(s,key,i)+'</div>').join('')}</div>${f(s,'source'+key,'Source or bulletin title')}</div>`).join('')}${grid(f(s,'macroPolicyNotes','Notes / source context','textarea',[],true))}<div class="macro-results"><div id="macroHistoryCharts">${macroHistoryCharts(s)}</div>${metrics(metric('Inflation direction','macroInflation','Latest up to 3 consecutive readings',true),metric('Growth direction','macroGrowth','Quarterly real GDP YoY'),metric('Policy path','macroPolicy','Latest entered repo-rate history'))}<div class="metric"><div class="metric-label">Illustrative asset regime</div><div class="metric-value" id="macroQuadrant">—</div><small>Historical macro-cycle heuristic, not a performance prediction.</small></div><div id="macroDiagram" class="macro-diagram">${macroDiagram(s)}</div></div>${note('Compare the latest up to three contiguous entered readings for each indicator (minimum two). Flat or reversing directions do not force a quadrant. GDP is quarterly, CPI is monthly; the chart compares their respective changes, not equal-length periods. Repo rates are supporting context, not a third quadrant axis.')}`).replace('<section class="card">','<section class="card macro-tracker">');}
-function sidebar(){if(!canManage()&&!publishedDetail()){$('sidebar').innerHTML='<div class="side-label">Public view · Read-only</div><button class="side-button" data-view="public">Published watchlist</button><button class="side-button" data-view="macro">Macroeconomic</button>';return;}if(publishedDetail()){let s=current();status(s);if(profileOnly(s)){$('sidebar').innerHTML='<button class="side-button" data-view="public">Published watchlist</button>';return;}$('sidebar').innerHTML=`<div class="side-label">Published research · Read-only</div><button class="side-button" data-view="public">← Published watchlist</button><select class="stockselect" id="publicStockSelect" aria-label="Select published company">${publicData.watchlist.map((r,i)=>`<option value="${i}" ${i===publicIndex?'selected':''}>${esc(r.company)}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Published research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''}><span class="stepnum">${n}</span>${esc(t)}${s.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="sidefoot">${status(s)} of 7 stages complete</div><div class="side-sep"></div><button class="side-button macro-nav" data-view="macro">◫ &nbsp; Macroeconomic</button><div class="sidefoot">Published snapshot · Read-only</div>`;return;}let s=current();if(s)status(s);$('sidebar').innerHTML=`<div class="side-label">Research library</div><select class="stockselect" id="stockselect" aria-label="Select research company"><option value="">Select company</option>${state.stocks.filter(SwingData.vftc).map(x=>`<option value="${esc(x.id)}" ${s?.id===x.id?'selected':''}>${esc(x.company||x.ticker||'Unnamed company')}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''} ${!s?'disabled':''}><span class="stepnum">${n}</span>${esc(t)}${s?.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="side-sep"></div><div class="side-label macro-label">Macro research</div><div class="side-links"><button class="side-button macro-nav ${view==='macro'?'active':''}" data-view="macro" ${view==='macro'?'aria-current="page"':''}><span aria-hidden="true">◫</span><span>Macroeconomic</span></button><div class="side-sep"></div><button class="side-button ${view==='watchlist'?'active':''}" data-view="watchlist">▤ &nbsp; All companies</button>${s?'<button class="side-button" data-view="edit">✎ &nbsp; Edit company details</button>':''}</div><div class="sidefoot">${cloud4.connected()?'Private cloud · encrypted':'Manual backup · session only'} · IST</div>`;const nav=$('sidebar').querySelector('.navsteps'),active=nav?.querySelector('.active');if(active&&nav.scrollWidth>nav.clientWidth){const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();nav.scrollLeft+=a.left-n.left-(nav.clientWidth-a.width)/2;}}
+function sidebar(){if(!canManage()&&!publishedDetail()){$('sidebar').innerHTML='<div class="side-label">Public view · Read-only</div><button class="side-button" data-view="public">Published watchlist</button><button class="side-button" data-view="macro">Macroeconomic</button>';return;}if(publishedDetail()){let s=current();status(s);if(profileOnly(s)){$('sidebar').innerHTML='<button class="side-button" data-view="public">Published watchlist</button>';return;}$('sidebar').innerHTML=`<div class="side-label">Published research · Read-only</div><button class="side-button" data-view="public">← Published watchlist</button><select class="stockselect" id="publicStockSelect" aria-label="Select published company">${publicData.watchlist.map((r,i)=>`<option value="${i}" ${i===publicIndex?'selected':''}>${esc(r.company)}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Published research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''}><span class="stepnum">${n}</span>${esc(t)}${s.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="side-sep"></div><button class="side-button macro-nav" data-view="macro">◫ &nbsp; Macroeconomic</button><div class="sidefoot">Published snapshot · Read-only</div>`;return;}let s=current();if(s)status(s);$('sidebar').innerHTML=`<div class="side-label">Research library</div><select class="stockselect" id="stockselect" aria-label="Select research company"><option value="">Select company</option>${state.stocks.filter(SwingData.vftc).map(x=>`<option value="${esc(x.id)}" ${s?.id===x.id?'selected':''}>${esc(x.company||x.ticker||'Unnamed company')}</option>`).join('')}</select><div class="side-sep"></div><div class="side-label">Research workflow</div><nav class="navsteps" aria-label="Research stages">${stages.map(([n,t],i)=>`<button class="side-button ${view==='workflow'&&i===step?'active':''}" data-step="${i}" ${view==='workflow'&&i===step?'aria-current="step"':''} ${!s?'disabled':''}><span class="stepnum">${n}</span>${esc(t)}${s?.done[i]?'<span class="done">✓</span>':''}</button>`).join('')}</nav><div class="side-sep"></div><div class="side-label macro-label">Macro research</div><div class="side-links"><button class="side-button macro-nav ${view==='macro'?'active':''}" data-view="macro" ${view==='macro'?'aria-current="page"':''}><span aria-hidden="true">◫</span><span>Macroeconomic</span></button><div class="side-sep"></div><button class="side-button ${view==='watchlist'?'active':''}" data-view="watchlist">▤ &nbsp; All companies</button>${s?'<button class="side-button" data-view="edit">✎ &nbsp; Edit company details</button>':''}</div><div class="sidefoot">${cloud4.connected()?'Private cloud · encrypted':'Manual backup · session only'} · IST</div>`;const nav=$('sidebar').querySelector('.navsteps'),active=nav?.querySelector('.active');if(active&&nav.scrollWidth>nav.clientWidth){const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();nav.scrollLeft+=a.left-n.left-(nav.clientWidth-a.width)/2;}}
 function intro(edit=false){let s=edit?current():blank();return `<div class="welcome"><div class="eyebrow">${edit?'Company details':'Start new research'}</div><h2>${edit?'Edit company profile':'Which company are you researching?'}</h2><p class="muted" style="margin:8px 0 21px">Enter the company, sector and optional category to begin your seven-stage turnaround analysis.</p><form id="profile" class="card"><div class="grid"> <div class="field wide"><label for="company">Company name *</label><input id="company" required value="${esc(s.company)}" placeholder="e.g. Company Limited"></div><div class="field"><label for="sector">Sector *</label><input id="sector" required value="${esc(s.sector)}" placeholder="Type sector (e.g. Metal recycling)"></div><div class="field"><label for="category">Category (optional)</label><input id="category" value="${esc(s.category)}" placeholder="e.g. Agrochemicals"></div><div class="field"><label for="ticker">NSE / BSE ticker (for automatic market data)</label><input id="ticker" value="${esc(s.ticker)}" placeholder="e.g. HINDZINC or BSE:500188"></div>
       <div class="field"><label for="swPurpose">Research purpose</label><select id="swPurpose">${SwingData.purposes.map(x=>`<option ${s.researchPurpose===x?'selected':''}>${x}</option>`).join('')}</select></div></div><div class="footer" style="padding-top:20px"><span class="muted">* Required</span><button class="primary" type="submit">${edit?'Save company':'Start screening'} →</button></div></form><div class="card"><h3>Your research process</h3><div style="display:grid;gap:10px;margin-top:12px">${stages.map(([n,t,d])=>`<div class="row"><span><b style="color:var(--accent);margin-right:10px">${n}</b>${esc(t)}</span><small>${esc(d)}</small></div>`).join('')}</div></div></div>`;}
 function oversold(s){
@@ -502,7 +502,11 @@ function monitorForm(r,i,draftType=''){if(r.type==='Quarterly earnings')return e
 function timelinePanel(s,name,g,records,k){let open=timelineOpen.get(s.id)?.has(name)??(name==='Quarterly earnings'),known=Object.hasOwn(monitorGuide,name),a=availability(s,name);return `<details class="timeline-panel" data-company="${esc(s.id)}" data-panel="${esc(name)}" ${open?'open':''}><summary><strong class="timeline-title">${esc(name)}</strong><span class="timeline-frequency">${esc(g[0])}</span><span class="timeline-priority">${esc(g[1])}</span><span class="timeline-count" id="timelineCount_${k}">${a==='Not Available'?'Not Available':a==='Available'?(records.length?records.length+' saved':'Available · no data'):'Not assessed'}</span><span class="timeline-arrow" aria-hidden="true">›</span></summary><div class="timeline-body ${name==='Management guidance'?'guidance-timeline':''}"><div class="question-top availability-row"><strong>Data availability</strong><div class="yn-group" role="group" aria-label="${esc(name)} availability">${['Available','Not Available'].map(v=>`<label class="yn-option"><input type="radio" name="availability_${k}" data-availability="${esc(name)}" value="${v}" ${a===v?'checked':''}>${v}</label>`).join('')}</div></div>${a==='Available'?(name==='Management guidance'?guidanceGroup(records):`${records.length?records.map(([r,i])=>monitorForm(r,i)).join(''):monitorForm({...monitorRow(),type:name},'draft'+k,name)}${known&&records.length?`<button data-monitor-type="${esc(name)}">${name==='Management guidance'?'+ Add guidance':name==='Major order wins'?'+ Add order':name==='Quarterly earnings'?'+ Add quarter':'+ Add another record'}</button>`:''}`):a==='Not Available'?'<p class="hint">No data required. Previously saved records are retained.</p>':'<p class="hint">Select Available to enter data.</p>'}</div></details>`;}
 
 // Single, optional company-specific macro research field.
-function macroActivityPanel(s){return card('Relevant macro/economic activity for this company','',f(s,'companyMacroActivity','Macro / economic activity','textarea',[],true,'e.g. Falling crude oil prices, rural demand recovery, policy support'));}
+function macroActivityPanel(s){
+  if(publishedDetail()&&!filled(s.companyMacroActivity))return '';
+  return '<section class="card company-macro7"><h3>Company macro activity</h3>'+
+    f(s,'companyMacroActivity','Macro / economic activity','textarea',[],true,'e.g. Falling crude oil prices, rural demand recovery, policy support')+'</section>';
+}
 // Owners manage filings alongside the other event types. Keep original array indices for edits.
 function filingPanel(s,events){
   const rows=events.filter(e=>e.type==='Filing');
@@ -596,45 +600,23 @@ $('main').addEventListener('change',event=>{
   if(!editing||!editScope?.cycle||event.target.dataset.cycleChoice!=='pricePhase')return;
   $('main').querySelector('.cycle-editor .cycle-plot').outerHTML=cycleGraphic(event.target.value);
 });
-function cycleCard(s,overview=false){
+function cycleCard(s){
   const choices=cycleValues(s),owner=canManage()&&!publishedDetail();
   if(!owner&&!Object.keys(choices).length)return '';
   const unset='Not assessed',sentence=cycleSentence(choices);
   const field=([label,value])=>`<div><dt>${esc(label)}</dt><dd${!value?' class="cycle-unset"':''}>${esc(value||unset)}</dd></div>`;
-  const summary=`<div class="cycle-main">
-      ${cycleGraphic(choices.pricePhase)}
-      <dl class="cycle-choices">${Object.entries(cycleLabels).map(([key,name])=>field([name,choices[key]])).join('')}</dl>
-    </div>
+  const summary=`<dl class="cycle-choices">${Object.entries(cycleLabels).map(([key,name])=>field([name,choices[key]])).join('')}</dl>
     ${sentence?`<p class="cycle-sentence">${esc(sentence)}</p>`:''}`;
-  if(overview)return `<section class="panel4 cycle-card" aria-label="Stock Cycle Assessment">
-    <div class="highlight-heading">
-      <h3>Stock Cycle Assessment</h3>
-      <button type="button" data-step="6" aria-label="Open Stock Cycle Assessment in Stage 07">Stage 07</button>
-    </div>
-    ${summary}
-  </section>`;
-  const evidence=recoveryText(s),v=valuation(s),close=num(s.price);
-  const facts=[
-    ['Closing price',close==null?'':Investor.price(close)],
-    ['Price date',s.asOf?date4(s.asOf):''],
-    ['Fair value',v.base==null?'':Investor.price(v.base)],
-    ['Implied upside/downside',v.up==null?'':difference4(v.up)]
-  ];
   return `<section class="card cycle-card" aria-label="Stock Cycle Assessment">
     <div class="cycle-heading">
       <h3>Stock Cycle Assessment</h3>
       ${owner?'<button type="button" data-read-action="edit-cycle" aria-label="Edit stock cycle assessment">Edit</button>':''}
     </div>
     ${summary}
-    <div class="cycle-reference">
-      <button type="button" data-step="2" class="cycle-link" aria-label="View Stage 03 valuation">View Stage 03</button>
-      <dl class="cycle-valuation">${facts.map(field).join('')}</dl>
-    </div>
-    <div class="cycle-evidence">
-      <div><strong>Recovery evidence</strong>
-        ${owner?'<button class="cycle-link" type="button" data-read-action="cycle-evidence">Edit in Stage 02</button>':'<button class="cycle-link" type="button" data-step="1">View Stage 02</button>'}
-      </div>
-      <p${evidence?'':' class="cycle-unset"'}>${esc(evidence||unset)}</p>
+    <div class="cycle-links7">
+      <button type="button" data-step="2" class="cycle-link">Stage 03 valuation</button>
+      ${owner?'<button class="cycle-link" type="button" data-read-action="cycle-evidence">Edit recovery in Stage 02</button>':
+        '<button class="cycle-link" type="button" data-step="1">Stage 02 recovery assessment</button>'}
     </div>
     <details class="cycle-guide">
       <summary>Phase guide</summary>
@@ -682,7 +664,7 @@ function stageBody(s,index){
 let watchQuery='',watchFilter='all';
 function filterWatch(){let count=0,total=0;for(let row of document.querySelectorAll('[data-watch-id]')){let s=state.stocks.find(x=>x.id===row.dataset.watchId);if(!s)continue;if(row.tagName==='TR')total++;let match=Investor.matches(ownerQuick7,s,s)&&searchStudy(s,watchQuery)&&(watchFilter==='all'||(watchFilter==='complete')===(status(s)===stages.length));row.hidden=!match;if(match&&row.tagName==='TR')count++;}put('watchCount',count+' of '+total+' companies');let empty=$('watchNoMatch');if(empty)empty.hidden=count!==0;}
 const PUBLIC_FORMAT='panapetty-vftc-public-v2';
-const PUBLIC_SCHEMA={"strings":["company","ticker","sector","category","signalDate","cap","equityShares","price","asOf","method","manualBase","valuationLevelRating","valuationNotes","reratingCatalyst","scrapEnabled","scrapInventoryBook","scrapInventoryRecovery","scrapReceivablesBook","scrapReceivablesRecovery","scrapCashBook","scrapPpeBook","scrapPpeRecovery","scrapOtherBook","scrapOtherRecovery","scrapLiabilities","scrapCosts","scrapShares","scrapNotes","companyMacroActivity","tradeStatus","tradeNotes","majorDebt","majorGovernance","majorStructural","majorDebtNotes","majorGovernanceNotes","majorStructuralNotes","reasonYes0","reasonNotes0","reasonYes1","reasonNotes1","reasonYes2","reasonNotes2","reasonYes3","reasonNotes3","reasonYes4","reasonNotes4","reasonYes5","reasonNotes5","reasonYes6","reasonNotes6","reasonYes7","reasonNotes7","reasonYes8","reasonNotes8","reasonYes9","reasonNotes9"],"bools":["scrapProfitable","scrapAssetBacked","scrapConservative","rsiCross","kpiImproving","tailwindSupport","legacyRedFlag"],"kpis":["name","period","unit","direction","notes","v0","v1","v2","v3","v4","v5","legacyQuarter"],"catalysts":["name","filingDate","confidence","confirm","notes"],"monitors":{"Quarterly earnings":["lastQuarter","revenueYoY","operatingProfitYoY"],"Management guidance":["item","guidancePeriod","revisedGuidance"],"Major order wins":["item","orderValue","executionYears","orderMargin"],"Promoter Action":["promoterName","ownershipAction","ownershipPct"],"Credit Rating":["creditRatingAction","creditAgency","creditEventDate","creditStatusTrigger"]},"other":["type","item","observed","expected","last","next","event","status","notes"],"quote":["symbol","date","source","close","capCr"],"availability":["Quarterly earnings","Management guidance","Major order wins","Promoter Action","Credit Rating","Other / imported catalysts"],"extensions":{"strings":["screenSource","assessmentSource","bearValue","bullValue","modelDate","valuationSource","sensitivity","decisionNote","decisionKpi","reviewTrigger","reviewDate","decisionSource","recoveryAssessment","analystName","analystBio","disclosure","references","publicChangeNote","publicChangeDate","focusReasons","horizon0","horizon1","horizon2","horizon3","horizon4","horizon5","horizon6","horizon7","horizon9","coverage","reviewAsOf"],"kpis":["sourceUrl","signReviewed","zerosVerified"],"catalysts":["sourceUrl","importance"],"guidance":["announced","due","outcome","sourceUrl","actual"],"orders":["orderDate","importance"],"events":["importance"]},"stockCycle":{"pricePhase":["Down","Recovery or Base","Up","Distribution"],"businessPhase":["Deteriorating","Stabilising","Recovering","Expanding","Decelerating"],"valuationView":["Undervalued","Fairly valued","Overvalued"],"macroImpact":["Headwind","Neutral","Tailwind"]}};
+const PUBLIC_SCHEMA={"strings":["company","ticker","sector","category","signalDate","cap","equityShares","price","asOf","method","manualBase","valuationLevelRating","valuationNotes","reratingCatalyst","scrapEnabled","scrapInventoryBook","scrapInventoryRecovery","scrapReceivablesBook","scrapReceivablesRecovery","scrapCashBook","scrapPpeBook","scrapPpeRecovery","scrapOtherBook","scrapOtherRecovery","scrapLiabilities","scrapCosts","scrapShares","scrapNotes","companyMacroActivity","tradeStatus","tradeNotes","majorDebt","majorGovernance","majorStructural","majorDebtNotes","majorGovernanceNotes","majorStructuralNotes","reasonYes0","reasonNotes0","reasonYes1","reasonNotes1","reasonYes2","reasonNotes2","reasonYes3","reasonNotes3","reasonYes4","reasonNotes4","reasonYes5","reasonNotes5","reasonYes6","reasonNotes6","reasonYes7","reasonNotes7","reasonYes8","reasonNotes8","reasonYes9","reasonNotes9"],"bools":["scrapProfitable","scrapAssetBacked","scrapConservative","rsiCross","kpiImproving","tailwindSupport","legacyRedFlag"],"kpis":["name","period","unit","direction","notes","v0","v1","v2","v3","v4","v5","legacyQuarter"],"catalysts":["name","filingDate","confidence","confirm","notes"],"monitors":{"Quarterly earnings":["lastQuarter","revenueYoY","operatingProfitYoY"],"Management guidance":["item","guidancePeriod","revisedGuidance"],"Major order wins":["item","orderValue","executionYears","orderMargin"],"Promoter Action":["promoterName","ownershipAction","ownershipPct"],"Credit Rating":["creditRatingAction","creditAgency","creditEventDate","creditStatusTrigger"]},"other":["type","item","observed","expected","last","next","event","status","notes"],"quote":["symbol","date","source","close","capCr"],"availability":["Quarterly earnings","Management guidance","Major order wins","Promoter Action","Credit Rating","Other / imported catalysts"],"extensions":{"strings":["screenSource","assessmentSource","bearValue","bullValue","modelDate","valuationSource","sensitivity","decisionNote","decisionKpi","reviewTrigger","reviewDate","decisionSource","recoveryAssessment","analystName","analystBio","disclosure","references","publicChangeNote","publicChangeDate","focusReasons","horizon0","horizon1","horizon2","horizon3","horizon4","horizon5","horizon6","horizon7","horizon9","coverage","reviewAsOf","nextResultsDate"],"kpis":["sourceUrl","signReviewed","zerosVerified"],"catalysts":["sourceUrl","importance"],"guidance":["announced","due","outcome","sourceUrl","actual"],"orders":["orderDate","importance"],"events":["importance"]},"stockCycle":{"pricePhase":["Down","Recovery or Base","Up","Distribution"],"businessPhase":["Deteriorating","Stabilising","Recovering","Expanding","Decelerating"],"valuationView":["Undervalued","Fairly valued","Overvalued"],"macroImpact":["Headwind","Neutral","Tailwind"]}};
 function publicRecord(r,keys){return Object.fromEntries(keys.map(k=>[k,String(r?.[k]??'')]));}
 // Read older snapshots intact. Only publish extensions still used by the editor.
 const publishedExtensions={strings:['bearValue','bullValue','recoveryAssessment','analystName','analystBio','disclosure','references','publicChangeNote','publicChangeDate','focusReasons','horizon0','horizon1','horizon2','horizon3','horizon4','horizon5','horizon6','horizon7','horizon9','coverage','reviewAsOf'],kpis:['signReviewed','zerosVerified'],catalysts:[],guidance:['outcome'],orders:['orderDate'],events:[]};
@@ -693,6 +675,10 @@ function monitorExtensions(type){
 function publicResearch(s,includeCycle=false){
  s=publicationRecord(s);
  let d=studyFields(s,PUBLIC_SCHEMA.strings,'strings');
+ // A legacy private review date must never become public implicitly.
+ if(s.shareSchedule===true||guestStudies.has(s)){
+   for(const key of scheduleKeys7)if(validOrderDate(s[key]))d[key]=s[key];
+ }
  if(includeCycle===true){
    const values=cycleValues(s);
    if(Object.keys(values).length)d.stockCycle=values;
@@ -779,6 +765,12 @@ function researchHash4(i,index){
 function difference4(x){return (x>0?'+':'')+pct(x)}
 function rowAction4(n,short=false){return n===7?(short?'Open study':'Open full study'):n===0?'View profile':'Explore research'}
 // Show one recorded operating indicator, never a price series or an interpolated history.
+function leadingKpi7(s){
+  const name=s.swing?.leadingKpi;
+  if(!name)return watchIndicator(s).sample?.r;
+  const matched=(s.kpis||[]).filter(r=>r.name===name);
+  return matched.length===1?matched[0]:null;
+}
 function watchIndicator(s){
   const rows=s?.kpis||[];
   const data=rows.map(r=>({r,values:Array.from({length:6},(_,i)=>num(r['v'+i]))}))
@@ -884,12 +876,12 @@ function missing4(){
 // Keep the first row complete in the two-column tablet layout.
 function homeBatchSize(){return matchMedia('(min-width:731px) and (max-width:1100px)').matches?2:3}
 let homeLimit=homeBatchSize();
-function homeStudyChart(detail,index){
-  const {sample,empty}=watchIndicator(detail);
+function homeStudyChart(detail,index,source=watchIndicator(detail)){
+  const {sample,empty}=source;
   if(!sample)return `<div class="home-chart chart-empty">${empty}</div>`;
   const {r,values}=sample,valid=values.filter(v=>v!=null);
   const low=Math.min(...valid),high=Math.max(...valid);
-  const active=values.findLastIndex(v=>v!=null);
+  const active=index==='snapshot'?5:values.findLastIndex(v=>v!=null);
   const points=values.map((v,j)=>v==null?null:[50+100*j,high===low?32:53-42*(v-low)/(high-low)]);
   // Each continuous stretch has its own path. Never draw through a missing reading.
   let line='',area='';
@@ -901,7 +893,7 @@ function homeStudyChart(detail,index){
   });
   const label=esc(r.name);
   return `<div class="home-chart">
-    <div class="chart-caption"><span>${label}</span><strong>${esc(recordedValue(r,active))}</strong></div>
+    <div class="chart-caption">${index==='snapshot'?`<span data-period7>${esc(qLabel(r,5))}</span>`:`<span>${label}</span>`}<strong>${esc(recordedValue(r,active))}</strong></div>
     <div class="quarter-plot" role="group" aria-label="${label}, six quarters. Use the arrow keys to inspect each quarter.">
       <svg viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="homeArea${index}" x1="0" y1="0" x2="0" y2="1">
@@ -924,18 +916,24 @@ function inspectHomeQuarter(button){
     node.setAttribute('aria-pressed',String(node===button));
     node.tabIndex=node===button?0:-1;
   }
-  plot.closest('.home-chart').querySelector('strong').textContent=button.dataset.reading;
+  const chart=plot.closest('.home-chart');
+  chart.querySelector('strong').textContent=button.dataset.reading;
+  const label=chart.querySelector('[data-period7]');
+  if(label)label.textContent=button.querySelector('span').textContent.replace(/\s+/g,' ');
 }
 const samples=$('samples4');
 for(const type of ['click','focusin','pointerover']){
-  samples.addEventListener(type,e=>{
+  document.addEventListener(type,e=>{
     if(type==='pointerover'&&e.pointerType!=='mouse')return;
-    const b=e.target.closest('button[data-quarter]');
-    if(b&&b.getAttribute('aria-pressed')!=='true')inspectHomeQuarter(b);
+    const b=e.target.closest?.('.quarter-plot button[data-quarter]');
+    if(!b)return;
+    // Scrolling a chart into keyboard focus can put another quarter under a stationary pointer.
+    if(type==='pointerover'&&b.closest('.quarter-plot').contains(document.activeElement))return;
+    if(b.getAttribute('aria-pressed')!=='true')inspectHomeQuarter(b);
   });
 }
-samples.addEventListener('keydown',e=>{
-  const b=e.target.closest('button[data-quarter]');
+document.addEventListener('keydown',e=>{
+  const b=e.target.closest?.('.quarter-plot button[data-quarter]');
   if(!b)return;
   const i=Number(b.dataset.quarter);
   const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:5}[e.key];
@@ -1217,6 +1215,14 @@ function updateMacro(s){let macro=macroSummary(s);put('currentRateDisplay',curre
 function update(){if(view==='macro'){updateMacro((accessMode==='guest'||previewSession)?(publicData?.macro||cleanSharedMacro()):state.macro);return;}let s=current();if(!s)return;if(view!=='workflow')return;updateCorrection(s);let v=valuation(s),d=signal(s),c=latestFiling(s),elapsed=days(s.signalDate,s.reversalDate);put('elapsed',d==null?'—':dayCount(d));put('dateHint',s.signalDate&&d==null?'Select a valid date no later than today.':'Enter or update the research date manually.');put('original',fmt(num(s.signalRsi)));put('screening',screeningResult(s));put('revDays',d!=null&&elapsed!=null&&elapsed>=0&&days(s.reversalDate,today())>=0?dayCount(elapsed):'—');put('flags',recoveryProfile(s));put('correctionGate',correctionGate(s));put('selectedReason',s.fallType);if($('correctionGate'))$('correctionGate').dataset.level=correctionGate(s);document.querySelectorAll('[data-reason-row]').forEach(r=>r.classList.toggle('selected-reason',r.dataset.reasonRow===s.fallType));put('valuationCmp',Investor.price(s.price));put('fair',Investor.price(v.base));put('upside',pct(v.up));put('mos',pct(v.mos));updateScrap(s);let improving=0,tracked=0,filled=0,comparable=0;s.kpis.forEach((r,i)=>{let selected=!!String(r.name??'').trim();put('kpiTitle_'+i,String(r.name??'').trim()||'New KPI');let stat=kpiStats(r);if(selected){tracked++;filled+=Array.from({length:6},(_,j)=>num(r['v'+j])).filter(v=>v!=null).length;if(r.period&&stat.trend!=='—'){comparable++;if(stat.trend==='Improving')improving++;}}put('q_'+i,r.period&&selected?stat.q:'—');put('y_'+i,r.period&&selected?stat.y:'—');put('trend_'+i,r.period&&selected?stat.trend:'—');if($('trend_'+i))$('trend_'+i).dataset.level=r.period&&selected?stat.trend:'';if($('kchart_'+i))$('kchart_'+i).innerHTML=kpiChart(r);});put('kpiCount',tracked);put('improving',improving+'/'+comparable);put('kpiFilled',filled+'/'+(tracked*6));put('nextName',c?.name||'—');put('latestFilingDate',c?.filingDate?date4(c.filingDate):'—');put('eventCount',s.catalysts.length);s.catalysts.forEach((r,i)=>put('catalystTitle_'+i,catalystTitle(r)));if(editing&&editScope?.array==='catalysts'&&s.catalysts[editScope.index])put('editorTitle',catalystTitle(s.catalysts[editScope.index]));if(stageMonitorNames[step])updateTimeline(s);status(s);put('stageCompletion',s.done[step]?'Stage complete ✓':'Complete required fields to finish stage');sidebar();put('progressText',status(s)+' of '+stages.length+' completed');if($('bar'))$('bar').style.width=(status(s)/stages.length*100)+'%';}
 function followStageLink(button){
   goto(Number(button.dataset.step));
+  if(button.hasAttribute('data-all-reasons')){
+    const reasons=$('readview').querySelector('.causes43');
+    if(reasons){
+      reasons.open=true;
+      reasons.querySelector('summary').focus();
+    }
+    return;
+  }
   if(!button.hasAttribute('data-open-thesis'))return;
   const disclosure=$('readview').querySelector('[data-disclosure-key$=":rerating"]');
   if(disclosure){
@@ -1508,8 +1514,8 @@ function readOnlyMirror(){trendObserver?.disconnect();let main=$('main'),rv=$('r
 function scopeEditor(){let root=$('main');root.querySelectorAll('.scope-hidden,.scope-path,.scope-target').forEach(e=>e.classList.remove('scope-hidden','scope-path','scope-target'));if(!editScope||!['workflow','macro'].includes(view))return;let target=null;if(editScope.guidance){target=root.querySelector('.guidance-group');}else if(editScope.array){let b=[...root.querySelectorAll('button[data-remove]')].find(e=>e.dataset.remove===editScope.array&&e.dataset.index===String(editScope.index));target=b?.closest('.record');}else if(editScope.section!=null){target=[...root.children].filter(e=>e.matches('.card'))[Number(editScope.section)];}else if(editScope.market){target=root.querySelector('.market-editor');}else if(editScope.cycle){target=root.querySelector('.cycle-editor');}else if(editScope.review){target=root.querySelector('.recovery-editor43');}if(!target){root.classList.add('scope-hidden');return;}root.classList.remove('scope-hidden');target.classList.add('scope-target');for(let el=target;el!==root;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true;for(let sib of el.parentElement.children){if(sib!==el)sib.classList.add('scope-hidden');}if(el!==target)el.classList.add('scope-path');}let panel=target.closest('details');if(panel)panel.open=true;}
 function render(){document.body.classList.toggle('swing-view',view==='swing');renderBase();if(editing)scopeEditor();else{readOnlyMirror();queueMarketRefresh();}syncMobileStage();enhance31();updateView4();Swing.navigation();}
 let editReturn=null;
-function editorAnchor(button){if(!button)return null;let card=button.closest('.record,.card,.timeline-panel,.market-info')||button;let details=button.closest('[data-disclosure-key]');return {view,step,scroll:window.scrollY,top:card.getBoundingClientRect().top,action:{...button.dataset},disclosure:details?.dataset.disclosureKey||'',cardIndex:[...$('readview').children].indexOf(button.closest('.card'))};}
-function restoreEditorPosition(anchor){if(!anchor||anchor.view!==view||anchor.step!==step)return;let rv=view==='overview'?$('main'):$('readview');let button=[...rv.querySelectorAll('button[data-read-action]')].find(b=>Object.entries(anchor.action).every(([k,v])=>b.dataset[k]===v));let target=button?.closest('.record,.card,.timeline-panel,.market-info')||[...rv.querySelectorAll('[data-disclosure-key]')].find(d=>d.dataset.disclosureKey===anchor.disclosure)||rv.children[anchor.cardIndex];if(target){let y=window.scrollY+target.getBoundingClientRect().top-anchor.top;window.scrollTo({top:Math.max(0,y),behavior:'instant'});button?.focus({preventScroll:true});}else window.scrollTo({top:anchor.scroll,behavior:'instant'});}
+function editorAnchor(button){if(!button)return null;let card=button.closest('.record,.card,.timeline-panel,.market-info,.snap-panel')||button;let details=button.closest('[data-disclosure-key]');return {view,step,scroll:window.scrollY,top:card.getBoundingClientRect().top,action:{...button.dataset},disclosure:details?.dataset.disclosureKey||'',cardIndex:[...$('readview').children].indexOf(button.closest('.card'))};}
+function restoreEditorPosition(anchor){if(!anchor||anchor.view!==view||anchor.step!==step)return;let rv=view==='overview'?$('main'):$('readview');let button=[...rv.querySelectorAll('button[data-read-action]')].find(b=>Object.entries(anchor.action).every(([k,v])=>b.dataset[k]===v));let target=button?.closest('.record,.card,.timeline-panel,.market-info,.snap-panel')||[...rv.querySelectorAll('[data-disclosure-key]')].find(d=>d.dataset.disclosureKey===anchor.disclosure)||rv.children[anchor.cardIndex];if(target){let y=window.scrollY+target.getBoundingClientRect().top-anchor.top;window.scrollTo({top:Math.max(0,y),behavior:'instant'});button?.focus({preventScroll:true});}else window.scrollTo({top:anchor.scroll,behavior:'instant'});}
 function syncEditorViewport(){let d=$('editor');if(!d.open)return;let v=window.visualViewport;d.style.setProperty('--editor-vh',(v?.height||window.innerHeight)+'px');d.style.setProperty('--editor-vw',(v?.width||window.innerWidth)+'px');d.style.setProperty('--editor-vtop',(v?.offsetTop||0)+'px');d.style.setProperty('--editor-vleft',(v?.offsetLeft||0)+'px');}
 window.visualViewport?.addEventListener('resize',syncEditorViewport);window.visualViewport?.addEventListener('scroll',syncEditorViewport);window.addEventListener('resize',syncEditorViewport);
 function openEditor(opts={}){if(!canManage()||publishedDetail()||editing||view==='public'||(view==='macro'&&accessMode!=='owner'))return;if(opts.market&&(!current()||!(view==='overview'||(view==='workflow'&&[0,2].includes(step)))))return;if(opts.cycle&&(!current()||view!=='workflow'||step!==6))return;if(opts.review&&(!current()||!(view==='overview'||(view==='workflow'&&step===1))))return;let root=$('main'),rv=$('readview');editReturn=editorAnchor(opts.trigger);editOrigin=opts.origin||{view,step};editSnapshot=JSON.stringify(state);captureTimelinePanels();editing=true;let s=current();if(view==='workflow'&&s){if(opts.guidance&&!s.monitors.some(r=>r.type==='Management guidance'))s.monitors.push({...monitorRow(),type:'Management guidance'});if(opts.array){let k=opts.array;if(['kpis','monitors','commodities','catalysts'].includes(k)){s[k].push(k==='kpis'?kpiRow():k==='monitors'?monitorRow():k==='commodities'?commodityRow():{name:'',filingDate:'',confidence:'Unknown',notes:'',confirm:''});opts.focusArray=k;opts.focusIndex=s[k].length-1;}}if(opts.type){s.monitors.push({...monitorRow(),type:opts.type});opts.focusArray='monitors';opts.focusIndex=s.monitors.length-1;let set=timelineOpen.get(s.id)||new Set();set.add(opts.type);timelineOpen.set(s.id,set);}}
@@ -2014,10 +2020,10 @@ function syncMobileStage(){
   const bar=$('mobileStage'),sel=$('mobileStageSelect');
   bar.hidden=publishedDetail()&&profileOnly(current())||!(accessMode&&['overview','workflow'].includes(view)&&current()&&!editing);
   if(bar.hidden)return;
-  if(!sel.options.length)sel.innerHTML='<option value="overview">Company Overview</option>'+stages.map(([n,t],i)=>'<option value="'+i+'">Stage '+n+' · '+esc(t)+'</option>').join('');
+  if(!sel.options.length)sel.innerHTML='<option value="overview">Investment Snapshot</option>'+stages.map(([n,t],i)=>'<option value="'+i+'">Stage '+n+' · '+esc(t)+'</option>').join('');
   sel.value=view==='overview'?'overview':String(step);
   bar.dataset.stage=sel.value;
-  $('jumpLabel44').textContent=view==='overview'?'Overview':'Stage '+stages[step][0]+' / 07';
+  $('jumpLabel44').textContent=view==='overview'?'Snapshot':'Stage '+stages[step][0]+' / 07';
 }
 $('mobileStageSelect').addEventListener('change',e=>{
   if(editing||!current()||!['workflow','overview'].includes(view))return;
@@ -2058,7 +2064,12 @@ function addStageSummary41(clone){
   if(view!=='workflow'||!current())return;
   const s=current();
   // Add the read-only card after section controls so macro and earnings keep their editor indices.
-  if(step===6)clone.querySelector(':scope > .card')?.insertAdjacentHTML('beforebegin',cycleCard(s));
+  if(step===6){
+    clone.querySelector('.company-macro7 label')?.remove();
+    const firstCard=clone.querySelector(':scope > .card');
+    if(firstCard)firstCard.insertAdjacentHTML('beforebegin',cycleCard(s));
+    else clone.querySelector('.footer')?.insertAdjacentHTML('beforebegin',cycleCard(s));
+  }
   const intro=stageContext41(s);
   const first=clone.querySelector(':scope > .progress');
   if(first&&intro)first.insertAdjacentHTML('afterend',intro);
@@ -2101,9 +2112,9 @@ function recoveryEditor43(s){
   return '<section class="card recovery-editor43">'+
     '<label for="recoveryDraft43">'+esc(s.company||s.ticker||'Company')+'</label>'+
     '<textarea id="recoveryDraft43" rows="5" aria-label="Recovery assessment" aria-describedby="recoveryHint43" placeholder="What would support a recovery, and what could prevent it?">'+esc(recoveryText(s))+'</textarea>'+
-    '<p id="recoveryHint43" class="hint">Shown in Stage 2 and Company Overview. Readers see this text when you publish your next research snapshot. Clear it to remove the assessment.</p></section>';
+    '<p id="recoveryHint43" class="hint">Use an assessment heading, then optional lines starting with Summary, Evidence or Weakness followed by a colon. Stage 02 keeps the full note. Readers see this text when you publish your next research snapshot. Clear it to remove the assessment.</p></section>';
 }
-function reasons31(s,overview=false){
+function reasons31(s){
   const selected=orderedReasons(s);
   const flags=riskChecks.filter(([k])=>s[k]==='Yes');
   const pending=riskChecks.some(([k])=>!['Yes','No'].includes(s[k]));
@@ -2113,7 +2124,6 @@ function reasons31(s,overview=false){
   const assessment=recoveryText(s);
   const editor=canManage()&&!publishedDetail()?
     '<button type="button" class="edit43" data-read-action="edit-review">'+(assessment?'Edit assessment':'Add assessment')+'</button>':'';
-  const link=overview?'<button type="button" class="stage-link43" data-step="1">Open Stage 2</button>':'';
   const causes=selected.length?
     '<details class="causes43"><summary>Identified reasons <span>'+selected.length+'</span></summary><ol>'+
     selected.map(({r,i})=>{
@@ -2122,7 +2132,7 @@ function reasons31(s,overview=false){
     }).join('')+'</ol></details>':'';
   const flagsText=flags.length?'<div class="flags43">'+flags.map(([,label])=>'<span>'+esc(label)+'</span>').join('')+'</div>':'';
   return '<section class="card why31 correction43" aria-label="Correction summary">'+
-    '<div class="summary-heading43"><h3>Correction summary</h3>'+link+'</div>'+
+    '<div class="summary-heading43"><h3>Correction summary</h3></div>'+
     '<div class="summary-grid31 correction-facts43">'+
       '<div><small>Major risk flags</small><strong class="'+(flags.length||review?'negative31':'')+'">'+esc(risks)+'</strong></div>'+
       '<div><small>Reasons assessed</small><strong>'+answered+'/'+declineReasons.length+'</strong></div>'+
@@ -2149,74 +2159,8 @@ function event31(s,events){
     `<p class="hint">Newest first. Undated events appear last.</p><div class="event-list31">${rows}</div>`:
     '<p class="muted event-empty31">No events recorded yet.</p>'}</section>`;
 }
-function direction4(p){
-  const total=p.rows.length;
-  const groups=[['improving',p.up,'var(--accent)'],['deteriorating',p.down,'#da715b'],['stable',p.flat,'#7895ba'],['pending review',p.unknown,'var(--line)']].filter(x=>x[1]);
-  let angle=0;
-  const paint=groups.map(([,n,c])=>`${c} ${angle}% ${angle+=n*100/total}%`).join(',');
-  const focus=watchIndicator({kpis:p.rows.map(x=>x.r)}).sample;
-  if(!total)return '';
-  return `<div class="plots4"><div class="panel4"><h3>${esc(focus?.r.name||'Business indicators')}</h3><p class="fine4">Six quarters · ${esc(formatUnit41(focus?.r.unit)||'Recorded values')}</p>
-    ${focus?kpiChart(focus.r):'<p>History under review</p>'}<button class="text4" data-step="3">All business indicators →</button></div>
-    <div class="panel4"><h3>KPI direction</h3><p class="fine4">Latest vs. previous quarter</p>
-      <div class="pulse4"><div class="ring4" aria-hidden="true" style="background:conic-gradient(${paint})"><b>${total} KPI${total===1?'':'s'}</b></div>
-      <div>${groups.map(([name,n,c])=>`<div><i style="background:${c}"></i>${n} ${name}</div>`).join('')}</div></div>
-    </div></div>`
-}
-function overviewHighlights(s){
-  const text=String(s.reratingCatalyst??'').trim();
-  const cycle=cycleCard(s,true);
-  if(!text&&!canManage()&&!cycle)return '';
-  // Keep the author's numbering, including leading zeroes. Free-form notes keep their line breaks.
-  const lines=text.split(/\r?\n/).filter(line=>line.trim());
-  const items=lines.map(line=>line.match(/^\s*(\d{1,2}[.)])\s+(.+)$/));
-  const body=!text?'<p class="muted">No thesis recorded yet.</p>':
-    items.every(Boolean)?'<ol class="thesis-points" role="list">'+items.map(([,number,point])=>
-      '<li><span>'+esc(number)+'</span><div>'+esc(point)+'</div></li>').join('')+'</ol>':
-    '<p class="thesis-text">'+esc(text)+'</p>';
-  const thesis=text||canManage()?`<section class="panel4 overview-thesis">
-    <div class="highlight-heading">
-      <h3>What catalyst will trigger the rerating?</h3>
-      <button type="button" data-step="5" data-open-thesis aria-label="Open rerating thesis in Stage 06">Stage 06</button>
-    </div>
-    ${body}
-  </section>`:'';
-  return `<div class="overview-highlights">${thesis}${cycle}</div>`;
-}
 function overview31(s){
-  if(publishedDetail()&&profileOnly(s))return profileSummary(s);
-  const v=valuation(s),p=pulseStats31(s),n=status(s),dates=eventRecords31(s).filter(r=>r.date&&r.date<=today()),isPublic=publishedDetail();
-  const guidance=s.monitors.filter(r=>r.type==='Management guidance'&&availability(s,r.type)==='Available');
-
-  const labels=['Screening','Why it fell','Valuation','KPI trends','Event log','Catalysts','Earnings & Macro'];
-  const action=isPublic?(n?'Explore the study':'View screening'):(step?'Resume '+labels[step].toLowerCase():'Start screening');
-  const estimate=isPublic?publicCapEstimate(s):null;
-  const capRow=estimate?['Estimated market cap','₹'+estimate.amount+' Cr']:['Market cap',num(s.cap)!=null?'₹'+fmt(num(s.cap),0)+' Cr':'—'];
-  const summary=[capRow,['Equity shares (Cr)',sharesInCrore(s.equityShares)||'—'],['Research date',s.signalDate?date4(s.signalDate):'Pending'],['Research age',signal(s)==null?'—':dayCount(signal(s))],['Latest recorded event',dates.length?date4(dates[0].date):'—'],['Management guidance',guidance.length+' recorded'],['Price source',s.marketQuote?.source||'Recorded price']];
-  function stat(label,x,sub,c=''){return `<div><small>${label}</small><b class="${c}">${esc(x)}</b><small>${esc(sub)}</small></div>`}
-
-  return `<section class="overview31 company4">
-    <div class="row4"><div><div class="eyebrow">${isPublic?'Company research':accessMode==='owner'?'Private research':'Public research'}</div>
-    <h2>${label31(s.company||s.ticker)}</h2><p class="muted">${esc([s.ticker,s.sector,s.category].filter(Boolean).join(' · '))}</p></div>
-    <div class="overtools4">${isPublic?`<small>${previewSession?'Unpublished preview':'Published '+date4(publicData.publishedAt,true)} · Read-only</small>`:'<button data-view="edit" type="button">Edit profile</button>'}
-    ${canManage()?'<button type="button" data-publish-settings>Review &amp; sources</button>':''}
-    <button type="button" data-step="${isPublic?0:step}">${esc(action)} →</button></div></div>
-
-
-    <div class="stats4 panel4">
-    ${stat(isPublic?'Closing price':'Current market price',Investor.price(s.price),isPublic?publicCloseDate(s):s.asOf?'Close · '+date4(s.asOf):'Date pending')}
-    ${stat('Estimated fair value',Investor.price(v.base),s.method||'Method pending')}
-    ${stat('Value vs. close',difference4(v.up),'Model estimate')}
-    ${stat('Margin of safety',pct(v.mos),'Relative to fair value',v.mos>0?'pos4':v.mos<0?'neg4':'')}</div>
-    ${isPublic?'':marketInfo(s)}
-    ${companyBrief(s)}
-    ${overviewHighlights(s)}
-    ${reasons31(s,true)}
-    ${direction4(p)}
-    <div class="panel4 details4"><div class="detail-pair43"><section><div class="stage-heading43"><h3>Research stages</h3><div class="progress"><div class="track"><span style="width:${n/7*100}%"></span></div><small>${n}/7 completed</small></div></div>
-    <div class="overview-stages31">${stages.map(([no,title],i)=>`<button type="button" data-step="${i}"><span class="number43">${no}</span><strong>${esc(title)}</strong><small class="${s.done[i]?'done43':''}">${s.done[i]?'Complete':isPublic?'Incomplete':'In progress'}</small><span aria-hidden="true">›</span></button>`).join('')}</div></section>
-    <section><h3>Research details</h3><div class="summary-grid31">${summary.map(([title,value])=>`<div><small>${title}</small><strong>${label31(value)}</strong></div>`).join('')}</div></section></div>
-    <p class="fine4">Model estimates are uncertain. Completion measures coverage only. <button type="button" class="text4" data-method4>Methodology &amp; risks</button></p></div></section>`;
+  return publishedDetail()&&profileOnly(s)?profileSummary(s):Snapshot7.render(s);
 }
 function enhanceRead31(clone){if(view==='workflow'){let s=current();if(!s)return;if(step===1){let cards=[...clone.children].filter(x=>x.matches('.card'));let reasons=cards[1];if(reasons){let rows=[...reasons.querySelectorAll('.question-row')],more=document.createElement('details');more.className='why-more31';let hidden=rows.filter((el,ordinal)=>s['reasonYes'+declineReasons[ordinal].i]!=='Yes');if(hidden.length){let summary=document.createElement('summary');summary.textContent='Other assessed / pending reasons ('+hidden.length+')';more.append(summary,...hidden);reasons.append(more);}}cards[0]?.insertAdjacentHTML('beforebegin',reasons31(s));}if(step===3){
     const records=clone.querySelector('.card');
@@ -2254,7 +2198,7 @@ document.addEventListener('focusin',e=>{
 wideWorkspace44.addEventListener('change',()=>{setMore44(false);menu31(false)});
 
 function menu31(force){if(previewSession)force=false;let h=document.querySelector('.header'),v=force??!h.classList.contains('menu31');h.classList.toggle('menu31',v);$('mobileMenu31').setAttribute('aria-expanded',String(v));}
-function enhance31(){if(!accessMode)return;if(previewSession)menu31(false);document.body.classList.toggle('watch31',['watchlist','public'].includes(view));let research=['workflow','overview'].includes(view)&&!!current();document.body.classList.toggle('research31',!!accessMode&&research&&!editing);$('bottom31').hidden=!accessMode||editing;let active=research?'research':view==='macro'?'macro':'watch';$('bottom31').querySelectorAll('button').forEach(b=>{if(b.dataset.nav31===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(editing){menu31(false);return;}if(research){let side=$('sidebar'),anchor=side.querySelector('.stockselect');if(anchor&&!side.querySelector('.overview-link31')){let b=document.createElement('button');b.type='button';b.className='side-button overview-link31'+(view==='overview'?' active':'');b.dataset.overview31='';b.textContent='Company Overview';anchor.after(b);}}if(['watchlist','public'].includes(view)){let tools=$('main').querySelector('.watch-tools');if(tools&&!tools.querySelector('.watch-sort31')){let label=document.createElement('label');label.className='watch-sort31 field';label.innerHTML=`<span>Sort by</span><select aria-label="Sort watchlist" data-sort31>${[...(view==='public'?[['sector','Sector (A–Z)']]:[]),['original','Original order'],['upside','Highest upside'],['age','Oldest research'],...(view==='public'?[]:[['progress','Research progress']]),['name','Company name']].map(([v,t])=>`<option value="${v}" ${sort31[view]===v?'selected':''}>${t}</option>`).join('')}</select>`;(view==='public'?$('sortBox4'):tools).append(label);}sortWatch31();}}
+function enhance31(){if(!accessMode)return;if(previewSession)menu31(false);document.body.classList.toggle('watch31',['watchlist','public'].includes(view));let research=['workflow','overview'].includes(view)&&!!current();document.body.classList.toggle('research31',!!accessMode&&research&&!editing);$('bottom31').hidden=!accessMode||editing;let active=research?'research':view==='macro'?'macro':'watch';$('bottom31').querySelectorAll('button').forEach(b=>{if(b.dataset.nav31===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(editing){menu31(false);return;}if(research){let side=$('sidebar'),anchor=side.querySelector('.stockselect');if(anchor&&view==='overview'&&anchor.selectedOptions[0])anchor.selectedOptions[0].textContent='Switch company';if(anchor&&!side.querySelector('.overview-link31')){let b=document.createElement('button');b.type='button';b.className='side-button overview-link31'+(view==='overview'?' active':'');b.dataset.overview31='';b.textContent='Investment Snapshot';anchor.after(b);}}if(['watchlist','public'].includes(view)){let tools=$('main').querySelector('.watch-tools');if(tools&&!tools.querySelector('.watch-sort31')){let label=document.createElement('label');label.className='watch-sort31 field';label.innerHTML=`<span>Sort by</span><select aria-label="Sort watchlist" data-sort31>${[...(view==='public'?[['sector','Sector (A–Z)']]:[]),['original','Original order'],['upside','Highest upside'],['age','Oldest research'],...(view==='public'?[]:[['progress','Research progress']]),['name','Company name']].map(([v,t])=>`<option value="${v}" ${sort31[view]===v?'selected':''}>${t}</option>`).join('')}</select>`;(view==='public'?$('sortBox4'):tools).append(label);}sortWatch31();}}
 $('mobileMenu31').addEventListener('click',()=>menu31());
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-overview31')){overviewOpen31();return;}if(b.hasAttribute('data-nav31')){let t=b.dataset.nav31;if(t==='more'){if(previewSession){$('previewToolbar').scrollIntoView({block:'start'});}else menu31();return;}menu31(false);if(t==='watch')viewTo(accessMode==='guest'||previewSession?'public':'watchlist');else if(t==='macro')viewTo('macro');else if(t==='research'){if(publishedDetail())overviewOpen31();else if((previewSession||accessMode==='guest'&&lastResearch31==='published')&&lastPublished31!==null&&publicData?.details?.[lastPublished31])openPublished(lastPublished31);else if(current()&&!previewSession)overviewOpen31();else{viewTo(accessMode==='guest'||previewSession?'public':'watchlist');const q=$('publicQuery')||$('watchQuery');if(q){q.focus();toast('Select a company to open its research.')}else toast('Add or select a company to start.');}}return;}if(b.closest('.header .actions'))menu31(false);});
 document.addEventListener('change',e=>{if(e.target.hasAttribute('data-sort31')){sort31[view]=e.target.value;sortWatch31();}});
