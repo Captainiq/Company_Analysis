@@ -135,7 +135,7 @@ const Swing=(()=>{
       hint(low.stale?'Newer session on '+dt(low.through)+'. Update all three lows.':low.broken?'The journal records a break of this low.':
         bars?low.source+' · The middle low must be below both neighbours.':'Enter the lows of three consecutive completed trading days.');
     const kpiBody=r?`<strong>${esc(r.name)}</strong>`+facts([4,5].map(i=>[quarterLabel(periodShift(r.period,i-5))||(i===4?'Previous':'Latest'),
-      chartValue(r,i)==null?'—':fmt(chartValue(r,i))+unit]))+hint(trend==='—'?'Check the two latest values and direction in KPI Trends.':r.direction+' is better · '+trend):
+      chartValue(r,i)==null?'—':fmt(chartValue(r,i))+unit]))+hint(trend==='—'?'Check the two latest values and direction in KPI Trends.':Stages7.direction(r)+' · '+Stages7.displayTrend(trend)):
       hint(pin?'Review the selected KPI “'+pin+'”. Its name must match one row.':'Add a named KPI and two quarterly readings in Stage 04.');
     const valueBody=facts([['Closing price',rs(close)],['Fair value',rs(fair)]])+hint(d.undervalued===null?'Add a dated close and fair value in Stage 03.':
       'Close on '+dt(s.asOf)+' · '+(close===fair?'Equal to fair value.':pct((close/fair-1)*100)+' relative to fair value.'));

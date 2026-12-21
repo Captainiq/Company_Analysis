@@ -1,7 +1,7 @@
 // The publication editor never modifies a frozen preview. Only the selected public fields cross the boundary.
 const coverageModes=['Draft','Under research','Published','Under review','Archived'];
 const scheduleKeys7=['nextResultsDate','reviewDate'];
-const evidenceFields=['analystName','analystBio','disclosure','references','publicChangeNote','publicChangeDate','focusReasons',...declineReasons.map(({i})=>'horizon'+i)];
+const evidenceFields=['analystName','analystBio','disclosure','references','publicChangeNote','publicChangeDate','focusReasons'];
 const publicationOptions=mode=>coverageModes.map(v=>`<option ${v===mode?'selected':''}>${v}</option>`).join('');
 function lastStudy(s){
   const ticker=String(s.ticker||'').trim().toUpperCase();
@@ -84,11 +84,13 @@ function openNotes(){
     ${scheduleKeys7.map((key,i)=>`<label>${i?'Next research review':'Next expected quarterly result'}
       <input type="date" name="${key}" value="${validOrderDate(s[key])?s[key]:''}"></label>`).join('')}
     <label class="share-dates7"><input name="shareSchedule" type="checkbox" ${s.shareSchedule===true?'checked':''}>Include monitoring dates in public previews and exports</label>
-    ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three and classify the time horizon when known.</p>
+    <label class="share-dates7"><input name="shareStageDetails" type="checkbox" ${s.shareStageDetails===true?'checked':''}>Include additional Stage 01–04 research in public previews and exports</label>
+    <p>Includes screening readings and notes, reason assessments and source links, compliance delays, current valuation assumptions and previous fair value, and KPI targets and sources. Valuation history and ratings stay private.</p>
+    <p>Selected reasons, their nature and evidence, KPI notes, primary designation and target range used for direction are part of the standard study.</p>
+    ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three. Assess their nature in Stage 02.</p>
       ${reasons.slice(0,3).map((_,i)=>`<label>Reason ${i+1}<select name="reason${i}"><option value="">Use study order</option>${choices}</select></label>`).join('')}
-      ${reasons.map(({r,i})=>`<label>${esc(r)}<select name="horizon${i}"><option value="">Not assessed</option><option>Temporary</option><option>Structural</option><option>Mixed</option></select></label>`).join('')}`:''}
+      `:''}
     <p role="alert"></p><footer><button type="button" data-close>Cancel</button><button class="primary">Apply changes</button></footer>`;
-  for(const {i} of reasons)form.elements['horizon'+i].value=s['horizon'+i]||'';
   for(const [j,id] of String(s.focusReasons||'').split(',').entries())if(form.elements['reason'+j])form.elements['reason'+j].value=id;
   form.querySelector('[data-close]').onclick=()=>dlg.close();
   form.onsubmit=e=>{
@@ -102,6 +104,8 @@ function openNotes(){
       const value=data.get(k);
       if(value||validOrderDate(s[k]))s[k]=value;
     }
+    if(data.has('shareStageDetails'))s.shareStageDetails=true;
+    else delete s.shareStageDetails;
     if(data.has('shareSchedule'))s.shareSchedule=true;
     else delete s.shareSchedule;
     const prior=lastStudy(s),note=data.get('publicChangeNote').trim();
@@ -230,6 +234,7 @@ function selectPublication(library,modes){
     const study={...shareableStudy(source,selected),id:s.id,coverage};
     if(coverage==='Under review'){
       study.reviewAsOf=source.reviewAsOf||publicData.publishedAt.slice(0,10);
+      study.shareStageDetails=true;
       study.shareSchedule=true; // Only the previously published copy can contribute these dates.
     }
     stocks.push(study);

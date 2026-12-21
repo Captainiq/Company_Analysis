@@ -18,12 +18,19 @@ function reviewZeros(r){
   return [0,1,2,3].every(i=>num(r['v'+i])===0)&&[4,5].some(i=>Math.abs(num(r['v'+i]))>0);
 }
 function chartValue(r,i){return i<4&&hasZeroHistory(r)?null:num(r['v'+i])}
+function validKpiRange(r){
+  return r.direction==='Target range'&&num(r.targetMin)!=null&&num(r.targetMax)!=null&&num(r.targetMin)<=num(r.targetMax);
+}
 function betterChange(r,a,b){
+  if(validKpiRange(r)){
+    const distance=x=>Math.max(num(r.targetMin)-x,0,x-num(r.targetMax));
+    return distance(b)-distance(a);
+  }
   return r.direction==='Closer to zero'?Math.abs(b)-Math.abs(a):r.direction==='Lower'?b-a:a-b;
 }
 function kpiTrend(r,i=4){
   const x=chartValue(r,5),y=chartValue(r,i);
-  if(x==null||y==null||!['Higher','Lower','Closer to zero'].includes(r.direction)||ambiguousLoss(r))return '—';
+  if(x==null||y==null||(!['Higher','Lower','Closer to zero'].includes(r.direction)&&!validKpiRange(r))||ambiguousLoss(r))return '—';
   const delta=betterChange(r,x,y);
   return delta===0?'Flat':delta>0?'Improving':'Deteriorating';
 }
@@ -126,15 +133,6 @@ function stagePolish(clone,s){
     }
   }
   if(step===1){
-    const why=clone.querySelector('.correction43');
-    if(why&&headlineReasons(s))why.insertAdjacentHTML('beforeend',`<p class="v5-reasons"><b>Key factors</b> · ${esc(headlineReasons(s))}</p>`);
-    for(const row of clone.querySelectorAll('.question-row:not(.risk-check)')){
-      const detail=row.querySelector('.question-detail');
-      if(!detail||detail.hidden)continue;
-      const fold=document.createElement('details');
-      fold.className='v5-history';fold.innerHTML='<summary>Supporting evidence</summary>';
-      detail.before(fold);fold.append(detail);
-    }
     if(publicView)for(const p of clone.querySelectorAll('.hint,.note'))if(/A Yes answer|Review each risk|Review the nine/.test(p.textContent))p.remove();
   }
   if(step===4)clone.querySelector('.event31 h3')?.insertAdjacentHTML('afterend',eventHeadline(s));
