@@ -1,7 +1,7 @@
 // Public readers only. Saved studies are opt-in. The optional service stays disconnected in this build.
 const readerEndpoint='';
 const cycleHeaders=['Company','Price phase','Business phase','Valuation','Macro','Recovery note','Study'];
-let readerMode='valuation',readerFilters={},readerSession='',readerConsent=false;
+let readerMode='research',readerFilters={},readerSession='',readerConsent=false;
 const readerSelection=new Set();
 const readerKey='panapetty.public.saved.v1';
 const publicReader=()=>accessMode==='guest'&&!previewSession;
@@ -44,10 +44,12 @@ function readerOpened(i){
 }
 function readerMatch(i){
   const d=publicData.details[i],row=publicData.watchlist[i];
-  const diff=days(row.researchDate,today());
+  const diff=days(Investor.updated(row,d),today());
   for(const [k,v] of Object.entries(readerFilters)){
     if(!v)continue;
-    if(k==='recovery'){
+    if(k==='quick'){
+      if(!Investor.matches(v,row,d))return false;
+    }else if(k==='recovery'){
       if((d?.recoveryAssessment?.trim()?'Recorded':'Missing')!==v)return false;
     }else if(k==='recent'){
       if(diff==null||diff<0||diff>=7)return false;
@@ -85,10 +87,10 @@ function readerTools(){
   for(const key of readerSelection)if(!ids.includes(key))readerSelection.delete(key);
   const select=(k,label,choices)=>`<label>${label}<select data-reader-filter="${k}"><option value="">All</option>
     ${choices.map(v=>`<option ${readerFilters[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
-  const count=Object.values(readerFilters).filter(Boolean).length;
+  const count=Object.keys(readerFilters).filter(k=>k!=='quick'&&readerFilters[k]).length;
   return `<div class="v5-reader">
     <div class="v5-tabs" role="group" aria-label="Watchlist columns">
-    ${['valuation','cycle'].map((k,i)=>`<button type="button" data-columns="${k}" aria-pressed="${readerMode===k}">${i?'Stock cycle':'Valuation'}</button>`).join('')}</div>
+    ${['research','valuation','cycle'].map((k,i)=>`<button type="button" data-columns="${k}" aria-pressed="${readerMode===k}">${['Research','Valuation','Stock cycle'][i]}</button>`).join('')}</div>
     <button type="button" id="compareStudies" ${readerSelection.size<2?'disabled':''}>Compare (${readerSelection.size}/3)</button>
     ${publicReader()?'<button id="savedReader" type="button">Saved ('+ids.filter(key=>savedStudies.has(key)).length+')</button>':''}
     <details><summary id="moreFilters">More filters${count?' ('+count+')':''}</summary>
@@ -97,7 +99,7 @@ function readerTools(){
     ${select('recovery','Recovery note',['Recorded','Missing'])}
     ${select('recent','Research date',['Last 7 days'])}
     ${publicReader()?select('saved','Saved studies',['Saved','Updated']):''}
-    <button type="button" id="resetReader">Clear these filters</button></div></details></div>`;
+    <button type="button" id="resetReader">Clear these filters</button></div></details></div>${Investor.quick(readerFilters.quick,publicReader())}`;
 }
 function readerActions(i){
   const row=publicData.watchlist[i],key=studyKey(row),saved=savedStudies.has(key);
@@ -145,7 +147,7 @@ document.addEventListener('change',event=>{
     $('compareStudies').disabled=readerSelection.size<2;
   }else if(el.matches('[data-reader-filter]')){
     readerFilters[el.dataset.readerFilter]=el.value;
-    const n=Object.values(readerFilters).filter(Boolean).length;
+    const n=Object.keys(readerFilters).filter(k=>k!=='quick'&&readerFilters[k]).length;
     $('moreFilters').textContent='More filters'+(n?' ('+n+')':'');
     filterPublic();
   }
@@ -155,7 +157,7 @@ document.addEventListener('click',e=>{
   if(!b||view!=='public')return;
   if(b.dataset.columns){
     readerMode=b.dataset.columns;rerenderReader('[data-columns="'+readerMode+'"]');
-  }else if(b.id==='resetReader'){readerFilters={};rerenderReader('#moreFilters')}
+  }else if(b.id==='resetReader'){readerFilters={quick:readerFilters.quick};rerenderReader('#moreFilters')}
   else if(b.id==='compareStudies')compareStudies();
   else if(publicReader()&&b.hasAttribute('data-save-study')){
     const i=Number(b.dataset.saveStudy),key=studyKey(publicData.watchlist[i]);
