@@ -84,8 +84,7 @@ const Snapshot7=(()=>{
     return panel('recovery','Recovery assessment',`${Investor.statusTag(s)}
       ${summary?`<p class="snap-summary">${esc(summary)}</p>`:!note&&!s.finalRecovery?pending('Not entered'):''}
       ${supporting||unresolved?`<dl>${supporting}${unresolved}</dl>`:''}
-      ${note?'<button class="stage-link43 snap-link" type="button" data-step="1">Assessment notes →</button>':''}
-      <button class="snap-link" type="button" data-step="6">Recovery evidence →</button>`,edit);
+      <button class="stage-link43 snap-link" type="button" data-step="6">Recovery evidence →</button>`,edit);
   }
   function catalystsPanel(list,owner){
     const points=list.map(({number,title,period})=>`<li><span>${esc(number)}</span><div>${esc(title)}${period?`<small>${esc(period)}</small>`:''}</div></li>`);
@@ -118,15 +117,6 @@ const Snapshot7=(()=>{
     return panel('diagram','Stock cycle',cycleGraphic(cycle.pricePhase)+`<dl class="snap-phases">
       ${field('Price phase',phaseName(cycle.pricePhase))}${field('Business phase',cycle.businessPhase)}</dl>`,
       link(6,'Stage 07','aria-label="Stock cycle assessment in Stage 07"'));
-  }
-  function revisions(s,owner){
-    const history=Array.isArray(s.revisions)?s.revisions:[];
-    const changes=[{date:s.publicChangeDate,note:s.publicChangeNote},...history.slice().reverse()]
-      .filter(x=>filled(x?.note));
-    const row=x=>`<div>${validOrderDate(x.date)?`<time datetime="${x.date}">${date4(x.date)}</time>`:''}<p>${esc(x.note)}</p></div>`;
-    const earlier=changes.slice(1).map(row).join('');
-    const notes=changes.length?row(changes[0])+(earlier?`<details><summary>Earlier revisions (${changes.length-1})</summary>${earlier}</details>`:''):'';
-    return panel('revision','What changed since last review',Reviews7.panel(s,owner)+notes);
   }
   function monitor(s,f,leader,list,owner){
     const due=Investor.nextCatalyst(s,today(),false);
@@ -164,7 +154,7 @@ const Snapshot7=(()=>{
       ${pairs(reasons(s,owner),recovery(s,owner))}
       ${pairs(catalystsPanel(list,owner),riskPanel(risks,owner))}
       ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}
-      ${revisions(s,owner)}${monitor(s,f,leader,list,owner)}
+      ${monitor(s,f,leader,list,owner)}
       ${navigation(s,owner)}${context(s,owner)}</section>`;
   }
   return {render};

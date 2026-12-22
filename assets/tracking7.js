@@ -127,8 +127,19 @@ const Tracking7=(()=>{
   function publish(s,d){
     if(!shared(s))return;
     for(const key of schema.fields.strings)if(filled(s[key]))d[key]=String(s[key]);
-    for(const [key,fields] of Object.entries(schema.records))
-      if(s[key]?.length)d[key]=s[key].map(r=>publicRecord(r,fields));
+    // Keep the v2 record shape for older readers. Retired optional fields stay in the vault.
+    for(const [key,fields] of Object.entries(schema.records)){
+      if(!s[key]?.length)continue;
+      const rows=key==='upcoming'||key==='thesisItems'?s[key].filter(r=>!closed(r)):s[key];
+      if(!rows.length)continue;
+      d[key]=rows.map(r=>{
+        const visible=key==='upcoming'?{name:r.name,catalystId:r.catalystId,relatedEventId:r.relatedEventId}:
+          key==='thesisItems'?{description:r.description}:r;
+        return publicRecord(visible,fields);
+      });
+    }
+    const ids=new Set((d.upcoming||[]).map(c=>c.catalystId).filter(Boolean));
+    for(const e of events(d))if(e.relatedCatalystId&&!ids.has(e.relatedCatalystId))delete e.relatedCatalystId;
     const included=new Set(events(d).map(r=>r.eventId).filter(Boolean));
     for(const r of d.upcoming||[])if(!included.has(r.relatedEventId))r.relatedEventId='';
   }
@@ -186,21 +197,6 @@ const Tracking7=(()=>{
       }
       r.eventId||=id('EV');
     }
-    if(isCatalyst&&r.status==='Achieved'){
-      e=e||pool.find(x=>x.relatedCatalystId===r.catalystId||r.achievedEventId&&x.eventId===r.achievedEventId);
-      if(!e){
-        e={eventId:id('EV'),generatedEvent:true,name:r.name,eventDate:r.achievementDate||'',
-          eventCategory:schema.categories.includes(r.category)?r.category:'Other material events',
-          notes:r.actualAchievement||'',confirm:'Achieved',eventSource:/^https?:\/\//i.test(r.source)?r.source:''};
-        s.catalysts.push(e);
-      }else if(e.generatedEvent){
-        // Fill omitted results later, but preserve any explicit edit in the log.
-        if(!e.eventDate||e.eventDate===old?.achievementDate)e.eventDate=r.achievementDate||e.eventDate;
-        if(!e.notes||e.notes===old?.actualAchievement)e.notes=r.actualAchievement||e.notes;
-      }
-      e.eventId||=id('EV');
-      r.achievedEventId=e.eventId;
-    }
     if(c&&e)linkEvent(s,c,e);
   }
   function apply(s,scope,snapshot){
@@ -213,10 +209,8 @@ const Tracking7=(()=>{
     if(dateKeys.some(k=>r[k]&&r[k]!==old?.[k]&&(!validOrderDate(r[k])||r[k]>today())))
       throw Error('Enter a date on or before today. Record future milestones in Stage 06.');
     if(array==='upcoming'){
-      if(!filled(r.name))throw Error('Enter a catalyst name.');
-      if(r.achievementDate&&r.announcementDate&&r.achievementDate<r.announcementDate)throw Error('Achievement precedes the announcement.');
-      connect(s,r,true,old);
-      remember(r,old,schema.records.upcoming.filter(k=>!['relatedEventId','catalystId'].includes(k)));
+      if(!filled(r.name))throw Error('Enter a catalyst description.');
+      r.catalystId||=id('CAT');
     }else if(array==='catalysts'||eventTypes.includes(r.type)){
       if(array==='catalysts'&&!filled(r.name))throw Error('Enter an event title.');
       if(array==='catalysts'&&Values7.kinds.includes(r.eventCategory)&&
@@ -229,7 +223,6 @@ const Tracking7=(()=>{
       remember(r,old,['item','guidancePeriod','revisedGuidance','outcome',...schema.fields.guidance]);
     }else if(array==='thesisItems'){
       if(!filled(r.description))throw Error('Enter a rerating thesis.');
-      remember(r,old,schema.records.thesisItems);
     }
   }
   return {schema,groups,delivery,period,priority,closed,milestone,timeline,nextMilestone,deliveryStats,

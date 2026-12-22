@@ -12,18 +12,13 @@ body:has(.dialog76[open]){overflow:hidden}
 .dialog76 button,.tools76 button{min-height:44px}
 .dialog76 button:focus-visible,.tools76 button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .dialog76 button[aria-pressed=true],.dialog76 button[aria-expanded=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
-.tools76,.tabs76,.calTop76,#review76 footer,.vchart76 figcaption,.legend76,.range76{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools76,.tabs76,.calTop76,.vchart76 figcaption,.legend76,.range76{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tabs76{gap:4px;background:var(--bg);border-radius:10px;padding:4px}
 .tabs76 button{border:0}
 .tools76 [role=status]{color:var(--muted);font-size:14px;margin-left:auto}
-#review76:not(:has(.changes76)){max-width:550px}
-#review76 form,.calBody76{padding:var(--inset7)}
-#review76 form{padding-bottom:0}
-#review76 ul{margin-block:14px;padding-left:20px;font-size:14px;columns:2;line-height:1.8}
-#review76 footer{justify-content:flex-end;position:sticky;bottom:0;z-index:1;background:var(--surface);padding:12px 0;border-top:1px solid var(--line)}
-#review76 [role=alert],.calRecord76 b{color:var(--danger)}
+.calBody76{padding:var(--inset7)}
+.calRecord76 b{color:var(--danger)}
 .caption76,.vchart76 small{font-size:14px;color:var(--muted);font-weight:450}
-.snapshot7 .snap-revision .caption76{margin:12px 0 6px}
 .past76 dd{white-space:pre-line;overflow-wrap:anywhere}
 .past76 details{padding-inline-start:12px}
 .snap-monitor dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
@@ -33,7 +28,6 @@ body:has(.dialog76[open]){overflow:hidden}
 .table76 caption,.vchart76 figcaption{font-size:16px;text-align:left;font-weight:650;padding-block:10px}
 .table76 td,.table76 th{padding:12px;text-align:left;font-size:14px;white-space:pre-line;vertical-align:top;border-bottom:1px solid var(--line)}
 .table76 thead th{font-size:13px;background:var(--bg);color:var(--muted)}
-.changes76 thead :is(th:first-child,th:last-child){width:18%}
 .prices76 :is(td,th):is(:nth-child(2),:nth-child(3),:nth-child(4)){text-align:right}
 .table76 td:last-child{font-weight:600}
 .calTop76{position:sticky;top:0;z-index:1;padding:16px var(--inset7);background:var(--nav);color:white;justify-content:space-between;flex-wrap:nowrap}
@@ -101,7 +95,6 @@ body [data-short76]{display:none!important}
  .calRecord76 span:last-child{max-width:135px}
  .dialog76{width:calc(100% - 16px);max-height:94dvh}
  .dialog76 h2{font-size:20px}
- #review76 ul{columns:1}
  .calGrid76{gap:2px}
  .calGrid76 button{flex-direction:column;gap:2px}
  .calGrid76 b{font-size:11px}

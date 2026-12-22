@@ -63,8 +63,8 @@ const Monitoring7=(()=>{
       const category=r.eventCategory||e.type,c=s.upcoming.find(c=>c.catalystId&&c.catalystId===r.relatedCatalystId);
       const order=category==='Major order wins'?orderStats(r):null;
       const detail=information([['Category',category],['Event date',date(e.eventDate)],['Filing date',date(r.filingDate)],
-        ['Impact',r.eventImpact],['Materiality',r.materiality],['Thesis',r.thesisImpact],['Status',r.confirm],
-        ['Confidence',r.confidence],['Credit agency',r.creditAgency],['Rating action',r.creditRatingAction],
+        ['Impact',r.eventImpact],['Materiality',r.materiality],['Thesis',r.thesisImpact],
+        ['Credit agency',r.creditAgency],['Rating action',r.creditRatingAction],
         ['Promoter',r.promoterName],['Transaction',r.ownershipAction],['Ownership change',rate(r.ownershipPct)]]);
       const amounts=order?information([['Order value',price(r.orderValue)],['Execution years',number(r.executionYears)],
         ['Operating margin',rate(r.orderMargin)],['Annual revenue',price(order.annual)],['Annual operating profit',price(order.profit)]]):'';
@@ -84,32 +84,18 @@ const Monitoring7=(()=>{
     return card75('Event history',hint('Newest first by event date, then filing date when the event date is unknown.')+controls+
       (rows||'<p class="event-empty31">No events recorded yet.</p>')+setup,'','event31 company-events');
   }
+  // The calendar links to the same records, including dated entries from older libraries.
+  function description(s,key,value,action){
+    return `<div class="description7" tabindex="-1" data-disclosure-key="${esc(prefix(s)+key)}"><p>${esc(value)}</p>${action}</div>`;
+  }
   function thesis(s){
-    const list=s.thesisItems.map((r,i)=>({r,i})).sort((a,b)=>T.priority(a.r)-T.priority(b.r));
-    const manual=`<details class="journal75" ${disclosure(s,'rerating')}><summary>Original rerating notes</summary>
-      ${line('Expected rerating catalyst',s.reratingCatalyst)}${section('rerating','Edit notes')}</details>`;
-    const rows=list.map(({r,i})=>fold(s,'thesis'+i,r.description,meta(r.priority,r.expectedPeriod),r.status,
-      information([['Related KPI',r.relatedKpi]])+line('Supporting evidence',r.evidence)+history(r)+edit('thesisItems',i))).join('');
-    const body=rows+(s.reratingCatalyst||canEdit()?manual:'');
-    return card75('Rerating Thesis',body||empty('rerating assumptions'),add('thesisItems','Add entry'),'thesis75');
+    const original=filled(s.reratingCatalyst)?description(s,'rerating',s.reratingCatalyst,section('rerating')):'';
+    const rows=s.thesisItems.map((r,i)=>description(s,'thesis'+i,r.description,edit('thesisItems',i))).join('');
+    return card75('Rerating Thesis',original+rows||empty('rerating thesis'),add('thesisItems','Add entry'),'thesis75');
   }
   function upcoming(s){
-    const items=T.timeline(s);
-    const list=T.groups.map((name,j)=>{
-      const rows=items.filter(x=>x.group===j);
-      if(!rows.length)return '';
-      const body=rows.map(({row:r,when})=>{
-        const i=s.upcoming.indexOf(r),linked=eventRecords31(s).find(x=>x.eventId&&x.eventId===r.relatedEventId);
-        return fold(s,'upcoming'+i,r.name,meta(when?.label||r.expectedPeriod,r.priority,r.category),r.status,
-          information([['Announced',date(r.announcementDate)],['Expected period',r.expectedPeriod],['Target',meta(r.targetValue,r.unit)],
-            ['Achievement date',date(r.achievementDate)],['Next review',date(r.nextReviewDate)]])+
-          line('Expected financial impact',r.financialImpact)+line('Actual achievement',r.actualAchievement)+line('Delay reason',r.delayReason)+
-          source(r.source)+information([['Catalyst ID',r.catalystId],['Related event',linkLabel(r.relatedEventId,linked?.title)]])+
-          history(r)+edit('upcoming',i));
-      }).join('');
-      return `<div class="group75"><h4>${name}<small>${rows.length}</small></h4>${body}</div>`;
-    }).join('');
-    return card75('Upcoming Catalysts',(list?hint('Open periods are grouped by their first remaining day. A period stays open until it ends.'):empty('scheduled catalysts'))+list,add('upcoming','Add catalyst'),'outlook75');
+    const rows=s.upcoming.map((r,i)=>description(s,'upcoming'+i,r.name,edit('upcoming',i))).join('');
+    return card75('Upcoming Catalysts',rows||empty('upcoming catalysts'),add('upcoming','Add catalyst'),'outlook75');
   }
   function guidance(s){
     const type='Management guidance',stats=T.deliveryStats(s);
@@ -171,9 +157,15 @@ const Monitoring7=(()=>{
     return card75('Company-Specific Macro Driver',drivers+line('Company macro activity',s.companyMacroActivity),
       section('macro','Edit note')+add('macroDrivers','Add driver'),'company-macro7');
   }
+  function recoveryNote(s){
+    const note=recoveryText(s);
+    if(!canEdit()&&!note)return '';
+    return card75('Recovery assessment',note?`<p class="recovery-text7">${esc(note)}</p>`:empty('assessment'),
+      button('edit-review',note?'Edit':'Add assessment','class="edit43"'),'recovery43');
+  }
   function finalStatus(s){
     return card75('Final Recovery Status',`<div class="final75">${Investor.statusTag(s)}
-      <small>${s.finalRecovery?'Owner assessment':Investor.recovery(s.recoveryAssessment)!=='unknown'?'From the Stage 02 assessment heading':'No owner decision recorded'}</small></div>`+
+      <small>${s.finalRecovery?'Owner assessment':Investor.recovery(s.recoveryAssessment)!=='unknown'?'From the assessment heading':'No owner decision recorded'}</small></div>`+
       (canEdit()?hint('Only your selection changes this status. A price move cannot confirm business recovery.'):''),
       section('status','Set status'));
   }
@@ -197,7 +189,7 @@ const Monitoring7=(()=>{
   function read(s){
     if(step===4)return eventLog(s);
     if(step===5)return thesis(s)+upcoming(s)+guidance(s);
-    return quarter(s)+evidence(s)+cycleCard(s)+macro(s)+finalStatus(s)+investment(s)+watch(s);
+    return evidence(s)+cycleCard(s)+macro(s)+recoveryNote(s)+finalStatus(s)+investment(s)+watch(s);
   }
 
   // Render only the requested record inside the existing owner dialog.
@@ -207,10 +199,11 @@ const Monitoring7=(()=>{
     return `<div class="field"><label>${label}<select data-array="${key}" data-index="${i}" data-field="${field}"><option value="">None</option>${options.join('')}</select></label></div>`;
   }
   function editSection(s,k){
-    if(k==='rerating')return reratingThesis(s)+(s.macroNotes||s.timingNotes?grid(f(s,'macroNotes','Previous macro notes','textarea'),f(s,'timingNotes','Previous timing notes','textarea')):'');
+    if(k==='rerating')return '<h3>Rerating thesis</h3>'+f(s,'reratingCatalyst','Description','textarea')+
+      '<button type="button" class="remove" data-remove7>Remove</button>';
     if(k==='macro')return macroActivityPanel(s);
     if(k==='status')return '<h3>Final recovery status</h3>'+f(s,'finalRecovery','Owner assessment','select',['',...recovery])+
-      hint('Select Not Assessed to override an earlier heading. Leaving the selection blank preserves the Stage 02 heading.');
+      hint('Select Not Assessed to override an earlier heading. Leaving the selection blank uses the assessment heading.');
     return '<h3>Investment thesis</h3>'+grid(f(s,'thesisStatus','Thesis status','select',['',...thesisStates]),
       f(s,'reviewDate','Next fundamental review date','date'),f(s,'originalThesis','Original investment thesis','textarea',[],true),
       f(s,'thesisAssessment','Current thesis assessment','textarea',[],true),f(s,'thesisSupport','Supporting evidence','textarea'),
@@ -226,26 +219,13 @@ const Monitoring7=(()=>{
       return kind==='date'&&name!=='nextReviewDate'?field.replace('type="date"',`type="date" max="${today()}"`):field;
     };
     const periodLabel='Expected period · 2027-03-15, Mar 2027, Q4 FY27 or FY27';
-    const historyNote=history(r);
+    const historyNote=key==='upcoming'||key==='thesisItems'?'':history(r);
     const wrap=(title,body)=>`<section class="card tracking-editor record"><h3>${esc(title)}</h3>${body}${historyNote}
-      ${scope.isNew?'':'<button type="button" class="remove" data-archive7>Archive record</button>'}</section>`;
+      ${scope.isNew?'':'<button type="button" class="remove" data-remove7>Remove</button>'}</section>`;
     const existing=html=>html.replace(/<button class="remove"[^>]*>Remove<\/button>/,'')
       .replace(/<div class="row"><h3>[^<]*<\/h3><\/div>/,'');
-    if(key==='thesisItems')return wrap('Rerating thesis',grid(input('description','Description','textarea'),input('priority','Priority',priority),
-      input('expectedPeriod',periodLabel),input('status','Current status',statuses),
-      choice(key,i,r,'relatedKpi','Related KPI',s.kpis.filter(k=>filled(k.name)).map(k=>[k.name,k.name])),
-      input('evidence','Supporting evidence','textarea')));
-    if(key==='upcoming'){
-      const links=T.events(s).map((e,j)=>[e.eventId||'row-'+j,meta(e.name||e.item||e.eventTitle||e.creditAgency||e.promoterName||e.type,date(T.eventDay(e)),e.eventId)]);
-      return wrap('Upcoming catalyst',grid(input('name','Catalyst name'),input('category','Category'),
-        input('announcementDate','Announcement date','date'),input('expectedPeriod',periodLabel),input('priority','Priority',priority),
-        input('financialImpact','Expected financial impact','textarea'),input('targetValue','Target value'),input('unit','Unit'),
-        input('status','Current status',statuses),input('achievementDate','Achievement date','date'),
-        input('actualAchievement','Actual achievement','textarea'),input('delayReason','Delay reason','textarea'),
-        input('nextReviewDate','Next review date','date'),input('source','Source'),
-        choice(key,i,r,'relatedEventId','Related event ID',links))+
-        hint('Applying Achieved links the selected event or creates one Event Log entry. Leave unknown dates blank.'));
-    }
+    if(key==='thesisItems')return wrap('Rerating thesis',input('description','Description','textarea'));
+    if(key==='upcoming')return wrap('Upcoming catalyst',input('name','Description','textarea'));
     if(key==='macroDrivers')return wrap('Company-specific macro driver',grid(input('name','Macro driver name'),
       input('direction','Current direction',['Rising','Stable','Falling','Mixed','Uncertain']),input('expectedImpact','Expected impact',PUBLIC_SCHEMA.stockCycle.macroImpact),
       input('lastReviewed','Last reviewed date','date'),input('evidence','Supporting evidence','textarea')));
@@ -277,8 +257,7 @@ const Monitoring7=(()=>{
     return wrap(generic?'Company event':r.type,eventFields+grid(input(generic?'notes':'eventSummary','Event summary','textarea'),
       input('financialImpact','Financial impact','textarea'),input('eventImpact','Event impact',impacts),
       input('materiality','Materiality',priority),input('thesisImpact','Thesis impact',['Strengthened','Unchanged','Weakened','Requires review']),
-      input('eventSource','Source URL','url'),choice(key,i,r,'relatedCatalystId','Related catalyst ID',links))+
-      (generic?`<details class="journal75"><summary>Filing details</summary>${grid(input('confidence','Confidence',['Unknown','Low','Medium','High']),input('confirm','Status','textarea'))}</details>`:''));
+      input('eventSource','Source URL','url'),choice(key,i,r,'relatedCatalystId','Related catalyst ID',links)));
   }
 
   function update(s,scope){
@@ -308,18 +287,29 @@ const Monitoring7=(()=>{
     }
   }
   $('main').addEventListener('click',event=>{
-    if(!event.target.closest('[data-archive7]')||!editing||!canEdit()||!editScope?.array||step<4)return;
-    const {array,index}=editScope,s=current(),r=JSON.parse(editSnapshot).stocks.find(x=>x.id===s.id)[array][index];
-    if(!r)return;
-    if(r.relatedEventId||r.relatedCatalystId){
-      $('editorTitle').textContent='Linked records must stay together. Update the record instead.';
-      return;
+    if(!event.target.closest('[data-remove7]')||!editing||!canEdit()||view!=='workflow'||!editScope||editScope.isNew)return;
+    const {array,index,section}=editScope,s=current();
+    if(section==='rerating'){
+      if(!confirm('Remove this rerating description?'))return;
+      s.reratingCatalyst='';
+    }else{
+      if(!['monitors','catalysts','thesisItems','upcoming','macroDrivers'].includes(array))return;
+      const r=JSON.parse(editSnapshot).stocks.find(x=>x.id===s.id)?.[array]?.[index];
+      if(!r)return;
+      const linked=r.relatedEventId||r.achievedEventId||r.relatedCatalystId;
+      if(!confirm('Remove this record? This cannot be undone.'+(linked?' The linked record will be kept and unlinked.':'')))return;
+      // Use saved identifiers so an unsaved draft cannot detach a different record.
+      if(array==='upcoming'&&r.catalystId){
+        for(const e of T.events(s))if(e.relatedCatalystId===r.catalystId)delete e.relatedCatalystId;
+      }else if(r.eventId){
+        for(const c of s.upcoming){
+          if(c.relatedEventId===r.eventId)delete c.relatedEventId;
+          if(c.achievedEventId===r.eventId)delete c.achievedEventId;
+        }
+      }
+      s[array].splice(index,1);
     }
-    if(!confirm('Archive the saved record and discard this draft? The encrypted backup will retain the archived record.'))return;
-    s.trackingArchive??=[];
-    s.trackingArchive.push({array,record:r,archivedOn:today()});
-    s[array].splice(index,1);
-    editScope.archived=true;
+    editScope.removed=true;
     finishEditor(true);
   });
   return {read,editor,update,quarter};

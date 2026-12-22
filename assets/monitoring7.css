@@ -6,7 +6,7 @@
 .tools75,.body75,.final75,.journal75,.order75,.text75,.source75{margin-top:12px}
 .track75 :is(dt,small),.text75 b,.availability75,.journal75>summary{font-size:13px;color:var(--muted);font-weight:500}
 .text75 p{white-space:pre-line;margin:3px 0 0}
-.tag75,.group75 h4 small{background:var(--soft);color:var(--accent);font-size:13px;font-weight:650;padding:4px 10px;border-radius:7px;max-width:100%}
+.tag75{background:var(--soft);color:var(--accent);font-size:13px;font-weight:650;padding:4px 10px;border-radius:7px;max-width:100%}
 .tag75:empty,.facts75:empty,.tracking-editor [hidden]{display:none!important}
 .track75 summary,.journal75>summary{cursor:pointer}
 .track75 .fold75{margin-top:9px;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
@@ -20,10 +20,6 @@
 .facts75,.delivery75 dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:12px 0}
 .track75 dd,.tracking-editor dd{font-weight:600;margin:3px 0 0;color:var(--ink);font-size:15px}
 .source75{display:block;color:var(--accent);width:fit-content;max-width:100%;min-height:36px}
-.group75{position:relative;margin:18px 0 0 5px;padding:0 0 0 19px;border-left:2px solid var(--line)}
-.group75 h4{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
-.group75 h4::before{position:absolute;left:-6px;content:"";background:var(--accent);width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 4px var(--soft)}
-.group75 h4 small{padding:1px 7px}
 .delivery75,.evidence75 .facts75>div,.order75,.guide-preview75{background:var(--bg);padding:14px 16px;border-radius:10px}
 .delivery75{display:grid;align-items:center;grid-template-columns:minmax(180px,1fr) minmax(0,3fr);gap:16px;margin:12px 0}
 .delivery75>div{display:grid;gap:2px;font-size:13px;color:var(--muted)}
@@ -51,7 +47,6 @@
  .body75{padding-inline:12px}
  .delivery75 dl{grid-template-columns:repeat(2,minmax(0,1fr))}
  .head75 h3,.availability75>span{flex-basis:100%}
- .group75{padding-left:12px}
  .evidence75 .facts75>div,.delivery75{padding:12px}
  .facts75{gap:12px}
  .availability75>div{gap:2px 10px}
@@ -62,3 +57,11 @@
  .delivery75 dl{grid-template-columns:1fr}
 }
 \n.track75 .body75:not(:has(> :not(dl:empty))){display:none}\n
+/* One readable text row per entry. Preserve intentional line breaks in research notes. */
+.track75 .description7{display:flex;align-items:flex-start;gap:12px;padding-block:12px;border-top:1px solid var(--line)}
+.track75 .description7:last-child{padding-bottom:0}
+.track75 .description7 p,.track75 .recovery-text7{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;line-height:1.6;margin:0;flex:1}
+.track75 .description7 button{flex:none}
+.track75.recovery43{display:block;margin:0;padding:var(--inset7)}
+.track75 .description7:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.tracking-editor>.field textarea{min-height:7rem}
