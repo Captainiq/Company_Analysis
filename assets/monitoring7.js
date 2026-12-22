@@ -154,12 +154,12 @@ const Monitoring7=(()=>{
     return count.map(([k,n])=>n+' '+k.toLowerCase()).join(' · ')||'Not assessed';
   }
   function evidence(s){
-    const k=Investor.facts(s,s),risks=orderedReasons(s).map(({i})=>s['reasonDirection'+i]);
+    const k=Investor.facts(s,s);
     const logged=T.events(s).filter(r=>!r.type||availability(s,r.type)!=='Not Available');
     const changes=logged.filter(r=>!T.eventDay(r)||T.eventDay(r)<=today()).map(r=>r.eventImpact);
     const catalysts=s.upcoming.map(r=>r.status);
     const values=[['KPI improvement',k.known?`${k.improving} of ${k.known} improving`:'Insufficient data'],
-      ['Problem direction',tallies(risks,['Improving','Unchanged','Worsening','Insufficient evidence'])],
+      ['Major risk flags',T.riskFlags(s)],
       ['Event impact',tallies(changes,impacts)],['Catalyst progress',tallies(catalysts,statuses)],
       ['Earnings direction',T.earningsDirection(s)||'Insufficient data'],['Macro impact',cycleValues(s).macroImpact||'Not assessed']];
     return card75('Business Recovery Evidence',information(values),'','evidence75');

@@ -85,8 +85,8 @@ function openNotes(){
       <input type="date" name="${key}" value="${validOrderDate(s[key])?s[key]:''}"></label>`).join('')}
     <label class="share-dates7"><input name="shareSchedule" type="checkbox" ${s.shareSchedule===true?'checked':''}>Include monitoring dates in public previews and exports</label>
     <label class="share-dates7"><input name="shareStageDetails" type="checkbox" ${s.shareStageDetails===true?'checked':''}>Include additional Stage 01–04 research in public previews and exports</label>
-    <p>Includes screening readings and notes, reason assessments and source links, compliance delays, current valuation assumptions and previous fair value, and KPI targets and sources. Valuation history and ratings stay private.</p>
-    <p>Selected reasons, their nature and evidence, KPI notes, primary designation and target range used for direction are part of the standard study.</p>
+    <p>Includes screening readings, assessment dates and source links for selected reasons, current valuation assumptions and previous fair value, and KPI targets and sources. Valuation history and ratings stay private.</p>
+    <p>Selected reasons and their evidence, KPI notes, primary designation and target range used for direction are part of the standard study.</p>
     <label class="share-dates7"><input name="shareMonitoring" type="checkbox" ${s.shareMonitoring===true?'checked':''}>Include Stage 05–07 monitoring details in public previews and exports</label>
     <p>Includes event assessments, achieved milestones and linked events, rerating entries, guidance targets and results, sources, earnings details, macro drivers, final recovery status and investment thesis. Revision history stays private. Share cycle selections separately in Preview.</p>
     ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three. Assess their nature in Stage 02.</p>

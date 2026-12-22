@@ -95,12 +95,15 @@ const Tracking7=(()=>{
     const label=v.every(n=>n===0)?'Flat':v.every(n=>n>=0)?'Growing':v.every(n=>n<=0)?'Declining':'Mixed';
     return label+' YoY · '+(quarterLabel(r.lastQuarter)||r.lastQuarter);
   }
+  function riskFlags(s){
+    const count=riskChecks.filter(([key])=>s[key]==='Yes').length;
+    if(count)return count+' flagged';
+    if(governanceReview(s)||s.legacyRedFlag)return 'Review required';
+    return riskChecks.every(([key])=>s[key]==='No')?'None recorded':'Not assessed';
+  }
   function risk(s){
     const major=riskChecks.find(([k])=>s[k]==='Yes');
-    if(major)return major[1];
-    const causes=orderedReasons(s).filter(({i})=>['Worsening','Unchanged'].includes(s['reasonDirection'+i])||s['reasonSeverity'+i]==='High');
-    const rank=({i})=>priority({priority:s['reasonSeverity'+i]})*2-(s['reasonDirection'+i]==='Worsening'?1:0);
-    return causes.sort((a,b)=>rank(a)-rank(b))[0]?.r||s.thesisContradictions||'';
+    return major?.[1]||s.thesisContradictions||'';
   }
   const eventTypes=['Major order wins','Credit Rating','Promoter Action'];
   const events=s=>[...s.catalysts,...s.monitors.filter(r=>eventTypes.includes(r.type))];
@@ -230,5 +233,5 @@ const Tracking7=(()=>{
     }
   }
   return {schema,groups,delivery,period,priority,closed,milestone,timeline,nextMilestone,deliveryStats,
-    guidance,available,quarterly,earningsDirection,risk,events,eventDay,eventComplete,shared,publishRow,publish,validate,apply};
+    guidance,available,quarterly,earningsDirection,riskFlags,risk,events,eventDay,eventComplete,shared,publishRow,publish,validate,apply};
 })();

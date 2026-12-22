@@ -139,7 +139,11 @@ def check_stages(page, width):
           {type:'Management guidance',item:'Margin target',revisedGuidance:'Maintain a margin of at least 14%.',
             guidancePeriod:'FY25',targetType:'Numeric',targetRule:'At least',targetValue:'14',targetUnit:'%',actualValue:'15'},
           {type:'Management guidance',item:'Export volumes',guidancePeriod:'FY25',outcome:'Partially achieved'}]});
-      publicData.details[publicIndex]=validateResearch(publicResearch(s,true),publicIndex);
+      // A previously published v7 file may still have these retired fields.
+      const old=publicResearch(s,true);
+      for(const key of ['watchlistReason','sectorComparison','complianceDelay','horizon0','horizon2',
+                        'reasonSeverity0','reasonSeverity2','reasonDirection0','reasonDirection2'])old[key]=s[key];
+      publicData.details[publicIndex]=validateResearch(old,publicIndex);
       publicData.watchlist[publicIndex]={...publicData.watchlist[publicIndex],company:s.company,ticker:s.ticker,sector:s.sector};
     }""")
     root=page.locator("#readview")
@@ -148,9 +152,12 @@ def check_stages(page, width):
         assert not root.locator("[data-read-action]").count()
         if step == 0:
             assert root.locator(".shares74:not([open])").count()
+            assert "Demand fell as dealers" not in root.text_content() and "Six months · Shares" not in root.text_content()
             assert "-25%" in root.locator(".checks74").inner_text()
             assert root.locator(".checks74 [data-state=yes]").count() == 2
         if step == 1:
+            assert "One filing submitted late." not in root.text_content()
+            assert not root.locator(".minor74, .labels74, .reason74 span, [data-array=commodities]").count()
             assert root.locator(".reasons74 details").count() == 2
             root.locator(".reasons74 summary").last.click()
             assert root.locator(".evidence74 a").last.is_visible()
