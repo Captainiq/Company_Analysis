@@ -423,5 +423,15 @@
       "Management change",
       "Other material events"
     ]
-  }
+  },
+  "reviewParameters": [
+    "Recovery status",
+    "Fair value",
+    "KPIs",
+    "Material events",
+    "Catalyst progress",
+    "Management guidance",
+    "Major risks",
+    "Investment thesis"
+  ]
 }

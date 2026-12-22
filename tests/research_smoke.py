@@ -814,6 +814,60 @@ CHECKS = r"""
       restored.commodities[0].qHistory4==='80'&&leadingKpi7(restored).name==='Margin','v7-encrypted-restore');
     state=previous;
   }
+  phase='explicit-review';
+  {
+    const previous=state;
+    const test=fullStudy({id:'reviews-test',company:'Example Precision Components and Energy Systems Limited',ticker:'EXAM',cap:'10000',
+      modelDate:'2025-01-02',asOf:'2025-01-02',price:'100',bearValue:'90',bullValue:'140',thesisAssessment:'Only the owner sees this'});
+    state=validatedLibrary({...previous,stocks:[test],selected:test.id});
+    openCompany(test.id);
+    const s=current(),dlg=$('review76');
+    const record=date=>{
+      document.querySelector('[data-review76=record]').click();
+      check(dlg.open,'review opens');dlg.querySelector('[name=date]').value=date;
+      dlg.querySelector('button.primary').click();
+    };
+    document.querySelector('[data-review76=record]').click();dlg.querySelector('[data-dismiss76]').click();
+    check(!s.researchReviews&&!Reviews7.compare(s),'cancel review');
+    record('2025-01-05');
+    check(!dlg.open&&s.researchReviews.length===1&&!Reviews7.compare(s),'one snapshot');
+    record('2025-01-05');check(dlg.open&&s.researchReviews.length===1,'prevent repeat');dlg.close();
+    const first=JSON.stringify(s.researchReviews[0]);
+    applyMarketQuote(s,{quotes:{'NSE:EXAM':{date:'2025-01-06',close:101,capCr:10100}}},true);
+    save();check(s.researchReviews.length===1,'no review on price update or save');
+    s.valuationHistory=[{modelDate:'2025-01-02',fairValue:125,bearValue:90,bullValue:140,price:100,asOf:'2025-01-02'}];
+    s.modelDate='2025-03-01';s.manualBase='75';s.bearValue='';s.bullValue='85';
+    s.catalysts.push({eventCategory:'Bonus',eventDate:'2025-01-08',actionExDate:'2025-02-01',sharesBefore:'1',sharesAfter:'2',name:'Bonus shares',notes:'Issued'});
+    s.finalRecovery='Early Recovery';s.thesisAssessment='Private assessment';s.kpis[0].v5='0';
+    const values=Values7.rows(s);
+    check(values[0].series.join()==='45,62.5,70,50'&&values[1].series[0]===null&&
+      values[1].series[3]===null&&Math.abs(values[1].change-20)<1e-6,'split basis and gaps');
+    check(Values7.factor({catalysts:[{eventCategory:'Stock split'}]},'2025-01-02','2025-01-03')===null,'missing basis');
+    record('2025-03-02');
+    check(JSON.stringify(s.researchReviews[0])===first&&s.signalDate==='2025-03-02','snapshot immutable');
+    check(Reviews7.compare(s).rows.find(r=>r.parameter==='Fair value').change==='+20% adjusted','adjusted comparison');
+    check(!publicResearch(s).reviewComparison&&!publicResearch(s).researchReviews,'private by default');
+    document.querySelector('[data-review76=share]').click();
+    check(dlg.open&&!dlg.querySelector(':checked'),'approval opt-in');
+    dlg.querySelectorAll('[name=rows]')[0].click();dlg.querySelector('button.primary').click();
+    const snap=createPublicSnapshot(state,new Set(),{0:'Published'});
+    const guest=validatePublicData(snap).details[0];
+    check(guest.reviewComparison.rows.length===1&&guest.reviewComparison.rows[0].parameter==='Recovery status'&&
+      !/Private assessment|Only the owner|researchReviews|sharesBefore|valuationHistory|approvedReview/.test(JSON.stringify(snap)),'approved projection');
+    const invalid=structuredClone(snap.details[0]);invalid.reviewComparison.rows[0].privateNotes='x';
+    let denied=false;try{validateResearch(invalid,0)}catch{denied=true}
+    check(denied,'reject extra public fields');
+    const sealed=await makeVault(state,'Test',key,b64(salt));
+    const copy=validatedLibrary((await unlockWithKey(sealed,key,'Test')).backup).stocks[0];
+    check(copy.researchReviews.length===2&&copy.approvedReview.rows.length===1&&s.researchReviews.length===2,'encrypted review restore');
+    record('2025-04-01');
+    check(!s.approvedReview&&!publicResearch(s).reviewComparison&&guest.reviewComparison.currentDate==='2025-03-02','next review clears approval');
+    goto(2);const graph=$('readview').querySelector('.vchart76');
+    check(graph&&graph.querySelectorAll('[data-val76]').length===2,'valuation chart');
+    graph.querySelector('[data-val76]').click();check(graph.querySelector('output').textContent.includes('62.50'),'inspect chart');
+    noOverflow('valuation-history');
+    state=previous;
+  }
   phase='monitoring';
   {
     const previous=state,fixture=fullStudy({id:'track-demo',company:'Test Equipment',ticker:'TST',cap:'6200',
@@ -1666,7 +1720,7 @@ with tempfile.TemporaryDirectory() as tmp:
         except error.HTTPError as e:
             raise RuntimeError(json.load(e)['value']['message']) from e
 
-    sizes=[(375,667),(390,844),(1440,900),(320,568),(768,1024),(1024,768)]
+    sizes=[(390,844),(1440,900),(320,568),(360,800),(412,915),(768,1024),(1024,768),(1366,768),(1920,1080)]
     if not shutil.which('chromedriver'):
         from playwright.sync_api import sync_playwright
         failed=[]

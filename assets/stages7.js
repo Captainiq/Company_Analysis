@@ -124,7 +124,7 @@ const Stages7=(()=>{
 
   // Only the owner can retain a revision. Never archive a quote refresh or an abandoned draft.
   const history=s=>Array.isArray(s.valuationHistory)?s.valuationHistory:[];
-  const previous=s=>history(s).at(-1)?.fairValue??s.previousFairValue;
+  const previous=s=>Values7.previous(s);
   function valuationEditor(s){
     return `<div class="valuation74-editor"><h3>Valuation review</h3><div class="grid">
       ${dated(s,'modelDate','Valuation date')}
@@ -142,9 +142,12 @@ const Stages7=(()=>{
     const prior=valuation(before).base,next=valuation(s).base;
     const revised=prior!==next||['bearValue','bullValue'].some(k=>num(s[k])!==num(before[k]))||
       before.method!==s.method||before.modelDate!==s.modelDate;
-    if(prior==null||!revised)return true;
+    if(!revised)return true;
+    const quote=()=>{s.valuationQuote={price:s.price||'',asOf:s.asOf||''}};
+    if(prior==null){if(next!=null)quote();return true}
     if(!confirm(`Confirm revised valuation for ${s.company||s.ticker}?\n\nFair value  ${Investor.price(prior)} → ${Investor.price(next)}\nThe previous valuation will be kept in private history.`))return false;
-    const keys=['method','price','asOf','manualBase','bearValue','bullValue','valuationLevelRating',...assumptionKeys,
+    quote();
+    const keys=['method','price','asOf','valuationQuote','manualBase','bearValue','bullValue','valuationLevelRating',...assumptionKeys,
       ...Object.keys(before).filter(k=>k.startsWith('scrap'))];
     const priorInputs=Object.fromEntries(keys.filter(k=>Object.hasOwn(before,k)).map(k=>[k,before[k]]));
     s.valuationHistory=[...history(before),{...priorInputs,fairValue:prior,previousFairValue:previous(before),
@@ -163,7 +166,7 @@ const Stages7=(()=>{
     return `<details class="history74"><summary>Private valuation history · ${history(s).length}</summary>
       ${history(s).slice().reverse().map(r=>`<article><h4>${esc(Investor.price(r.fairValue))} · ${esc(r.method)} · Replaced ${firstDate(r.replacedOn)}</h4>${facts([
         ['Valuation date',firstDate(r.modelDate)],['Bear',Investor.price(r.bearValue)],['Bull',Investor.price(r.bullValue)],
-        ['Closing price',Investor.price(r.price)],['Rating',r.valuationLevelRating],['Key driver',r.valuationDriver],
+        ['Closing price',Investor.price(r.valuationQuote?.price??r.price)],['Rating',r.valuationLevelRating],['Key driver',r.valuationDriver],
         ['Sensitivity',r.sensitivity],['Reason for replacing',r.replacementReason]])}</article>`).join('')}</details>`;
   }
   function scenarios(s){
@@ -172,7 +175,7 @@ const Stages7=(()=>{
         <th scope="col">Upside / downside</th></tr></thead><tbody>
       ${[['Bear',s.bearValue],['Base',base],['Bull',s.bullValue]].map(([name,value])=>
         `<tr><th scope="row">${name}</th><td>${num(value)!=null&&num(value)>=0?Investor.price(value):'—'}</td><td>${difference4(delta(value,s.price))}</td></tr>`).join('')}
-        </tbody></table>${reviewFacts(s)}${historyPanel(s)}`;
+        </tbody></table>${reviewFacts(s)}${Values7.panel(s)}${historyPanel(s)}`;
   }
 
   const choices={Higher:'Higher is better',Lower:'Lower is better','Target range':'Target range',
