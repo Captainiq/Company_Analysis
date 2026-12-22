@@ -12,7 +12,7 @@ Panapetty is a seven-stage workspace for studying Indian equities. Start with an
 
 ## Start a development preview
 
-[Download the offline v7 preview and 30 screenshots](https://github.com/Captainiq/Company_Analysis/actions/runs/50977463005/artifacts/17513027811). Sign in to GitHub, extract the archive, then open `index.html` in Chrome. Use **Open v7.0** for published studies or **Sample calendar** and **Sample comparison** for fictional examples. This temporary artifact can be rebuilt using the [release instructions](docs/v7-release.md).
+[Download the offline v7 preview and 30 screenshots](https://github.com/Captainiq/Company_Analysis/actions/runs/50991042831/artifacts/17518148610). Sign in to GitHub, extract the archive, then open `index.html` in Chrome. Use **Open v7.0** for published studies or **Sample calendar** and **Sample comparison** for fictional examples. This temporary artifact can be rebuilt using the [release instructions](docs/v7-release.md).
 
 Use a clean checkout with Python 3.11 or newer. Run these commands from the repository root.
 

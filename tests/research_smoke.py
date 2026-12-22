@@ -751,7 +751,10 @@ CHECKS = r"""
   phase='upgraded-stages';
   {
     const previous=state,fixture=fullStudy({id:'stage-test',company:'Example Alloy',ticker:'DEMO',price:'100',cap:'6001',
-      bearValue:'75',bullValue:'160',modelDate:'2025-01-01',valuationLevelRating:'PRIVATE RATING',signalRsi:'30'});
+      bearValue:'75',bullValue:'160',modelDate:'2025-01-01',valuationLevelRating:'PRIVATE RATING',signalRsi:'30',
+      watchlistReason:'Selective results',sectorComparison:'Private comparison',complianceDelay:'Private compliance',
+      horizon2:'Temporary',reasonDirection2:'Worsening',reasonSeverity2:'High',companyMacroActivity:'',
+      commodities:[{name:'Private mineral',qHistory4:'80'}]});
     state=validatedLibrary({...previous,stocks:[fixture],selected:fixture.id});
     const root=$('readview'),saveEdit=()=>$('editorSave').click();
     const enter=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
@@ -759,24 +762,29 @@ CHECKS = r"""
     const edit=i=>root.querySelector('[data-section="'+i+'"]').click();
     goto(0);edit(2);
     $('main').querySelector('[data-copy-screen]').click();set('screeningHigh','125');set('dailyValueMn','0');
-    set('watchlistReason','Selective results');set('sectorComparison','Testing');
+    check(!$('f_watchlistReason')&&!$('f_sectorComparison'),'retired-screening-fields');
     check($('screenMetrics74').textContent.includes('-20%')&&$('screenMetrics74').textContent.includes('Outside'),'screening-fall-and-boundary');
     set('signalRsi','29');saveEdit();
     check(!editing&&root.querySelectorAll('.checks74 [data-state=yes]').length===2,'screening-cutoffs');
     const s=current();
     check(applyMarketQuote(s,{quotes:{'NSE:DEMO':{date:'2025-01-03',capCr:4500,close:110}}},true)&&
       s.screeningPrice==='100'&&s.screeningDate==='2025-01-02'&&s.screeningCapCr==='6001'&&s.signalDate==='2025-01-02'&&s.price==='110','independent-screening');
-    goto(1);edit(1);
+    check(!/Selective results|Private comparison/.test(root.textContent),'retired-screening-read');
+    goto(1);edit(0);
+    check(!$('f_complianceDelay')&&!$('main').textContent.includes('routine compliance delays'),'retired-minor-risk');
+    $('editorCancel').click();edit(1);
     check($('detail_reasonYes2').hidden,'conditional-reason');
     $('main').querySelector('[data-key=reasonYes2][value=Yes]').click();
     check(!$('detail_reasonYes2').hidden,'selected-reason');
-    set('horizon2','Temporary');set('reasonDirection2','Improving');set('reasonSeverity2','High');
+    check(!$('f_horizon2')&&!$('f_reasonDirection2')&&!$('f_reasonSeverity2'),'retired-reason-fields');
     set('reasonNotes2','Commodity evidence');set('reasonSource2','https://example.org/source');set('reasonDate2','2025-01-03');saveEdit();
     check(root.querySelectorAll('.reasons74 details').length===1&&root.querySelector('.evidence74 a')?.hostname==='example.org','reason-evidence');
-    root.querySelector('[data-array=commodities]').click();
+    check(!root.querySelector('[data-array=commodities],.minor74,.labels74')&&
+      !/Private mineral|Private compliance|Commodity price tracking/.test(root.textContent)&&
+      root.querySelector('.reason74').textContent.trim()==='Commodity cost impact','decline-list-only');
     const arraySet=(key,x)=>enter($('main').querySelector('.scope-target [data-field="'+key+'"]'),x);
-    arraySet('name','Private mineral');arraySet('qHistory4','80');saveEdit();
-    check(current().commodities[0]?.qHistory4==='80'&&root.querySelector('.kpi-chart svg'),'commodity-history');
+    check(!Tracking7.risk(current())&&Tracking7.riskFlags(current())==='None recorded'&&
+      Tracking7.risk({...current(),majorDebt:'Yes'})===riskChecks[0][1],'legacy-reason-not-a-risk-flag');
     goto(2);
     check(!root.querySelector('[data-disclosure-key$=":scrap"]').open,'scrap-starts-collapsed');
     const confirmOriginal=window.confirm;
@@ -801,16 +809,21 @@ CHECKS = r"""
     check(!editing&&current().kpis.filter(r=>r.primary==='Yes').length===1&&leadingKpi7(current()).name==='Margin'&&
       root.querySelector('.kpis74').textContent.includes('2 of 6 quarters available')&&root.querySelectorAll('.trend-dot').length===2,'primary-kpi-partial');
     goto(6);check(root.querySelector('.evidence75').textContent.includes('2 of 2 improving'),'earnings-summary');
+    check(!root.querySelector('.evidence75').textContent.includes('Problem direction'),'retired-direction-summary');
     const owner=current(),hidden=publicResearch(owner);
     check(!hidden.screeningDate&&!hidden.reasonDate2&&!hidden.kpis[1].managementTarget&&!hidden.valuationHistory,'private-extra-fields');
     const shared=publicResearch({...owner,shareStageDetails:true,reasonNotes1:'Hidden cause',reasonSeverity1:'High'});
     const read=validateResearch(shared,0);
     check(read.screeningPrice==='100'&&read.previousFairValue==='125'&&read.reasonDate2==='2025-01-03'&&
       leadingKpi7(read).managementTarget==='14%'&&!shared.reasonSeverity1&&!shared.reasonNotes1&&
+      !['sectorComparison','watchlistReason','complianceDelay','horizon2','reasonSeverity2','reasonDirection2','commodities'].some(k=>Object.hasOwn(shared,k))&&
       !/PRIVATE RATING|Private mineral|valuationHistory|shareStageDetails/.test(JSON.stringify(shared)),'shared-stage-details');
     const sealed=await makeVault(state,'Test',key,b64(salt));
     const restored=validatedLibrary((await unlockWithKey(sealed,key,'Test')).backup).stocks[0];
     check(restored.valuationHistory[0].fairValue===125&&restored.screeningPrice==='100'&&
+      restored.watchlistReason==='Selective results'&&restored.sectorComparison==='Private comparison'&&
+      restored.complianceDelay==='Private compliance'&&restored.horizon2==='Temporary'&&
+      restored.reasonSeverity2==='High'&&restored.reasonDirection2==='Worsening'&&
       restored.commodities[0].qHistory4==='80'&&leadingKpi7(restored).name==='Margin','v7-encrypted-restore');
     state=previous;
   }

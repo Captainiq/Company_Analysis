@@ -4,29 +4,27 @@
 }
 .checks74,.facts74 {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 0}
 .facts74:empty {display:none}
+@media(min-width:1000px){.screen74 .facts74 {grid-template-columns:repeat(4,minmax(0,1fr))}}
 .checks74 > div {background:var(--bg);border-radius:10px;padding:14px}
-:is(.checks74,.facts74) dt,.reason74 small {display:block;color:var(--muted);font-size:13px;font-weight:500}
+:is(.checks74,.facts74) dt {display:block;color:var(--muted);font-size:13px;font-weight:500}
 :is(.checks74,.facts74) dd {margin:4px 0 0;white-space:pre-wrap;font-weight:600;color:var(--ink)}
 .checks74 dd {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:21px}
 .tag74 {font-size:13px;line-height:1.5;padding:2px 8px;font-weight:600;border-radius:20px;background:var(--surface);color:var(--muted)}
 .tag74[data-state=yes],.kpis74 .tag74 {color:var(--accent);background:var(--soft)}
 .screen74 [data-copy-screen],.valuation74-editor h3 {margin:12px 0}
-#readview .shares74,#readview .history74,.minor74,.valuation74-editor {border-top:1px solid var(--line);padding-top:8px;margin-top:14px}
+#readview .shares74,#readview .history74,.valuation74-editor {border-top:1px solid var(--line);padding-top:8px;margin-top:14px}
 #readview :is(.shares74,.history74,.reasons74) summary {cursor:pointer;min-height:44px;line-height:1.45;padding-block:11px;font-size:14px;color:var(--accent);font-weight:600}
 .history74 article,.evidence74 {background:var(--bg);padding:16px;border-radius:10px;margin-bottom:10px}
 .history74 h4,.evidence74 p {margin:4px 0;white-space:pre-wrap}
 .evidence74 a,.trend-source a {color:var(--accent);text-decoration:underline}
 .reasons74 {margin-top:12px}
-.reason74 {display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) minmax(0,1.45fr);align-items:center;gap:12px;padding-inline:12px}
-.reason74.labels74,.table74 thead {background:var(--bg);color:var(--muted);font-weight:600;font-size:13px}
-.reason74.labels74 {padding-block:9px}
+.reason74 {display:block;list-style:none;padding-inline:4px}
+.table74 thead {background:var(--bg);color:var(--muted);font-weight:600;font-size:13px}
 .reasons74 details {border-top:1px solid var(--line)}
 .reason74 strong {display:flex;gap:8px;align-items:center}
 .reason74 strong::before {content:"›";font-size:20px;line-height:1;flex:none}
 .reasons74 details[open] strong::before {transform:rotate(90deg)}
-.reason74 span {color:var(--ink);font-weight:500}
-.reason74.labels74 span {color:var(--muted)}
-.reason74 small,.reason74::-webkit-details-marker,.range74[hidden] {display:none}
+.reason74::-webkit-details-marker,.range74[hidden] {display:none}
 .reasons74-editor .question-detail .grid {margin-top:12px}
 .range74 {grid-column:1/-1}
 #readview .table74 {width:100%;border-collapse:collapse;margin-block:12px 0;table-layout:fixed}
@@ -63,11 +61,6 @@
   .checks74 > div {padding:10px 12px}
   .checks74 dd {justify-content:space-between}
   .facts74 {gap:10px}
-  .screen74 .facts74 div:nth-child(n+4) {grid-column:1/-1}
-  .reason74.labels74 {display:none}
-  .reason74 {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-inline:0}
-  .reason74 strong {grid-column:1/-1}
-  .reason74 small {display:block}
   #readview .table74 :is(th,td) {padding:9px 4px;font-size:13px}
   #readview .kpis74 tbody tr {grid-template-columns:1.15fr 1fr 1fr}
   #readview .kpis74 tbody tr td {padding:3px 6px;font-size:13px}

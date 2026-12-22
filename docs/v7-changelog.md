@@ -1,6 +1,6 @@
 # Panapetty VFTC 7.0 changes
 
-This is the development review for the complete v7 series. Compare the [original application](https://github.com/Captainiq/Company_Analysis/tree/a621666628a5d29035e294b528bac9360157bd57) with the [development branch](https://github.com/Captainiq/Company_Analysis/tree/codex/panapetty-v7.0). The last increment starts at `6a6658d`.
+This is the development review for the complete v7 series. Compare the [original application](https://github.com/Captainiq/Company_Analysis/tree/a621666628a5d29035e294b528bac9360157bd57) with the [development branch](https://github.com/Captainiq/Company_Analysis/tree/codex/panapetty-v7.0). The screening and decline simplification starts at `b97d030`.
 
 ## Finding a company
 
@@ -17,15 +17,22 @@ The former Company Overview starts with identity, last update, recovery and savi
 
 | Stage | Changes |
 | --- | --- |
-| 01 · Screening | Separate original RSI, date, price, high and screening cap from subsequent closes and research dates. Show the percentage fall, sector comparison, watchlist reason and liquidity. Preserve manual entry outside screening conditions. Guest shares sit in Additional Details. |
-| 02 · Why It Fell | Attach nature, severity, direction, evidence, source and assessment date to selected reasons. Expand evidence in the reader view. Separate compliance delays from serious governance flags. Keep commodity tracking. |
+| 01 · Screening | Separate original RSI, date, price, high and screening cap from subsequent closes and research dates. Show the percentage fall and daily traded value. Preserve manual entry outside screening conditions. Guest shares sit in Additional Details. |
+| 02 · Why It Fell | Expand a selected reason to read the evidence, date and source. Keep the three major risk checks and the commodity cost reason. |
 | 03 · Valuation | Show Bear, Base and Bull scenarios against the same close. Keep the method manual, retain the rating and margin of safety, and collapse Scrap Math. Record model dates, key assumptions, review dates and reasons for revision. Confirm a changed model to retain the previous valuation. |
 | 04 · KPI Trends | Select a summary row to open one detailed six-quarter chart. Show available quarters, QoQ, YoY, preferred direction, targets and source. Choose one leading indicator for the snapshot. Unknown quarters stay empty. |
 | 05 · Event Log | Keep completed developments in dated expandable records. Add categories, impact, materiality, source and links to Stage 06. Preserve legacy order and rating records and annual order contribution calculations. |
 | 06 · Catalyst Timeline | Separate the rerating thesis, upcoming milestones and management guidance. Keep original notes. Group by timing and review state. Track numeric, range and qualitative commitments. Applying an achieved milestone links an existing event or creates one once. |
-| 07 · Recovery Assessment | Retain earnings and company macro evidence. Show problem direction, KPIs, events, milestones, earnings and macro together. Record manual cycle and final recovery judgments separately. Track supporting and contradictory thesis evidence, invalidation conditions and review dates. |
+| 07 · Recovery Assessment | Retain earnings and company macro evidence. Show major risk flags, KPIs, events, milestones, earnings and macro together. Record manual cycle and final recovery judgments separately. Track supporting and contradictory thesis evidence, invalidation conditions and review dates. |
 
-## Final increment
+## Screening and decline simplification
+
+- Removed sector comparisons and watchlist entry notes from Stage 01. The six original screening readings, screening checks and fall calculation remain.
+- Removed the minor compliance field, the Nature, Severity and Direction fields, and the commodity price tracker from Stage 02. Each reason now uses a single expandable row.
+- Investment Snapshot and Stage 07 share the major risk summary. The unresolved risk uses an explicit major risk flag or recorded contradictory thesis evidence. Hidden legacy classifications no longer influence this summary.
+- Kept older research readable in encrypted backups and excluded retired fields from new public exports.
+
+## Reviews, valuation history and calendar
 
 - **Confirmed research reviews.** Save a private point-in-time record from Investment Snapshot. Only changed parameters from the latest pair are displayed. The first review supplies a baseline. Repeated saves, market refreshes and backup operations do not record reviews. Owners choose specific comparison rows for a frozen guest export. A new review clears the selection.
 - **Valuation history.** The private revision table includes date, previous and revised amounts, change and reason. Two valid fair values enable the chart. The four series use the confirmed valuations and only matching dated closes. Stock splits and bonus issues can change the per-share basis. Unverified observations leave a gap or warning.

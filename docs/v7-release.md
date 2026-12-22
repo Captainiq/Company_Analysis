@@ -2,7 +2,7 @@
 
 ## Preview
 
-[Download the tested offline kit](https://github.com/Captainiq/Company_Analysis/actions/runs/50977463005/artifacts/17513027811) from [GitHub Actions](https://github.com/Captainiq/Company_Analysis/actions/runs/50977463005). GitHub requires sign-in to download artifacts. The configured retention is 30 days.
+[Download the tested offline kit](https://github.com/Captainiq/Company_Analysis/actions/runs/50991042831/artifacts/17518148610) from [GitHub Actions](https://github.com/Captainiq/Company_Analysis/actions/runs/50991042831). GitHub requires sign-in to download artifacts. The configured retention is 30 days.
 
 1. Extract the entire ZIP. Open `index.html` in desktop Chrome. Select **Mobile** or **Desktop** to switch the gallery. Click a screenshot to view it at full size.
 2. Compare the homepage, Watchlist, Investment Snapshot, KPI Trends, Catalyst Timeline and Recovery Assessment at 1440 × 1000 and 390 × 844. The baseline is `a621666`. Both applications use the same published dataset for the comparison. The screenshots show the visible viewport. Open each build to scroll the entire study.
@@ -24,7 +24,7 @@ Open `review-kit/index.html`. The generator uses the checkout's public data. The
 
 ## Verification results
 
-The [feature build](https://github.com/Captainiq/Company_Analysis/actions/runs/50877378650) tested `27deaf4`. The [final QA run](https://github.com/Captainiq/Company_Analysis/actions/runs/50977463005) tested `461789d` with the gallery generator added. The layout, compatibility and offline review jobs passed. The QA workflow has repository read access and does not deploy. The development release uses the same application code. The extra gallery upload step is confined to the QA branch.
+The [feature build](https://github.com/Captainiq/Company_Analysis/actions/runs/50877378650) tested `27deaf4`. The [final QA run](https://github.com/Captainiq/Company_Analysis/actions/runs/50991042831) tested `e2b2d26` with streamlined Stage 01 and 02 fields. It checks legacy values, public export exclusions and the simplified evidence rows. The layout, compatibility and offline review jobs passed. The QA workflow has repository read access and does not deploy. The development release uses the same application code. The extra gallery upload step is confined to the QA branch.
 
 | Chrome viewport | Investor layout | Workspace smoke |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ The [feature build](https://github.com/Captainiq/Company_Analysis/actions/runs/5
 
 ### Reproduce the checks
 
-Run from a clean checkout. Use Node 24, Python with Playwright and Chromium on PATH. The Swing browser test expects `/usr/bin/chromium`. The QA runner maps it to its installed Chrome. The [tested workflow](https://github.com/Captainiq/Company_Analysis/blob/461789d7d36885a2d3274092a799637539dfb57a/.github/workflows/v7-layout-check.yml) documents runner-specific paths and timeouts. Run Python with assertions enabled.
+Run from a clean checkout. Use Node 24, Python with Playwright and Chromium on PATH. The Swing browser test expects `/usr/bin/chromium`. The QA runner maps it to its installed Chrome. The [tested workflow](https://github.com/Captainiq/Company_Analysis/blob/e2b2d26ebe4eb61c478b77c70b237152423b57f0/.github/workflows/v7-layout-check.yml) documents runner-specific paths and timeouts. Run Python with assertions enabled.
 
 ```sh
 python3 scripts/validate_public_data.py public-data.json
