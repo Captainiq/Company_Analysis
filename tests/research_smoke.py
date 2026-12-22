@@ -919,7 +919,7 @@ CHECKS = r"""
     Object.assign(c,{expectedPeriod:'FY25',status:'Achieved',relatedEventId:'event-1',achievedEventId:'event-1',
       trackingHistory:[{prior:{expectedPeriod:'Q2 FY25'},savedOn:'2025-01-01'}]});
     const e={name:'Line commissioning',eventCategory:'Expansion',eventId:'event-1',relatedCatalystId:c.catalystId,
-      eventDate:'2025-03-12',notes:'Commissioned in phases',generatedEvent:true};
+      eventDate:'2025-03-12',materiality:'High',thesisImpact:'Strengthened',notes:'Commissioned in phases',generatedEvent:true};
     s.catalysts.push(e);render();
     open(modify);onlyDescription();apply({name:'New line'});
     check(s.catalysts.length===2&&c.catalystId===e.relatedCatalystId&&c.relatedEventId===e.eventId&&
@@ -930,10 +930,13 @@ CHECKS = r"""
     check(T.deliveryStats(s).rate===100&&Math.abs(T.deliveryStats(s).rows[0].ratio-110)<1e-6,'measured guidance');
     goto(4);check(root.textContent.includes('Line commissioning'),'linked event visible');
     open('[data-read-action="edit-record"][data-index="1"]');
-    apply({materiality:'High',thesisImpact:'Strengthened',eventImpact:'Positive'});
+    apply({filingDate:'2025-03-13',eventImpact:'Positive'});
+    check(e.eventDate==='2025-03-12'&&e.materiality==='High'&&e.thesisImpact==='Strengthened'&&
+      e.relatedCatalystId===c.catalystId&&c.relatedEventId===e.eventId,'legacy details and links preserved on edit');
+    check(root.textContent.includes('Filed 13 Mar 2025')&&!/Strengthened|12 Mar 2025|Related catalyst|Materiality|Thesis impact/.test(root.textContent),'filing date first');
     open('[data-read-action="add-array"][data-array="catalysts"]');
     check(!$('main').querySelector('[data-field=confidence],[data-field=confirm]')&&!$('main').textContent.includes('Filing details'),'retired filing details');
-    apply({name:'Confirmed order',eventCategory:'Major order wins',eventDate:'2025-01-01',notes:'Order placed',
+    apply({name:'Confirmed order',eventCategory:'Major order wins',filingDate:'2025-01-01',notes:'Order placed',
       orderValue:'300',executionYears:'2.25',orderMargin:'16'});
     check(root.textContent.includes('21.33'),'annual order contribution');
     goto(0);open('[data-type="Quarterly earnings"]');
@@ -951,10 +954,14 @@ CHECKS = r"""
     const openItem=publicResearch({...s,shareMonitoring:true,upcoming:[{name:'Future project',priority:'High',source:'Private URL',expectedPeriod:'FY30'}]}).upcoming[0];
     check(openItem.name==='Future project'&&!openItem.priority&&!openItem.source&&!openItem.expectedPeriod,'description only in new guest exports');
     const exported=publicResearch({...s,shareMonitoring:true}),guest=validateResearch(exported,0);
+    check(!['materiality','eventDate','relatedCatalystId','thesisImpact'].some(k=>Object.hasOwn(exported.catalysts[1],k))&&
+      exported.catalysts[1].filingDate==='2025-03-13','retired event metadata stays private');
     check(guest.finalRecovery==='Expansion'&&!Object.hasOwn(exported,'upcoming')&&guest.upcoming.length===0&&guest.thesisItems[0].description==='Improve volumes'&&
       !/trackingHistory|generatedEvent|achievedEventId|shareMonitoring/.test(JSON.stringify(exported)),'guest monitoring');
     const sealed=await makeVault(state,'Test',key,b64(salt));
     const copy=validatedLibrary((await unlockWithKey(sealed,key,'Test')).backup).stocks[0];
+    check(copy.catalysts[1].eventDate==='2025-03-12'&&copy.catalysts[1].materiality==='High'&&copy.catalysts[1].thesisImpact==='Strengthened'&&
+      copy.catalysts[1].relatedCatalystId===copy.upcoming[0].catalystId,'legacy event attributes encrypted restore');
     check(copy.upcoming[0].trackingHistory.length===1&&copy.catalysts[1].eventId===e.eventId&&copy.macroDrivers[0].name==='Input costs','monitor encrypted restore');
     goto(5);open(modify);
     const priorConfirm=window.confirm;
@@ -1161,9 +1168,15 @@ CHECKS = r"""
     openCompany(example.id);goto(4);
     const eventRows=()=>[...$('readview').querySelectorAll('.event31 [data-event-type31]')];
     check(visible(addCatalyst())&&!filings()&&!eventRows().length&&visible($('readview').querySelector('.event-empty31')),'empty-events');
+    const log=$('readview').querySelector('.company-events');
+    check(log.querySelectorAll('button').length===1&&addCatalyst().textContent==='+ Add event'&&
+      !log.querySelector('[data-availability]')&&!log.textContent.includes('Event coverage'),'one event entry point');
+    check(!completion(current())[4],'no events incomplete');
     const checkEventEditor=label=>{
       const form=$('main').querySelector('.scope-target');
-      check(editing&&form&&!form.querySelector('[data-field="importance"]')&&!form.textContent.includes('Event importance'),label);
+      check(editing&&form&&form.querySelector('[data-field=filingDate]')&&
+        !form.querySelector('[data-field=importance],[data-field=eventDate],[data-field=creditEventDate],[data-field=materiality],[data-field=thesisImpact],[data-field=relatedCatalystId]')&&
+        !/Event importance|Event date|Materiality|Thesis impact|Related catalyst ID/i.test(form.textContent),label);
     };
     const addFiling=(name,date)=>{
       addCatalyst().click();
@@ -1174,7 +1187,21 @@ CHECKS = r"""
       }
       $('editorSave').click();
     };
+    addCatalyst().click();
+    const picker=$('main').querySelector('.scope-target [data-field=eventCategory]');
+    check(['Major order wins','Credit rating','Promoter action'].every(k=>[...picker.options].some(o=>o.value===k)),'preserve event categories');
+    $('editorCancel').click();
+    check(!current().catalysts.length&&!ownerDirty(),'cancel add event');
     addFiling('Earlier filing','2025-03-01');
+    check(completion(current())[4]&&completion(validateResearch(publicResearch(current()),0),true)[4],'no hidden coverage gate');
+    const clean=fullStudy({company:'Fixture',ticker:'EVENT',cap:'12000',catalysts:structuredClone(current().catalysts)});
+    for(const k of stageMonitorNames[4])delete clean.catalystAvailability[k];
+    check(publicStudyComplete(clean)&&createPublicSnapshot({stocks:[clean]}).details.length===1,'seven stages without event coverage choices');
+    for(const k of ['filingDate','notes','eventCategory']){
+      const partial=structuredClone(clean);
+      partial.catalysts[0][k]='';
+      check(!completion(partial)[4]&&!publicStudyComplete(partial),'incomplete event '+k);
+    }
     check(ownerDirty()&&eventRows().length===1&&document.activeElement===addCatalyst(),'apply-first-catalyst');
     addFiling('Later filing','2025-07-01');
     current().catalysts[1].importance='Material';
@@ -1192,15 +1219,12 @@ CHECKS = r"""
     check(editing&&$('main').querySelector('.scope-target [data-field="name"]').value==='Later filing','edit-sorted-filing');
     checkEventEditor('no-saved-catalyst-importance');
     $('editorCancel').click();
-    for(const type of ['Major order wins','Credit Rating']){
-      const panel=()=>$('readview').querySelector('[data-event-type31="'+type+'"]');
-      for(const action of ['edit-record','add-monitor']){
-        panel().open=true;
-        const trigger=action==='edit-record'?panel().querySelector('[data-read-action=edit-record]'):$('readview').querySelector('[data-read-action=add-monitor][data-type="'+type+'"]');
-        trigger.click();
-        checkEventEditor('no-importance-'+type+'-'+action);
-        $('editorCancel').click();
-      }
+    for(const type of ['Major order wins','Credit Rating','Promoter Action']){
+      const panel=$('readview').querySelector('[data-event-type31="'+type+'"]');
+      panel.open=true;
+      panel.querySelector('[data-read-action=edit-record]').click();
+      checkEventEditor('legacy editor '+type);
+      $('editorCancel').click();
     }
   }
   phase='closing-data';

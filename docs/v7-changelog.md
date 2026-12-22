@@ -1,6 +1,12 @@
 # Panapetty VFTC 7.0 changes
 
-This is the development review for the complete v7 series. Compare the [original application](https://github.com/Captainiq/Company_Analysis/tree/a621666628a5d29035e294b528bac9360157bd57) with the [development branch](https://github.com/Captainiq/Company_Analysis/tree/codex/v7-simplify-research). The screening and decline simplification starts at `b97d030`.
+This is the development review for the complete v7 series. Compare the [original application](https://github.com/Captainiq/Company_Analysis/tree/a621666628a5d29035e294b528bac9360157bd57) with the [development branch](https://github.com/Captainiq/Company_Analysis/tree/codex/v7-simplify-event-log). The screening and decline simplification starts at `b97d030`.
+
+## Stage 05 update
+
+- Use one **+ Add event** action and select a category. Event impact, financial impact and source remain optional. The order and corporate action calculations remain available for the relevant categories.
+- Removed Event date, Materiality, Thesis impact and Related catalyst ID from the form and event details. Older saved values stay in the encrypted library.
+- Removed Event coverage. Empty categories no longer require individual decisions. An empty log or an incomplete new event keeps the stage incomplete.
 
 ## Simplified research update after v7.0
 
@@ -30,7 +36,7 @@ The former Company Overview starts with identity, last update, recovery and savi
 | 02 · Why It Fell | Expand a selected reason to read the supporting evidence. Keep the three major risk checks and the commodity cost reason. |
 | 03 · Valuation | Show Bear, Base and Bull scenarios against the same close. Keep the method manual, retain the rating and margin of safety, and collapse Scrap Math. Confirm a changed model to retain the previous valuation. |
 | 04 · KPI Trends | Select a summary row to open one detailed six-quarter chart. Show available quarters, QoQ, YoY, preferred direction, management targets and notes. Choose one leading indicator for the snapshot. Unknown quarters stay empty. |
-| 05 · Event Log | Keep completed developments in dated expandable records. Add categories, impact, materiality, source and links to Stage 06. Preserve legacy order and rating records and annual order contribution calculations. |
+| 05 · Event Log | Keep completed developments in dated expandable records. Select a category and record filing details, impact and source. Preserve legacy order and rating records and annual order contribution calculations. |
 | 06 · Catalyst Timeline | Use descriptions for rerating ideas and upcoming catalysts. Keep original notes. Track numeric, range and qualitative commitments in Management Guidance. |
 | 07 · Recovery Assessment | Keep the written recovery assessment and company macro evidence. Show major risk flags, KPIs, events, milestones, earnings and macro together. Record manual cycle and final recovery judgments separately. Track supporting and contradictory thesis evidence, invalidation conditions and review dates. |
 

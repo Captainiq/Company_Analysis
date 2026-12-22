@@ -2,7 +2,7 @@
 
 Panapetty is a seven-stage workspace for studying Indian equities. Start with an Investment Snapshot to review valuation, business recovery, catalysts and risks. Open a stage to see the evidence. The app provides research tools and makes no trade recommendations.
 
-**Release status** · Development review on [codex/v7-simplify-research](https://github.com/Captainiq/Company_Analysis/tree/codex/v7-simplify-research). Production release requires a separate review decision.
+**Release status** · Development review on [codex/v7-simplify-event-log](https://github.com/Captainiq/Company_Analysis/tree/codex/v7-simplify-event-log). Production release requires a separate review decision.
 
 - [Changelog and consolidated sections](docs/v7-changelog.md)
 - [Field inventory and data migration](docs/v7-data.md)
@@ -12,12 +12,12 @@ Panapetty is a seven-stage workspace for studying Indian equities. Start with an
 
 ## Start a development preview
 
-[Download the offline v7 preview and 30 screenshots](https://github.com/Captainiq/Company_Analysis/actions/runs/51040148070/artifacts/17539077781). Sign in to GitHub, extract the archive, then open `index.html` in Chrome. Use **Open v7.0** for published studies or **Sample calendar** and **Sample study** for fictional examples. This temporary artifact can be rebuilt using the [release instructions](docs/v7-release.md).
+[Download the offline v7 preview and 30 screenshots](https://github.com/Captainiq/Company_Analysis/actions/runs/51081061704/artifacts/17556441606). Sign in to GitHub, extract the archive, then open `index.html` in Chrome. Use **Open v7.0** for published studies or **Sample calendar** and **Sample study** for fictional examples. This temporary artifact can be rebuilt using the [release instructions](docs/v7-release.md).
 
 Use a clean checkout with Python 3.11 or newer. Run these commands from the repository root.
 
 ```sh
-git switch codex/v7-simplify-research
+git switch codex/v7-simplify-event-log
 python3 scripts/validate_public_data.py public-data.json
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
@@ -44,7 +44,7 @@ The [private quotes workflow template](ops/panapetty-quotes.yml) belongs in the 
 
 - Record quarterly earnings in Stage 01. In Stage 02, select the reasons for the decline and enter the supporting evidence. In Stage 03, confirm a revised valuation to preserve the prior model.
 - In Stage 04, keep the management target and KPI notes with the quarter values.
-- In Stage 05, record material events and link any related catalyst. Enter the ex-date and share counts before and after a split or bonus when applicable.
+- In Stage 05, choose **+ Add event**. Enter a title, category, filing date and summary to complete a new entry. Choose **Major order wins** for the order contribution calculator. Credit ratings and promoter actions are also categories. Enter the ex-date and share counts before and after a split or bonus when applicable.
 - In Stage 06, write a description for each rerating idea or upcoming catalyst. Use Management Guidance for dated commitments and outcomes. **Remove** asks for confirmation and keeps any linked counterpart. It creates no archive copy.
 - In Stage 07, enter the written recovery assessment and select the final status. The visible status falls back to an explicit assessment heading when no selection exists.
 - Prior review comparisons remain private in old backups. The snapshot no longer shows a comparison or prompts for a new review.

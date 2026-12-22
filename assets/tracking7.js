@@ -112,16 +112,24 @@ const Tracking7=(()=>{
     return validOrderDate(date)?date:validOrderDate(r.filingDate)?r.filingDate:'';
   }
   function eventComplete(s){
-    const rows=s.catalysts;
-    return rows.length?rows.every(r=>
-      (hasFields(r,['name','filingDate','confidence','confirm','notes'])&&r.confidence!=='Unknown')||
-      (filled(r.name)&&eventDay(r)&&filled(r.notes)&&schema.categories.includes(r.eventCategory))):
-      s.monitors.some(r=>eventTypes.includes(r.type)&&availability(s,r.type)==='Available'&&monitorComplete(r)&&eventDay(r));
+    // The former coverage panel tracked categories, including categories with no records.
+    // Only existing, available legacy entries still need their original checks.
+    const legacy=s.monitors.filter(r=>eventTypes.includes(r.type)&&availability(s,r.type)==='Available');
+    if(!legacy.every(monitorComplete))return false;
+    if(!s.catalysts.length)return legacy.some(r=>eventDay(r));
+    return s.catalysts.every(r=>filled(r.name)&&filled(r.notes)&&eventDay(r)&&(
+      schema.categories.includes(r.eventCategory)||
+      (hasFields(r,['filingDate','confidence','confirm'])&&r.confidence!=='Unknown')));
   }
   function publishRow(s,r,keys,group){
     const out=studyFields(r,keys,group);
     const fields=shared(s)?schema.fields[group]||[]:group==='catalysts'?['eventCategory','eventDate']:[];
-    for(const key of fields)if(filled(r[key]))out[key]=String(r[key]);
+    for(const key of fields){
+      if(['materiality','thesisImpact','relatedCatalystId'].includes(key))continue;
+      // Keep an old record dated when no filing date was recorded. Never relabel it as filed.
+      if(key==='eventDate'&&validOrderDate(r.filingDate))continue;
+      if(filled(r[key]))out[key]=String(r[key]);
+    }
     return out;
   }
   function publish(s,d){
@@ -138,8 +146,6 @@ const Tracking7=(()=>{
         return publicRecord(visible,fields);
       });
     }
-    const ids=new Set((d.upcoming||[]).map(c=>c.catalystId).filter(Boolean));
-    for(const e of events(d))if(e.relatedCatalystId&&!ids.has(e.relatedCatalystId))delete e.relatedCatalystId;
     const included=new Set(events(d).map(r=>r.eventId).filter(Boolean));
     for(const r of d.upcoming||[])if(!included.has(r.relatedEventId))r.relatedEventId='';
   }
@@ -166,27 +172,13 @@ const Tracking7=(()=>{
     if(keys.some(k=>filled(prior[k]))&&keys.some(k=>prior[k]!==String(r[k]??'')))
       r.trackingHistory=[...(old.trackingHistory||[]),{savedOn:today(),prior}];
   }
-  // Stage 05 owns link changes. Editing a description never alters a link.
-  function connectEvent(s,event,old){
-    const target=s.upcoming.find(c=>c.catalystId&&c.catalystId===event.relatedCatalystId);
-    if(event.relatedCatalystId&&!target)throw Error('Choose an existing catalyst or clear the link.');
-    if(target?.relatedEventId&&target.relatedEventId!==event.eventId)
-      throw Error('That record already has a link. Select a different record.');
-    if(old?.generatedEvent&&old.relatedCatalystId!==event.relatedCatalystId)
-      throw Error('The link to a confirmed achievement cannot be replaced.');
-    const detached=s.upcoming.filter(c=>c!==target&&event.eventId&&c.relatedEventId===event.eventId);
-    if(detached.some(c=>c.achievedEventId===event.eventId))throw Error('Keep the confirmed achievement linked.');
-    for(const c of detached)delete c.relatedEventId;
-    event.eventId||=id('EV');
-    if(target)target.relatedEventId=event.eventId;
-  }
   function apply(s,scope,snapshot){
     if(!scope?.array)return;
     const {array,index}=scope,r=s[array][index];
     const old=JSON.parse(snapshot).stocks.find(x=>x.id===s.id)?.[array]?.[index];
     const dateKeys=array==='upcoming'?['achievementDate','announcementDate']:
-      array==='macroDrivers'?['lastReviewed']:array==='catalysts'?['eventDate','filingDate']:
-      r.type==='Management guidance'?['guidanceDate']:eventTypes.includes(r.type)?['eventDate','creditEventDate','orderDate','filingDate']:[];
+      array==='macroDrivers'?['lastReviewed']:array==='catalysts'?['filingDate']:
+      r.type==='Management guidance'?['guidanceDate']:eventTypes.includes(r.type)?['orderDate','filingDate']:[];
     if(dateKeys.some(k=>r[k]&&r[k]!==old?.[k]&&(!validOrderDate(r[k])||r[k]>today())))
       throw Error('Enter a date on or before today. Record future milestones in Stage 06.');
     if(array==='upcoming'){
@@ -197,7 +189,8 @@ const Tracking7=(()=>{
       if(array==='catalysts'&&Values7.kinds.includes(r.eventCategory)&&
         (['sharesBefore','sharesAfter'].some(k=>filled(r[k])&&!pos(r[k]))||r.actionExDate&&(!validOrderDate(r.actionExDate)||r.actionExDate>today())))
         throw Error('Use positive share counts and a valid effective ex-date.');
-      connectEvent(s,r,old);
+      // Keep legacy links intact when editing other event fields.
+      r.eventId||=id('EV');
     }else if(r.type==='Management guidance'){
       if(r.targetType==='Range'&&num(r.targetValue)!=null&&num(r.targetHigh)!=null&&num(r.targetHigh)<num(r.targetValue))
         throw Error('The upper limit must be at least the lower limit.');
