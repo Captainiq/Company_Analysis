@@ -45,7 +45,7 @@ The [private quotes workflow template](ops/panapetty-quotes.yml) belongs in the 
 - Record quarterly earnings in Stage 01. In Stage 02, select the reasons for the decline and enter the supporting evidence. In Stage 03, confirm a revised valuation to preserve the prior model.
 - In Stage 04, keep the management target and KPI notes with the quarter values.
 - In Stage 05, choose **+ Add event**. Enter a title, category, filing date and summary to complete a new entry. Choose **Major order wins** for the order contribution calculator. Credit ratings and promoter actions are also categories. Enter the ex-date and share counts before and after a split or bonus when applicable.
-- In Stage 06, write a description for each rerating idea or upcoming catalyst. Use Management Guidance for dated commitments and outcomes. **Remove** asks for confirmation and keeps any linked counterpart. It creates no archive copy.
+- In Stage 06, write a description for each rerating idea or upcoming catalyst. Record Management Guidance with three fields: Guidance, Timeline and Value. **Remove** asks for confirmation and keeps any linked counterpart. It creates no archive copy.
 - In Stage 07, enter the written recovery assessment and select the final status. The visible status falls back to an explicit assessment heading when no selection exists.
 - Prior review comparisons remain private in old backups. The snapshot no longer shows a comparison or prompts for a new review.
 - Use **Review & sources** for optional stage details and schedule sharing. Use **Preview public research** to choose eligible studies and cycle sharing, inspect the frozen guest experience, then download the approved public JSON. Exporting a preview does not deploy a website.
