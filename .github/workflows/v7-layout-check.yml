@@ -5,6 +5,40 @@ on:
 permissions:
   contents: read
 jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /public-data.json
+            /market-data.json
+            /assets/
+            /tests/review_bundle.py
+      - uses: actions/checkout@v4
+        with:
+          ref: a621666628a5d29035e294b528bac9360157bd57
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /assets/
+      - name: Build offline examples and compare both versions in Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/review"
+          "$RUNNER_TEMP/review/bin/pip" install --quiet playwright==1.55.0
+          "$RUNNER_TEMP/review/bin/python" tests/review_bundle.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Panapetty-v7-offline-review
+          path: review-kit/
+          if-no-files-found: error
+          retention-days: 30
   layout:
     runs-on: ubuntu-latest
     timeout-minutes: 12
