@@ -41,7 +41,11 @@ def check_snapshot(page, width):
     assert not root.locator(".correction43, [data-read-action], .progress").count()
     assert root.locator(".snap-diagram svg").count() <= 1
     assert root.locator(".snap-reasons li").count() <= 3
-    assert root.locator(".snap-risks li").count() <= 3
+    assert root.locator(".snap-macro li").count() <= 3
+    assert not root.locator(".snap-risks, .snap-recovery [data-step]").count()
+    if root.locator(".snap-recovery").count():
+        note = root.locator(".snap-recovery").inner_text()
+        assert not any(label in note for label in ("Supporting evidence · KPI", "Unresolved weakness · KPI", "Recovery evidence"))
     assert root.locator(".snap-catalysts li").count() <= 3
     fits(page, "snapshot", width)
     assert page.locator(".snapshot7 .cycle-plot").count() <= 1
@@ -64,12 +68,12 @@ def check_snapshot(page, width):
       const check=(b,msg)=>{if(!b)throw Error(msg)};
       const make=s=>{const el=document.createElement('div');el.innerHTML=Snapshot7.render(s);return el};
       const sparse=make(blank());
-      check(!sparse.querySelector('.snap-recovery,.snap-monitor,.snap-risks,.snap-diagram,.snap-catalysts,.snap-kpi,.snap-revision'),'hide optional');
+      check(!sparse.querySelector('.snap-recovery,.snap-monitor,.snap-macro,.snap-diagram,.snap-catalysts,.snap-kpi,.snap-revision'),'hide optional');
       check([...sparse.querySelectorAll('.snap-values dd')].every(x=>x.textContent==='—'),'no artificial prices');
       const s={...blank(),company:'Example <test>',price:'100',manualBase:'125',method:'DCF',asOf:'2026-01-01',
         reasonYes0:'Yes',reasonYes1:'Yes',reasonYes2:'Yes',reasonYes3:'Yes',focusReasons:'2,1,0',
         recoveryAssessment:'Early recovery\nSummary: Two quarters\nEvidence: Orders increased\nWeakness: Receivables',
-        majorDebt:'Yes',majorGovernance:'Yes',majorStructural:'Yes',
+        majorDebt:'Yes',majorGovernance:'Yes',majorStructural:'Yes',companyMacroActivity:'Export demand below normal',
         stockCycle:{pricePhase:'Down',businessPhase:'Deteriorating',macroImpact:'Headwind'},
         reratingCatalyst:'01. Orders: pilot by Q1 FY98\n02. Expansion\n03. Sales\n04. Fourth entry',
         monitors:[{type:'Management guidance',item:'Margin',guidancePeriod:'FY99'}],
@@ -81,7 +85,18 @@ def check_snapshot(page, width):
       check(q('.snap-values').textContent.includes('+25%')&&!el.textContent.includes('Margin of safety'),'valuation');
       check(all('.snap-reasons li').length===3&&q('.snap-reasons li').textContent.includes(declineReasons[2].r),'reasons');
       check(q('.snap-recovery').textContent.includes('Orders increased')&&q('.snap-recovery').textContent.includes('Receivables'),'recovery');
-      check(all('.snap-risks li').length===3&&all('.snap-catalysts li').length===3&&!el.textContent.includes('Fourth entry'),'limits');
+      check(q('.snap-assessment').textContent.includes('3 flagged')&&q('.snap-assessment').textContent.includes('Deteriorating'),'keep business phase and major risk flags');
+      const macro=q('.snap-macro');
+      check(macro.querySelector('h3').textContent==='Key Macro Driver'&&macro.querySelector('[data-step="6"]')&&
+        macro.textContent.includes('Headwind')&&macro.textContent.includes('Export demand below normal')&&!el.textContent.includes('Business deterioration'),'company macro only');
+      const plain=make({...s,recoveryAssessment:'Early recovery\nWatch exports.',kpis:[s.kpis[0],{...s.kpis[0],v5:'50'}],
+        stockCycle:{macroImpact:'Tailwind'},companyMacroActivity:'',macroDrivers:[{name:'Fuel <cost>',direction:'Falling',expectedImpact:'Tailwind'}]});
+      const recovery=plain.querySelector('.snap-recovery');
+      check(recovery.textContent.includes('Watch exports.')&&!recovery.querySelector('dl,[data-step]')&&!recovery.textContent.includes('Units'),'no automatic KPI lines or recovery link');
+      check(plain.querySelector('.snap-kpi')&&plain.querySelector('.snap-macro').textContent.includes('Fuel <cost>')&&
+        plain.querySelector('.snap-macro').textContent.includes('Falling · Tailwind')&&!plain.querySelector('cost'),'structured macro driver and separate KPI');
+      check(!make({...blank(),majorDebt:'Yes',thesisStatus:'Weakening',stockCycle:{businessPhase:'Deteriorating'}}).querySelector('.snap-macro'),'no non-macro risks');
+      check(all('.snap-catalysts li').length===3&&!el.textContent.includes('Fourth entry'),'limits');
       check(!el.textContent.includes('pilot')&&q('.snap-monitor').textContent.includes('Q1 FY98'),'priority catalyst');
       check(q('.snap-monitor').textContent.includes('21 Jan 2099')&&q('.snap-monitor').textContent.includes('25 Jan 2099'),'calendar');
       check(!q('.snap-revision')&&!/Prior note|Latest note/.test(el.textContent),'revision');

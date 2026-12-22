@@ -291,16 +291,15 @@ body.watch31 #main .watch-totals dd{font-size:24px}
 .snap-reasons li p{font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
 .snap-reasons li small{padding-left:8px}
 .snap-reasons li:before{content:counter(causes,decimal-leading-zero)}
-.snap-reasons li:before,.snap-points li>span{font-weight:650;color:var(--accent);font-size:14px}
+.snap-reasons li:before,.snap-points li>span{flex:none;min-width:2ch;white-space:nowrap;font-weight:650;color:var(--accent);font-size:14px}
+.snap-points li>div{min-width:0}
 .snap-points small{display:block;margin-top:4px}
-.snap-recovery .snap-summary{margin:9px 0}
+.snap-recovery .snap-summary{margin-top:9px}
 .snap-recovery dl{display:grid;gap:9px;margin-top:10px}
 .snap-recovery dd,.snap-monitor dd,.snap-footer dd{font-size:14px;font-weight:550}
-.snap-recovery .snap-link{margin:4px 0 -10px}
-.snap-risks li{display:block}
-.snap-risks .snap-link{color:var(--ink);font-size:15px;margin-block:-9px}
-.snap-risks .snap-link span{color:var(--accent)}
-.snap-risks p{font-size:14px;margin-top:5px}
+.snap-macro li{display:grid;gap:2px}
+.snap-macro strong{font-size:15px;font-weight:600}
+.snap-macro :is(strong,ul)+p{margin-top:7px}
 .snap-kpi h4{font-size:16px;font-weight:600}
 .snap-kpi .home-chart{margin:6px 0 15px}
 .snap-kpi .chart-caption strong{font-size:22px;letter-spacing:-.02em;color:var(--accent);max-width:75%}
