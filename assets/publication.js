@@ -87,7 +87,7 @@ function openNotes(){
     <p>Includes screening readings, previous fair value and KPI management targets. Valuation history and ratings stay private.</p>
     <p>Selected reasons and their evidence, KPI notes, primary designation and target range used for direction are part of the standard study.</p>
     <label class="share-dates7"><input name="shareMonitoring" type="checkbox" ${s.shareMonitoring===true?'checked':''}>Include earnings and monitoring details in public previews and exports</label>
-    <p>Includes event assessments and links, open catalyst and rerating descriptions, guidance targets and results, sources, quarterly earnings details, macro drivers, final recovery status. Revision history stays private. Share cycle selections separately in Preview.</p>
+    <p>Includes event assessments and links, open catalyst and rerating descriptions, guidance targets and results, sources, quarterly earnings details, macro drivers, final recovery status and investment thesis. Revision history stays private. Share cycle selections separately in Preview.</p>
     ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three reasons from Stage 02.</p>
       ${reasons.slice(0,3).map((_,i)=>`<label>Reason ${i+1}<select name="reason${i}"><option value="">Use study order</option>${choices}</select></label>`).join('')}
       `:''}
