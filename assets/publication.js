@@ -149,9 +149,8 @@ function previewRows(){
       </label>
       ${!ready?'<small>Only the previous public version is complete.</small>':''}
       <small data-public-close></small>
-      ${s.shareMonitoring?'<small>Current study includes Stage 05–07 monitoring details.</small>':''}
+      ${s.shareMonitoring?'<small>Current study includes earnings and monitoring details.</small>':''}
       ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
-      ${s.approvedReview?`<small>Approved review changes · ${s.approvedReview.rows.length} rows</small>`:''}
       <div data-review-flags></div>
     </div>`);
   }

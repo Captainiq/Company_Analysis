@@ -1057,7 +1057,8 @@ CHECKS = r"""
     const ready=item('READY',{stockCycle:{pricePhase:'Up'},cycleHistory:[{date:'2025-01-01',pricePhase:'Down'}]});
     const unfinished={...item('PARTIAL'),reratingCatalyst:'',publishMode:'Published'};
     const privateOnly={...item('QUOTES'),cap:'9301',beforeOwnerQuote:{price:'',asOf:'',cap:''}};
-    const other=item('OTHER');
+    const other=item('OTHER',{approvedReview:{previousDate:'2024-01-01',currentDate:'2024-02-01',
+      rows:[{parameter:'Recovery status',previous:'Early recovery',current:'Recovery confirmed',change:'Updated'}]}});
     const mixed=[unfinished,ready,item('DRAFT',{publishMode:'Draft'}),privateOnly,
       item('ARCHIVE',{publishMode:'Archived'}),other,item('PROFILE',{publishMode:'Under research'})];
     state={...state,stocks:mixed,selected:unfinished.id};
@@ -1086,6 +1087,7 @@ CHECKS = r"""
     $('publish').click();
     check($('cycleSharing').open&&$('previewCount').textContent.includes('2 selected · 3 kept private · 2 incomplete')&&
        !$('cycleCompanies').textContent.includes('PARTIAL')&&!$('cycleCompanies').textContent.includes('QUOTES'),'only-ready-preview-choices');
+    check(!$('cycleCompanies').textContent.includes('Approved review changes'),'retired comparison absent in sharing dialog');
     const second=$('cycleCompanies').querySelector('[data-mode="5"]');
     selectWatch(second,'Draft');
     check($('previewCount').textContent.includes('1 selected · 4 kept private · 2 incomplete'),'manual-exclusion');

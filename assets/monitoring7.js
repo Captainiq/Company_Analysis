@@ -148,7 +148,8 @@ const Monitoring7=(()=>{
       ['Major risk flags',T.riskFlags(s)],
       ['Event impact',tallies(changes,impacts)],['Catalyst progress',tallies(catalysts,statuses)],
       ['Earnings direction',T.earningsDirection(s)||'Insufficient data'],['Macro impact',cycleValues(s).macroImpact||'Not assessed']];
-    return card75('Business Recovery Evidence',information(values),'','evidence75');
+    const reminder=canEdit()&&!timelineComplete(s,0)?hint('To complete this stage, review quarterly earnings in Stage 01.'):'';
+    return card75('Business Recovery Evidence',information(values)+reminder,'','evidence75');
   }
   function macro(s){
     if(!canEdit()&&!s.macroDrivers.length&&!filled(s.companyMacroActivity))return '';
