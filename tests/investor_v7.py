@@ -25,7 +25,7 @@ def serve(route):
 def fits(page, section, width):
     errors = page.evaluate("""() => {
       const boxes = [document.documentElement,...document.querySelectorAll(
-        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs, .table74, .table74 th, .table74 td, .reason74, .track75, .fold75, .delivery75')];
+        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs, .table74, .table74 th, .table74 td, .reason74, .track75, .fold75, .delivery75, .snap-header h2, .snap-values dd, .identity7 .name4, .investor7 strong, .calRecord76, .calGrid76, .calMonth76')];
       return boxes.filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1)
         .map(e=>[e.id||e.className||e.tagName,e.scrollWidth,e.clientWidth]);
     }""")
@@ -130,7 +130,8 @@ def check_stages(page, width):
         upcoming:[{name:'Production line commissioned',status:'Achieved',expectedPeriod:'Q3 FY25',achievementDate:'2025-01-03',
           category:'Expansion',catalystId:'CAT-1',relatedEventId:'EV-1',actualAchievement:'Phase one complete'},
           {name:'Second line ramp-up',status:'In progress',expectedPeriod:'Q2 FY29',priority:'High',category:'Expansion'},
-          {name:'Export approval',status:'Upcoming',expectedPeriod:'After inspection'}],
+          {name:'Export approval',status:'Upcoming',expectedPeriod:'After inspection'},
+          {name:'Commissioning visit',status:'Upcoming',expectedPeriod:'2028-03-18',nextReviewDate:'2021-01-01',priority:'High',category:'Inspection'}],
         thesisItems:[{description:'More capacity could lower conversion costs',evidence:'The first line reached full utilisation.',relatedKpi:'Operating margin',priority:'High',expectedPeriod:'FY29',status:'In progress'}],
         catalystAvailability:{'Management guidance':'Available','Quarterly earnings':'Available'},
         monitors:[{type:'Quarterly earnings',lastQuarter:'2025-06',revenueYoY:'12',operatingProfitYoY:'18',operatingMargin:'15',netProfitYoY:'9',debtMovement:'Decreasing'},
@@ -138,7 +139,11 @@ def check_stages(page, width):
           {type:'Management guidance',item:'Margin target',revisedGuidance:'Maintain a margin of at least 14%.',
             guidancePeriod:'FY25',targetType:'Numeric',targetRule:'At least',targetValue:'14',targetUnit:'%',actualValue:'15'},
           {type:'Management guidance',item:'Export volumes',guidancePeriod:'FY25',outcome:'Partially achieved'}]});
-      publicData.details[publicIndex]=validateResearch(publicResearch(s,true),publicIndex);
+      // A previously published v7 file may still have these retired fields.
+      const old=publicResearch(s,true);
+      for(const key of ['watchlistReason','sectorComparison','complianceDelay','horizon0','horizon2',
+                        'reasonSeverity0','reasonSeverity2','reasonDirection0','reasonDirection2'])old[key]=s[key];
+      publicData.details[publicIndex]=validateResearch(old,publicIndex);
       publicData.watchlist[publicIndex]={...publicData.watchlist[publicIndex],company:s.company,ticker:s.ticker,sector:s.sector};
     }""")
     root=page.locator("#readview")
@@ -147,9 +152,12 @@ def check_stages(page, width):
         assert not root.locator("[data-read-action]").count()
         if step == 0:
             assert root.locator(".shares74:not([open])").count()
+            assert "Demand fell as dealers" not in root.text_content() and "Six months · Shares" not in root.text_content()
             assert "-25%" in root.locator(".checks74").inner_text()
             assert root.locator(".checks74 [data-state=yes]").count() == 2
         if step == 1:
+            assert "One filing submitted late." not in root.text_content()
+            assert not root.locator(".minor74, .labels74, .reason74 span, [data-array=commodities]").count()
             assert root.locator(".reasons74 details").count() == 2
             root.locator(".reasons74 summary").last.click()
             assert root.locator(".evidence74 a").last.is_visible()
@@ -187,12 +195,35 @@ def check_stages(page, width):
     assert "2 of 2 improving" in root.locator(".evidence75").inner_text()
     page.evaluate("overviewOpen31()")
     assert "Operating margin" in page.locator(".snap-kpi").inner_text()
+    page.evaluate("Calendar7.open()")
+    dialog=page.locator("#calendar76")
+    assert dialog.is_visible()
+    dialog.locator("[data-filter76]").click()
+    dialog.locator("[name=company]").select_option("Example Engineering")
+    assert dialog.locator("[data-row76]").count() == 7
+    dialog.locator("[name=overdue]").check()
+    assert "Commissioning visit" in dialog.inner_text()
+    dialog.locator("[name=type]").select_option("Inspection")
+    assert dialog.locator("[data-row76]").count() == 1
+    dialog.locator("[type=reset]").click()
+    dialog.locator("[name=company]").select_option("Example Engineering")
+    dialog.locator("[data-mode=calendar]").click()
+    assert dialog.locator("[data-day]").count()==1
+    assert "Q2 FY29" in dialog.inner_text() and "After inspection" in dialog.inner_text()
+    dialog.locator("[data-day]").click()
+    assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    fits(page,"calendar",width)
+    dialog.locator("[data-row76]").first.click()
+    assert page.evaluate("step===5&&!canManage()")
+    assert "Commissioning visit" in page.locator("#readview .group75 details[open]").first.inner_text()
+    page.evaluate("overviewOpen31()")
 
 
 def check(page, width):
     page.set_default_timeout(12000)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type=="error" else None)
     page.route("**/*", serve)
     page.goto(SITE)
     page.wait_for_selector(".home-study")
@@ -298,7 +329,7 @@ def check(page, width):
 with sync_playwright() as pw:
     chrome = shutil.which("chromium") or shutil.which("google-chrome")
     browser = pw.chromium.launch(headless=True, executable_path=chrome)
-    for w, h in [(390,844),(1440,900),(320,568),(375,667),(430,932),(768,1024),(1024,768),(1280,800)]:
+    for w, h in [(390,844),(1440,900),(320,568),(360,800),(412,915),(768,1024),(1024,768),(1366,768),(1920,1080)]:
         tab = browser.new_page(viewport={"width":w,"height":h})
         check(tab, w)
         tab.close()

@@ -119,6 +119,16 @@ if not legacy:
                 assert isinstance(record,dict) and len(record)>1 and iso_date(record['date'])
                 assert all(k in p['stockCycle'] and v in p['stockCycle'][k]
                            for k,v in record.items() if k!='date')
+        if 'reviewComparison' in d:
+            optional.append('reviewComparison')
+            pair=d['reviewComparison']
+            assert isinstance(pair,dict) and set(pair)=={'previousDate','currentDate','rows'}
+            assert iso_date(pair['previousDate']) and iso_date(pair['currentDate']) and pair['previousDate']<=pair['currentDate']
+            assert isinstance(pair['rows'],list) and 0<len(pair['rows'])<=len(p['reviewParameters'])
+            for row in pair['rows']:
+                assert isinstance(row,dict) and set(row)=={'parameter','previous','current','change'}
+                assert row['parameter'] in p['reviewParameters'] and all(isinstance(v,str) and v.strip() for v in row.values())
+            assert len({r['parameter'] for r in pair['rows']})==len(pair['rows'])
         if 'revisions' in d:
             optional.append('revisions')
             assert isinstance(d['revisions'],list) and len(d['revisions'])<=20

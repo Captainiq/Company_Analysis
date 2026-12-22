@@ -36,6 +36,20 @@ class Publication(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode == 0, valid, result.stderr)
 
+    def test_approved_pair(self):
+        entry=dict(parameter='Fair value',previous='₹100.00',current='₹125.00',change='+25%')
+        self.example['reviewComparison']=dict(previousDate='2025-01-05',currentDate='2025-06-02',rows=[entry])
+        self.validate(self.data,True)
+        for key,value in [('approvedReview',{}),('researchReviews',[]),('valuationHistory',[]),('valuationQuote',{})]:
+            bad=copy.deepcopy(self.data)
+            bad['details'][0][key]=value
+            self.validate(bad,False)
+        for changes in [dict(previousDate='2026-01-01'),dict(rows=[]),dict(rows=[entry,entry]),
+                        dict(rows=[dict(entry,notes='private')]),dict(rows=[dict(entry,parameter='Other')])]:
+            bad=copy.deepcopy(self.data)
+            bad['details'][0]['reviewComparison'].update(changes)
+            self.validate(bad,False)
+
     def test_monitoring(self):
         schema=json.loads((ROOT/'scripts/public_research_schema.json').read_text())['tracking']
         for field,keys in schema['records'].items():

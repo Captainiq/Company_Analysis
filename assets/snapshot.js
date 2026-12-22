@@ -35,8 +35,7 @@ const Snapshot7=(()=>{
   }
   function riskList(s,cycle){
     const major=riskChecks.filter(([key])=>s[key]==='Yes');
-    const known=riskChecks.every(([key])=>['Yes','No'].includes(s[key]));
-    const flags=major.length?major.length+' flagged':governanceReview(s)||s.legacyRedFlag?'Review required':known?'None recorded':'Not assessed';
+    const flags=Tracking7.riskFlags(s);
     const items=major.map(([key,label])=>[label,s[key+'Notes'],1]);
     if(['Headwind','Strong headwind'].includes(cycle.macroImpact))
       items.push([cycle.macroImpact==='Strong headwind'?'Strong macro headwind':'Macro headwind',s.companyMacroActivity,6]);
@@ -54,7 +53,7 @@ const Snapshot7=(()=>{
   }
   function reasons(s,owner){
     const chosen=orderedReasons(s).slice(0,3);
-    const list=chosen.map(({r,i})=>`<li><div>${esc(r)}${i===3&&sellingConflict(s)?' <strong class="snap-risk">Under review</strong>':''}${s['horizon'+i]?`<small>${esc(s['horizon'+i])}</small>`:''}${filled(s['reasonNotes'+i])?`<p>${esc(compact(s['reasonNotes'+i],94))}</p>`:''}</div></li>`);
+    const list=chosen.map(({r,i})=>`<li><div>${esc(r)}${i===3&&sellingConflict(s)?' <strong class="snap-risk">Under review</strong>':''}${filled(s['reasonNotes'+i])?`<p>${esc(compact(s['reasonNotes'+i],94))}</p>`:''}</div></li>`);
     return panel('reasons','Why it fell',list.length?`<ol>${list.join('')}</ol>`:owner?pending('No reasons selected.'):'',
       link(1,'View all reasons','data-all-reasons'));
   }
@@ -126,9 +125,8 @@ const Snapshot7=(()=>{
       .filter(x=>filled(x?.note));
     const row=x=>`<div>${validOrderDate(x.date)?`<time datetime="${x.date}">${date4(x.date)}</time>`:''}<p>${esc(x.note)}</p></div>`;
     const earlier=changes.slice(1).map(row).join('');
-    return panel('revision','What changed since last review',changes.length?
-      row(changes[0])+(earlier?`<details><summary>Earlier revisions (${changes.length-1})</summary>${earlier}</details>`:''):
-      owner?pending('Add a revision note in Review & sources.'):'');
+    const notes=changes.length?row(changes[0])+(earlier?`<details><summary>Earlier revisions (${changes.length-1})</summary>${earlier}</details>`:''):'';
+    return panel('revision','What changed since last review',Reviews7.panel(s,owner)+notes);
   }
   function monitor(s,f,leader,list,owner){
     const due=Investor.nextCatalyst(s,today(),false);
@@ -166,7 +164,7 @@ const Snapshot7=(()=>{
       ${pairs(reasons(s,owner),recovery(s,owner))}
       ${pairs(catalystsPanel(list,owner),riskPanel(risks,owner))}
       ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}
-      ${pairs(revisions(s,owner),monitor(s,f,leader,list,owner))}
+      ${revisions(s,owner)}${monitor(s,f,leader,list,owner)}
       ${navigation(s,owner)}${context(s,owner)}</section>`;
   }
   return {render};

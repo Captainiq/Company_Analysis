@@ -70,7 +70,7 @@ const Swing=(()=>{
       journal?btn('stage','← Three checks',-1)+btn('newCycle','+ New cycle')+btn('profile','Company profile'):
       btn('list','← Watchlist')+btn('profile','Company profile');
     return `<div class="sw">
-      <div class="sw-line sw-top"><div><small>${studyOpen?esc(['Swing Trading',s.ticker,s.sector].filter(Boolean).join(' · ')):'Panapetty v6.2 / Research'}</small><h2>${esc(title)}</h2></div><div class="sw-tools">${actions}</div></div>
+      <div class="sw-line sw-top"><div><small>${studyOpen?esc(['Swing Trading',s.ticker,s.sector].filter(Boolean).join(' · ')):'Panapetty v7.0 / Research'}</small><h2>${esc(title)}</h2></div><div class="sw-tools">${actions}</div></div>
       ${studyOpen?'':`<nav class="sw-nav" aria-label="Research areas">${btn('vftc','VFTC')}<button type="button" data-sw="list" class="active" aria-current="page">Swing watchlist</button></nav>`}
       ${!studyOpen?watch():journal?study(s,active(s)):quickStudy(s)}</div>`;
   }

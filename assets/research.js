@@ -89,7 +89,7 @@ function orderedReasons(s){
   return reasons.sort((a,b)=>weight(a)-weight(b));
 }
 function headlineReasons(s){
-  return orderedReasons(s).slice(0,3).map(({r,i})=>r+(i===3&&sellingConflict(s)?' (under review)':'')+(s['horizon'+i]?' ('+s['horizon'+i]+')':'')).join(' · ');
+  return orderedReasons(s).slice(0,3).map(({r,i})=>r+(i===3&&sellingConflict(s)?' (under review)':'')).join(' · ');
 }
 function earningsChart(s){
   if(availability(s,'Quarterly earnings')!=='Available')return '';

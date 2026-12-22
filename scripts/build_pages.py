@@ -39,7 +39,7 @@ def build(dest):
     from shutil import copyfile
     assets = Path(__file__).resolve().parents[1] / 'assets'
     (dest / 'assets').mkdir(exist_ok=True)
-    for filename in ('swing-core.js', 'swing-data.js', 'swing.js', 'swing.css', 'v7.css', 'v7.js', 'snapshot.js', 'stages7.js', 'stages7.css', 'tracking7.js', 'monitoring7.js', 'monitoring7.css'):
+    for filename in ('swing-core.js', 'swing-data.js', 'swing.js', 'swing.css', 'v7.css', 'v7.js', 'snapshot.js', 'stages7.js', 'stages7.css', 'tracking7.js', 'monitoring7.js', 'monitoring7.css', 'reviews7.js', 'values7.js', 'calendar7.js', 'final7.css'):
         if (assets / filename).resolve() != (dest / 'assets' / filename).resolve():
             copyfile(assets / filename, dest / 'assets' / filename)
     source = dest / 'public-data.json'
