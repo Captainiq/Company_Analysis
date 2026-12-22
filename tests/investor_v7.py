@@ -84,7 +84,7 @@ def check_snapshot(page, width):
       check(all('.snap-risks li').length===3&&all('.snap-catalysts li').length===3&&!el.textContent.includes('Fourth entry'),'limits');
       check(!el.textContent.includes('pilot')&&q('.snap-monitor').textContent.includes('Q1 FY98'),'priority catalyst');
       check(q('.snap-monitor').textContent.includes('21 Jan 2099')&&q('.snap-monitor').textContent.includes('25 Jan 2099'),'calendar');
-      check(q('.snap-revision').textContent.includes('Prior note')&&el.textContent.split('Latest note').length===2,'revision');
+      check(!q('.snap-revision')&&!/Prior note|Latest note/.test(el.textContent),'revision');
       check(q('.snap-kpi').textContent.includes('+25%')&&q('.snap-kpi').textContent.includes('+150%')&&
         !q('[data-quarter="3"] i')&&q('.snap-kpi').textContent.includes('Improving'),'KPI comparisons and gaps');
       check(all('.cycle-plot').length===1&&q('.cycle-axis .is-selected').textContent==='Downtrend','one cycle');
@@ -141,7 +141,11 @@ def check_stages(page, width):
           {type:'Management guidance',item:'Export volumes',guidancePeriod:'FY25',outcome:'Partially achieved'}]});
       // A previously published v7 file may still have these retired fields.
       const old=publicResearch(s,true);
-      for(const key of ['watchlistReason','sectorComparison','complianceDelay','horizon0','horizon2',
+      if(old.kpis[0].targetPeriod||old.reasonSource2||old.reasonDate2||old.valuationReviewDate)throw Error('retired fields published');
+      // Simulate a legacy snapshot with dated items, sensitive metadata and old reason fields.
+      Object.assign(old.kpis[0],{targetPeriod:'Old target',kpiSource:'Old source'});
+      for(const key of ['upcoming','thesisItems'])old[key]=s[key].map(r=>publicRecord(r,PUBLIC_SCHEMA.tracking.records[key]));
+      for(const key of ['reasonSource2','reasonDate2','watchlistReason','sectorComparison','complianceDelay','horizon0','horizon2',
                         'reasonSeverity0','reasonSeverity2','reasonDirection0','reasonDirection2'])old[key]=s[key];
       publicData.details[publicIndex]=validateResearch(old,publicIndex);
       publicData.watchlist[publicIndex]={...publicData.watchlist[publicIndex],company:s.company,ticker:s.ticker,sector:s.sector};
@@ -150,7 +154,10 @@ def check_stages(page, width):
     for step, name in enumerate(["screening","decline","valuation","indicators","events","catalysts","recovery"]):
         page.evaluate("i=>goto(i)",step)
         assert not root.locator("[data-read-action]").count()
+        assert root.locator(".quarter75").count()==int(step==0)
         if step == 0:
+            assert not root.locator(".quarter75 :is(button,select,input)").count()
+            assert root.locator(".quarter75 details").count()==2
             assert root.locator(".shares74:not([open])").count()
             assert "Demand fell as dealers" not in root.text_content() and "Six months · Shares" not in root.text_content()
             assert "-25%" in root.locator(".checks74").inner_text()
@@ -160,12 +167,16 @@ def check_stages(page, width):
             assert not root.locator(".minor74, .labels74, .reason74 span, [data-array=commodities]").count()
             assert root.locator(".reasons74 details").count() == 2
             root.locator(".reasons74 summary").last.click()
-            assert root.locator(".evidence74 a").last.is_visible()
+            assert not root.locator(".evidence74 a").count()
+            assert "Material costs declined" in root.locator(".evidence74").last.inner_text()
+            assert "Assessed " not in root.locator(".evidence74").last.inner_text()
         if step == 2:
+            assert "Valuation review" not in root.text_content()
             assert root.locator(".scenarios74 tbody tr").count() == 3
             assert "+20%" in root.locator(".facts74").inner_text()
             assert not root.locator(".history74").count()
         if step == 3:
+            assert "Old target" not in root.text_content() and "Old source" not in root.text_content()
             assert "2 of 6 quarters available" in root.locator(".kpis74").inner_text()
             if width <= 680:
                 assert root.locator(".kpis74 tbody tr").first.evaluate(
@@ -177,13 +188,16 @@ def check_stages(page, width):
             page.wait_for_function("document.querySelectorAll('.trend-dot').length===6")
         if step >= 4:
             assert not root.locator(".track75 :is(input,select,textarea,button)").count()
-            if root.locator(".fold75").first.get_attribute("open") is None:
+            if root.locator(".fold75").count() and root.locator(".fold75").first.get_attribute("open") is None:
                 root.locator(".fold75 summary").first.click()
         if step == 4:
             assert "New line commissioned" in root.inner_text()
         if step == 5:
             assert "50%" in root.locator(".delivery75").inner_text()
-            assert "Q2 FY29" in root.inner_text() and "After inspection" in root.inner_text()
+            assert "Commissioning visit" in root.locator(".outlook75").inner_text()
+            assert not root.locator(".thesis75 details,.outlook75 details").count()
+            assert "Q2 FY29" not in root.locator(".outlook75").inner_text()
+            assert "After inspection" not in root.locator(".outlook75").inner_text()
         if step == 6:
             assert "Early recovery" in root.locator(".final75").inner_text()
             assert "Strong tailwind" in root.locator(".evidence75").inner_text()
@@ -215,7 +229,7 @@ def check_stages(page, width):
     fits(page,"calendar",width)
     dialog.locator("[data-row76]").first.click()
     assert page.evaluate("step===5&&!canManage()")
-    assert "Commissioning visit" in page.locator("#readview .group75 details[open]").first.inner_text()
+    assert "Commissioning visit" in page.locator("#readview .outlook75 .description7:focus").inner_text()
     page.evaluate("overviewOpen31()")
 
 

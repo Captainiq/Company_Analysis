@@ -2,10 +2,9 @@
 const Stages7=(()=>{
   const screeningKeys=['signalRsi','screeningDate','screeningPrice','screeningHigh','screeningCapCr','dailyValueMn'];
   const assumptionKeys=['modelDate','valuationDriver','sensitivity','valuationRevisionReason','valuationReviewDate'];
-  const reasonKeys=['reasonSource','reasonDate'];
   // Validate older public snapshots, but leave retired classifications out of new exports.
-  const acceptedReasonKeys=[...reasonKeys,'reasonSeverity','reasonDirection'];
-  const kpiKeys=['managementTarget','targetPeriod','kpiSource'];
+  const acceptedReasonKeys=['reasonSource','reasonDate','reasonSeverity','reasonDirection'];
+  const kpiKeys=['managementTarget'];
   const firstDate=value=>validOrderDate(value)?date4(value):'—';
   const line=(name,value)=>`<div><dt>${esc(name)}</dt><dd>${esc(filled(value)?value:'—')}</dd></div>`;
   const facts=items=>`<dl class="facts74">${items.filter(([,v])=>filled(v)&&v!=='—').map(pair=>line(...pair)).join('')}</dl>`;
@@ -63,28 +62,17 @@ const Stages7=(()=>{
   });
 
   function reasonEditor(s,i){
-    return grid(f(s,'reasonNotes'+i,'Supporting evidence','textarea',[],true),
-      dated(s,'reasonDate'+i,'Assessment date'),
-      f(s,'reasonSource'+i,'Source URL','url',[],false,'https://…'));
-  }
-  function source(value){
-    if(!filled(value))return '';
-    try{
-      const url=new URL(value);
-      if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password)
-        return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(url.hostname)} ↗</a>`;
-    }catch{}
-    return esc(value);
+    return f(s,'reasonNotes'+i,'Supporting evidence','textarea',[],true);
   }
   function reasonTable(s){
     const rows=orderedReasons(s);
     if(!rows.length)return '<p class="hint">No reasons selected.</p>';
     return `<div class="reasons74">
     ${rows.map(({r,i})=>{
-      const note=s['reasonNotes'+i],url=source(s['reasonSource'+i]),date=firstDate(s['reasonDate'+i]);
+      const note=s['reasonNotes'+i];
       return `<details><summary class="reason74"><strong>${esc(r)}</strong></summary>
         <div class="evidence74"><b>Supporting evidence</b><p>${esc(note||'No evidence recorded.')}</p>
-          ${date!=='—'?'Assessed '+date+' ':''}${url}</div></details>`;
+        </div></details>`;
     }).join('')}</div>`;
   }
   function reasonsRead(root,s){
@@ -97,17 +85,6 @@ const Stages7=(()=>{
   // Only the owner can retain a revision. Never archive a quote refresh or an abandoned draft.
   const history=s=>Array.isArray(s.valuationHistory)?s.valuationHistory:[];
   const previous=s=>Values7.previous(s);
-  function valuationEditor(s){
-    return `<div class="valuation74-editor"><h3>Valuation review</h3><div class="grid">
-      ${dated(s,'modelDate','Valuation date')}
-      ${f(s,'valuationReviewDate','Valuation review date','date')}
-      ${f(s,'valuationDriver','Key valuation driver')}
-      ${f(s,'sensitivity','Key valuation sensitivity')}
-      ${f(s,'valuationLevelRating','Valuation rating · owner only')}
-      ${history(s).length?'':bounded(s,'previousFairValue','Previous fair value (₹)',0.000001)}
-      ${f(s,'valuationRevisionReason','Valuation revision reason','textarea',[],true)}
-      </div><p class="hint">Applying a revised estimate requires confirmation. Previous valuations stay in your private research.</p></div>`;
-  }
   function confirmRevision(s,snapshot){
     const before=JSON.parse(snapshot).stocks.find(row=>row.id===s.id);
     if(!before)return false;
@@ -115,7 +92,7 @@ const Stages7=(()=>{
     const revised=prior!==next||['bearValue','bullValue'].some(k=>num(s[k])!==num(before[k]))||
       before.method!==s.method||before.modelDate!==s.modelDate;
     if(!revised)return true;
-    const quote=()=>{s.valuationQuote={price:s.price||'',asOf:s.asOf||''}};
+    const quote=()=>{s.valuationQuote={price:s.price||'',asOf:s.asOf||'',confirmedOn:today()}};
     if(prior==null){if(next!=null)quote();return true}
     if(!confirm(`Confirm revised valuation for ${s.company||s.ticker}?\n\nFair value  ${Investor.price(prior)} → ${Investor.price(next)}\nThe previous valuation will be kept in private history.`))return false;
     quote();
@@ -123,23 +100,20 @@ const Stages7=(()=>{
       ...Object.keys(before).filter(k=>k.startsWith('scrap'))];
     const priorInputs=Object.fromEntries(keys.filter(k=>Object.hasOwn(before,k)).map(k=>[k,before[k]]));
     s.valuationHistory=[...history(before),{...priorInputs,fairValue:prior,previousFairValue:previous(before),
-      replacedOn:today(),replacementReason:s.valuationRevisionReason||''}];
+      replacedOn:s.valuationQuote.confirmedOn}];
     return true;
   }
   function reviewFacts(s){
     const fair=valuation(s).base,prev=previous(s);
-    return facts([['Valuation date',firstDate(s.modelDate)],['Review date',firstDate(s.valuationReviewDate)],
-      ['Valuation rating',publishedDetail()?null:s.valuationLevelRating],
-      ['Previous fair value',Investor.price(prev)],['Fair value revision',difference4(delta(fair,prev))],
-      ['Key driver',s.valuationDriver],['Sensitivity',s.sensitivity],['Revision reason',s.valuationRevisionReason]]);
+    return facts([['Previous fair value',Investor.price(prev)],['Fair value revision',difference4(delta(fair,prev))]]);
   }
   function historyPanel(s){
     if(publishedDetail()||!history(s).length)return '';
     return `<details class="history74"><summary>Private valuation history · ${history(s).length}</summary>
       ${history(s).slice().reverse().map(r=>`<article><h4>${esc(Investor.price(r.fairValue))} · ${esc(r.method)} · Replaced ${firstDate(r.replacedOn)}</h4>${facts([
-        ['Valuation date',firstDate(r.modelDate)],['Bear',Investor.price(r.bearValue)],['Bull',Investor.price(r.bullValue)],
-        ['Closing price',Investor.price(r.valuationQuote?.price??r.price)],['Rating',r.valuationLevelRating],['Key driver',r.valuationDriver],
-        ['Sensitivity',r.sensitivity],['Reason for replacing',r.replacementReason]])}</article>`).join('')}</details>`;
+        [r.valuationQuote?.confirmedOn?'Confirmed on':'Valuation date',firstDate(r.valuationQuote?.confirmedOn||r.modelDate)],['Bear',Investor.price(r.bearValue)],['Bull',Investor.price(r.bullValue)],
+        ['Closing price',Investor.price(r.valuationQuote?.price??r.price)],...(r.valuationQuote?.confirmedOn?[]:[['Rating',r.valuationLevelRating],['Key driver',r.valuationDriver],
+        ['Sensitivity',r.sensitivity]]),['Reason for replacing',r.replacementReason]])}</article>`).join('')}</details>`;
   }
   function scenarios(s){
     const base=valuation(s).base;
@@ -164,8 +138,7 @@ const Stages7=(()=>{
     return select+`<div class="range74 grid wide" ${r.direction==='Target range'?'':'hidden'}>
       ${entry('targetMin','Target minimum','number')}${entry('targetMax','Target maximum','number')}</div>
       ${arrayfield('kpis',i,r,'primary','Primary leading indicator','select',['','Yes']).replace('Select…','No')}
-      ${entry('managementTarget','Management target')}${entry('targetPeriod','Target period')}
-      ${entry('kpiSource','Source')}`;
+      ${entry('managementTarget','Management target')}`;
   }
   function kpiInput(s,r,el){
     if(el.dataset.field==='primary'&&r.primary==='Yes'){
@@ -181,8 +154,8 @@ const Stages7=(()=>{
   }
   function kpiInfo(r){
     const range=r.direction==='Target range'?fmt(num(r.targetMin))+' – '+fmt(num(r.targetMax)):'';
-    return facts([['Management target',r.managementTarget],['Target period',r.targetPeriod],['Target range',range],
-      ['Supporting notes',r.notes]])+(r.kpiSource?`<p class="trend-source"><strong>Source</strong> ${source(r.kpiSource)}</p>`:'');
+    return facts([['Management target',r.managementTarget],['Target range',range],
+      ['Supporting notes',r.notes]]);
   }
   function indicators(s,i,tools){
     const rows=s.kpis.map((r,j)=>{
@@ -212,11 +185,8 @@ const Stages7=(()=>{
     function copy(from,to,keys){
       for(const key of keys)if(filled(from[key]))to[key]=String(from[key]);
     }
-    for(const {i} of declineReasons){
-      if(share&&s['reasonYes'+i]==='Yes')copy(s,d,reasonKeys.map(k=>k+i));
-    }
     if(share){
-      copy(s,d,[...screeningKeys,...assumptionKeys]);
+      copy(s,d,screeningKeys);
       if(pos(previous(s)))d.previousFairValue=String(previous(s));
     }
     s.kpis.forEach((r,i)=>{
@@ -234,6 +204,6 @@ const Stages7=(()=>{
     for(const {i} of declineReasons)
       if(d['reasonYes'+i]!=='Yes'&&acceptedReasonKeys.some(key=>Object.hasOwn(d,key+i)))throw Error('Unselected reason details.');
   }
-  return {screening,screenRead,updateScreen,reasonEditor,reasonsRead,valuationEditor,confirmRevision,scenarios,
+  return {screening,screenRead,updateScreen,reasonEditor,reasonsRead,confirmRevision,scenarios,
     kpiEditor,kpiInput,kpiInfo,indicators,kpiPulse,direction,displayTrend,percentUnit,extendPublic,validate};
 })();

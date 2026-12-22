@@ -1,7 +1,7 @@
 // The publication editor never modifies a frozen preview. Only the selected public fields cross the boundary.
 const coverageModes=['Draft','Under research','Published','Under review','Archived'];
 const scheduleKeys7=['nextResultsDate','reviewDate'];
-const evidenceFields=['analystName','analystBio','disclosure','references','publicChangeNote','publicChangeDate','focusReasons'];
+const evidenceFields=['analystName','analystBio','disclosure','references','focusReasons'];
 const publicationOptions=mode=>coverageModes.map(v=>`<option ${v===mode?'selected':''}>${v}</option>`).join('');
 function lastStudy(s){
   const ticker=String(s.ticker||'').trim().toUpperCase();
@@ -78,18 +78,17 @@ function openNotes(){
     <h3>Public credits and evidence</h3>
     ${input('analystName','Analyst or research team')}${input('analystBio','Analyst profile',true)}
     ${input('disclosure','Conflicts and disclosures',true)}${input('references','References · One HTTPS link or document citation per line',true)}
-    ${input('publicChangeNote','What changed in this revision?',true)}
     <h3>Monitoring dates</h3>
     <p>Optional. Use confirmed calendar dates. Leave unknown dates blank.</p>
     ${scheduleKeys7.map((key,i)=>`<label>${i?'Next research review':'Next expected quarterly result'}
       <input type="date" name="${key}" value="${validOrderDate(s[key])?s[key]:''}"></label>`).join('')}
     <label class="share-dates7"><input name="shareSchedule" type="checkbox" ${s.shareSchedule===true?'checked':''}>Include monitoring dates in public previews and exports</label>
     <label class="share-dates7"><input name="shareStageDetails" type="checkbox" ${s.shareStageDetails===true?'checked':''}>Include additional Stage 01–04 research in public previews and exports</label>
-    <p>Includes screening readings, assessment dates and source links for selected reasons, current valuation assumptions and previous fair value, and KPI targets and sources. Valuation history and ratings stay private.</p>
+    <p>Includes screening readings, previous fair value and KPI management targets. Valuation history and ratings stay private.</p>
     <p>Selected reasons and their evidence, KPI notes, primary designation and target range used for direction are part of the standard study.</p>
-    <label class="share-dates7"><input name="shareMonitoring" type="checkbox" ${s.shareMonitoring===true?'checked':''}>Include Stage 05–07 monitoring details in public previews and exports</label>
-    <p>Includes event assessments, achieved milestones and linked events, rerating entries, guidance targets and results, sources, earnings details, macro drivers, final recovery status and investment thesis. Revision history stays private. Share cycle selections separately in Preview.</p>
-    ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three. Assess their nature in Stage 02.</p>
+    <label class="share-dates7"><input name="shareMonitoring" type="checkbox" ${s.shareMonitoring===true?'checked':''}>Include earnings and monitoring details in public previews and exports</label>
+    <p>Includes event assessments and links, open catalyst and rerating descriptions, guidance targets and results, sources, quarterly earnings details, macro drivers, final recovery status and investment thesis. Revision history stays private. Share cycle selections separately in Preview.</p>
+    ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three reasons from Stage 02.</p>
       ${reasons.slice(0,3).map((_,i)=>`<label>Reason ${i+1}<select name="reason${i}"><option value="">Use study order</option>${choices}</select></label>`).join('')}
       `:''}
     <p role="alert"></p><footer><button type="button" data-close>Cancel</button><button class="primary">Apply changes</button></footer>`;
@@ -112,15 +111,6 @@ function openNotes(){
     else delete s.shareStageDetails;
     if(data.has('shareSchedule'))s.shareSchedule=true;
     else delete s.shareSchedule;
-    const prior=lastStudy(s),note=data.get('publicChangeNote').trim();
-    if((s.publicChangeNote||'')!==note){
-      s.publicChangeDate=note?today():'';
-      // Only a note already in the public snapshot can roll into the public change log.
-      const log=prior?.revisions||s.revisions||[];
-      if(prior?.publicChangeNote&&prior.publicChangeNote!==note){
-        s.revisions=[...log,{date:prior.publicChangeDate||publicData.publishedAt.slice(0,10),note:prior.publicChangeNote}].slice(-20);
-      }else if(prior)s.revisions=log.slice(-20);
-    }
     for(const k of [...evidenceFields,'publishMode'])if(data.has(k))s[k]=data.get(k).trim();
     s.focusReasons=prefs.join(',');
     dlg.close();save();render();$('main').querySelector('[data-publish-settings]')?.focus({preventScroll:true});
@@ -159,9 +149,8 @@ function previewRows(){
       </label>
       ${!ready?'<small>Only the previous public version is complete.</small>':''}
       <small data-public-close></small>
-      ${s.shareMonitoring?'<small>Current study includes Stage 05–07 monitoring details.</small>':''}
+      ${s.shareMonitoring?'<small>Current study includes earnings and monitoring details.</small>':''}
       ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
-      ${s.approvedReview?`<small>Approved review changes · ${s.approvedReview.rows.length} rows</small>`:''}
       <div data-review-flags></div>
     </div>`);
   }
@@ -265,8 +254,6 @@ function validateLogs(d){
     !d.revisions.every(item=>exactKeys(item,['date','note'])&&validOrderDate(item.date)&&typeof item.note==='string')))throw Error('Invalid revision log');
 }
 function visibleLogs(s,d){
-  Reviews7.publish(s,d);
-  if(s.revisions?.length)d.revisions=s.revisions.slice(-20).map(({date,note})=>({date,note}));
   validateLogs(d);
 }
 function profileSummary(s){

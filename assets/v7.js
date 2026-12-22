@@ -97,7 +97,7 @@ const Investor = (() => {
     </div>`;
   }
   const definitions=`<details class="rules7"><summary>How filters work</summary>
-    <p>The owner selects recovery in Stage 07. Older studies use explicit Stage 02 assessment headings only. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
+    <p>The owner selects recovery in Stage 07. Older studies use explicit assessment headings only. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
     <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use open Stage 06 milestones and dated thesis or guidance periods.</p>
     <p>Recently updated covers the last 7 calendar days. Overdue means the recorded review date has passed, or more than 90 days since the last update if no review date was set.</p></details>`;
   return {labels,compact,catalysts,nextCatalyst,price,recovery,statusKey,statusTag,updated,facts,matches,quick,definitions};

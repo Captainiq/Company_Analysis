@@ -1,6 +1,15 @@
 # Panapetty VFTC 7.0 changes
 
-This is the development review for the complete v7 series. Compare the [original application](https://github.com/Captainiq/Company_Analysis/tree/a621666628a5d29035e294b528bac9360157bd57) with the [development branch](https://github.com/Captainiq/Company_Analysis/tree/codex/panapetty-v7.0). The screening and decline simplification starts at `b97d030`.
+This is the development review for the complete v7 series. Compare the [original application](https://github.com/Captainiq/Company_Analysis/tree/a621666628a5d29035e294b528bac9360157bd57) with the [development branch](https://github.com/Captainiq/Company_Analysis/tree/codex/v7-simplify-research). The screening and decline simplification starts at `b97d030`.
+
+## Simplified research update after v7.0
+
+- Removed “What changed since last review” from Investment Snapshot and retired its review and sharing controls. Existing encrypted history is preserved.
+- Moved Quarterly Earnings to Stage 01 and the written Recovery Assessment to Stage 07. Earnings still inform the recovery summary.
+- Kept the Stage 02 reasons and evidence. Removed Assessment date and Source URL from each reason.
+- Removed Valuation review from the Stage 03 method editor, Target period and Source from Stage 04 KPIs, and Filing details from Stage 05 event history.
+- Reduced both Stage 06 idea forms to Description. The guidance tracker stays separate. New ideas do not create dated commitments or automatic achievement events.
+- Replaced Archive record with confirmed Remove. A related event or catalyst stays in the library and is unlinked.
 
 ## Finding a company
 
@@ -11,19 +20,19 @@ This is the development review for the complete v7 series. Compare the [original
 
 ## Investment Snapshot
 
-The former Company Overview starts with identity, last update, recovery and saving controls. A dated close, fair value and implied change lead into the investment assessment. The page limits reasons, catalysts and risks to short lists. Follow the stage links to review the source evidence. A six-quarter leading KPI chart, the illustrative cycle, review changes, upcoming checks and all seven stage links finish the study. Empty optional guest summaries are suppressed.
+The former Company Overview starts with identity, last update, recovery and saving controls. A dated close, fair value and implied change lead into the investment assessment. The page limits reasons, catalysts and risks to short lists. Follow the stage links to review the source evidence. A six-quarter leading KPI chart, the illustrative cycle, upcoming checks and all seven stage links finish the study. Empty optional guest summaries are suppressed.
 
 ## Research workflow
 
 | Stage | Changes |
 | --- | --- |
 | 01 · Screening | Separate original RSI, date, price, high and screening cap from subsequent closes and research dates. Show the percentage fall and daily traded value. Preserve manual entry outside screening conditions. Guest shares sit in Additional Details. |
-| 02 · Why It Fell | Expand a selected reason to read the evidence, date and source. Keep the three major risk checks and the commodity cost reason. |
-| 03 · Valuation | Show Bear, Base and Bull scenarios against the same close. Keep the method manual, retain the rating and margin of safety, and collapse Scrap Math. Record model dates, key assumptions, review dates and reasons for revision. Confirm a changed model to retain the previous valuation. |
-| 04 · KPI Trends | Select a summary row to open one detailed six-quarter chart. Show available quarters, QoQ, YoY, preferred direction, targets and source. Choose one leading indicator for the snapshot. Unknown quarters stay empty. |
+| 02 · Why It Fell | Expand a selected reason to read the supporting evidence. Keep the three major risk checks and the commodity cost reason. |
+| 03 · Valuation | Show Bear, Base and Bull scenarios against the same close. Keep the method manual, retain the rating and margin of safety, and collapse Scrap Math. Confirm a changed model to retain the previous valuation. |
+| 04 · KPI Trends | Select a summary row to open one detailed six-quarter chart. Show available quarters, QoQ, YoY, preferred direction, management targets and notes. Choose one leading indicator for the snapshot. Unknown quarters stay empty. |
 | 05 · Event Log | Keep completed developments in dated expandable records. Add categories, impact, materiality, source and links to Stage 06. Preserve legacy order and rating records and annual order contribution calculations. |
-| 06 · Catalyst Timeline | Separate the rerating thesis, upcoming milestones and management guidance. Keep original notes. Group by timing and review state. Track numeric, range and qualitative commitments. Applying an achieved milestone links an existing event or creates one once. |
-| 07 · Recovery Assessment | Retain earnings and company macro evidence. Show major risk flags, KPIs, events, milestones, earnings and macro together. Record manual cycle and final recovery judgments separately. Track supporting and contradictory thesis evidence, invalidation conditions and review dates. |
+| 06 · Catalyst Timeline | Use descriptions for rerating ideas and upcoming catalysts. Keep original notes. Track numeric, range and qualitative commitments in Management Guidance. |
+| 07 · Recovery Assessment | Keep the written recovery assessment and company macro evidence. Show major risk flags, KPIs, events, milestones, earnings and macro together. Record manual cycle and final recovery judgments separately. Track supporting and contradictory thesis evidence, invalidation conditions and review dates. |
 
 ## Screening and decline simplification
 
@@ -34,8 +43,8 @@ The former Company Overview starts with identity, last update, recovery and savi
 
 ## Reviews, valuation history and calendar
 
-- **Confirmed research reviews.** Save a private point-in-time record from Investment Snapshot. Only changed parameters from the latest pair are displayed. The first review supplies a baseline. Repeated saves, market refreshes and backup operations do not record reviews. Owners choose specific comparison rows for a frozen guest export. A new review clears the selection.
-- **Valuation history.** The private revision table includes date, previous and revised amounts, change and reason. Two valid fair values enable the chart. The four series use the confirmed valuations and only matching dated closes. Stock splits and bonus issues can change the per-share basis. Unverified observations leave a gap or warning.
+- **Previous reviews.** Old backups and prior published comparisons remain loadable. No new comparison is generated.
+- **Valuation history.** The private revision table includes date, previous and revised amounts, change and any previously recorded reason. A new estimate uses its confirmation date and never inherits an older reason. Two valid fair values enable the chart. The four series use the confirmed valuations and only matching dated closes. Stock splits and bonus issues can change the per-share basis. Unverified observations leave a gap or warning.
 - **Catalyst Calendar.** Open the agenda or month view from the homepage or workspace. Narrow by company, sector, priority, catalyst type, period, status, public saved list or overdue reviews. Exact dates enter the grid. Approximate and event-based expectations remain separate. Entries link to Stage 06 in the active owner library, guest preview or public snapshot.
 - **Consistency and safety.** Kept guest views read-only, synchronised the two public validators, added static build entries, strengthened mobile navigation and small-screen table layouts, and extended fictional test coverage. Added an offline gallery generator for comparing the builds without credentials.
 
@@ -47,8 +56,8 @@ The former Company Overview starts with identity, last update, recovery and savi
 | Repeated company titles and prominent guest completion totals | One snapshot header, guest recovery status and owner workflow progress |
 | Margin of safety beside the three primary metrics | Detailed Stage 03 only |
 | Full valuation blocks in the cycle and Stage 07 | Valuation figures come from Stage 03. Stage 07 retains manual valuation judgment. |
-| Correction summary and repeated full recovery paragraphs | Stage 02 evidence and concise snapshot summary, with one final status in Stage 07 |
-| Full rerating prose in several views | Stage 06 detail and a compact priority list in the snapshot |
+| Correction summary and repeated full recovery paragraphs | Stage 07 narrative and concise snapshot summary, with one final status in Stage 07 |
+| Full rerating prose in several views | Stage 06 detail and a compact list in the snapshot |
 | Repeated full cycle illustration | Investment Snapshot. Stage 07 edits the source selections. |
 | Repeated company macro headings | Company macro context and drivers in Stage 07. The standalone Macro dashboard remains separate. |
 | Duplicate indicator entry and milestone calendars | Stage 04 supplies KPI summaries and Stage 06 supplies the calendar. |

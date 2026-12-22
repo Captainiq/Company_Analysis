@@ -300,7 +300,7 @@ body.watch31 #main .watch-totals dd{font-size:24px}
 .snap-risks li{display:block}
 .snap-risks .snap-link{color:var(--ink);font-size:15px;margin-block:-9px}
 .snap-risks .snap-link span{color:var(--accent)}
-.snap-risks p,.snap-revision p{font-size:14px;margin-top:5px}
+.snap-risks p{font-size:14px;margin-top:5px}
 .snap-kpi h4{font-size:16px;font-weight:600}
 .snap-kpi .home-chart{margin:6px 0 15px}
 .snap-kpi .chart-caption strong{font-size:22px;letter-spacing:-.02em;color:var(--accent);max-width:75%}
@@ -318,13 +318,11 @@ body.watch31 #main .watch-totals dd{font-size:24px}
 .snap-stages button span,.snap-stages b{font-size:13px;color:var(--accent)}
 .snap-stages b{margin-left:auto}
 .snap-footer{padding-block:6px}
-.snap-footer summary,.snap-revision summary{padding:11px 0;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
+.snap-footer summary{padding:11px 0;cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
 .snap-footer details{border-bottom:1px solid var(--line)}
 .snap-footer .v5-history{margin:0;border:none;background:transparent;padding:0;box-shadow:none}
 .snap-footer dl{padding-bottom:12px}
 .snap-footer p{font-size:14px;color:var(--muted)}
-.snap-revision details{margin-top:9px}
-.snap-revision details div{padding:8px 0;border-top:1px solid var(--line)}
 #readview .company-macro7 .field{margin:0}
 #readview .cycle-card .cycle-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
 #readview .cycle-links7{display:flex;gap:4px 18px;flex-wrap:wrap}

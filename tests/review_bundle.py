@@ -70,17 +70,15 @@ FIXTURE="""async()=>{
  s.catalystAvailability['Management guidance']='Available';s.catalystAvailability['Quarterly earnings']='Available';
  s.monitors=[{type:'Management guidance',item:'Utilisation',revisedGuidance:'Reach 80% utilisation',targetType:'Numeric',targetRule:'At least',targetValue:'80',targetUnit:'%',actualValue:'84',guidancePeriod:'FY25'},
   {type:'Quarterly earnings',lastQuarter:'2025-06',revenueYoY:'11',operatingProfitYoY:'16',operatingMargin:'12',netProfitYoY:'8',debtMovement:'Decreasing'}];
- s.researchReviews=[Reviews7.take(s,s.signalDate)];
  const past=(date,price,bear,fairValue,bull,reason,replacedOn)=>({modelDate:date,price:String(price),asOf:date,bearValue:String(bear),fairValue,bullValue:String(bull),method:'DCF',valuationRevisionReason:reason,replacedOn});
  s.valuationHistory=[past('2025-03-12',110,94,120,135,'','2025-06-12'),past('2025-06-12',96,82,114,130,'Reduced volume outlook','2025-09-12'),
    past('2025-09-12',100,90,125,148,'Higher utilisation','2025-12-12')];
  Object.assign(s,{signalDate:'2025-12-12',modelDate:'2025-12-12',price:'115',asOf:'2025-12-12',manualBase:'140',bearValue:'97',bullValue:'160',valuationRevisionReason:'Improving margins',thesisStatus:'Strengthening',finalRecovery:'Early Recovery'});
  Object.assign(s.kpis[0],{v0:'13',v1:'12',v2:'12',v3:'11',v4:'12',v5:'14',period:'2025-09'});
- s.researchReviews.push(Reviews7.take(s,s.signalDate));s.approvedReview=Reviews7.compare(s);
  const t=make('Example Textiles Ltd','DEMO2','Textiles','demo-b');
  t.upcoming=[{name:'Mill modernisation',expectedPeriod:'2027-02-22',status:'Delayed',nextReviewDate:'2025-01-01',priority:'High',category:'Capital expenditure'}];
  const lib=validatedLibrary({stocks:[s,t],selected:s.id}),example=createPublicSnapshot(lib,new Set([s.id]),{0:'Published',1:'Published'});
- if(example.details.length!==2||!example.details[0].reviewComparison)throw Error('Invalid sample');
+ if(example.details.length!==2||example.details[0].reviewComparison)throw Error('Invalid sample');
  const salt=crypto.getRandomValues(new Uint8Array(16)),pass='Example-'+crypto.randomUUID().slice(0,8);
  const key=await deriveOwnerKey(pass,salt);
  return {example,vault:await makeVault(lib,'Example',key,b64(salt)),pass};
@@ -125,16 +123,17 @@ def capture(browser):
                 shot('calendar')
                 page.keyboard.press('Escape')
                 page.evaluate('openPublished(0)')
-                page.wait_for_selector('.changes76')
-                page.evaluate("document.querySelector('.snap-revision').scrollIntoView({block:'center',behavior:'instant'})")
-                shot('review',False)
+                page.evaluate('goto(0)')
+                page.wait_for_selector('.quarter75')
+                page.evaluate("document.querySelector('.quarter75').scrollIntoView({block:'center',behavior:'instant'})")
+                shot('earnings',False)
                 page.goto((OUT/'sample.html').as_uri()+'#owner')
                 page.wait_for_selector('#ownerDialog4[open]')
                 page.locator('#manualVault').set_input_files(OUT/'fictional-study.json')
                 page.fill('#owner-user','Example')
                 page.fill('#owner-pass',sample['pass'])
                 page.locator('#owner-submit').click()
-                page.wait_for_selector('[data-review76="record"]')
+                page.wait_for_selector('.snap-recovery .edit43')
                 page.evaluate('goto(2)')
                 page.wait_for_selector('.vchart76')
                 page.evaluate("document.querySelector('.vchart76').scrollIntoView({block:'center',behavior:'instant'})")
@@ -165,12 +164,12 @@ summary{min-height:42px;cursor:pointer;color:#006c61;font-weight:650}
 @media(max-width:680px){.duo{grid-template-columns:1fr;gap:0}main,header>div,nav{padding-inline:14px}.tabs small{display:none}}
 </style></head><body><header><div><b>PANAPETTY &nbsp; / &nbsp; VFTC RESEARCH</b><h1>Version 7.0 review</h1>
 <p>Open the development build or explore the new features with fictional data. This offline kit uses a fixed published snapshot. Cloud sign-in, live updates and request submissions are disabled here.</p>
-<a href="after.html">Open v7.0 →</a><a href="sample.html#calendar">Sample calendar</a><a href="sample.html#research/DEMO">Sample comparison</a></div></header><nav>"""
+<a href="after.html">Open v7.0 →</a><a href="sample.html#calendar">Sample calendar</a><a href="sample.html#research/DEMO">Sample study</a></div></header><nav>"""
     page+=''.join(f'<a href="#{k}">{name}</a>' for k,name,_ in PAGES)
     page+='''<a href="#features">New features</a></nav><main><article>
 <details><summary>Try the owner tools with fictional data</summary>
 <p>Open <a href="sample.html#owner">sample owner sign-in</a> in Chrome. Select the included <code>fictional-study.json</code> file. Use the sample username <code>Example</code> and sample password <code>'''+password+'''</code>.</p>
-<p>Inspect Stage 03, edit a field, then return to the Investment Snapshot and select <b>Confirm research review</b>. Use <b>Choose public changes</b> to approve specific rows. Preview public research to inspect the result. Use only the example file and never enter a real cloud credential.</p></details></article>
+<p>Open Stage 01 to review quarterly earnings. Try editing a description in Stage 06 and a recovery note in Stage 07. Preview public research to inspect the result. Use only the example file and never enter a real cloud credential.</p></details></article>
 <div class="tabs"><button data-size="desktop">Desktop</button><button data-size="mobile">Mobile</button>
 <small>Open any image at full size. Both builds use the same published studies.</small></div>'''
     def photo(k,v,label):
@@ -179,7 +178,7 @@ summary{min-height:42px;cursor:pointer;color:#006c61;font-weight:650}
         page+=f'<section id="{k}"><h2>{name}</h2><a href="before.html{route}">Open before</a> · <a href="after.html{route}">Open v7.0</a><div class="duo">'
         page+=photo(k,'before','Before · a621666')+photo(k,'after','After · v7.0')+'</div></section>'
     page+='<section id="features"><h2>New features</h2><p>Fictional studies illustrate features requiring multiple recorded observations.</p><div class="duo">'
-    for k,title in [('review','Approved changes'),('calendar','Catalyst Calendar'),('value','Private valuation history')]:
+    for k,title in [('earnings','Quarterly earnings'),('calendar','Catalyst Calendar'),('value','Private valuation history')]:
         page+=photo(k,'after',title)
     page+='''</div></section></main><script>
 function size(k){for(const b of document.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',String(k===b.dataset.size));for(const img of document.images){img.src=img.dataset.base+k+'.png';img.parentElement.href=img.src}}

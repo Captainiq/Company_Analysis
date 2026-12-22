@@ -2,7 +2,7 @@
 
 Panapetty is a seven-stage workspace for studying Indian equities. Start with an Investment Snapshot to review valuation, business recovery, catalysts and risks. Open a stage to see the evidence. The app provides research tools and makes no trade recommendations.
 
-**Release status** · Development review on [codex/panapetty-v7.0](https://github.com/Captainiq/Company_Analysis/tree/codex/panapetty-v7.0). Production release requires a separate review decision.
+**Release status** · Development review on [codex/v7-simplify-research](https://github.com/Captainiq/Company_Analysis/tree/codex/v7-simplify-research). Production release requires a separate review decision.
 
 - [Changelog and consolidated sections](docs/v7-changelog.md)
 - [Field inventory and data migration](docs/v7-data.md)
@@ -12,12 +12,12 @@ Panapetty is a seven-stage workspace for studying Indian equities. Start with an
 
 ## Start a development preview
 
-[Download the offline v7 preview and 30 screenshots](https://github.com/Captainiq/Company_Analysis/actions/runs/50991042831/artifacts/17518148610). Sign in to GitHub, extract the archive, then open `index.html` in Chrome. Use **Open v7.0** for published studies or **Sample calendar** and **Sample comparison** for fictional examples. This temporary artifact can be rebuilt using the [release instructions](docs/v7-release.md).
+[Download the offline v7 preview and 30 screenshots](https://github.com/Captainiq/Company_Analysis/actions/runs/51040148070/artifacts/17539077781). Sign in to GitHub, extract the archive, then open `index.html` in Chrome. Use **Open v7.0** for published studies or **Sample calendar** and **Sample study** for fictional examples. This temporary artifact can be rebuilt using the [release instructions](docs/v7-release.md).
 
 Use a clean checkout with Python 3.11 or newer. Run these commands from the repository root.
 
 ```sh
-git switch codex/panapetty-v7.0
+git switch codex/v7-simplify-research
 python3 scripts/validate_public_data.py public-data.json
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
@@ -42,12 +42,14 @@ The [private quotes workflow template](ops/panapetty-quotes.yml) belongs in the 
 
 ## Review and share
 
-- In Stage 03, confirm a revised valuation to preserve the prior model. Use a recorded closing date matching the valuation date to include a close in the private chart.
-- In Stage 05, record the actual ex-date and share counts before and after a split or bonus. In Stage 06, setting a milestone to Achieved on Apply links a single event.
-- In Stage 07, review the evidence and select the final recovery status yourself. The visible status falls back to an explicit legacy assessment heading when no selection exists.
-- In Investment Snapshot, choose **Confirm research review**. The first confirmation establishes a baseline. Further confirmations compare the two latest records. **Choose public changes** includes both sides of each selected row. A new confirmation resets approval.
+- Record quarterly earnings in Stage 01. In Stage 02, select the reasons for the decline and enter the supporting evidence. In Stage 03, confirm a revised valuation to preserve the prior model.
+- In Stage 04, keep the management target and KPI notes with the quarter values.
+- In Stage 05, record material events and link any related catalyst. Enter the ex-date and share counts before and after a split or bonus when applicable.
+- In Stage 06, write a description for each rerating idea or upcoming catalyst. Use Management Guidance for dated commitments and outcomes. **Remove** asks for confirmation and keeps any linked counterpart. It creates no archive copy.
+- In Stage 07, enter the written recovery assessment and select the final status. The visible status falls back to an explicit assessment heading when no selection exists.
+- Prior review comparisons remain private in old backups. The snapshot no longer shows a comparison or prompts for a new review.
 - Use **Review & sources** for optional stage details and schedule sharing. Use **Preview public research** to choose eligible studies and cycle sharing, inspect the frozen guest experience, then download the approved public JSON. Exporting a preview does not deploy a website.
 
 ## Repository map
 
-The static entry point is `index.html`. Load order matters for the shared browser scripts. `assets/workspace.js` owns state, permissions, drafts and vault handling. `v7.js` and `snapshot.js` project the investor views. `stages7.js`, `tracking7.js` and `monitoring7.js` implement research stages. `reviews7.js`, `values7.js` and `calendar7.js` add history and portfolio-wide scheduling. The public validator in `scripts/` and the browser schema must stay synchronized. Production hosting uses the explicit build allowlist in `scripts/build_pages.py` and the Pages workflow.
+The static entry point is `index.html`. Load order matters for the shared browser scripts. `assets/workspace.js` owns state, permissions, drafts and vault handling. `v7.js` and `snapshot.js` project the investor views. `stages7.js`, `tracking7.js` and `monitoring7.js` implement research stages. `reviews7.js`, `values7.js` and `calendar7.js` validate legacy reviews, display valuation history and build the calendar. The public validator in `scripts/` and the browser schema must stay synchronized. Production hosting uses the explicit build allowlist in `scripts/build_pages.py` and the Pages workflow.

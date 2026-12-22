@@ -105,7 +105,11 @@ const Calendar7=(()=>{
         if(owner)openCompany(state.stocks[record.i].id);else openPublished(record.i);
         goto(5);
         const fold=$('readview').querySelector(`[data-disclosure-key$=":${record.key}"]`);
-        if(fold){fold.open=true;fold.querySelector('summary')?.focus({preventScroll:true});fold.scrollIntoView({block:'center'})}
+        if(fold){
+          if(fold.matches('details'))fold.open=true;
+          (fold.querySelector('summary')||fold).focus({preventScroll:true});
+          fold.scrollIntoView({block:'center'});
+        }
         return;
       }
       if(b.dataset.mode){mode=b.dataset.mode;selected=''}

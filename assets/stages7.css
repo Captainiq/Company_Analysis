@@ -11,8 +11,8 @@
 .checks74 dd {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:21px}
 .tag74 {font-size:13px;line-height:1.5;padding:2px 8px;font-weight:600;border-radius:20px;background:var(--surface);color:var(--muted)}
 .tag74[data-state=yes],.kpis74 .tag74 {color:var(--accent);background:var(--soft)}
-.screen74 [data-copy-screen],.valuation74-editor h3 {margin:12px 0}
-#readview .shares74,#readview .history74,.valuation74-editor {border-top:1px solid var(--line);padding-top:8px;margin-top:14px}
+.screen74 [data-copy-screen] {margin:12px 0}
+#readview .shares74,#readview .history74 {border-top:1px solid var(--line);padding-top:8px;margin-top:14px}
 #readview :is(.shares74,.history74,.reasons74) summary {cursor:pointer;min-height:44px;line-height:1.45;padding-block:11px;font-size:14px;color:var(--accent);font-weight:600}
 .history74 article,.evidence74 {background:var(--bg);padding:16px;border-radius:10px;margin-bottom:10px}
 .history74 h4,.evidence74 p {margin:4px 0;white-space:pre-wrap}
