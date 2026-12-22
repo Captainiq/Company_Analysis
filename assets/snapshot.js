@@ -33,20 +33,10 @@ const Snapshot7=(()=>{
       ${metric('Implied upside/downside',difference4(v.up),'Fair value vs. close')}</dl>
     </section>${owner?marketInfo(s):''}`;
   }
-  function riskList(s,cycle){
-    const major=riskChecks.filter(([key])=>s[key]==='Yes');
-    const flags=Tracking7.riskFlags(s);
-    const items=major.map(([key,label])=>[label,s[key+'Notes'],1]);
-    if(['Headwind','Strong headwind'].includes(cycle.macroImpact))
-      items.push([cycle.macroImpact==='Strong headwind'?'Strong macro headwind':'Macro headwind',s.companyMacroActivity,6]);
-    if(['Weakening','Invalidated'].includes(s.thesisStatus))items.push(['Thesis '+s.thesisStatus.toLowerCase(),s.thesisContradictions,6]);
-    if(cycle.businessPhase==='Deteriorating')items.push(['Business deterioration','',6]);
-    return {flags,items:items.slice(0,3)};
-  }
-  function assessment(f,cycle,risks){
+  function assessment(s,f,cycle){
     const entries=[['Price phase',phaseName(cycle.pricePhase)],['Business phase',cycle.businessPhase],
       ['Valuation assessment',cycle.valuationView],['Macro impact',cycle.macroImpact],
-      ['KPI improvement',f.known?f.improving+' of '+f.known+' improving':''],['Major risk flags',risks.flags]];
+      ['KPI improvement',f.known?f.improving+' of '+f.known+' improving':''],['Major risk flags',Tracking7.riskFlags(s)]];
     if(!canManage()&&entries.every(([,v])=>!v||v==='Not assessed'))return '';
     return panel('assessment','Investment assessment',`<dl class="snap-grid">${entries.map(([name,value],i)=>
       field(name,value,!value||value==='Not assessed'?'snap-muted':i===5&&f.risk?'snap-risk':'')).join('')}</dl>`);
@@ -70,30 +60,31 @@ const Snapshot7=(()=>{
       const key=pair[1].toLowerCase().split(' ').pop();
       if(!marked[key])marked[key]=pair[2];
     }
-    const signals=(s.kpis||[]).filter(r=>filled(r.name)&&!hasZeroHistory(r));
-    function example(trend){
-      const r=signals.find(r=>kpiTrend(r)===trend);
-      return r?`${r.name} · ${recordedValue(r,4)} → ${recordedValue(r,5)} QoQ`:'';
-    }
     const summary=compact(marked.summary||rows.join('\n'),140);
-    const evidence=marked.evidence||example('Improving');
-    const weakness=marked.weakness||example('Deteriorating');
-    const supporting=evidence?field(marked.evidence?'Supporting evidence':'Supporting evidence · KPI',compact(evidence,110)):'';
-    const unresolved=weakness?field(marked.weakness?'Unresolved weakness':'Unresolved weakness · KPI',compact(weakness,110)):'';
+    const supporting=marked.evidence?field('Supporting evidence',compact(marked.evidence,110)):'';
+    const unresolved=marked.weakness?field('Unresolved weakness',compact(marked.weakness,110)):'';
     const edit=owner?`<button type="button" class="edit43" data-read-action="edit-review">${note?'Edit':'Add assessment'}</button>`:'';
     return panel('recovery','Recovery assessment',`${Investor.statusTag(s)}
       ${summary?`<p class="snap-summary">${esc(summary)}</p>`:!note&&!s.finalRecovery?pending('Not entered'):''}
-      ${supporting||unresolved?`<dl>${supporting}${unresolved}</dl>`:''}
-      <button class="stage-link43 snap-link" type="button" data-step="6">Recovery evidence →</button>`,edit);
+      ${supporting||unresolved?`<dl>${supporting}${unresolved}</dl>`:''}`,edit);
   }
   function catalystsPanel(list,owner){
     const points=list.map(({number,title,period})=>`<li><span>${esc(number)}</span><div>${esc(title)}${period?`<small>${esc(period)}</small>`:''}</div></li>`);
     return panel('catalysts','Rerating catalysts',points.length?`<ol class="snap-points">${points.join('')}</ol>`:
       owner?pending('No thesis recorded.'):'',link(5,'Stage 06','data-open-thesis aria-label="View full rerating thesis in Stage 06"'));
   }
-  function riskPanel(risks,owner){
-    const list=risks.items.map(([label,note,stage])=>`<li>${link(stage,label)}${filled(note)?`<p>${esc(compact(note,110))}</p>`:''}</li>`);
-    return panel('risks','Key risks',list.length?`<ul>${list.join('')}</ul>`:owner?pending(risks.flags):'');
+  function macroPanel(s,cycle,owner){
+    const note=compact(s.companyMacroActivity,210);
+    const drivers=(s.macroDrivers||[]).filter(r=>filled(r.name)).slice(0,3);
+    const rows=drivers.map(r=>{
+      const detail=[r.direction,r.expectedImpact].filter(filled).join(' · ');
+      return `<li><strong>${esc(compact(r.name,100))}</strong>${detail?`<small>${esc(detail)}</small>`:''}</li>`;
+    });
+    const impact=cycle.macroImpact;
+    const label=impact&&!rows.length?`<strong>${esc(impact)}</strong>`:'';
+    const body=label+(rows.length?`<ul>${rows.join('')}</ul>`:'')+(note?`<p>${esc(note)}</p>`:'');
+    return panel('macro','Key Macro Driver',body||(owner?pending('No macro driver recorded.'):''),
+      link(6,'Stage 07','aria-label="View company macro drivers in Stage 07"'));
   }
   function primary(s){
     const primary=leadingKpi7(s);
@@ -147,12 +138,12 @@ const Snapshot7=(()=>{
   }
   function render(s){
     const owner=canManage()&&!publishedDetail(),cycle=cycleValues(s),f=Investor.facts(s,s);
-    const risks=riskList(s,cycle),leader=primary(s),list=catalysts(s);
+    const leader=primary(s),list=catalysts(s);
     const pairs=(...sections)=>sections.some(Boolean)?`<div class="snap-pair">${sections.join('')}</div>`:'';
     return `<section class="snapshot7">
-      ${header(s,f.date,owner)}${prices(s,owner)}${assessment(f,cycle,risks)}
+      ${header(s,f.date,owner)}${prices(s,owner)}${assessment(s,f,cycle)}
       ${pairs(reasons(s,owner),recovery(s,owner))}
-      ${pairs(catalystsPanel(list,owner),riskPanel(risks,owner))}
+      ${pairs(catalystsPanel(list,owner),macroPanel(s,cycle,owner))}
       ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}
       ${monitor(s,f,leader,list,owner)}
       ${navigation(s,owner)}${context(s,owner)}</section>`;

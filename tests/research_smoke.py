@@ -644,7 +644,9 @@ CHECKS = r"""
   check(correctionGate(current())===originalRisk,'independent-risk-check');
   check(validateResearch(publicResearch(current()),0).recoveryAssessment===note43,'publish-assessment');
   noOverflow('overview-summary');
-  $('main').querySelector('.stage-link43').click();
+  check(!$('main').querySelector('.snap-recovery [data-step],.snap-recovery dl,.snap-risks'),'only-manual-recovery');
+  check($('main').querySelector('.snap-macro h3').textContent==='Key Macro Driver','owner macro heading');
+  $('main').querySelector('.snap-macro [data-step="6"]').click();
   check(view==='workflow'&&step===6&&$('readview').querySelector('.recovery43 p').textContent===note43,'shared-stage-seven');
   $('readview').querySelector('.edit43').click();
   check(visible($('recoveryDraft43'))&&$('recoveryDraft43').value===note43,'edit-stage-seven');
