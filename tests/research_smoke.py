@@ -754,7 +754,7 @@ CHECKS = r"""
   phase='upgraded-stages';
   {
     const previous=state,fixture=fullStudy({id:'stage-test',company:'Example Alloy',ticker:'DEMO',price:'100',cap:'6001',
-      bearValue:'75',bullValue:'160',modelDate:'2025-01-01',valuationLevelRating:'PRIVATE RATING',signalRsi:'30',
+      bearValue:'75',bullValue:'160',modelDate:'2025-01-01',valuationRevisionReason:'First model',valuationLevelRating:'PRIVATE RATING',signalRsi:'30',
       watchlistReason:'Selective results',sectorComparison:'Private comparison',complianceDelay:'Private compliance',
       reasonSource2:'https://example.org/source',reasonDate2:'2025-01-03',horizon2:'Temporary',reasonDirection2:'Worsening',reasonSeverity2:'High',companyMacroActivity:'',
       commodities:[{name:'Private mineral',qHistory4:'80'}]});
@@ -798,6 +798,9 @@ CHECKS = r"""
     window.confirm=confirmOriginal;
     check(!editing&&current().valuationHistory?.length===1&&current().valuationHistory[0].fairValue===125&&
       root.querySelector('.facts74').textContent.includes('+20%'),'confirmed-revision');
+    const historyRows=Values7.rows(current());
+    check(historyRows[0].date==='2025-01-01'&&historyRows[0].reason==='First model'&&
+      historyRows[1].date===today()&&!historyRows[1].reason&&current().modelDate==='2025-01-01','new confirmation preserves old valuation date and reason');
     check(root.querySelector('.scenarios74').textContent.includes('+36.4%')&&pct(valuation(current()).mos)==='26.7%','scenario-denominators');
     check(Stages7.scenarios({...current(),bearValue:'0'}).includes('-100%')&&
       !Stages7.scenarios({...current(),bearValue:''}).includes('-100%'),'explicit-zero-vs-missing');
@@ -823,7 +826,7 @@ CHECKS = r"""
       !/PRIVATE RATING|Private mineral|valuationHistory|shareStageDetails/.test(JSON.stringify(shared)),'shared-stage-details');
     const sealed=await makeVault(state,'Test',key,b64(salt));
     const restored=validatedLibrary((await unlockWithKey(sealed,key,'Test')).backup).stocks[0];
-    check(restored.valuationHistory[0].fairValue===125&&restored.screeningPrice==='100'&&
+    check(restored.valuationQuote.confirmedOn===today()&&restored.valuationHistory[0].fairValue===125&&restored.screeningPrice==='100'&&
       restored.watchlistReason==='Selective results'&&restored.sectorComparison==='Private comparison'&&
       restored.complianceDelay==='Private compliance'&&restored.horizon2==='Temporary'&&
       restored.reasonDate2==='2025-01-03'&&restored.reasonSource2==='https://example.org/source'&&restored.reasonSeverity2==='High'&&restored.reasonDirection2==='Worsening'&&

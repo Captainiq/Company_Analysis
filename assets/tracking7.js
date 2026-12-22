@@ -166,38 +166,19 @@ const Tracking7=(()=>{
     if(keys.some(k=>filled(prior[k]))&&keys.some(k=>prior[k]!==String(r[k]??'')))
       r.trackingHistory=[...(old.trackingHistory||[]),{savedOn:today(),prior}];
   }
-  function linkEvent(s,c,e){
-    c.catalystId||=id('CAT');
-    e.eventId||=id('EV');
-    e.relatedCatalystId=c.catalystId;
-    c.relatedEventId=e.eventId;
-  }
-  function connect(s,r,isCatalyst,old){
-    const pool=events(s),others=s.upcoming;
-    const c=isCatalyst?r:others.find(x=>x.catalystId&&x.catalystId===r.relatedCatalystId);
-    const ref=c?.relatedEventId;
-    let e=isCatalyst?pool.find(x=>ref&&x.eventId===ref):r;
-    if(isCatalyst&&/^row-\d+$/.test(ref))e=pool[Number(ref.slice(4))];
-    if(isCatalyst&&ref&&!e)throw Error('Choose an existing event or clear the link.');
-    if(!isCatalyst&&r.relatedCatalystId&&!c)throw Error('Choose an existing catalyst or clear the link.');
-    if(c&&e){
-      if(isCatalyst&&e.relatedCatalystId&&e.relatedCatalystId!==c.catalystId||
-        !isCatalyst&&c.relatedEventId&&c.relatedEventId!==e.eventId)
-        throw Error('That record already has a link. Select a different record.');
-    }
-    if(old?.achievedEventId&&old.relatedEventId!==ref||old?.generatedEvent&&old.relatedCatalystId!==r.relatedCatalystId)
+  // Stage 05 owns link changes. Editing a description never alters a link.
+  function connectEvent(s,event,old){
+    const target=s.upcoming.find(c=>c.catalystId&&c.catalystId===event.relatedCatalystId);
+    if(event.relatedCatalystId&&!target)throw Error('Choose an existing catalyst or clear the link.');
+    if(target?.relatedEventId&&target.relatedEventId!==event.eventId)
+      throw Error('That record already has a link. Select a different record.');
+    if(old?.generatedEvent&&old.relatedCatalystId!==event.relatedCatalystId)
       throw Error('The link to a confirmed achievement cannot be replaced.');
-    if(isCatalyst){
-      for(const x of pool)if(x!==e&&r.catalystId&&x.relatedCatalystId===r.catalystId)delete x.relatedCatalystId;
-      r.catalystId||=id('CAT');
-    }else{
-      for(const x of others)if(x!==c&&r.eventId&&x.relatedEventId===r.eventId){
-        if(x.achievedEventId===r.eventId)throw Error('Keep the confirmed achievement linked.');
-        delete x.relatedEventId;
-      }
-      r.eventId||=id('EV');
-    }
-    if(c&&e)linkEvent(s,c,e);
+    const detached=s.upcoming.filter(c=>c!==target&&event.eventId&&c.relatedEventId===event.eventId);
+    if(detached.some(c=>c.achievedEventId===event.eventId))throw Error('Keep the confirmed achievement linked.');
+    for(const c of detached)delete c.relatedEventId;
+    event.eventId||=id('EV');
+    if(target)target.relatedEventId=event.eventId;
   }
   function apply(s,scope,snapshot){
     if(!scope?.array)return;
@@ -216,7 +197,7 @@ const Tracking7=(()=>{
       if(array==='catalysts'&&Values7.kinds.includes(r.eventCategory)&&
         (['sharesBefore','sharesAfter'].some(k=>filled(r[k])&&!pos(r[k]))||r.actionExDate&&(!validOrderDate(r.actionExDate)||r.actionExDate>today())))
         throw Error('Use positive share counts and a valid effective ex-date.');
-      connect(s,r,false,old);
+      connectEvent(s,r,old);
     }else if(r.type==='Management guidance'){
       if(r.targetType==='Range'&&num(r.targetValue)!=null&&num(r.targetHigh)!=null&&num(r.targetHigh)<num(r.targetValue))
         throw Error('The upper limit must be at least the lower limit.');

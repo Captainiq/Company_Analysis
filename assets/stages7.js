@@ -92,7 +92,7 @@ const Stages7=(()=>{
     const revised=prior!==next||['bearValue','bullValue'].some(k=>num(s[k])!==num(before[k]))||
       before.method!==s.method||before.modelDate!==s.modelDate;
     if(!revised)return true;
-    const quote=()=>{s.valuationQuote={price:s.price||'',asOf:s.asOf||''}};
+    const quote=()=>{s.valuationQuote={price:s.price||'',asOf:s.asOf||'',confirmedOn:today()}};
     if(prior==null){if(next!=null)quote();return true}
     if(!confirm(`Confirm revised valuation for ${s.company||s.ticker}?\n\nFair value  ${Investor.price(prior)} → ${Investor.price(next)}\nThe previous valuation will be kept in private history.`))return false;
     quote();
@@ -100,7 +100,7 @@ const Stages7=(()=>{
       ...Object.keys(before).filter(k=>k.startsWith('scrap'))];
     const priorInputs=Object.fromEntries(keys.filter(k=>Object.hasOwn(before,k)).map(k=>[k,before[k]]));
     s.valuationHistory=[...history(before),{...priorInputs,fairValue:prior,previousFairValue:previous(before),
-      replacedOn:today(),replacementReason:s.valuationRevisionReason||''}];
+      replacedOn:s.valuationQuote.confirmedOn}];
     return true;
   }
   function reviewFacts(s){
@@ -111,9 +111,9 @@ const Stages7=(()=>{
     if(publishedDetail()||!history(s).length)return '';
     return `<details class="history74"><summary>Private valuation history · ${history(s).length}</summary>
       ${history(s).slice().reverse().map(r=>`<article><h4>${esc(Investor.price(r.fairValue))} · ${esc(r.method)} · Replaced ${firstDate(r.replacedOn)}</h4>${facts([
-        ['Valuation date',firstDate(r.modelDate)],['Bear',Investor.price(r.bearValue)],['Bull',Investor.price(r.bullValue)],
-        ['Closing price',Investor.price(r.valuationQuote?.price??r.price)],['Rating',r.valuationLevelRating],['Key driver',r.valuationDriver],
-        ['Sensitivity',r.sensitivity],['Reason for replacing',r.replacementReason]])}</article>`).join('')}</details>`;
+        [r.valuationQuote?.confirmedOn?'Confirmed on':'Valuation date',firstDate(r.valuationQuote?.confirmedOn||r.modelDate)],['Bear',Investor.price(r.bearValue)],['Bull',Investor.price(r.bullValue)],
+        ['Closing price',Investor.price(r.valuationQuote?.price??r.price)],...(r.valuationQuote?.confirmedOn?[]:[['Rating',r.valuationLevelRating],['Key driver',r.valuationDriver],
+        ['Sensitivity',r.sensitivity]]),['Reason for replacing',r.replacementReason]])}</article>`).join('')}</details>`;
   }
   function scenarios(s){
     const base=valuation(s).base;

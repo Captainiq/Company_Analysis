@@ -14,23 +14,25 @@ const Values7=(()=>{
   }
   const amount=v=>num(v)!=null&&num(v)>=0?num(v):null;
   const adjusted=(v,f)=>amount(v)!=null&&f!=null&&Number.isFinite(num(v)*f)?num(v)*f:null;
+  // A new estimate is dated at confirmation. Legacy models keep their recorded date.
+  const basisDate=r=>r?.valuationQuote?.confirmedOn||r?.modelDate||'';
   function previous(s){
     const r=s.valuationHistory?.at(-1);
     const old=r?.fairValue??s.previousFairValue;
     if(publishedDetail())return old; // the opt-in public value is already on the current basis
-    return adjusted(old,factor(s,r?.modelDate,s.modelDate));
+    return adjusted(old,factor(s,basisDate(r),basisDate(s)));
   }
   function rows(s){
     const past=Array.isArray(s.valuationHistory)?s.valuationHistory:[];
     const latest={...s,fairValue:valuation(s).base};
     return [...past,latest].map((r,i)=>{
-      const date=r.modelDate||'',f=i===past.length?1:factor(s,date,s.modelDate);
+      const date=basisDate(r),f=i===past.length?1:factor(s,date,basisDate(s));
       const asOf=r.valuationQuote?.asOf||r.asOf,price=r.valuationQuote?.price??r.price;
       const close=validOrderDate(date)&&date===asOf&&pos(price)?num(price):null;
       const prior=i?past[i-1].fairValue:r.previousFairValue;
-      const before=adjusted(prior,factor(s,past[i-1]?.modelDate,date));
+      const before=adjusted(prior,factor(s,basisDate(past[i-1]),date));
       const fair=amount(r.fairValue);
-      return {date,prior,before,fair,f,reason:r.valuationRevisionReason||past[i-1]?.replacementReason||'',
+      return {date,prior,before,fair,f,reason:r.valuationQuote?.confirmedOn?'':r.valuationRevisionReason||past[i-1]?.replacementReason||'',
         change:fair!=null&&pos(before)?(fair/before-1)*100:null,
         series:[amount(r.bearValue),fair,amount(r.bullValue),close].map(v=>i===past.length?v:adjusted(v,f))};
     });
