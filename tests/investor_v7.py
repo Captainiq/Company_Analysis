@@ -157,6 +157,8 @@ def check_stages(page, width):
       // A previously published v7 file may still have these retired fields.
       const old=publicResearch(s,true);
       if(old.kpis[0].targetPeriod||old.reasonSource2||old.reasonDate2||old.valuationReviewDate)throw Error('retired fields published');
+      // A genuine pre-simplification event must keep its date but hide retired metadata.
+      Object.assign(old.catalysts[0],{materiality:'High',thesisImpact:'Strengthened',relatedCatalystId:'CAT-1'});
       // Simulate a legacy snapshot with dated items, sensitive metadata and old reason fields.
       Object.assign(old.kpis[0],{targetPeriod:'Old target',kpiSource:'Old source'});
       for(const key of ['upcoming','thesisItems'])old[key]=s[key].map(r=>publicRecord(r,PUBLIC_SCHEMA.tracking.records[key]));
@@ -206,7 +208,10 @@ def check_stages(page, width):
             if root.locator(".fold75").count() and root.locator(".fold75").first.get_attribute("open") is None:
                 root.locator(".fold75 summary").first.click()
         if step == 4:
-            assert "New line commissioned" in root.inner_text()
+            history = root.locator(".company-events").inner_text()
+            assert "New line commissioned" in history and "3 Jan 2025" in history and "Positive" in history
+            assert not any(k in history for k in ("Event date","Materiality","Thesis impact","Related catalyst","CAT-1",
+                                                  "Strengthened","High","Event coverage","Add event"))
         if step == 5:
             assert "50%" in root.locator(".delivery75").inner_text()
             assert "Commissioning visit" in root.locator(".outlook75").inner_text()

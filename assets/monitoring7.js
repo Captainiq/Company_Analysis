@@ -1,7 +1,7 @@
 // Stages 05–07 use the same scoped draft, Apply, Cancel and encrypted save path as Stages 01–04.
 const Monitoring7=(()=>{
   const T=Tracking7,{categories,statuses,recovery}=T.schema;
-  const impacts=['Positive','Neutral','Negative','Uncertain'],priority=['High','Medium','Low'];
+  const impacts=['Positive','Neutral','Negative','Uncertain'];
   const thesisStates=['Intact','Strengthening','Weakening','Under review','Invalidated'];
   const canEdit=()=>canManage()&&!publishedDetail();
   const date=d=>validOrderDate(d)?date4(d):'';
@@ -55,34 +55,32 @@ const Monitoring7=(()=>{
       `<article><strong>Before ${date(savedOn)}</strong>${information(Object.entries(prior).map(([k,v])=>[journalLabels[k]||k,v]))}</article>`).join('')}</details>`;
   }
   const meta=(...items)=>items.filter(filled).join(' · ');
-  const linkLabel=(key,name)=>filled(key)?meta(name,key):'';
   function eventLog(s){
-    const items=eventRecords31(s);
-    const rows=items.map(e=>{
+    // Prefer the filing date. Only use a legacy date when the filing is undated.
+    const items=eventRecords31(s).map(e=>{
       const r=e.type==='Filing'?s.catalysts[e.index]:s.monitors[e.index];
-      const category=r.eventCategory||e.type,c=s.upcoming.find(c=>c.catalystId&&c.catalystId===r.relatedCatalystId);
+      const filed=validOrderDate(r.filingDate)?r.filingDate:'';
+      return {e,r,filed,day:filed||e.date};
+    }).sort((a,b)=>b.day.localeCompare(a.day));
+    const rows=items.map(({e,r,filed,day})=>{
+      const category=r.eventCategory||e.type;
       const order=category==='Major order wins'?orderStats(r):null;
-      const detail=information([['Category',category],['Event date',date(e.eventDate)],['Filing date',date(r.filingDate)],
-        ['Impact',r.eventImpact],['Materiality',r.materiality],['Thesis',r.thesisImpact],
+      const detail=information([['Category',category],['Filing date',date(filed)],['Impact',r.eventImpact],
         ['Credit agency',r.creditAgency],['Rating action',r.creditRatingAction],
         ['Promoter',r.promoterName],['Transaction',r.ownershipAction],['Ownership change',rate(r.ownershipPct)]]);
       const amounts=order?information([['Order value',price(r.orderValue)],['Execution years',number(r.executionYears)],
         ['Operating margin',rate(r.orderMargin)],['Annual revenue',price(order.annual)],['Annual operating profit',price(order.profit)]]):'';
       const body=detail+line('Event summary',e.type==='Filing'?r.notes:r.eventSummary)+line('Status & next trigger',r.creditStatusTrigger)+
         (canEdit()&&Values7.kinds.includes(category)?information([['Ex-date',date(r.actionExDate)],['Shares before',r.sharesBefore],['Shares after',r.sharesAfter]]):'')+
-        amounts+line('Financial impact',r.financialImpact)+source(r.eventSource)+information([['Event ID',r.eventId],
-          ['Related catalyst',linkLabel(r.relatedCatalystId,c?.name)]])+
+        amounts+line('Financial impact',r.financialImpact)+source(r.eventSource)+
         (e.availability&&e.availability!=='Available'?hint('Retained record · '+e.availability):'')+
         edit(e.type==='Filing'?'catalysts':'monitors',e.index);
-      return fold(s,'event:'+e.type+':'+e.index,e.title,meta(e.date?(e.eventDate?'':'Filed ')+date(e.date):'Undated',category,r.materiality),
-        r.eventImpact||r.thesisImpact,body,`data-event-type31="${esc(e.type)}" ${e.type==='Filing'?`data-event-record="${e.index}"`:''}`);
+      const when=filed?'Filed '+date(filed):date(day)||'Undated';
+      return fold(s,'event:'+e.type+':'+e.index,e.title,meta(when,category===e.title||category==='Filing'?'':category),
+        r.eventImpact,body,`data-event-type31="${esc(e.type)}" ${e.type==='Filing'?`data-event-record="${e.index}"`:''}`);
     }).join('');
-    const controls=canEdit()?`<div class="tools75">${add('catalysts','Add event')}${addMonitor('Major order wins','Order win')}
-      ${addMonitor('Credit Rating','Credit rating')}${addMonitor('Promoter Action','Promoter action')}</div>`:'';
-    const setup=canEdit()?`<details class="journal75" ${disclosure(s,'coverage')}><summary>Event coverage · ${stageMonitorNames[4].filter(k=>!!availability(s,k)).length} of 3 reviewed</summary>
-      ${stageMonitorNames[4].map(k=>availabilityPicker(s,k)).join('')}${hint('Unavailable records remain in your library and are excluded from guest exports.')}</details>`:'';
-    return card75('Event history',hint('Newest first by event date, then filing date when the event date is unknown.')+controls+
-      (rows||'<p class="event-empty31">No events recorded yet.</p>')+setup,'','event31 company-events');
+    return card75('Event history',rows||'<p class="event-empty31">No events recorded yet.</p>',
+      add('catalysts','Add event'),'event31 company-events');
   }
   // The calendar links to the same records, including dated entries from older libraries.
   function description(s,key,value,action){
@@ -194,11 +192,6 @@ const Monitoring7=(()=>{
   }
 
   // Render only the requested record inside the existing owner dialog.
-  function choice(key,i,r,field,label,items){
-    const options=items.map(([value,text])=>`<option value="${esc(value)}" ${value===r[field]?'selected':''}>${esc(text)}</option>`);
-    if(filled(r[field])&&!items.some(([value])=>r[field]===value))options.push(`<option selected>${esc(r[field])}</option>`);
-    return `<div class="field"><label>${label}<select data-array="${key}" data-index="${i}" data-field="${field}"><option value="">None</option>${options.join('')}</select></label></div>`;
-  }
   function editSection(s,k){
     if(k==='rerating')return '<h3>Rerating thesis</h3>'+f(s,'reratingCatalyst','Description','textarea')+
       '<button type="button" class="remove" data-remove7>Remove</button>';
@@ -244,21 +237,19 @@ const Monitoring7=(()=>{
         input('guidanceSource','Source'),input('guidanceNotes','Notes','textarea'))+
         '<div class="guide-preview75" aria-live="polite"></div>'+hint('Leave completion blank for automatic numeric or range evaluation. Record partial and qualitative outcomes manually. Achievement is actual ÷ positive numeric target.'));
     if(key==='monitors'&&!T.events(s).includes(r))return wrap(r.type,existing(monitorForm(r,i)));
-    const generic=key==='catalysts',order=r.type==='Major order wins',credit=r.type==='Credit Rating';
-    const links=s.upcoming.filter(c=>c.catalystId).map(c=>[c.catalystId,meta(c.name,c.catalystId)]);
-    const eventFields=generic?grid(input('name','Event title'),input('eventCategory','Category',categories),
-      input('eventDate','Event date','date'),input('filingDate','Filing date','date'))+
+    const generic=key==='catalysts';
+    const identity=generic?[input('name','Event title'),input('eventCategory','Category',categories)]:
+      r.type==='Major order wins'?[]:[input('eventTitle','Event title')];
+    const fields=grid(...identity,input('filingDate','Filing date','date'),input('eventImpact','Event impact',impacts),
+      input(generic?'notes':'eventSummary','Event summary','textarea'),input('financialImpact','Financial impact','textarea'));
+    const extra=generic?
       `<div class="basis76"><h4>Share basis · private valuation history</h4>
         ${grid(input('actionExDate','Ex-date','date'),input('sharesBefore','Shares before','number'),input('sharesAfter','Total shares after','number'))}
         <p class="hint">For a 1-for-1 bonus, enter 1 before and 2 after. Use an effective ex-date, not the announcement.</p></div>
       <div class="order75">${grid(input('orderValue','Order value (₹ Cr)','number'),input('executionYears','Execution years','number'),
         input('orderMargin','Expected operating margin (%)','number'))}<p class="hint" aria-live="polite"></p></div>`:
-      existing(monitorForm(r,i))+grid(order?'':input('eventTitle','Event title'),input('filingDate','Filing date','date'),
-        order||credit?'':input('eventDate','Event date','date'));
-    return wrap(generic?'Company event':r.type,eventFields+grid(input(generic?'notes':'eventSummary','Event summary','textarea'),
-      input('financialImpact','Financial impact','textarea'),input('eventImpact','Event impact',impacts),
-      input('materiality','Materiality',priority),input('thesisImpact','Thesis impact',['Strengthened','Unchanged','Weakened','Requires review']),
-      input('eventSource','Source URL','url'),choice(key,i,r,'relatedCatalystId','Related catalyst ID',links)));
+      existing(monitorForm(r,i));
+    return wrap(generic?'Company event':r.type,fields+input('eventSource','Source URL','url')+extra);
   }
 
   function update(s,scope){

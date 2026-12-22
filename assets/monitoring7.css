@@ -1,9 +1,9 @@
 /* Compact research records share the stage palette and standard editor controls. */
 .track75,.tracking-editor{min-width:0;overflow-wrap:anywhere}
-.head75,.tools75,.final75,.availability75,.availability75>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.head75,.final75,.availability75,.availability75>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .head75,.availability75{margin-bottom:10px}
 .head75 h3,.availability75>span{margin:0 auto 0 0}
-.tools75,.body75,.final75,.journal75,.order75,.text75,.source75{margin-top:12px}
+.body75,.final75,.journal75,.order75,.text75,.source75{margin-top:12px}
 .track75 :is(dt,small),.text75 b,.availability75,.journal75>summary{font-size:13px;color:var(--muted);font-weight:500}
 .text75 p{white-space:pre-line;margin:3px 0 0}
 .tag75{background:var(--soft);color:var(--accent);font-size:13px;font-weight:650;padding:4px 10px;border-radius:7px;max-width:100%}
@@ -47,6 +47,7 @@
  .body75{padding-inline:12px}
  .delivery75 dl{grid-template-columns:repeat(2,minmax(0,1fr))}
  .head75 h3,.availability75>span{flex-basis:100%}
+ .company-events .head75 h3{flex-basis:auto}
  .evidence75 .facts75>div,.delivery75{padding:12px}
  .facts75{gap:12px}
  .availability75>div{gap:2px 10px}
@@ -56,7 +57,7 @@
  .delivery75 dl>div{display:flex;align-items:center;justify-content:space-between}
  .delivery75 dl{grid-template-columns:1fr}
 }
-\n.track75 .body75:not(:has(> :not(dl:empty))){display:none}\n
+.track75 .body75:not(:has(> :not(dl:empty))){display:none}
 /* One readable text row per entry. Preserve intentional line breaks in research notes. */
 .track75 .description7{display:flex;align-items:flex-start;gap:12px;padding-block:12px;border-top:1px solid var(--line)}
 .track75 .description7:last-child{padding-bottom:0}
@@ -64,4 +65,7 @@
 .track75 .description7 button{flex:none}
 .track75.recovery43{display:block;margin:0;padding:var(--inset7)}
 .track75 .description7:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* The dialog already uses the record heading as its title. */
+.tracking-editor:has([data-field="eventSource"])>h3{display:none}
+.tracking-editor>.field:has([data-field="eventSource"]){margin-top:12px}
 .tracking-editor>.field textarea{min-height:7rem}
