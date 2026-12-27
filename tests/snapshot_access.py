@@ -16,6 +16,10 @@ with sync_playwright() as pw:
     page.route("**/*",env["serve"])
     page.goto(env['SITE'])
     page.wait_for_function('publicData?.details?.length>0')
+    page.wait_for_selector('#feature8 .quarter-plot')
+    page.locator('[data-guide="2"]').click()
+    assert page.locator('#method4 li.selected8').count()==1
+    page.locator('#closeMethod4').click()
     page.evaluate("""()=>{accessMode='guest';openPublished(0)}""")
     for width in (390,1440):
         page.set_viewport_size(dict(width=width,height=900))
@@ -29,6 +33,16 @@ with sync_playwright() as pw:
     page.evaluate("async()=>{"+setup+"""
       const check=(v,label)=>{if(!v)throw Error(label)};
       openCompany(sample.id);
+      $('privacyOpen8').click();
+      check($('privacyPanel8').open,'owner privacy');
+      $('privacyPanel8').close();
+      const before=research4();
+      const response=confirmLibrary8('Test backup');
+      check($('confirm8').disabled,'import disabled');
+      $('agree8').click();
+      check(!$('confirm8').disabled,'import enabled');
+      $('replace8').querySelector('[value=cancel]').click();
+      check(!(await response)&&before===research4(),'cancel import');
       const s=current();
       goto(0);
       check(Stages7.screening(s).includes('All-time high'),'ATH');
