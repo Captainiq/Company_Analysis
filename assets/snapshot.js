@@ -41,8 +41,8 @@ const Snapshot7=(()=>{
       field(name,value,!value||value==='Not assessed'?'snap-muted':i===5&&f.risk?'snap-risk':'')).join('')}</dl>`);
   }
   function reasons(s,owner){
-    const chosen=orderedReasons(s).slice(0,3);
-    const list=chosen.map(({r,i})=>`<li><div>${esc(r)}${i===3&&sellingConflict(s)?' <strong class="snap-risk">Under review</strong>':''}${filled(s['reasonNotes'+i])?`<p>${esc(compact(s['reasonNotes'+i],94))}</p>`:''}</div></li>`);
+    const chosen=owner?orderedReasons(s).slice(0,3):orderedReasons(s);
+    const list=chosen.map(({r,i})=>`<li><div>${esc(r)}${i===3&&sellingConflict(s)?' <strong class="snap-risk">Under review</strong>':''}${filled(s['reasonNotes'+i])?`<p>${esc(owner?compact(s['reasonNotes'+i],94):s['reasonNotes'+i])}</p>`:''}</div></li>`);
     return panel('reasons','Why it fell',list.length?`<ol>${list.join('')}</ol>`:owner?pending('No reasons selected.'):'',
       link(1,'View all reasons','data-all-reasons'));
   }
@@ -67,9 +67,14 @@ const Snapshot7=(()=>{
       ${summary?`<p class="snap-summary">${esc(summary)}</p>`:!note&&!s.finalRecovery?pending('Not entered'):''}
       ${supporting||unresolved?`<dl>${supporting}${unresolved}</dl>`:''}`,edit);
   }
+  function bulletItems(entries){
+    return entries.flatMap(text=>String(text||'').split(/\r?\n/))
+      .map(line=>line.trim().replace(/^(?:\d{1,2}[.)]|[-*•])\s+/,''))
+      .filter(Boolean).map(title=>({title}));
+  }
   function catalystsPanel(list,owner,upcoming=false){
-    const points=list.map(({number,title,period})=>`<li><span>${esc(number)}</span><div>${esc(title)}${period?`<small>${esc(period)}</small>`:''}</div></li>`);
-    return panel(upcoming?'upcoming':'catalysts',upcoming?'Upcoming Catalysts':'Rerating Thesis',points.length?`<ol class="snap-points">${points.join('')}</ol>`:
+    const points=list.map(({number,title,period})=>!owner?`<li>${esc(title)}</li>`:`<li><span>${esc(number)}</span><div>${esc(title)}${period?`<small>${esc(period)}</small>`:''}</div></li>`);
+    return panel(upcoming?'upcoming':'catalysts',upcoming?'Upcoming Catalysts':'Rerating Thesis',points.length?!owner?`<ul class="bullets9">${points.join('')}</ul>`:`<ol class="snap-points">${points.join('')}</ol>`:
       owner?pending(upcoming?'No upcoming catalysts recorded.':'No thesis recorded.'):'',
       link(6,'Stage 07',upcoming?'data-open-upcoming aria-label="View upcoming catalysts in Stage 07"':
         'data-open-thesis aria-label="View full rerating thesis in Stage 07"'));
@@ -127,13 +132,13 @@ const Snapshot7=(()=>{
   }
   function render(s){
     const owner=canManage()&&!publishedDetail(),cycle=cycleValues(s),f=Investor.facts(s,s);
-    const leader=primary(s),list=catalysts(s);
-    const upcoming=(s.upcoming||[]).filter(r=>filled(r.name)&&!Tracking7.closed(r))
-      .slice(0,3).map((r,i)=>({number:(i+1)+'.',title:compact(r.name,98)}));
+    const leader=primary(s),list=owner?catalysts(s):bulletItems([s.reratingCatalyst]);
+    const upcoming=owner?(s.upcoming||[]).filter(r=>filled(r.name)&&!Tracking7.closed(r))
+      .slice(0,3).map((r,i)=>({number:(i+1)+'.',title:compact(r.name,98)})):bulletItems((s.upcoming||[]).filter(r=>!Tracking7.closed(r)).map(r=>r.name));
     const pairs=(...sections)=>sections.some(Boolean)?`<div class="snap-pair">${sections.join('')}</div>`:'';
     return `<section class="snapshot7">
       ${header(s,f.date,owner)}${prices(s,owner)}${assessment(s,f,cycle)}
-      ${pairs(reasons(s,owner),recovery(s,owner))}
+      ${owner?pairs(reasons(s,owner),recovery(s,owner)):reasons(s,false)+recovery(s,false)}
       ${pairs(catalystsPanel(list,owner),catalystsPanel(upcoming,owner,true))}
       ${macroPanel(s,cycle,owner)}
       ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}

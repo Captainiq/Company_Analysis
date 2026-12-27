@@ -59,11 +59,18 @@ with sync_playwright() as pw:
       check(!document.body.innerText.includes('Add driver')&&macroActivityPanel(s).includes('textarea'),'macro');
       const old=fullStudy({company:'Fiction Ltd',ticker:'FIX',cap:'10000',sector:'Test'});
       old.kpis[0].notes='private-only';
+      const long='Recorded evidence '.repeat(20)+'end marker';
+      old.reasonYes1='Yes';old.reasonNotes1=long;
+      old.reratingCatalyst='1. Growth: '+long+String.fromCharCode(10)+'2. Margin 3.5%';
+      old.upcoming=[1,2,3,4].map(n=>({name:'Project '+n+' '+long}));
       const other={...old,id:'other',company:'Different Ltd',ticker:'OTHER'};
       const library={stocks:[old],macro:{}};
       const previous=validatePublicData(createPublicSnapshot(library));
       const result=exportExisting({stocks:[old,other],macro:{}},previous);
       check(result.details.length===1&&result.details[0].ticker==='FIX','scope');
+      const d=result.details[0];
+      check(d.reasonNotes1===long&&d.reratingCatalyst===old.reratingCatalyst,'full notes');
+      check(d.upcoming.length===4&&d.upcoming[3].name.endsWith('end marker'),'full catalysts');
       check(!JSON.stringify(result).includes('private-only')&&!result.details[0].monitors.length,'privacy');
     }""")
     assert not errors,errors
