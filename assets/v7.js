@@ -200,7 +200,7 @@ function investorTable7(rows,owner=false){
         <td class="c4"><span class="label7">Upside / downside</span>${amount(difference4(upside))}</td>
         <td class="c5"><span class="label7">Business phase</span>${esc(f.business)}</td>
         <td class="c6">${Investor.statusTag(detail)}</td>
-        <td class="c7"><span class="label7">KPI improvement</span>${improving}</td>
+        <td class="c7"><span class="label7">KPI improvement</span>${improving}${detail&&watchIndicator(detail).sample?watchTrend44(detail):""}</td>
         <td class="c8"><span class="label7">Last research update</span>${f.date?date4(f.date):'—'}<div class="rowLink7">${link}</div></td>
       </tr>`;
     }).join('')}</tbody></table></div>`;

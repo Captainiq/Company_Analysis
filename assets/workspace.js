@@ -914,7 +914,7 @@ document.addEventListener('keydown',e=>{
   point.focus({preventScroll:true});
   if(point.getAttribute('aria-pressed')!=='true')inspectHomeQuarter(point);
 });
-function homeStudy(i){
+function homeStudy(i,featured=false){
   const row=publicData.watchlist[i],detail=publicData.details[i],name=esc(row.company||row.ticker);
   const href=researchHash4(i);
   const sector=sectorLabel(row.sector);
@@ -926,10 +926,10 @@ function homeStudy(i){
       <small>${esc([row.ticker,sector].filter(Boolean).join(' · '))}</small></div>
       ${Investor.statusTag(detail)}
     </header>
-    ${isProfile(i)?'<p>Research in progress</p>':`<dl><div><dt>Fair value</dt><dd>${Investor.price(row.fair)}</dd></div>
-        <div><dt>Estimate vs. close</dt><dd>${difference4(row.upside)}</dd></div></dl>
-    ${homeStudyChart(detail,i)}`}
-    <footer><div>Updated<strong>${Investor.updated(row,detail)?date4(Investor.updated(row,detail)):'Pending'}</strong></div>${study}</footer>
+    ${isProfile(i)?'<p>Research in progress</p>':`<dl>${featured?`<div><dt>Closing price</dt><dd>${Investor.price(detail.price)}</dd></div>`:""}<div><dt>Fair value</dt><dd>${Investor.price(row.fair)}</dd></div>
+        <div><dt>${featured?"Value vs. close":"Estimate vs. close"}</dt><dd>${difference4(row.upside)}</dd></div></dl>
+    ${homeStudyChart(detail,featured?"feature":i)}`}
+    <footer><div>${featured?'Close':'Updated'}<strong>${date4(featured?detail.asOf:Investor.updated(row,detail))}</strong></div>${study}</footer>
   </article>`;
 }
 function filterHomeStudies(appendFrom=0){
@@ -945,8 +945,8 @@ function filterHomeStudies(appendFrom=0){
   const shown=ids.slice(0,homeLimit);
   $('homeCount').textContent=shown.length+' of '+ids.length+' matching companies shown';
   if(appendFrom){
-    samples.querySelector('.study-grid').insertAdjacentHTML('beforeend',shown.slice(appendFrom).map(homeStudy).join(''));
-  }else samples.innerHTML=shown.length?`<div class="study-grid">${shown.map(homeStudy).join('')}</div>`:
+    samples.querySelector('.study-grid').insertAdjacentHTML('beforeend',shown.slice(appendFrom).map(i=>homeStudy(i)).join(''));
+  }else samples.innerHTML=shown.length?`<div class="study-grid">${shown.map(i=>homeStudy(i)).join('')}</div>`:
     `<div class="home-empty"><p>No studies match your filters.</p><button type="button" id="clearHome">Clear filters</button><button class="primary" type="button" data-request-company>Request a company</button></div>`;
   const more=$('moreStudies');
   more.hidden=shown.length>=ids.length;
@@ -997,6 +997,11 @@ function homeLoading(){
 }
 function showSamples4(){
   const rows=publicData?.watchlist||[];
+  const studies=publicData?.details||[];
+  const preferred=studies.findIndex(d=>d.ticker==='TATASTEEL'&&watchIndicator(d).sample);
+  const featured=preferred>=0?preferred:studies.findIndex(d=>watchIndicator(d).sample);
+  $('feature8').hidden=featured<0;
+  $('feature8').innerHTML=featured<0?'':homeStudy(featured,true);
   const groups=watchSectors(rows),select=$('homeSector'),prior=select.value;
   select.replaceChildren(new Option('All sectors',''),...groups.map(g=>new Option(g.label,g.key)));
   if(groups.some(g=>g.key===prior))select.value=prior;
@@ -1477,7 +1482,7 @@ function readOnlyMirror(){trendObserver?.disconnect();let main=$('main'),rv=$('r
   }else{let form=clone.querySelector('form');if(form){let holder=document.createElement('div');holder.className='card';holder.append(actionButton(view==='edit'?'Edit company':'Start new company','edit'));form.replaceWith(holder);}}
   mountReadClone(rv,clone);}
 function scopeEditor(){let root=$('main');root.querySelectorAll('.scope-hidden,.scope-path,.scope-target').forEach(e=>e.classList.remove('scope-hidden','scope-path','scope-target'));if(!editScope||!['workflow','macro'].includes(view))return;let target=root.querySelector('.tracking-editor');if(target){target.classList.add('scope-target');root.classList.remove('scope-hidden');return;}if(editScope.array){let b=[...root.querySelectorAll('button[data-remove]')].find(e=>e.dataset.remove===editScope.array&&e.dataset.index===String(editScope.index));target=b?.closest('.record');}else if(editScope.section!=null){target=[...root.children].filter(e=>e.matches('.card'))[Number(editScope.section)];}else if(editScope.market){target=root.querySelector('.market-editor');}else if(editScope.cycle){target=root.querySelector('.cycle-editor');}else if(editScope.review){target=root.querySelector('.recovery-editor43');}if(!target){root.classList.add('scope-hidden');return;}root.classList.remove('scope-hidden');target.classList.add('scope-target');for(let el=target;el!==root;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true;for(let sib of el.parentElement.children){if(sib!==el)sib.classList.add('scope-hidden');}if(el!==target)el.classList.add('scope-path');}let panel=target.closest('details');if(panel)panel.open=true;}
-function render(){document.body.classList.toggle('swing-view',view==='swing');renderBase();if(editing)scopeEditor();else{readOnlyMirror();queueMarketRefresh();}syncMobileStage();enhance31();updateView4();Swing.navigation();}
+function render(){$('privacyOpen8').hidden=!canManage();document.body.classList.toggle('swing-view',view==='swing');renderBase();if(editing)scopeEditor();else{readOnlyMirror();queueMarketRefresh();}syncMobileStage();enhance31();updateView4();Swing.navigation();}
 let editReturn=null;
 function editorAnchor(button){if(!button)return null;let card=button.closest('.record,.card,.timeline-panel,.market-info,.snap-panel')||button;let details=button.closest('[data-disclosure-key]');return {view,step,scroll:window.scrollY,top:card.getBoundingClientRect().top,action:{...button.dataset},disclosure:details?.dataset.disclosureKey||'',cardIndex:[...$('readview').children].indexOf(button.closest('.card'))};}
 function restoreEditorPosition(anchor){if(!anchor||anchor.view!==view||anchor.step!==step)return;let rv=view==='overview'?$('main'):$('readview');let button=[...rv.querySelectorAll('button[data-read-action]')].find(b=>Object.entries(anchor.action).every(([k,v])=>b.dataset[k]===v));let target=button?.closest('.record,.card,.timeline-panel,.market-info,.snap-panel')||[...rv.querySelectorAll('[data-disclosure-key]')].find(d=>d.dataset.disclosureKey===anchor.disclosure)||rv.children[anchor.cardIndex];if(target){let y=window.scrollY+target.getBoundingClientRect().top-anchor.top;window.scrollTo({top:Math.max(0,y),behavior:'instant'});button?.focus({preventScroll:true});}else window.scrollTo({top:anchor.scroll,behavior:'instant'});}
@@ -1533,7 +1538,7 @@ $('watch').onclick=()=>viewTo(accessMode==='guest'?'public':'watchlist');$('publ
       const mark=research4(),incoming=validatedLibrary({...x,macro:x.macro??state.macro});
       const cycles=incoming.stocks.flatMap(s=>s.swing?.cycles||[]);
       const count=cycles.reduce((n,c)=>n+c.trades.length,0);
-      if(confirm('Replace your current library with '+incoming.stocks.length+' companies, '+cycles.length+' swing cycles and '+count+' trades? An encrypted recovery copy will be kept first.'+(cloud4.connected()?' This also replaces the private cloud copy.':''))){
+      if(await confirmLibrary8('Replace your current library with '+incoming.stocks.length+' companies, '+cycles.length+' swing cycles and '+count+' trades? An encrypted recovery copy will be kept first.'+(cloud4.connected()?' This also replaces the private cloud copy.':''))){
         await SwingData.encryptedCopy(state,'before-import',true);
         if(!canManage()||mark!==research4())throw Error('The library changed during import. Please review again.');
         state=incoming;save();viewTo('watchlist');
@@ -2298,6 +2303,23 @@ $('ownerDialog4').addEventListener('close',()=>{
   $('access-login').hidden=false;$('access-setup').hidden=true;
   if(location.hash==='#owner')history.replaceState(null,'',location.pathname+location.search);
 });
+function confirmLibrary8(message){
+  const dialog=$('replace8');
+  $('replaceText8').textContent=message;
+  $('agree8').checked=false;
+  $('confirm8').disabled=true;
+  dialog.returnValue='';
+  return new Promise(resolve=>{
+    dialog.addEventListener('close',()=>resolve(dialog.returnValue==='yes'&&$('agree8').checked),{once:true});
+    dialog.showModal();
+  });
+}
+$('agree8').onchange=()=>{$('confirm8').disabled=!$('agree8').checked};
+$('copy8').onclick=()=>{if(canManage())$('backup').click()};
+$('privacyOpen8').onclick=()=>{if(canManage())$('privacyPanel8').showModal()};
+for(const [action,target] of [['save8','backup'],['load8','import'],['share8','publish']]){
+  $(action).onclick=()=>{if(canManage()){$('privacyPanel8').close();$(target).click()}};
+}
 $('closeMethod4').onclick=()=>$('method4').close();
 
 
@@ -2306,7 +2328,15 @@ $('macro4').onclick=()=>viewTo('macro');
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');
   if(!b)return;
-  if(b.hasAttribute('data-method4')){$('method4').showModal();return}
+  if(b.hasAttribute('data-method4')){
+    const guide=$('method4');
+    guide.showModal();
+    const list=guide.querySelectorAll('ol li');
+    list.forEach((el,i)=>el.classList.toggle('selected8',String(i)===b.dataset.guide));
+    if(b.dataset.guide)list[b.dataset.guide]?.scrollIntoView({block:'center'});
+    else guide.querySelector('.help-body').scrollTop=0;
+    return
+  }
   if(b.hasAttribute('data-sector')&&view==='public'){chooseSector(b.dataset.sector);return}
   if(b.id==='filters4'){
     filtersOpen4=!filtersOpen4;
