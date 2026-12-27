@@ -1,18 +1,18 @@
 {
   "format": "panapetty-vftc-public-v2",
-  "publishedAt": "2026-12-20T19:43:03.021Z",
+  "publishedAt": "2026-12-27T08:53:41.513Z",
   "watchlist": [
     {
       "company": "P I Industries Ltd",
       "ticker": "PIIND",
       "sector": "Chemicals",
       "category": "CDMO",
-      "researchDate": "2026-12-08",
+      "researchDate": "2026-12-21",
       "method": "FCFF DCF",
       "fair": 773,
-      "mos": -71.77231565329882,
-      "upside": -41.7834011146257,
-      "filingDate": "2026-10-29",
+      "mos": -65.32988357050453,
+      "upside": -39.514866979655714,
+      "filingDate": "2026-12-16",
       "progress": 7,
       "recovery": false
     },
@@ -24,8 +24,8 @@
       "researchDate": "2026-12-10",
       "method": "EV / EBITDA",
       "fair": 538,
-      "mos": -1.635687732341995,
-      "upside": -1.6093635698609998,
+      "mos": 0.6691449814126393,
+      "upside": 0.6736526946107935,
       "filingDate": "2026-11-17",
       "progress": 7,
       "recovery": false
@@ -38,8 +38,8 @@
       "researchDate": "2026-12-11",
       "method": "EV / EBITDA",
       "fair": 1505,
-      "mos": 7.840531561461795,
-      "upside": 8.50757029560203,
+      "mos": 8.558139534883713,
+      "upside": 9.35910478128179,
       "filingDate": "2026-08-19",
       "progress": 7,
       "recovery": true
@@ -52,8 +52,8 @@
       "researchDate": "2026-12-13",
       "method": "DCF",
       "fair": 99,
-      "mos": -11.212121212121207,
-      "upside": -10.081743869209802,
+      "mos": -8.28282828282829,
+      "upside": -7.649253731343286,
       "filingDate": "2026-12-03",
       "progress": 7,
       "recovery": false
@@ -66,8 +66,8 @@
       "researchDate": "2026-12-14",
       "method": "Sum of the Parts (SOTP)",
       "fair": 968,
-      "mos": -13.068181818181813,
-      "upside": -11.557788944723612,
+      "mos": -10.0206611570248,
+      "upside": -9.10798122065728,
       "filingDate": "2025-09-23",
       "progress": 7,
       "recovery": false
@@ -80,8 +80,8 @@
       "researchDate": "2026-12-16",
       "method": "Sum of the Parts (SOTP)",
       "fair": 308,
-      "mos": 0.9740259740259716,
-      "upside": 0.9836065573770592,
+      "mos": 3.7337662337662336,
+      "upside": 3.8785834738617186,
       "filingDate": "2026-09-28",
       "progress": 7,
       "recovery": false
@@ -94,8 +94,8 @@
       "researchDate": "2026-12-16",
       "method": "Mid-cycle Normalized EV/EBITDA",
       "fair": 175,
-      "mos": 6.828571428571417,
-      "upside": 7.329040171726464,
+      "mos": 9.485714285714286,
+      "upside": 10.479797979797967,
       "filingDate": "2026-12-01",
       "progress": 7,
       "recovery": false
@@ -108,9 +108,23 @@
       "researchDate": "2026-12-18",
       "method": "Normalized Forward P/E",
       "fair": 308,
-      "mos": 8.149350649350662,
-      "upside": 8.872393071756823,
+      "mos": 11.428571428571422,
+      "upside": 12.903225806451601,
       "filingDate": "2026-12-04",
+      "progress": 7,
+      "recovery": true
+    },
+    {
+      "company": "Adani Enterprises Ltd",
+      "ticker": "ADANIENT",
+      "sector": "Conglomerate",
+      "category": "Infrastructure & Utility",
+      "researchDate": "2026-12-27",
+      "method": "Sum-of-the-Parts (SOTP)",
+      "fair": 2850,
+      "mos": 19.761403508771924,
+      "upside": 24.628301556760523,
+      "filingDate": "2026-12-21",
       "progress": 7,
       "recovery": true
     }
@@ -121,11 +135,11 @@
       "ticker": "PIIND",
       "sector": "Chemicals",
       "category": "CDMO",
-      "signalDate": "2026-12-08",
-      "cap": "20145.131708",
+      "signalDate": "2026-12-21",
+      "cap": "19389.57548",
       "equityShares": "152000000",
-      "price": "1327.8",
-      "asOf": "2026-12-18",
+      "price": "1278",
+      "asOf": "2026-12-24",
       "method": "FCFF DCF",
       "manualBase": "773",
       "valuationLevelRating": "",
@@ -145,7 +159,7 @@
       "scrapCosts": "",
       "scrapShares": "15.17",
       "scrapNotes": "",
-      "companyMacroActivity": "Global Crop-Protection & Agrochemical Demand / Pricing (specifically global innovator/agchem demand and generic price pressure)",
+      "companyMacroActivity": "",
       "tradeStatus": "",
       "tradeNotes": "",
       "majorDebt": "No",
@@ -174,9 +188,11 @@
       "reasonNotes8": "",
       "reasonYes9": "Yes",
       "reasonNotes9": "1. There is gradual structural industry disruption underway across global agrochemicals and CSM, though it is an evolutionary shift rather than an existential collapse of PI Industries' core chemistry franchise.\n2. Faster genericization and pricing pressure following patent expiry",
+      "reasonYes10": "Yes",
+      "reasonNotes10": "1. Big worry: PI's key Japanese buyer expects about 60% lower sales of Axeev, a weedkiller PI supplies the main ingredient for.",
       "bearValue": "449",
       "bullValue": "1233",
-      "recoveryAssessment": "I’d call it an early recovery only when export volumes improve without deeper discounts and margins rise for two consecutive quarters.",
+      "recoveryAssessment": "Recovery will occur only if export volumes improve without further discounting and margins increase for two consecutive quarters.",
       "coverage": "Published",
       "stockCycle": {
         "pricePhase": "Down",
@@ -204,7 +220,8 @@
           "v3": "-15",
           "v4": "-12",
           "v5": "-18",
-          "legacyQuarter": ""
+          "legacyQuarter": "",
+          "managementTarget": "Positive"
         },
         {
           "name": "Agchem export growth, Volume",
@@ -283,8 +300,17 @@
           "name": "Product Launch",
           "filingDate": "2026-10-29",
           "confidence": "High",
-          "confirm": "Initial domestic rollout started in selected crops/regions with international expansion subject to overseas regulatory approvals",
-          "notes": "Unveiling and commercial rollout of Pioxaniliprole : Treat it initially as a medium-to-long-term proprietary pipeline milestone rather than an immediate earnings savior"
+          "confirm": "",
+          "notes": "Unveiling and commercial rollout of Pioxaniliprole : Treat it initially as a medium-to-long-term proprietary pipeline milestone rather than an immediate earnings savior",
+          "eventCategory": "Other material events"
+        },
+        {
+          "name": "Credit Rating - CRISIL",
+          "filingDate": "2026-12-16",
+          "confidence": "Unknown",
+          "confirm": "",
+          "notes": "Downgraded from AA+/Stable to AA/Stable. Short-term rating A1+ reaffirmed.",
+          "eventCategory": "Credit rating"
         }
       ],
       "catalystAvailability": {
@@ -313,13 +339,6 @@
           "item": "Gross margin",
           "guidancePeriod": "Next 2–3 quarters",
           "revisedGuidance": "Around 49%, with gradual improvement targeted"
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "Reaffirmed",
-          "creditAgency": "CRISIL",
-          "creditEventDate": "2026-07-21",
-          "creditStatusTrigger": "Pace of global innovator channel inventory normalization and reduction of destocking / just-in-time procurement; execution against the USD 1–1.2 billion confirmed order book; ramp-up of new molecules (including NCE Pioxaniliprole), biologicals, and pharma CRDMO; narrowing pharma losses; and ability to counter generic pricing pressure"
         },
         {
           "type": "Management guidance",
@@ -410,21 +429,20 @@
           "item": "Future capex",
           "guidancePeriod": "Going forward",
           "revisedGuidance": "Focus on emerging growth businesses"
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "Downgraded from AA+/Stable to AA/Stable. Short-term rating A1+ reaffirmed.",
-          "creditAgency": "CRISIL Ratings",
-          "creditEventDate": "2026-12-16",
-          "creditStatusTrigger": "Long-term rating revised downward following CRISIL's assessment of company performance. Monitor quarterly earnings recovery, operating cash flow, debt coverage and subsequent credit rating reviews."
         }
       ],
+      "signalRsi": "18.10",
+      "screeningDate": "2026-12-22",
+      "screeningPrice": "1321.9",
+      "screeningHigh": "3400",
+      "screeningCapCr": "20055.618018",
+      "dailyValueMn": "1.62",
       "marketQuote": {
         "symbol": "NSE:PIIND",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 1327.8,
-        "capCr": 20145.131708
+        "close": 1278,
+        "capCr": 19389.57548
       }
     },
     {
@@ -433,10 +451,10 @@
       "sector": "Metals / Mining",
       "category": "Zinc, Silver",
       "signalDate": "2026-12-10",
-      "cap": "231040.44292",
+      "cap": "225801.04736",
       "equityShares": "4230000000",
-      "price": "546.8",
-      "asOf": "2026-12-18",
+      "price": "534.4",
+      "asOf": "2026-12-24",
       "method": "EV / EBITDA",
       "manualBase": "538",
       "valuationLevelRating": "",
@@ -678,10 +696,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:HINDZINC",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 546.8,
-        "capCr": 231040.44292
+        "close": 534.4,
+        "capCr": 225801.04736
       }
     },
     {
@@ -690,10 +708,10 @@
       "sector": "Metals & Mining",
       "category": "Multi-metal recycling",
       "signalDate": "2026-12-11",
-      "cap": "10237.232154",
+      "cap": "10157.519027",
       "equityShares": "73800000",
-      "price": "1387",
-      "asOf": "2026-12-18",
+      "price": "1376.2",
+      "asOf": "2026-12-24",
       "method": "EV / EBITDA",
       "manualBase": "1505",
       "valuationLevelRating": "",
@@ -980,10 +998,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:GRAVITA",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 1387,
-        "capCr": 10237.232154
+        "close": 1376.2,
+        "capCr": 10157.519027
       }
     },
     {
@@ -992,10 +1010,10 @@
       "sector": "Power / Utilities",
       "category": "Power Exchange",
       "signalDate": "2026-12-13",
-      "cap": "9815.753627",
+      "cap": "9557.162734",
       "equityShares": "892000000",
-      "price": "110.1",
-      "asOf": "2026-12-18",
+      "price": "107.2",
+      "asOf": "2026-12-24",
       "method": "DCF",
       "manualBase": "99",
       "valuationLevelRating": "",
@@ -1176,10 +1194,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:IEX",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 110.1,
-        "capCr": 9815.753627
+        "close": 107.2,
+        "capCr": 9557.162734
       }
     },
     {
@@ -1188,10 +1206,10 @@
       "sector": "Industrials",
       "category": "Shipbuilding & Ship Repair (Marine Engineering)",
       "signalDate": "2026-12-14",
-      "cap": "28794.191371",
+      "cap": "28018.10307",
       "equityShares": "263000000",
-      "price": "1094.5",
-      "asOf": "2026-12-18",
+      "price": "1065",
+      "asOf": "2026-12-24",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "968",
       "valuationLevelRating": "",
@@ -1419,10 +1437,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:COCHINSHIP",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 1094.5,
-        "capCr": 28794.191371
+        "close": 1065,
+        "capCr": 28018.10307
       }
     },
     {
@@ -1431,10 +1449,10 @@
       "sector": "FMCG",
       "category": "Conglomerate",
       "signalDate": "2026-12-16",
-      "cap": "382180.771001",
+      "cap": "371529.831481",
       "equityShares": "12530000000",
-      "price": "305",
-      "asOf": "2026-12-18",
+      "price": "296.5",
+      "asOf": "2026-12-24",
       "method": "Sum of the Parts (SOTP)",
       "manualBase": "308",
       "valuationLevelRating": "",
@@ -1601,15 +1619,13 @@
           "type": "Management guidance",
           "item": "Total Capital Expenditure (Capex)",
           "guidancePeriod": "5 Year",
-          "revisedGuidance": "₹20,000 crore",
-          "outcome": "On track"
+          "revisedGuidance": "₹20,000 crore"
         },
         {
           "type": "Management guidance",
           "item": "Annual Capex Run-Rate",
           "guidancePeriod": "Per year",
-          "revisedGuidance": "~₹3,000 crore",
-          "outcome": "On track"
+          "revisedGuidance": "~₹3,000 crore"
         },
         {
           "type": "Quarterly earnings",
@@ -1620,10 +1636,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:ITC",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 305,
-        "capCr": 382180.771001
+        "close": 296.5,
+        "capCr": 371529.831481
       }
     },
     {
@@ -1632,10 +1648,10 @@
       "sector": "Metals & Mining",
       "category": "Iron & Steel (Integrated Steel Manufacturing)",
       "signalDate": "2026-12-16",
-      "cap": "203531.426996",
+      "cap": "197751.553916",
       "equityShares": "12480000000",
-      "price": "163.05",
-      "asOf": "2026-12-18",
+      "price": "158.4",
+      "asOf": "2026-12-24",
       "method": "Mid-cycle Normalized EV/EBITDA",
       "manualBase": "175",
       "valuationLevelRating": "",
@@ -1904,10 +1920,10 @@
       ],
       "marketQuote": {
         "symbol": "NSE:TATASTEEL",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 163.05,
-        "capCr": 203531.426996
+        "close": 158.4,
+        "capCr": 197751.553916
       }
     },
     {
@@ -1916,10 +1932,10 @@
       "sector": "Capital Goods",
       "category": "Heavy Electrical Equipment",
       "signalDate": "2026-12-18",
-      "cap": "8491.691444",
+      "cap": "8188.523952",
       "equityShares": "300000000",
-      "price": "282.9",
-      "asOf": "2026-12-18",
+      "price": "272.8",
+      "asOf": "2026-12-24",
       "method": "Normalized Forward P/E",
       "manualBase": "308",
       "valuationLevelRating": "",
@@ -2148,10 +2164,331 @@
       ],
       "marketQuote": {
         "symbol": "NSE:TARIL",
-        "date": "2026-12-18",
+        "date": "2026-12-24",
         "source": "NSE daily MCAP report",
-        "close": 282.9,
-        "capCr": 8491.691444
+        "close": 272.8,
+        "capCr": 8188.523952
+      }
+    },
+    {
+      "company": "Adani Enterprises Ltd",
+      "ticker": "ADANIENT",
+      "sector": "Conglomerate",
+      "category": "Infrastructure & Utility",
+      "signalDate": "2026-12-27",
+      "cap": "309502.413105",
+      "equityShares": "1350000000",
+      "price": "2286.8",
+      "asOf": "2026-12-24",
+      "method": "Sum-of-the-Parts (SOTP)",
+      "manualBase": "2850",
+      "valuationLevelRating": "",
+      "valuationNotes": "",
+      "reratingCatalyst": "",
+      "scrapEnabled": "Yes",
+      "scrapInventoryBook": "27429.29",
+      "scrapInventoryRecovery": "19200.50",
+      "scrapReceivablesBook": "13773.33",
+      "scrapReceivablesRecovery": "11018.66",
+      "scrapCashBook": "7958.09",
+      "scrapPpeBook": "81908.71",
+      "scrapPpeRecovery": "49145.23",
+      "scrapOtherBook": "163788.64",
+      "scrapOtherRecovery": "72425.62",
+      "scrapLiabilities": "191144.78",
+      "scrapCosts": "4792",
+      "scrapShares": "135.36",
+      "scrapNotes": "",
+      "companyMacroActivity": "Track India's monthly domestic air passenger traffic",
+      "tradeStatus": "",
+      "tradeNotes": "",
+      "majorDebt": "No",
+      "majorGovernance": "No",
+      "majorStructural": "No",
+      "majorDebtNotes": "",
+      "majorGovernanceNotes": "",
+      "majorStructuralNotes": "",
+      "reasonYes0": "No",
+      "reasonNotes0": "",
+      "reasonYes1": "No",
+      "reasonNotes1": "",
+      "reasonYes2": "No",
+      "reasonNotes2": "",
+      "reasonYes3": "Yes",
+      "reasonNotes3": "GQG reportedly sold about ₹6,702 crore of shares in a 21 December block deal.",
+      "reasonYes4": "No",
+      "reasonNotes4": "",
+      "reasonYes5": "Yes",
+      "reasonNotes5": "Over the next two years, the company expects to spend ₹35,000–40,000 crore annually on capital projects, mainly in airports, data centers, and PVC. This substantial investment program is putting pressure on near-term profits.",
+      "reasonYes6": "No",
+      "reasonNotes6": "",
+      "reasonYes7": "No",
+      "reasonNotes7": "",
+      "reasonYes8": "",
+      "reasonNotes8": "",
+      "reasonYes9": "No",
+      "reasonNotes9": "",
+      "reasonYes10": "Yes",
+      "reasonNotes10": "1. MIAL CBI/MCA investigations — ongoing. The auditor issued a modified/qualified opinion because there was insufficient evidence regarding the alleged diversion of approximately ₹845.76 cr and related PPE of approximately ₹433.52 cr.\n\n2. NMIAL MCA investigation — ongoing under Section 210(1) of the Companies Act. An on-site inspection took place in Mar 2026, and the company expects no adjustment to its financial statements.\n\n3. Customs duty disputes — previously disclosed. CESTAT dismissed the Customs appeals in Jun 2026, meaning they are no longer a material ongoing overhang.\n\n4. OFAC settlement — ₹2,644.02 cr was paid and recorded as an exceptional item in Q1 FY27. The matter is one-time and complete.",
+      "bearValue": "2150",
+      "bullValue": "3450",
+      "recoveryAssessment": "Recovery is underway, but a confirmed turnaround has not yet made the company investable. GQG’s exit has eliminated the largest known source of selling pressure, and the underlying business is showing genuine signs of recovery.",
+      "coverage": "Published",
+      "stockCycle": {
+        "pricePhase": "Distribution",
+        "businessPhase": "Expanding",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Neutral"
+      },
+      "scrapProfitable": false,
+      "scrapAssetBacked": false,
+      "scrapConservative": false,
+      "rsiCross": false,
+      "kpiImproving": false,
+      "tailwindSupport": false,
+      "legacyRedFlag": false,
+      "kpis": [
+        {
+          "name": "Airports passenger movement",
+          "period": "2026-09",
+          "unit": "mn",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "23.4",
+          "v1": "22.6",
+          "v2": "24.7",
+          "v3": "24.7",
+          "v4": "24.2",
+          "v5": "21.2",
+          "legacyQuarter": "",
+          "primary": "Yes"
+        },
+        {
+          "name": "Airports EBITDA",
+          "period": "2026-09",
+          "unit": "Cr",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "1094",
+          "v1": "1062",
+          "v2": "1568",
+          "v3": "1670",
+          "v4": "1633",
+          "v5": "1641",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "ANIL module sales",
+          "period": "2026-09",
+          "unit": "MW",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "1350",
+          "v1": "1093",
+          "v2": "997",
+          "v3": "1464",
+          "v4": "1340",
+          "v5": "1478",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Mining services dispatch",
+          "period": "2026-09",
+          "unit": "MMT",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "12.1",
+          "v1": "10.5",
+          "v2": "10.7",
+          "v3": "16.1",
+          "v4": "11.8",
+          "v5": "10.7",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Copper sales volume",
+          "period": "2026-09",
+          "unit": "KT",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "11.5",
+          "v1": "11.8",
+          "v2": "30.7",
+          "v3": "59.6",
+          "v4": "64.7",
+          "v5": "80.6",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "IRM sales volume",
+          "period": "2026-09",
+          "unit": " MMT",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "12.8",
+          "v1": "11.3",
+          "v2": "11.2",
+          "v3": "9.3",
+          "v4": "8.3",
+          "v5": "7.4",
+          "legacyQuarter": ""
+        },
+        {
+          "name": "Data centre operational capacity",
+          "period": "2026-09",
+          "unit": "MW",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "36",
+          "v1": "36.6",
+          "v2": "51",
+          "v3": "55",
+          "v4": "65.4",
+          "v5": "94.6",
+          "legacyQuarter": ""
+        }
+      ],
+      "catalysts": [
+        {
+          "name": "Rumour Verification",
+          "filingDate": "2026-12-21",
+          "confidence": "Unknown",
+          "confirm": "",
+          "notes": "An ET article dated 17 Dec 2026 reported talks with IndiGo co-founder Rakesh Gangwal about an airline venture. AEL clarified that it is not currently considering any material engagement related to the reported matter and will disclose any material developments as required.",
+          "eventId": "EV-a7733468-7f63-4f5e-a4a5-114460af6206",
+          "financialImpact": "None disclosed",
+          "eventImpact": "Neutral",
+          "eventCategory": "Other material events"
+        },
+        {
+          "name": "Early closure of public NCD issue",
+          "filingDate": "2026-12-10",
+          "confidence": "Unknown",
+          "confirm": "",
+          "notes": "The management committee approved the early closure of the public NCD issue on Friday, 11 December 2026, instead of its originally scheduled closing date of Tuesday, 22 December 2026.",
+          "eventId": "EV-3c8aea44-acf8-483a-9b09-4482ce4b15fe",
+          "financialImpact": "Issue size up to ₹1,000 crore (base ₹500 crore + retention of oversubscription up to ₹500 crore)",
+          "eventImpact": "Positive",
+          "eventCategory": "Fundraising"
+        }
+      ],
+      "catalystAvailability": {
+        "Quarterly earnings": "Available",
+        "Management guidance": "Available",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [
+        {
+          "type": "Quarterly earnings",
+          "lastQuarter": "Q2 FY27",
+          "revenueYoY": "75",
+          "operatingProfitYoY": "81",
+          "operatingMargin": "15",
+          "netProfitYoY": "122",
+          "cashFlowDirection": "Improving",
+          "debtMovement": "Increasing"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Navi Mumbai airport ramp-up",
+          "guidancePeriod": "Next financial year / stated as Q1 2028",
+          "revisedGuidance": "20 mn annual capacity; 5 mn/quarter run-rate"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Data centre operational capacity",
+          "guidancePeriod": "FY27",
+          "revisedGuidance": "120–150 MW"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Data centre operational capacity to start billing",
+          "guidancePeriod": "Next 12–18 months",
+          "revisedGuidance": "~500 MW"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Group capex run-rate; heavy lifting by airports, data centres, PVC",
+          "guidancePeriod": "Next couple of years",
+          "revisedGuidance": "Group capex run-rate; heavy lifting by airports, data centres, PVC"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Copper plant utilisation",
+          "guidancePeriod": "FY27",
+          "revisedGuidance": "80–85% (from 64% in Q2 FY27)"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Copper long-term EBITDA margin",
+          "guidancePeriod": "Long term",
+          "revisedGuidance": "4–6% of revenue"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Solar cell line commissioning",
+          "guidancePeriod": "End FY27",
+          "revisedGuidance": "6 GW"
+        },
+        {
+          "type": "Management guidance",
+          "item": "Balance ingot/wafer capacity",
+          "guidancePeriod": "By 2028",
+          "revisedGuidance": ">6 GW"
+        },
+        {
+          "type": "Management guidance",
+          "item": "PVC Mundra project",
+          "guidancePeriod": "First part commissioning next fiscal; stabilisation over next 6–9 months",
+          "revisedGuidance": "1 MMTPA; ₹26,000 crore capex"
+        }
+      ],
+      "signalRsi": "34.49",
+      "screeningDate": "2026-12-27",
+      "screeningPrice": "2287",
+      "screeningHigh": "3887",
+      "screeningCapCr": "309502",
+      "dailyValueMn": "8",
+      "finalRecovery": "Early Recovery",
+      "thesisItems": [
+        {
+          "description": "1.  Two consecutive quarters of airport EBITDA above ₹1,800 crore\n2.  The market currently values AdaniConneX at 30x EV/EBITDA. That premium is only defensible if the 500 MW billing ramp actually happens on schedule, The first hard evidence will be FY27-end operational capacity hitting 120–150 MW and the first quarter of material lease billing from the new capacity\n3. Utilisation above 80% with margins holding at the 4–6%",
+          "priority": "",
+          "expectedPeriod": "",
+          "evidence": "",
+          "relatedKpi": "",
+          "status": ""
+        }
+      ],
+      "upcoming": [
+        {
+          "catalystId": "CAT-1156074d-be10-4d29-9f35-47dd8bca688a",
+          "name": "1. Navi Mumbai route ramp / T1 shift\n2. MIAL investigation resolution\n3. Solar cell 6 GW commissioning\n4. PVC first-phase commissioning\n5. Data-centre 120–150 MW operational",
+          "category": "",
+          "announcementDate": "",
+          "expectedPeriod": "",
+          "priority": "",
+          "financialImpact": "",
+          "targetValue": "",
+          "unit": "",
+          "status": "",
+          "actualAchievement": "",
+          "achievementDate": "",
+          "delayReason": "",
+          "nextReviewDate": "",
+          "source": "",
+          "relatedEventId": ""
+        }
+      ],
+      "marketQuote": {
+        "symbol": "NSE:ADANIENT",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 2286.8,
+        "capCr": 309502.413105
       }
     }
   ],
@@ -2177,7 +2514,7 @@
       "company": "P I Industries Ltd",
       "ticker": "PIIND",
       "sector": "Chemicals",
-      "dailyLow": false,
+      "dailyLow": null,
       "kpiImproved": true,
       "undervalued": false
     }
