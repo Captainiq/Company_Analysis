@@ -1134,6 +1134,21 @@ CHECKS = r"""
     closeGuestPreview();
     check(!previewSession&&current().ticker==='PARTIAL'&&JSON.stringify(state)===prior,'preview-return');
     check(!readerSelection.size&&!Object.keys(readerFilters).length,'preview-reader-isolation');
+    // A study with only private thesis entries needs per-preview consent.
+    const privatePlan=item('MILE',{reratingCatalyst:'',thesisItems:[{description:'Explicit idea'}],upcoming:[{name:'Open a unit'}]});
+    privatePlan.reratingCatalyst='';
+    state.stocks.push(privatePlan);
+    $('publish').click();
+    const choice=$('cycleCompanies').querySelector('[data-mode="7"]');
+    check(choice?.value==='Draft','private-thesis-default');
+    selectWatch(choice,'Published');
+    check($('cycleSharePreview').disabled,'approval-required');
+    choice.closest('.v5-choice').querySelector('[data-share-extra="shareMonitoring"]').click();
+    $('cycleSharePreview').click();
+    check(previewSession?.raw.includes('Explicit idea')&&previewSession.raw.includes('Open a unit'),'approved-catalyst-preview');
+    closeGuestPreview();
+    check(!privatePlan.shareMonitoring&&!JSON.stringify(createPublicSnapshot(state)).includes('Explicit idea'),'consent-is-ephemeral');
+    state.stocks.pop();
     const oldPublic=publicData;
     publicData=validatePublicData(snapshot);
     ready.publishMode='Under review';

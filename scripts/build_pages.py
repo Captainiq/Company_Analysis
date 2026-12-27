@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 SITE = 'https://captainiq.github.io/Company_Analysis/'
 STAGES = ['Screening', 'Why it fell', 'Valuation', 'KPI trends', 'Event log',
-          'Catalyst timeline', 'Recovery Assessment']
+          'Management Guidance', 'Recovery Assessment']
 
 
 def page(path, title, description, content):

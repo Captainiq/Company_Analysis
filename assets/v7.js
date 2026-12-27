@@ -84,7 +84,7 @@ const Investor = (() => {
       case 'recent':return f.age!=null&&f.age>=0&&f.age<7;
       case 'overdue':return validOrderDate(detail?.reviewDate)?detail.reviewDate<now:f.age!=null&&f.age>90;
       case 'improving':return f.improving>0;
-      case 'upcoming':return !!f.upcoming;
+      case 'upcoming':return !!f.upcoming||Tracking7.timeline(detail,now).some(x=>x.group===3&&filled(x.row.name));
       case 'risk':case 'value':return f[key];
       default:return false;
     }
@@ -98,7 +98,7 @@ const Investor = (() => {
   }
   const definitions=`<details class="rules7"><summary>How filters work</summary>
     <p>The owner selects recovery in Stage 07. Older studies use explicit assessment headings only. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
-    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use open Stage 06 milestones and dated thesis or guidance periods.</p>
+    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts include open items from Stage 07 and dated rerating ideas or management guidance.</p>
     <p>Recently updated covers the last 7 calendar days. Overdue means the recorded review date has passed, or more than 90 days since the last update if no review date was set.</p></details>`;
   return {labels,compact,catalysts,nextCatalyst,price,recovery,statusKey,statusTag,updated,facts,matches,quick,definitions};
 })();

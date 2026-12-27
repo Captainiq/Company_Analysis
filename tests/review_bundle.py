@@ -167,7 +167,7 @@ summary{min-height:42px;cursor:pointer;color:#006c61;font-weight:650}
     page+='''<a href="#features">New features</a></nav><main><article>
 <details><summary>Try the owner tools with fictional data</summary>
 <p>Open <a href="sample.html#owner">sample owner sign-in</a> in Chrome. Select the included <code>fictional-study.json</code> file. Use the sample username <code>Example</code> and sample password <code>'''+password+'''</code>.</p>
-<p>Open Stage 01 to review quarterly earnings. Try editing a description in Stage 06 and a recovery note in Stage 07. Preview public research to inspect the result. Use only the example file and never enter a real cloud credential.</p></details></article>
+<p>Open Stage 01 to review quarterly earnings. Edit a management statement in Stage 06 and a rerating idea or upcoming catalyst in Stage 07. Preview public research to inspect the result. Use only the example file and never enter a real cloud credential.</p></details></article>
 <div class="tabs"><button data-size="desktop">Desktop</button><button data-size="mobile">Mobile</button>
 <small>Open any image at full size. Both builds use the same published studies.</small></div>'''
     def photo(k,v,label):

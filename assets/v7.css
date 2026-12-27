@@ -365,7 +365,8 @@ body.watch31 #main .watch-totals dd{font-size:24px}
 }
 
 /* First request only. The landing page stays available during a slow connection. */
-.welcome7{position:fixed;inset:0;z-index:40;display:grid;overflow:auto;place-items:center;padding:20px;color:#fff;text-align:center;background:radial-gradient(ellipse at 55% 62%,#124350 0%,#0d2c3b 48%,#091e2f 100%)}
+#homeLoad:not(.inline7){position:fixed;inset:0;z-index:40;overflow:auto;background:#091e2f}
+.welcome7{display:grid;min-height:100%;place-items:center;padding:20px;color:#fff;text-align:center;background:radial-gradient(ellipse at 55% 62%,#124350 0%,#0d2c3b 48%,#091e2f 100%)}
 .launch7{width:min(100%,390px);min-width:0}
 .launch-brand7{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(30px,6vw,40px);font-weight:700;letter-spacing:-.045em}
 .launch-brand7 b{color:#7bead0}
