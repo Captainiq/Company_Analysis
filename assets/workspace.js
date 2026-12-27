@@ -1,7 +1,7 @@
 
 'use strict';
 let editing=false,editSnapshot=null,editOrigin=null,editScope=null;
-let accessMode=null,ownerKey=null,ownerSalt=null,ownerUsername='',ownerBaseline='',accessBusy=false;const stages=[['01','Screening','Research date, market cap, equity shares and quarterly earnings'],['02','Why It Fell','Causes of the decline and red flags'],['03','Valuation','Fair value, price and valuation assumptions'],['04','KPI Trends','Six quarters of business performance'],['05','Event Log','Filings, orders, promoter actions and credit ratings'],['06','Catalyst Timeline','Rerating thesis, management guidance and milestones'],['07','Recovery Assessment','Recovery evidence, macro drivers and the investment thesis']];
+let accessMode=null,ownerKey=null,ownerSalt=null,ownerUsername='',ownerBaseline='',accessBusy=false;const stages=[['01','Screening','Research date, market cap, equity shares and quarterly earnings'],['02','Why It Fell','Causes of the decline and red flags'],['03','Valuation','Fair value, price and valuation assumptions'],['04','KPI Trends','Six quarters of business performance'],['05','Event Log','Filings, orders, promoter actions and credit ratings'],['06','Management Guidance','Statements and periods reported by management'],['07','Recovery Assessment','Recovery evidence, macro drivers and catalysts']];
 const sectors=['Banking','NBFC / Financial Services','Insurance','IT Services','FMCG','Retail / Consumer','E-commerce / Quick Commerce','Auto & Auto Components','Capital Goods','Infrastructure / Construction','Power / Utilities','Renewable Energy','Chemicals','Metals / Mining','Cement','Pharmaceuticals','Healthcare / Hospitals','Textiles / Apparel','Real Estate','Oil & Gas','Telecom','Logistics','Media','Other'];
 const suggestions={'Banking':'Slippages, credit cost, NIM, deposit growth','NBFC / Financial Services':'Disbursements, collection efficiency, spreads','IT Services':'Deal TCV, utilization, revenue growth','Retail / Consumer':'SSSG, footfall, revenue per sq. ft.','E-commerce / Quick Commerce':'GOV, order volumes, active users, contribution margin, dark store productivity','Auto & Auto Components':'Volume, inventory, realizations','Capital Goods':'Order inflow, book-to-bill, execution','Infrastructure / Construction':'Order inflow, execution, receivables','Chemicals':'Utilization, spreads, realizations','Cement':'Volumes, prices, fuel cost','Metals / Mining':'Realizations, spreads, utilization','Pharmaceuticals':'Launches, approvals, price erosion','Healthcare / Hospitals':'Occupancy, ARPOB, bed capacity','Textiles / Apparel':'Order bookings, cotton cost, utilization','Real Estate':'Pre-sales, collections, launches','Oil & Gas':'Production, realizations, refining margins','Power / Utilities':'PLF, generation, receivables','Renewable Energy':'Capacity commissioned, order book, utilization'};
 const correctionGuide={
@@ -14,7 +14,8 @@ const correctionGuide={
 'Continuous market share loss':{recovery:'Requires business repair'},
 'Severe debt problems':{recovery:'Uncertain recovery'},
 'Accounting or governance issues':{recovery:'High permanent capital loss risk'},
-'Structural industry disruption':{recovery:'May never recover'}
+'Structural industry disruption':{recovery:'May never recover'},
+'Company-related issue':{recovery:'Describe the issue specific to this company and the evidence for it.'}
 };
 
 const riskChecks=[['majorDebt','Major debt / solvency problems','Debt repayment stress, refinancing difficulties or default risk.'],['majorGovernance','Major governance / accounting issues','Serious accounting irregularities, auditor concerns, fraud allegations or material governance issues.'],['majorStructural','Major structural business risks','Persistent market share loss, disruption or impaired business viability.']];
@@ -22,6 +23,8 @@ const reasonNames=Object.keys(correctionGuide),problemStatuses=['Unknown','Deter
 // Slot 8 was the second governance question. Published snapshots still use
 // slot 9 for structural disruption, even though it is displayed as item 09.
 const declineReasons=reasonNames.map((r,i)=>({r,i})).filter(({i})=>i!==8);
+// The extra company-specific reason is optional, including for older complete research.
+const requiredReasons=declineReasons.filter(({i})=>i!==10);
 function consolidateGovernance(s){
   if(s.reasonYes8==='Yes'){
     const previous=s.majorGovernance;
@@ -50,7 +53,7 @@ function correctionGate(s){
   if(severe||flags.includes('Yes')||(s.legacyRedFlag===true&&!flags.every(x=>x==='No'||x==='Yes')))return 'Avoid';
   if(governanceReview(s))return 'Needs review';
   const hasEvidence=filled(s.fallReason)||declineReasons.some(({i})=>s['reasonYes'+i]==='Yes'&&filled(s['reasonNotes'+i]));
-  if(!causes.length||!flags.every(x=>x==='No')||!declineReasons.every(({i})=>['Yes','No'].includes(s['reasonYes'+i]))||!hasEvidence)return 'Pending evidence';
+  if(!causes.length||!flags.every(x=>x==='No')||!requiredReasons.every(({i})=>['Yes','No'].includes(s['reasonYes'+i]))||!hasEvidence)return 'Pending evidence';
   if(causes.includes('Continuous market share loss'))return 'High caution';
   return 'Watch for recovery';
 }
@@ -378,7 +381,7 @@ const stageMonitorNames={0:['Quarterly earnings'],4:['Major order wins','Credit 
 function monitorNamesForStage(s,i){let names=[...(stageMonitorNames[i]||[])];if(i===5&&s.monitors.some(r=>!catalystNames().includes(r.type)))names.push('Other / imported catalysts');return names;}
 function timelineComplete(s,i=5){let names=monitorNamesForStage(s,i);return names.every(name=>{let a=availability(s,name);if(a==='Not Available')return true;if(a!=='Available')return false;let rows=s.monitors.filter(r=>name==='Other / imported catalysts'?!catalystNames().includes(r.type):r.type===name);return rows.length>0&&rows.every(monitorComplete);});}
 // Stage 07 uses the quarterly evidence entered in Stage 01. Keep the same seven completion checks.
-function completion(s,publicStudy=guestStudies.has(s)){return [signal(s)!=null&&pos(screeningCap(s,publicStudy))&&Number.isSafeInteger(num(s.equityShares))&&pos(s.equityShares),!governanceReview(s)&&riskChecks.every(([k])=>['Yes','No'].includes(s[k]))&&declineReasons.every(({i})=>['Yes','No'].includes(s['reasonYes'+i])),filled(s.method)&&pos(s.price)&&pos(valuation(s).base)&&filled(s.asOf)&&(s.scrapEnabled==='No'||(s.scrapEnabled==='Yes'&&scrap(s).complete&&pos(s.scrapShares))),s.kpis.length>0&&s.kpis.every(r=>hasFields(r,['name','period','unit','direction'])&&!ambiguousLoss(r)&&(['Higher','Lower','Closer to zero','Context dependent'].includes(r.direction)||validKpiRange(r))&&historyComplete(r,'v',6)),Tracking7.eventComplete(s),(filled(s.reratingCatalyst)||s.thesisItems?.some(r=>filled(r.description)))&&timelineComplete(s,5),timelineComplete(s,0)];}
+function completion(s,publicStudy=guestStudies.has(s)){return [signal(s)!=null&&pos(screeningCap(s,publicStudy))&&Number.isSafeInteger(num(s.equityShares))&&pos(s.equityShares),!governanceReview(s)&&riskChecks.every(([k])=>['Yes','No'].includes(s[k]))&&requiredReasons.every(({i})=>['Yes','No'].includes(s['reasonYes'+i])),filled(s.method)&&pos(s.price)&&pos(valuation(s).base)&&filled(s.asOf)&&(s.scrapEnabled==='No'||(s.scrapEnabled==='Yes'&&scrap(s).complete&&pos(s.scrapShares))),s.kpis.length>0&&s.kpis.every(r=>hasFields(r,['name','period','unit','direction'])&&!ambiguousLoss(r)&&(['Higher','Lower','Closer to zero','Context dependent'].includes(r.direction)||validKpiRange(r))&&historyComplete(r,'v',6)),Tracking7.eventComplete(s),timelineComplete(s,5),(filled(s.reratingCatalyst)||s.thesisItems?.some(r=>filled(r.description)))&&timelineComplete(s,0)];}
 function status(s){let c=completion(s);s.done=Object.fromEntries(c.map((v,i)=>[i,!!v]));return c.filter(Boolean).length;}
 // Equity share counts remain absolute in backups and public snapshots; the UI and CSV use crore shares.
 function sharesInCrore(value){const n=num(value);if(!Number.isSafeInteger(n)||n<=0)return '';const whole=Math.floor(n/10000000),fraction=String(n%10000000).padStart(7,'0').replace(/0+$/,'');return String(whole)+(fraction?'.'+fraction:'');}
@@ -401,13 +404,14 @@ function oversold(s){
   const guest=publishedDetail(),estimate=guest?publicCapEstimate(s):null;
   const hint=estimate?estimate.basis:guest?'Market cap is rounded to the nearest ₹ crore.':
     'Market cap is shown to the nearest ₹ crore. Enter outstanding shares in crore (e.g. 15.17).';
+  const cmp=`<div class="field current-price7"><label>Current market price (CMP)</label><span class="readonly-value">${pos(s.price)?esc(Investor.price(s.price)):'—'}</span><small>${esc(publicCloseDate(s))}</small></div>`;
   const capField=estimate?
     `<div class="field"><label>Estimated market cap (₹ crore)</label><span class="readonly-value">${esc(estimate.amount)}</span></div>`:
     f(s,'cap','Market cap (₹ crore)','number');
   return `<section class="card screening-minimal"><div class="screening-grid"><div class="metric focus"><div class="metric-label">Days since last research update</div><div class="metric-value" id="elapsed">—</div><small>Calendar days · research date = day 0</small></div><div class="metric signal-input"><div class="field"><label for="f_signalDate">Research date</label><input id="f_signalDate" data-key="signalDate" type="date" max="${today()}" value="${esc(s.signalDate)}"></div><small id="dateHint">Enter or update the research date manually.</small></div></div></section>`+
     card(guest?'Market capitalisation':'Market cap & equity shares',hint,
-      (guest?capField+`<details class="shares74"><summary>Additional Details</summary>${f(s,'equityShares','Outstanding equity shares (crore)','number')}</details>`:
-      grid(capField,f(s,'equityShares','Outstanding equity shares (crore)','number',[],false,'e.g. 15.17')))+`<div class="resultline">Current size check · <strong id="screening">—</strong></div>`+marketInfo(s));}
+      (guest?grid(cmp,capField)+`<details class="shares74"><summary>Additional Details</summary>${f(s,'equityShares','Outstanding equity shares (crore)','number')}</details>`:
+      grid(cmp,capField,f(s,'equityShares','Outstanding equity shares (crore)','number',[],false,'e.g. 15.17')))+`<div class="resultline">Current size check · <strong id="screening">—</strong></div>`+marketInfo(s));}
 
 const risks=[['governance','Governance','Promoter pledges, auditor issues, related-party transactions, regulatory concerns'],['debtRisk','Debt & solvency','Debt, interest coverage, cash flow, credit ratings'],['liquidityRisk','Liquidity','Trading liquidity, working capital, funding access'],['structuralRisk','Structural business risks','Market share, disruption, demand erosion, business viability']];
 function yesNo(s,k,title){return `<div class="yn-group" role="group" aria-label="${esc(title)}">${['Yes','No'].map(v=>`<label class="yn-option"><input type="radio" name="${esc(k)}" data-key="${esc(k)}" value="${v}" ${s[k]===v?'checked':''}>${v}</label>`).join('')}</div>`;}
@@ -419,7 +423,7 @@ function detachLegacyCommodity(s){
  }
  s.monitors.forEach(r=>{if(r.type==='Raw material price declines')delete r.linkedCostImpact;});
 }
-function riskview(s){return card('Major debt, governance or structural red flags?','Review each risk independently of your recovery assessment.',riskChecks.map(([k,title,desc])=>`<div class="record question-row risk-check"><div class="question-top"><div><h3>${esc(title)}?</h3><small class="muted">${esc(desc)}</small></div>${yesNo(s,k,title)}</div><div id="detail_${k}" ${s[k]==='Yes'?'':'hidden'} class="question-detail">${f(s,k+'Notes','Red flag details / evidence (optional)','textarea')}</div></div>`).join('')+(s.archivedGovernanceReason?.answer==='Yes' ? grid(f(s,'governanceConfirmed','An older record flagged governance concerns. Review both answers before confirming.','select',['','Reviewed and confirmed'],true))+note('Archived evidence · '+esc(s.archivedGovernanceReason.notes||'No note recorded')):'')+(s.legacyRedFlag?note('An earlier assessment recorded a high risk. Review the three checks again before clearing it.'):''))+card('Reasons for the decline','Review the nine possible causes. Select Yes to add supporting evidence.','<div class="reasons74-editor">'+declineReasons.map(({r:reason,i},ordinal)=>{let v=correctionGuide[reason],k='reasonYes'+i;return `<div class="record question-row"><div class="question-top"><div><h3><span class="muted">${String(ordinal+1).padStart(2,'0')}.</span> ${esc(reason)}</h3></div>${yesNo(s,k,reason)}</div><div class="question-detail" id="detail_${k}" ${s[k]==='Yes'?'':'hidden'}><div class="row reason-info"><small>${esc(v.recovery)}</small></div>${Stages7.reasonEditor(s,i)}</div></div>`;}).join('')+'</div>');}
+function riskview(s){return card('Major debt, governance or structural red flags?','Review each risk independently of your recovery assessment.',riskChecks.map(([k,title,desc])=>`<div class="record question-row risk-check"><div class="question-top"><div><h3>${esc(title)}?</h3><small class="muted">${esc(desc)}</small></div>${yesNo(s,k,title)}</div><div id="detail_${k}" ${s[k]==='Yes'?'':'hidden'} class="question-detail">${f(s,k+'Notes','Red flag details / evidence (optional)','textarea')}</div></div>`).join('')+(s.archivedGovernanceReason?.answer==='Yes' ? grid(f(s,'governanceConfirmed','An older record flagged governance concerns. Review both answers before confirming.','select',['','Reviewed and confirmed'],true))+note('Archived evidence · '+esc(s.archivedGovernanceReason.notes||'No note recorded')):'')+(s.legacyRedFlag?note('An earlier assessment recorded a high risk. Review the three checks again before clearing it.'):''))+card('Reasons for the decline','Select Yes to add supporting evidence.','<div class="reasons74-editor">'+declineReasons.map(({r:reason,i},ordinal)=>{let v=correctionGuide[reason],k='reasonYes'+i;return `<div class="record question-row"><div class="question-top"><div><h3><span class="muted">${String(ordinal+1).padStart(2,'0')}.</span> ${esc(reason)}${i===10?' <small class="muted">(optional)</small>':''}</h3></div>${yesNo(s,k,reason)}</div><div class="question-detail" id="detail_${k}" ${s[k]==='Yes'?'':'hidden'}><div class="row reason-info"><small>${esc(v.recovery)}</small></div>${Stages7.reasonEditor(s,i)}</div></div>`;}).join('')+'</div>');}
 function updateCorrection(s){syncCorrection(s);[...riskChecks.map(([k])=>k),...declineReasons.map(({i})=>'reasonYes'+i)].forEach(k=>{if($('detail_'+k))$('detail_'+k).hidden=s[k]!=='Yes';});}
 
 function valview(s){return `<div class="metrics valuation-top">${priceMetric(s)}${metric('Estimated fair value','fair','₹ per share',true)}${metric('Value vs. close','upside','Relative to CMP')}${metric('Margin of safety','mos','Relative to fair value')}</div>`+card('1. Which valuation method fits this company?','Enter the valuation method used in your independent research. Set the three estimates in rupees per share.',grid(f(s,'method','Valuation method','text',[],false,'e.g. Forward P/E, DCF, SOTP / NAV'),f(s,'price',publishedDetail()?'Published close (₹)':'Current market price (₹)','number'),f(s,'asOf','Closing price date','date'))+marketInfo(s)+'<div class="grid three scenario-inputs">'+f(s,'bearValue','Downside estimate (₹)','number')+f(s,'manualBase','Base estimate (₹)','number')+f(s,'bullValue','Upside estimate (₹)','number')+'</div>'+note('The base estimate sets fair value. For Scrap / liquidation value, the asset recovery calculation supplies the base.'))+scrapview(s);}
@@ -622,10 +626,10 @@ function stageBody(s,index){
 let watchQuery='',watchFilter='all';
 function filterWatch(){let count=0,total=0;for(let row of document.querySelectorAll('[data-watch-id]')){let s=state.stocks.find(x=>x.id===row.dataset.watchId);if(!s)continue;if(row.tagName==='TR')total++;let match=Investor.matches(ownerQuick7,s,s)&&searchStudy(s,watchQuery)&&(watchFilter==='all'||(watchFilter==='complete')===(status(s)===stages.length));row.hidden=!match;if(match&&row.tagName==='TR')count++;}put('watchCount',count+' of '+total+' companies');let empty=$('watchNoMatch');if(empty)empty.hidden=count!==0;}
 const PUBLIC_FORMAT='panapetty-vftc-public-v2';
-const PUBLIC_SCHEMA={"strings":["company","ticker","sector","category","signalDate","cap","equityShares","price","asOf","method","manualBase","valuationLevelRating","valuationNotes","reratingCatalyst","scrapEnabled","scrapInventoryBook","scrapInventoryRecovery","scrapReceivablesBook","scrapReceivablesRecovery","scrapCashBook","scrapPpeBook","scrapPpeRecovery","scrapOtherBook","scrapOtherRecovery","scrapLiabilities","scrapCosts","scrapShares","scrapNotes","companyMacroActivity","tradeStatus","tradeNotes","majorDebt","majorGovernance","majorStructural","majorDebtNotes","majorGovernanceNotes","majorStructuralNotes","reasonYes0","reasonNotes0","reasonYes1","reasonNotes1","reasonYes2","reasonNotes2","reasonYes3","reasonNotes3","reasonYes4","reasonNotes4","reasonYes5","reasonNotes5","reasonYes6","reasonNotes6","reasonYes7","reasonNotes7","reasonYes8","reasonNotes8","reasonYes9","reasonNotes9"],"bools":["scrapProfitable","scrapAssetBacked","scrapConservative","rsiCross","kpiImproving","tailwindSupport","legacyRedFlag"],"kpis":["name","period","unit","direction","notes","v0","v1","v2","v3","v4","v5","legacyQuarter"],"catalysts":["name","filingDate","confidence","confirm","notes"],"monitors":{"Quarterly earnings":["lastQuarter","revenueYoY","operatingProfitYoY"],"Management guidance":["item","guidancePeriod","revisedGuidance"],"Major order wins":["item","orderValue","executionYears","orderMargin"],"Promoter Action":["promoterName","ownershipAction","ownershipPct"],"Credit Rating":["creditRatingAction","creditAgency","creditEventDate","creditStatusTrigger"]},"other":["type","item","observed","expected","last","next","event","status","notes"],"quote":["symbol","date","source","close","capCr"],"availability":["Quarterly earnings","Management guidance","Major order wins","Promoter Action","Credit Rating","Other / imported catalysts"],"extensions":{"strings":["screenSource","assessmentSource","bearValue","bullValue","modelDate","valuationSource","sensitivity","decisionNote","decisionKpi","reviewTrigger","reviewDate","decisionSource","recoveryAssessment","analystName","analystBio","disclosure","references","publicChangeNote","publicChangeDate","focusReasons","horizon0","horizon1","horizon2","horizon3","horizon4","horizon5","horizon6","horizon7","horizon9","coverage","reviewAsOf","nextResultsDate","signalRsi","screeningDate","screeningPrice","screeningHigh","screeningCapCr","sectorComparison","watchlistReason","dailyValueMn","complianceDelay","valuationDriver","valuationRevisionReason","valuationReviewDate","previousFairValue","reasonSeverity0","reasonDirection0","reasonSource0","reasonDate0","reasonSeverity1","reasonDirection1","reasonSource1","reasonDate1","reasonSeverity2","reasonDirection2","reasonSource2","reasonDate2","reasonSeverity3","reasonDirection3","reasonSource3","reasonDate3","reasonSeverity4","reasonDirection4","reasonSource4","reasonDate4","reasonSeverity5","reasonDirection5","reasonSource5","reasonDate5","reasonSeverity6","reasonDirection6","reasonSource6","reasonDate6","reasonSeverity7","reasonDirection7","reasonSource7","reasonDate7","reasonSeverity9","reasonDirection9","reasonSource9","reasonDate9"],"kpis":["sourceUrl","signReviewed","zerosVerified","managementTarget","targetPeriod","targetMin","targetMax","kpiSource","primary"],"catalysts":["sourceUrl","importance"],"guidance":["announced","due","outcome","sourceUrl","actual"],"orders":["orderDate","importance"],"events":["importance"]},"stockCycle":{"pricePhase":["Down","Recovery or Base","Up","Distribution"],"businessPhase":["Deteriorating","Stabilising","Recovering","Expanding","Decelerating"],"valuationView":["Undervalued","Fairly valued","Overvalued"],"macroImpact":["Strong tailwind","Tailwind","Neutral","Headwind","Strong headwind","Uncertain"]},"tracking":{"records":{"thesisItems":["description","priority","expectedPeriod","evidence","relatedKpi","status"],"upcoming":["catalystId","name","category","announcementDate","expectedPeriod","priority","financialImpact","targetValue","unit","status","actualAchievement","achievementDate","delayReason","nextReviewDate","source","relatedEventId"],"macroDrivers":["name","direction","expectedImpact","evidence","lastReviewed"]},"fields":{"strings":["finalRecovery","originalThesis","thesisAssessment","thesisSupport","thesisContradictions","thesisInvalidation","thesisStatus"],"catalysts":["eventId","eventDate","financialImpact","eventImpact","materiality","thesisImpact","eventSource","relatedCatalystId","eventCategory","orderValue","executionYears","orderMargin"],"guidance":["guidanceDate","targetType","targetValue","targetHigh","targetRule","targetUnit","actualValue","guidanceSource","guidanceNotes"],"earnings":["operatingMargin","netProfitYoY","cashFlowDirection","debtMovement"],"orders":["eventId","eventSummary","financialImpact","eventImpact","materiality","thesisImpact","eventSource","relatedCatalystId","filingDate"],"events":["eventId","eventDate","eventTitle","eventSummary","financialImpact","eventImpact","materiality","thesisImpact","eventSource","relatedCatalystId","filingDate"]},"recovery":["Deteriorating","Recovery Awaited","Early Recovery","Recovery Confirmed","Expansion","Thesis Invalidated","Not Assessed"],"statuses":["Upcoming","In progress","Achieved","Partially achieved","Delayed","Cancelled","Overdue for review"],"categories":["Major order wins","Credit rating","Promoter action","Capital expenditure","Expansion","Dividend","Bonus","Stock split","Buyback","Fundraising","Merger","Demerger","Acquisition","Regulatory developments","Management change","Other material events"]},"reviewParameters":["Recovery status","Fair value","KPIs","Material events","Catalyst progress","Management guidance","Major risks","Investment thesis"]};
+const PUBLIC_SCHEMA={"strings":["company","ticker","sector","category","signalDate","cap","equityShares","price","asOf","method","manualBase","valuationLevelRating","valuationNotes","reratingCatalyst","scrapEnabled","scrapInventoryBook","scrapInventoryRecovery","scrapReceivablesBook","scrapReceivablesRecovery","scrapCashBook","scrapPpeBook","scrapPpeRecovery","scrapOtherBook","scrapOtherRecovery","scrapLiabilities","scrapCosts","scrapShares","scrapNotes","companyMacroActivity","tradeStatus","tradeNotes","majorDebt","majorGovernance","majorStructural","majorDebtNotes","majorGovernanceNotes","majorStructuralNotes","reasonYes0","reasonNotes0","reasonYes1","reasonNotes1","reasonYes2","reasonNotes2","reasonYes3","reasonNotes3","reasonYes4","reasonNotes4","reasonYes5","reasonNotes5","reasonYes6","reasonNotes6","reasonYes7","reasonNotes7","reasonYes8","reasonNotes8","reasonYes9","reasonNotes9"],"bools":["scrapProfitable","scrapAssetBacked","scrapConservative","rsiCross","kpiImproving","tailwindSupport","legacyRedFlag"],"kpis":["name","period","unit","direction","notes","v0","v1","v2","v3","v4","v5","legacyQuarter"],"catalysts":["name","filingDate","confidence","confirm","notes"],"monitors":{"Quarterly earnings":["lastQuarter","revenueYoY","operatingProfitYoY"],"Management guidance":["item","guidancePeriod","revisedGuidance"],"Major order wins":["item","orderValue","executionYears","orderMargin"],"Promoter Action":["promoterName","ownershipAction","ownershipPct"],"Credit Rating":["creditRatingAction","creditAgency","creditEventDate","creditStatusTrigger"]},"other":["type","item","observed","expected","last","next","event","status","notes"],"quote":["symbol","date","source","close","capCr"],"availability":["Quarterly earnings","Management guidance","Major order wins","Promoter Action","Credit Rating","Other / imported catalysts"],"extensions":{"strings":["screenSource","assessmentSource","bearValue","bullValue","modelDate","valuationSource","sensitivity","decisionNote","decisionKpi","reviewTrigger","reviewDate","decisionSource","recoveryAssessment","analystName","analystBio","disclosure","references","publicChangeNote","publicChangeDate","focusReasons","horizon0","horizon1","horizon2","horizon3","horizon4","horizon5","horizon6","horizon7","horizon9","coverage","reviewAsOf","nextResultsDate","signalRsi","screeningDate","screeningPrice","screeningHigh","screeningCapCr","sectorComparison","watchlistReason","dailyValueMn","complianceDelay","valuationDriver","valuationRevisionReason","valuationReviewDate","previousFairValue","reasonSeverity0","reasonDirection0","reasonSource0","reasonDate0","reasonSeverity1","reasonDirection1","reasonSource1","reasonDate1","reasonSeverity2","reasonDirection2","reasonSource2","reasonDate2","reasonSeverity3","reasonDirection3","reasonSource3","reasonDate3","reasonSeverity4","reasonDirection4","reasonSource4","reasonDate4","reasonSeverity5","reasonDirection5","reasonSource5","reasonDate5","reasonSeverity6","reasonDirection6","reasonSource6","reasonDate6","reasonSeverity7","reasonDirection7","reasonSource7","reasonDate7","reasonSeverity9","reasonDirection9","reasonSource9","reasonDate9","reasonYes10","reasonNotes10"],"kpis":["sourceUrl","signReviewed","zerosVerified","managementTarget","targetPeriod","targetMin","targetMax","kpiSource","primary"],"catalysts":["sourceUrl","importance"],"guidance":["announced","due","outcome","sourceUrl","actual"],"orders":["orderDate","importance"],"events":["importance"]},"stockCycle":{"pricePhase":["Down","Recovery or Base","Up","Distribution"],"businessPhase":["Deteriorating","Stabilising","Recovering","Expanding","Decelerating"],"valuationView":["Undervalued","Fairly valued","Overvalued"],"macroImpact":["Strong tailwind","Tailwind","Neutral","Headwind","Strong headwind","Uncertain"]},"tracking":{"records":{"thesisItems":["description","priority","expectedPeriod","evidence","relatedKpi","status"],"upcoming":["catalystId","name","category","announcementDate","expectedPeriod","priority","financialImpact","targetValue","unit","status","actualAchievement","achievementDate","delayReason","nextReviewDate","source","relatedEventId"],"macroDrivers":["name","direction","expectedImpact","evidence","lastReviewed"]},"fields":{"strings":["finalRecovery","originalThesis","thesisAssessment","thesisSupport","thesisContradictions","thesisInvalidation","thesisStatus"],"catalysts":["eventId","eventDate","financialImpact","eventImpact","materiality","thesisImpact","eventSource","relatedCatalystId","eventCategory","orderValue","executionYears","orderMargin"],"guidance":["guidanceDate","targetType","targetValue","targetHigh","targetRule","targetUnit","actualValue","guidanceSource","guidanceNotes"],"earnings":["operatingMargin","netProfitYoY","cashFlowDirection","debtMovement"],"orders":["eventId","eventSummary","financialImpact","eventImpact","materiality","thesisImpact","eventSource","relatedCatalystId","filingDate"],"events":["eventId","eventDate","eventTitle","eventSummary","financialImpact","eventImpact","materiality","thesisImpact","eventSource","relatedCatalystId","filingDate"]},"recovery":["Deteriorating","Recovery Awaited","Early Recovery","Recovery Confirmed","Expansion","Thesis Invalidated","Not Assessed"],"statuses":["Upcoming","In progress","Achieved","Partially achieved","Delayed","Cancelled","Overdue for review"],"categories":["Major order wins","Credit rating","Promoter action","Capital expenditure","Expansion","Dividend","Bonus","Stock split","Buyback","Fundraising","Merger","Demerger","Acquisition","Regulatory developments","Management change","Other material events"]},"reviewParameters":["Recovery status","Fair value","KPIs","Material events","Catalyst progress","Management guidance","Major risks","Investment thesis"]};
 function publicRecord(r,keys){return Object.fromEntries(keys.map(k=>[k,String(r?.[k]??'')]));}
 // Read older snapshots intact. Only publish extensions still used by the editor.
-const publishedExtensions={strings:['bearValue','bullValue','recoveryAssessment','analystName','analystBio','disclosure','references','focusReasons','coverage','reviewAsOf'],kpis:['signReviewed','zerosVerified'],catalysts:[],earnings:[],guidance:['outcome'],orders:['orderDate'],events:[]};
+const publishedExtensions={strings:['reasonYes10','reasonNotes10','bearValue','bullValue','recoveryAssessment','analystName','analystBio','disclosure','references','focusReasons','coverage','reviewAsOf'],kpis:['signReviewed','zerosVerified'],catalysts:[],earnings:[],guidance:[],orders:['orderDate'],events:[]};
 function studyFields(r,keys,group){return publicRecord(r,[...keys,...publishedExtensions[group].filter(k=>filled(r[k]))]);}
 function monitorExtensions(type){
   return type==='Quarterly earnings'?'earnings':type==='Management guidance'?'guidance':type==='Major order wins'?'orders':['Promoter Action','Credit Rating'].includes(type)?'events':'none';
@@ -645,6 +649,7 @@ function publicResearch(s,includeCycle=false){
  // Empty placeholders preserve the original v2 snapshot format without exposing old notes.
  d.tradeStatus=d.tradeNotes=d.valuationLevelRating=d.valuationNotes='';
  d.rsiCross=d.kpiImproving=d.tailwindSupport=false;
+ if(d.reasonYes10!=='Yes')delete d.reasonNotes10;
  d.reasonYes8=d.reasonNotes8='';for(let [k] of riskChecks)if(d[k]!=='Yes')d[k+'Notes']='';for(let i=0;i<10;i++)if(d['reasonYes'+i]!=='Yes')d['reasonNotes'+i]='';
  if(!scrapEligible(s)){for(let k of PUBLIC_SCHEMA.strings)if(k.startsWith('scrap')&&k!=='scrapEnabled')d[k]='';}
  d.kpis=s.kpis.map(r=>studyFields(r,PUBLIC_SCHEMA.kpis,'kpis'));d.catalysts=s.catalysts.filter(r=>!r.generatedEvent||Tracking7.shared(s)).map(r=>Tracking7.publishRow(s,r,PUBLIC_SCHEMA.catalysts,'catalysts'));
@@ -969,6 +974,13 @@ samples.addEventListener('click',e=>{
   $('homeQuery').focus();
 });
 
+function skipLaunch7(){
+  $('homeLoad').classList.add('inline7');
+}
+$('skipLaunch7').onclick=()=>{skipLaunch7();$('homeQuery').focus()};
+$('access-gate').addEventListener('focusin',e=>{
+  if(!$('homeLoad').hidden&&!$('homeLoad').contains(e.target))skipLaunch7();
+});
 function homeLoading(){
   $('dashboard7').hidden=$('recent7').hidden=true;
   $('homeLoad').hidden=false;
@@ -1090,18 +1102,28 @@ $('cycleSharePreview').onclick=()=>{
   const checked=$('cycleCompanies').querySelectorAll('[data-share-cycle]:enabled:checked');
   const included=new Set([...checked].map(el=>el.value));
   const modes=state.stocks.map(()=>'Draft');
-  for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))modes[Number(el.dataset.mode)]=el.value;
+  if($('cycleSharePreview').disabled)return;
+  const library=structuredClone(state);
+  for(const el of $('cycleCompanies').querySelectorAll('[data-mode]')){
+    const i=Number(el.dataset.mode);
+    modes[i]=el.value;
+    if(el.value!=='Published')continue;
+    for(const input of el.closest('.v5-choice').querySelectorAll('[data-share-extra]:enabled')){
+      const key=input.dataset.shareExtra;
+      if(['shareStageDetails','shareMonitoring','shareSchedule'].includes(key))library.stocks[i][key]=input.checked;
+    }
+  }
   const shares=[...$('cycleCompanies').querySelectorAll('[data-swing-share]:enabled:checked')];
-  freezeGuestPreview(included,modes,new Set(shares.map(el=>el.value)));
+  freezeGuestPreview(included,modes,new Set(shares.map(el=>el.value)),library);
   if(previewSession){
     $('cycleSharing').close();
     $('previewExit').focus({preventScroll:true});
   }
 };
-function freezeGuestPreview(includedCycles,modes=null,swingIds=new Set()){
+function freezeGuestPreview(includedCycles,modes=null,swingIds=new Set(),library=structuredClone(state)){
   if(accessMode!=='owner'||editing||previewSession)return;
   try{
-    const raw=JSON.stringify(createPublicSnapshot(structuredClone(state),includedCycles,modes,swingIds),null,2);
+    const raw=JSON.stringify(createPublicSnapshot(library,includedCycles,modes,swingIds),null,2);
     const snapshot=validatePublicData(JSON.parse(raw));
     const prior={publicData,publicIndex,publicQuery,publicSector,publicError,view,step,scroll:window.scrollY,
       readerFilters,readerMode,selection:[...readerSelection],sort:sort31.public,filtersOpen4,
@@ -1190,8 +1212,10 @@ function followStageLink(button){
     reason?.closest('.card').scrollIntoView({block:'start'});
     return;
   }
-  if(!button.hasAttribute('data-open-thesis'))return;
-  const disclosure=$('readview').querySelector('.thesis75 .description7')||$('readview').querySelector('.thesis75 h3');
+  const target=button.hasAttribute('data-open-thesis')?'.thesis75':button.hasAttribute('data-open-upcoming')?'.outlook75':'';
+  if(!target)return;
+  const section=$('readview').querySelector(target);
+  const disclosure=section?.querySelector('.description7')||section?.querySelector('h3');
   if(disclosure){
     disclosure.tabIndex=-1;
     disclosure.focus({preventScroll:true});
@@ -1246,8 +1270,8 @@ const stageQuestions=[
   'How does the recorded price compare with estimated value?',
   'Which operating indicators are improving?',
   'Which material developments have already occurred?',
-  'Which milestones could change the outlook?',
-  'Is the business recovering, and does the investment thesis still hold?'
+  'What has management committed to, and for which period?',
+  'Is the business recovering, and which catalysts could change the outlook?'
 ];
 const stageIcons=[
   'M4 5h16M4 12h9M4 19h7M15 18l2 2 4-5','M3 5l7 7 4-4 7 10M14 18h7v-7',
@@ -1504,7 +1528,7 @@ $('readview').addEventListener('change',e=>{let el=e.target,s=current();if(!canM
 $('readview').addEventListener('click',e=>{let b=e.target.closest('button[data-read-action]');if(!b)return;e.preventDefault();e.stopPropagation();let a=b.dataset.readAction;
   if(a==='edit-market'){openEditor({trigger:b,market:true});return}
   if(a==='edit-cycle'){openEditor({trigger:b,cycle:true});return}
-  if(a==='edit-guidance')openEditor(b.dataset.index!=null?{trigger:b,focusArray:'monitors',focusIndex:b.dataset.index}:{trigger:b,type:'Management guidance'});else if(a==='add-array')openEditor({trigger:b,array:b.dataset.array});else if(a==='add-monitor')openEditor({trigger:b,type:b.dataset.type});else if(a==='edit-record')openEditor({trigger:b,focusArray:b.dataset.array,focusIndex:b.dataset.index});else if(a==='edit-section')openEditor({trigger:b,section:b.dataset.section});else if(a==='edit-review')openEditor({trigger:b,review:true});else openEditor({trigger:b});});
+  if(a==='add-array')openEditor({trigger:b,array:b.dataset.array});else if(a==='add-monitor')openEditor({trigger:b,type:b.dataset.type});else if(a==='edit-record')openEditor({trigger:b,focusArray:b.dataset.array,focusIndex:b.dataset.index});else if(a==='edit-section')openEditor({trigger:b,section:b.dataset.section});else if(a==='edit-review')openEditor({trigger:b,review:true});else openEditor({trigger:b});});
 
 document.addEventListener('click',e=>{let b=e.target.closest('[data-market-refresh]');if(b&&!editing){e.preventDefault();refreshMarketData(true);}});
 window.addEventListener('focus',queueMarketRefresh);
@@ -2063,7 +2087,8 @@ function recoveryEditor43(s){
 function reasons31(s){
   const flags=riskChecks.filter(([k])=>s[k]==='Yes');
   const pending=riskChecks.some(([k])=>!['Yes','No'].includes(s[k]));
-  const answered=declineReasons.filter(({i})=>['Yes','No'].includes(s['reasonYes'+i])).length;
+  const questions=filled(s.reasonYes10)?declineReasons:requiredReasons;
+  const answered=questions.filter(({i})=>['Yes','No'].includes(s['reasonYes'+i])).length;
   const review=governanceReview(s)||s.legacyRedFlag;
   const risks=flags.length?flags.length+' recorded':review?'Review required':pending?'Pending':'None recorded';
   const flagsText=flags.length?'<div class="flags43">'+flags.map(([,label])=>'<span>'+esc(label)+'</span>').join('')+'</div>':'';
@@ -2071,7 +2096,7 @@ function reasons31(s){
     '<div class="summary-heading43"><h3>Correction summary</h3></div>'+
     '<div class="summary-grid31 correction-facts43">'+
       '<div><small>Major risk flags</small><strong class="'+(flags.length||review?'negative31':'')+'">'+esc(risks)+'</strong></div>'+
-      '<div><small>Reasons assessed</small><strong>'+answered+'/'+declineReasons.length+'</strong></div>'+
+      '<div><small>Reasons assessed</small><strong>'+answered+'/'+questions.length+'</strong></div>'+
     '</div>'+flagsText+
     (sellingConflict(s)?'<p class="v5-flag">Under review · The institutional selling answer conflicts with the supporting note. Read both in Stage 02.</p>':'')+
     '</section>';
@@ -2158,8 +2183,9 @@ function focusView4(restore=false){
 let lastPublicCheck=0,checkingPublicPrices=false;
 async function checkPublicPrices(){
   const before=publicData;
-  const ready=()=>accessMode==='guest'&&!previewSession&&!document.hidden&&!fetching4&&
-    publicData===before&&!document.querySelector('dialog[open]')&&(view==='public'||publishedDetail());
+  const atHome=!accessMode;
+  const ready=()=>!previewSession&&!document.hidden&&!fetching4&&publicData===before&&
+    !document.querySelector('dialog[open]')&&(atHome?!accessMode:accessMode==='guest'&&(view==='public'||publishedDetail()));
   if(!before?.details.length||checkingPublicPrices||!ready()||Date.now()-lastPublicCheck<MARKET_CHECK_MS)return;
   lastPublicCheck=Date.now();
   checkingPublicPrices=true;
@@ -2176,13 +2202,15 @@ async function checkPublicPrices(){
     }
     if(!changed)return;
     publicData=next;
-    preserveResearch41(render);
+    if(atHome)showSamples4();
+    else preserveResearch41(render);
   }catch{
     // Leave the last verified close and its date visible when offline.
   }finally{checkingPublicPrices=false}
 }
 setInterval(checkPublicPrices,MARKET_CHECK_MS);
 document.addEventListener('visibilitychange',checkPublicPrices);
+window.addEventListener('focus',checkPublicPrices);
 async function refreshPublic4(){
   if(fetching4)return fetching4;
   if(previewSession||accessMode==='owner')return;
@@ -2221,7 +2249,7 @@ async function refreshPublic4(){
 async function route4(){
   if(accessMode==='owner'||previewSession||editing||accessBusy||routing4)return;
   const hash=location.hash;
-  for(const dialog of [$('calendar76'),requestDialog,$('readerDialog'),$('helpDialog'),$('method4')]){
+  for(const dialog of [requestDialog,$('readerDialog'),$('helpDialog'),$('method4')]){
     if(dialog.open)dialog.close();
   }
   if(!hash||hash==='#home'||hash==='#owner'){
@@ -2237,7 +2265,7 @@ async function route4(){
     if(hash==='#owner'&&!$('ownerDialog4').open)$('ownerDialog4').showModal();
     return;
   }
-  if(!/^#(research\/|watchlist$|calendar$|macro$|library$)/.test(hash))return;
+  if(!/^#(research\/|watchlist$|macro$|library$)/.test(hash))return;
   if($('ownerDialog4').open)$('ownerDialog4').close();
   if(!accessMode){
     if(!publicData){
@@ -2258,7 +2286,6 @@ async function route4(){
   routing4=true;
   try{
     menu31(false);
-    if(hash==='#calendar'){viewTo('public');Calendar7.open();return}
     if(hash==='#macro')viewTo('macro');
     else if(hash==='#library'){history.replaceState(null,'','#watchlist');viewTo('public')}
     else if(hash.startsWith('#research/')){

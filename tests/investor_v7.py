@@ -25,7 +25,7 @@ def serve(route):
 def fits(page, section, width):
     errors = page.evaluate("""() => {
       const boxes = [document.documentElement,...document.querySelectorAll(
-        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs, .table74, .table74 th, .table74 td, .reason74, .track75, .fold75, .delivery75, .snap-header h2, .snap-values dd, .identity7 .name4, .investor7 strong, .calRecord76, .calGrid76, .calMonth76')];
+        '.investor7, .investor7 tbody tr, .home-study, #statuses7 button, .quick7, #homeFilters, .v5-tabs, .table74, .table74 th, .table74 td, .reason74, .track75, .fold75, .guidance-table7 td, .snap-header h2, .snap-values dd, .identity7 .name4, .investor7 strong, .calRecord76, .calGrid76, .calMonth76')];
       return boxes.filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1)
         .map(e=>[e.id||e.className||e.tagName,e.scrollWidth,e.clientWidth]);
     }""")
@@ -97,8 +97,8 @@ def check_snapshot(page, width):
         plain.querySelector('.snap-macro').textContent.includes('Falling · Tailwind')&&!plain.querySelector('cost'),'structured macro driver and separate KPI');
       check(!make({...blank(),majorDebt:'Yes',thesisStatus:'Weakening',stockCycle:{businessPhase:'Deteriorating'}}).querySelector('.snap-macro'),'no non-macro risks');
       check(all('.snap-catalysts li').length===3&&!el.textContent.includes('Fourth entry'),'limits');
-      check(!el.textContent.includes('pilot')&&q('.snap-monitor').textContent.includes('Q1 FY98'),'priority catalyst');
-      check(q('.snap-monitor').textContent.includes('21 Jan 2099')&&q('.snap-monitor').textContent.includes('25 Jan 2099'),'calendar');
+      check(!el.textContent.includes('pilot')&&q('.snap-catalysts').textContent.includes('Q1 FY98'),'priority catalyst');
+      check(!q('.snap-monitor')&&!el.textContent.includes('25 Jan 2099'),'monitor removed');
       check(!q('.snap-revision')&&!/Prior note|Latest note/.test(el.textContent),'revision');
       check(q('.snap-kpi').textContent.includes('+25%')&&q('.snap-kpi').textContent.includes('+150%')&&
         !q('[data-quarter="3"] i')&&q('.snap-kpi').textContent.includes('Improving'),'KPI comparisons and gaps');
@@ -173,6 +173,7 @@ def check_stages(page, width):
         assert not root.locator("[data-read-action]").count()
         assert root.locator(".quarter75").count()==int(step==0)
         if step == 0:
+            assert "CMP" in root.locator(".current-price7").inner_text()
             assert not root.locator(".quarter75 :is(button,select,input)").count()
             assert root.locator(".quarter75 details").count()==2
             assert root.locator(".shares74:not([open])").count()
@@ -213,7 +214,13 @@ def check_stages(page, width):
             assert not any(k in history for k in ("Event date","Materiality","Thesis impact","Related catalyst","CAT-1",
                                                   "Strengthened","High","Event coverage","Add event"))
         if step == 5:
-            assert "50%" in root.locator(".delivery75").inner_text()
+            assert "Management Guidance" in root.locator(".chapter h2").inner_text()
+            assert root.locator(".guidance-table7 th").count()==3
+            assert "Maintain a margin of at least 14%" in root.locator(".guidance-table7").inner_text()
+            assert not root.locator(".delivery75,.thesis75,.outlook75").count()
+        if step == 6:
+            assert root.locator(".thesis75").count()==1
+            assert not root.locator(".watch75,.investment75").count()
             assert "Commissioning visit" in root.locator(".outlook75").inner_text()
             assert not root.locator(".thesis75 details,.outlook75 details").count()
             assert "Q2 FY29" not in root.locator(".outlook75").inner_text()
@@ -229,27 +236,12 @@ def check_stages(page, width):
     assert "2 of 2 improving" in root.locator(".evidence75").inner_text()
     page.evaluate("overviewOpen31()")
     assert "Operating margin" in page.locator(".snap-kpi").inner_text()
-    page.evaluate("Calendar7.open()")
-    dialog=page.locator("#calendar76")
-    assert dialog.is_visible()
-    dialog.locator("[data-filter76]").click()
-    dialog.locator("[name=company]").select_option("Example Engineering")
-    assert dialog.locator("[data-row76]").count() == 7
-    dialog.locator("[name=overdue]").check()
-    assert "Commissioning visit" in dialog.inner_text()
-    dialog.locator("[name=type]").select_option("Inspection")
-    assert dialog.locator("[data-row76]").count() == 1
-    dialog.locator("[type=reset]").click()
-    dialog.locator("[name=company]").select_option("Example Engineering")
-    dialog.locator("[data-mode=calendar]").click()
-    assert dialog.locator("[data-day]").count()==1
-    assert "Q2 FY29" in dialog.inner_text() and "After inspection" in dialog.inner_text()
-    dialog.locator("[data-day]").click()
-    assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-    fits(page,"calendar",width)
-    dialog.locator("[data-row76]").first.click()
-    assert page.evaluate("step===5&&!canManage()")
-    assert "Commissioning visit" in page.locator("#readview .outlook75 .description7:focus").inner_text()
+    assert page.locator(".snap-upcoming li").count()==3
+    assert "Commissioning visit" in page.locator(".snap-upcoming").inner_text()
+    assert "Production line commissioned" not in page.locator(".snap-upcoming").inner_text()
+    assert not page.locator(".snap-monitor,[data-calendar76],#calendar76,[data-publish-settings]").count()
+    page.locator("[data-open-upcoming]").click()
+    assert page.evaluate("step===6&&!canManage()&&!!document.activeElement.closest('.outlook75')")
     page.evaluate("overviewOpen31()")
 
 
@@ -318,7 +310,8 @@ def check(page, width):
     page.fill("#homeQuery", "")
     page.click("#guest-enter")
     page.wait_for_selector(".investor7 tr[data-public-index]")
-    assert page.locator(".investor7 thead th").count() == 10
+    assert page.locator(".investor7 thead th").count() == 9
+    assert "Next catalyst" not in page.locator(".investor7").text_content()
     assert "7/7" not in page.locator(".investor7").inner_text()
     assert page.locator(".watch-title h2").evaluate("e=>e.offsetHeight<=parseFloat(getComputedStyle(e).lineHeight)+1")
     assert page.evaluate("""[...document.querySelectorAll('.header .actions button, .quick7 button, .v5-tabs button')]

@@ -13,7 +13,7 @@ OUT = ROOT / 'review-kit'
 DATA = json.loads((ROOT/'public-data.json').read_text())
 PAGES = [('home','Homepage',''), ('watchlist','Watchlist','#watchlist'),
          ('snapshot','Investment Snapshot','#research/TARIL'), ('kpi','KPI Trends','#research/TARIL/4'),
-         ('timeline','Catalyst Timeline','#research/TARIL/6'), ('recovery','Recovery Assessment','#research/TARIL/7')]
+         ('timeline','Management Guidance','#research/TARIL/6'), ('recovery','Recovery Assessment','#research/TARIL/7')]
 
 
 def portable(src, filename, research):
@@ -102,6 +102,12 @@ def capture(browser):
                 page.wait_for_timeout(250)
                 page.screenshot(path=OUT/f'{name}-{version}-{mode}.png',animations='disabled')
             shot('home')
+            if version=='after':
+                # Capture the actual pending state without slowing down normal page loads.
+                page.evaluate("homeLoading()")
+                page.wait_for_selector('#skipLaunch7')
+                shot('loading')
+                page.evaluate("showSamples4()")
             page.evaluate("location.hash='watchlist'")
             page.wait_for_selector('tr[data-public-index]')
             shot('watchlist')
@@ -117,12 +123,13 @@ def capture(browser):
                     sample=page.evaluate(FIXTURE)
                     (OUT/'fictional-study.json').write_text(json.dumps(sample['vault']))
                     portable(ROOT,'sample.html',sample['example'])
-                page.goto((OUT/'sample.html').as_uri()+'#calendar')
-                page.wait_for_selector('#calendar76[open]')
-                page.locator('[data-mode=calendar]').click()
-                shot('calendar')
-                page.keyboard.press('Escape')
+                page.goto((OUT/'sample.html').as_uri()+'#research/DEMO/6')
+                page.wait_for_selector('#readview .guidance75')
+                shot('guidance')
                 page.evaluate('openPublished(0)')
+                page.wait_for_selector('.snap-upcoming li')
+                page.evaluate("document.querySelector('.snap-catalysts').scrollIntoView({block:'center',behavior:'instant'})")
+                shot('catalysts',False)
                 page.evaluate('goto(0)')
                 page.wait_for_selector('.quarter75')
                 page.evaluate("document.querySelector('.quarter75').scrollIntoView({block:'center',behavior:'instant'})")
@@ -164,12 +171,12 @@ summary{min-height:42px;cursor:pointer;color:#006c61;font-weight:650}
 @media(max-width:680px){.duo{grid-template-columns:1fr;gap:0}main,header>div,nav{padding-inline:14px}.tabs small{display:none}}
 </style></head><body><header><div><b>PANAPETTY &nbsp; / &nbsp; VFTC RESEARCH</b><h1>Version 7.0 review</h1>
 <p>Open the development build or explore the new features with fictional data. This offline kit uses a fixed published snapshot. Cloud sign-in, live updates and request submissions are disabled here.</p>
-<a href="after.html">Open v7.0 →</a><a href="sample.html#calendar">Sample calendar</a><a href="sample.html#research/DEMO">Sample study</a></div></header><nav>"""
+<a href="after.html">Open v7.0 →</a><a href="sample.html#research/DEMO/6">Sample guidance</a><a href="sample.html#research/DEMO">Sample study</a></div></header><nav>"""
     page+=''.join(f'<a href="#{k}">{name}</a>' for k,name,_ in PAGES)
     page+='''<a href="#features">New features</a></nav><main><article>
 <details><summary>Try the owner tools with fictional data</summary>
 <p>Open <a href="sample.html#owner">sample owner sign-in</a> in Chrome. Select the included <code>fictional-study.json</code> file. Use the sample username <code>Example</code> and sample password <code>'''+password+'''</code>.</p>
-<p>Open Stage 01 to review quarterly earnings. Try editing a description in Stage 06 and a recovery note in Stage 07. Preview public research to inspect the result. Use only the example file and never enter a real cloud credential.</p></details></article>
+<p>Open Stage 01 to review quarterly earnings. Edit a management statement in Stage 06 and a rerating idea or upcoming catalyst in Stage 07. Preview public research to inspect the result. Use only the example file and never enter a real cloud credential.</p></details></article>
 <div class="tabs"><button data-size="desktop">Desktop</button><button data-size="mobile">Mobile</button>
 <small>Open any image at full size. Both builds use the same published studies.</small></div>'''
     def photo(k,v,label):
@@ -178,7 +185,7 @@ summary{min-height:42px;cursor:pointer;color:#006c61;font-weight:650}
         page+=f'<section id="{k}"><h2>{name}</h2><a href="before.html{route}">Open before</a> · <a href="after.html{route}">Open v7.0</a><div class="duo">'
         page+=photo(k,'before','Before · a621666')+photo(k,'after','After · v7.0')+'</div></section>'
     page+='<section id="features"><h2>New features</h2><p>Fictional studies illustrate features requiring multiple recorded observations.</p><div class="duo">'
-    for k,title in [('earnings','Quarterly earnings'),('calendar','Catalyst Calendar'),('value','Private valuation history')]:
+    for k,title in [('loading','Loading screen'),('catalysts','Snapshot catalysts'),('earnings','Quarterly earnings'),('guidance','Management Guidance'),('value','Private valuation history')]:
         page+=photo(k,'after',title)
     page+='''</div></section></main><script>
 function size(k){for(const b of document.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',String(k===b.dataset.size));for(const img of document.images){img.src=img.dataset.base+k+'.png';img.parentElement.href=img.src}}
@@ -199,6 +206,6 @@ if __name__=='__main__':
         test.goto((OUT/'index.html').as_uri())
         for mode in ['mobile','desktop']:
             test.click('[data-size='+mode+']')
-            test.wait_for_function('document.images.length===15&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)')
-        print('Gallery and 30 screenshots verified')
+            test.wait_for_function('document.images.length===17&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)')
+        print('Gallery and 34 screenshots verified')
         b.close()

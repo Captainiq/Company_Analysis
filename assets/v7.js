@@ -84,7 +84,7 @@ const Investor = (() => {
       case 'recent':return f.age!=null&&f.age>=0&&f.age<7;
       case 'overdue':return validOrderDate(detail?.reviewDate)?detail.reviewDate<now:f.age!=null&&f.age>90;
       case 'improving':return f.improving>0;
-      case 'upcoming':return !!f.upcoming;
+      case 'upcoming':return !!f.upcoming||Tracking7.timeline(detail,now).some(x=>x.group===3&&filled(x.row.name));
       case 'risk':case 'value':return f[key];
       default:return false;
     }
@@ -98,7 +98,7 @@ const Investor = (() => {
   }
   const definitions=`<details class="rules7"><summary>How filters work</summary>
     <p>The owner selects recovery in Stage 07. Older studies use explicit assessment headings only. Undervalued uses the analyst’s stock cycle view. High risk requires a recorded major debt, governance or structural concern.</p>
-    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts use open Stage 06 milestones and dated thesis or guidance periods.</p>
+    <p>Improving means at least one named KPI improved in the latest quarter compared with the previous quarter. The count includes only comparable indicators. Upcoming catalysts include open items from Stage 07 and dated rerating ideas or management guidance.</p>
     <p>Recently updated covers the last 7 calendar days. Overdue means the recorded review date has passed, or more than 90 days since the last update if no review date was set.</p></details>`;
   return {labels,compact,catalysts,nextCatalyst,price,recovery,statusKey,statusTag,updated,facts,matches,quick,definitions};
 })();
@@ -173,7 +173,7 @@ $('ownerDialog4').addEventListener('close',()=>{
 });
 
 function investorTable7(rows,owner=false){
-  const headings=['Company','Sector','Closing price','Fair value','Upside / downside','Business phase','Recovery status','KPI improvement','Next catalyst','Research update'];
+  const headings=['Company','Sector','Closing price','Fair value','Upside / downside','Business phase','Recovery status','KPI improvement','Research update'];
   const amount=text=>'<strong'+(text.length>8?' class="long7"':'')+'>'+text+'</strong>';
   const header=headings.map((name,i)=>`<th scope="col" class="c${i}">${name}</th>`).join('');
   return `<div class="table4 investor7"><table class="watchlist-table" aria-label="Company research">
@@ -189,7 +189,6 @@ function investorTable7(rows,owner=false){
       const controls=owner?`<span class="progress7">${status(item)}/${stages.length} stages</span>
         <button class="remove" type="button" data-delete="${id}" aria-label="Delete ${name}">Delete</button>`:readerActions(item);
       const link=detail?`<button ${action} class="study4" aria-label="View research for ${name}">View research <span aria-hidden="true">→</span></button>`:'Summary only';
-      const upcoming=f.upcoming?`${esc(f.upcoming.name)}<small>${esc(f.upcoming.label)}</small>`:'No date set';
       const improving=f.known?`${f.improving} of ${f.known}`:'Not assessed';
       return `<tr ${attr}="${id}">
         <td class="c0"><div class="identity7">${sectorIcon(sectorKey(row.sector))}
@@ -201,8 +200,7 @@ function investorTable7(rows,owner=false){
         <td class="c5"><span class="label7">Business phase</span>${esc(f.business)}</td>
         <td class="c6">${Investor.statusTag(detail)}</td>
         <td class="c7"><span class="label7">KPI improvement</span>${improving}</td>
-        <td class="c8"><span class="label7">Next catalyst</span><div>${upcoming}</div></td>
-        <td class="c9"><span class="label7">Last research update</span>${f.date?date4(f.date):'—'}<div class="rowLink7">${link}</div></td>
+        <td class="c8"><span class="label7">Last research update</span>${f.date?date4(f.date):'—'}<div class="rowLink7">${link}</div></td>
       </tr>`;
     }).join('')}</tbody></table></div>`;
 }

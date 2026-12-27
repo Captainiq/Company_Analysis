@@ -225,7 +225,9 @@
       "reasonSeverity9",
       "reasonDirection9",
       "reasonSource9",
-      "reasonDate9"
+      "reasonDate9",
+      "reasonYes10",
+      "reasonNotes10"
     ],
     "kpis": [
       "sourceUrl",

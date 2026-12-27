@@ -149,6 +149,8 @@ if not legacy:
         assert sum('primary' in r for r in d['kpis']) <= 1
         for key in ('screeningDate','valuationReviewDate'):
             assert not d.get(key) or iso_date(d[key])
+        assert d.get('reasonYes10', '') in ('', 'Yes', 'No')
+        assert d.get('reasonYes10') == 'Yes' or not d.get('reasonNotes10')
         for i in '012345679':
             assert not d.get('reasonDate'+i) or iso_date(d['reasonDate'+i])
             if d['reasonYes'+i]!='Yes':

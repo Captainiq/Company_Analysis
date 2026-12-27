@@ -10,8 +10,7 @@ const Snapshot7=(()=>{
     const name=s.company||s.ticker||'Unnamed company';
     const labels=[s.company&&s.ticker!==s.company?s.ticker:'',s.sector,s.category].filter(Boolean);
     const saved=publicReader()&&savedStudies.has(studyKey(publicData.watchlist[publicIndex]));
-    const actions=owner?`<button type="button" data-view="edit">Edit profile</button>
-      <button type="button" data-publish-settings>Review &amp; sources</button>`:
+    const actions=owner?`<button type="button" data-view="edit">Edit profile</button>`:
       publicReader()?`<button type="button" class="snap-save" data-save-study="${publicIndex}" aria-pressed="${saved}">${saved?'★ Saved':'☆ Save company'}</button>`:'';
     return `<header class="snap-header">
       <div><div class="snap-eyebrow">Investment Snapshot</div>
@@ -68,10 +67,12 @@ const Snapshot7=(()=>{
       ${summary?`<p class="snap-summary">${esc(summary)}</p>`:!note&&!s.finalRecovery?pending('Not entered'):''}
       ${supporting||unresolved?`<dl>${supporting}${unresolved}</dl>`:''}`,edit);
   }
-  function catalystsPanel(list,owner){
+  function catalystsPanel(list,owner,upcoming=false){
     const points=list.map(({number,title,period})=>`<li><span>${esc(number)}</span><div>${esc(title)}${period?`<small>${esc(period)}</small>`:''}</div></li>`);
-    return panel('catalysts','Rerating catalysts',points.length?`<ol class="snap-points">${points.join('')}</ol>`:
-      owner?pending('No thesis recorded.'):'',link(5,'Stage 06','data-open-thesis aria-label="View full rerating thesis in Stage 06"'));
+    return panel(upcoming?'upcoming':'catalysts',upcoming?'Upcoming Catalysts':'Rerating Thesis',points.length?`<ol class="snap-points">${points.join('')}</ol>`:
+      owner?pending(upcoming?'No upcoming catalysts recorded.':'No thesis recorded.'):'',
+      link(6,'Stage 07',upcoming?'data-open-upcoming aria-label="View upcoming catalysts in Stage 07"':
+        'data-open-thesis aria-label="View full rerating thesis in Stage 07"'));
   }
   function macroPanel(s,cycle,owner){
     const note=compact(s.companyMacroActivity,210);
@@ -109,18 +110,6 @@ const Snapshot7=(()=>{
       ${field('Price phase',phaseName(cycle.pricePhase))}${field('Business phase',cycle.businessPhase)}</dl>`,
       link(6,'Stage 07','aria-label="Stock cycle assessment in Stage 07"'));
   }
-  function monitor(s,f,leader,list,owner){
-    const due=Investor.nextCatalyst(s,today(),false);
-    const eventBased=Tracking7.timeline(s).find(x=>x.group===3);
-    const undated=eventBased?{title:eventBased.row.name}:list.find(item=>!item.when);
-    const catalyst=due?due.name+(due.name.includes(due.label)?'':' · '+due.label):undated?.title;
-    const nextDate=d=>validOrderDate(d)&&d>=today()?date4(d):'';
-    const review=nextDate(s.reviewDate)||(validOrderDate(s.reviewDate)?'Overdue · '+date4(s.reviewDate):'');
-    const rows=[['Next important catalyst',compact(catalyst,104)],['Primary KPI',leader?.name],
-      ['Next expected quarterly result',nextDate(s.nextResultsDate)],['Next research review',review]]
-      .filter(([,value])=>value||owner);
-    return panel('monitor','What to monitor next',rows.length?`<dl>${rows.map(([name,value])=>field(name,value||'Not recorded')).join('')}</dl>`:'');
-  }
   function navigation(s,owner){
     return panel('navigation','Research navigation',`<nav class="snap-stages" aria-label="Explore research stages">${stages.map(([no,name],i)=>
       `<button type="button" data-step="${i}"><span>${no}</span>${esc(name)}${owner&&s.done[i]?'<b aria-label="Complete">✓</b>':''}</button>`).join('')}</nav>`);
@@ -139,13 +128,15 @@ const Snapshot7=(()=>{
   function render(s){
     const owner=canManage()&&!publishedDetail(),cycle=cycleValues(s),f=Investor.facts(s,s);
     const leader=primary(s),list=catalysts(s);
+    const upcoming=(s.upcoming||[]).filter(r=>filled(r.name)&&!Tracking7.closed(r))
+      .slice(0,3).map((r,i)=>({number:(i+1)+'.',title:compact(r.name,98)}));
     const pairs=(...sections)=>sections.some(Boolean)?`<div class="snap-pair">${sections.join('')}</div>`:'';
     return `<section class="snapshot7">
       ${header(s,f.date,owner)}${prices(s,owner)}${assessment(s,f,cycle)}
       ${pairs(reasons(s,owner),recovery(s,owner))}
-      ${pairs(catalystsPanel(list,owner),macroPanel(s,cycle,owner))}
+      ${pairs(catalystsPanel(list,owner),catalystsPanel(upcoming,owner,true))}
+      ${macroPanel(s,cycle,owner)}
       ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}
-      ${monitor(s,f,leader,list,owner)}
       ${navigation(s,owner)}${context(s,owner)}</section>`;
   }
   return {render};

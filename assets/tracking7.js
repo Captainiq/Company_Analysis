@@ -123,6 +123,7 @@ const Tracking7=(()=>{
   }
   function publishRow(s,r,keys,group){
     const out=studyFields(r,keys,group);
+    if(group==='guidance')return out;
     const fields=shared(s)?schema.fields[group]||[]:group==='catalysts'?['eventCategory','eventDate']:[];
     for(const key of fields){
       if(['materiality','thesisImpact','relatedCatalystId'].includes(key))continue;
@@ -134,7 +135,7 @@ const Tracking7=(()=>{
   }
   function publish(s,d){
     if(!shared(s))return;
-    for(const key of schema.fields.strings)if(filled(s[key]))d[key]=String(s[key]);
+    if(filled(s.finalRecovery))d.finalRecovery=String(s.finalRecovery);
     // Keep the v2 record shape for older readers. Retired optional fields stay in the vault.
     for(const [key,fields] of Object.entries(schema.records)){
       if(!s[key]?.length)continue;
@@ -192,9 +193,7 @@ const Tracking7=(()=>{
       // Keep legacy links intact when editing other event fields.
       r.eventId||=id('EV');
     }else if(r.type==='Management guidance'){
-      if(r.targetType==='Range'&&num(r.targetValue)!=null&&num(r.targetHigh)!=null&&num(r.targetHigh)<num(r.targetValue))
-        throw Error('The upper limit must be at least the lower limit.');
-      remember(r,old,['item','guidancePeriod','revisedGuidance','outcome',...schema.fields.guidance]);
+      remember(r,old,['item','guidancePeriod','revisedGuidance']);
     }else if(array==='thesisItems'){
       if(!filled(r.description))throw Error('Enter a rerating thesis.');
     }
