@@ -68,12 +68,13 @@ const Investor = (() => {
     return next;
   }
   function facts(row,detail,now=today()){
-    const trends=(detail?.kpis||[]).filter(r=>r.name?.trim()&&!hasZeroHistory(r)).map(r=>kpiTrend(r)).filter(t=>t!=='—');
+    const trends=(detail?.kpis||[]).filter(r=>r.name?.trim()&&!hasZeroHistory(r)).map(r=>combinedDirection(r)).filter(t=>t!=='—');
     const date=updated(row,detail),age=days(date,now),cycle=detail?.stockCycle;
     return {recovery:statusKey(detail),business:cycle?.businessPhase||labels.unknown,
       value:cycle?.valuationView==='Undervalued',date,age,upcoming:nextCatalyst(detail,now),
       risk:riskChecks.some(([k])=>detail?.[k]==='Yes'),
-      improving:trends.filter(t=>t==='Improving').length,known:trends.length};
+      improving:detail?.snapshotOnly==='Yes'&&Number.isSafeInteger(num(detail.snapshotImproving))?num(detail.snapshotImproving):trends.filter(t=>t==='Improving').length,
+      known:detail?.snapshotOnly==='Yes'&&Number.isSafeInteger(num(detail.snapshotKnown))?num(detail.snapshotKnown):trends.length};
   }
   function matches(key,row,detail,now=today()){
     if(!key||key==='all')return true;
