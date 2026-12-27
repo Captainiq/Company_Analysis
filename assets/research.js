@@ -34,6 +34,11 @@ function kpiTrend(r,i=4){
   const delta=betterChange(r,x,y);
   return delta===0?'Flat':delta>0?'Improving':'Deteriorating';
 }
+function combinedDirection(r){
+  const quarter=kpiTrend(r,4),year=kpiTrend(r,1);
+  if([quarter,year].includes('—'))return '—';
+  return quarter===year?quarter:'Mixed';
+}
 function sellingConflict(s){
   return s.reasonYes3==='Yes'&&/\b(?:no (?:net )?(?:institutional )?selling|(?:not|never) (?:been )?selling)\b/i.test(s.reasonNotes3||'');
 }

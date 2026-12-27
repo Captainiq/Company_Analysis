@@ -142,9 +142,9 @@ const Monitoring7=(()=>{
   function macro(s){
     if(!canEdit()&&!s.macroDrivers.length&&!filled(s.companyMacroActivity))return '';
     const drivers=s.macroDrivers.map((r,i)=>fold(s,'driver'+i,r.name,meta(r.direction,date(r.lastReviewed)),r.expectedImpact,
-      line('Supporting evidence',r.evidence)+edit('macroDrivers',i))).join('');
-    return card75('Company-Specific Macro Driver',drivers+line('Company macro activity',s.companyMacroActivity),
-      section('macro','Edit note')+add('macroDrivers','Add driver'),'company-macro7');
+      line('Supporting evidence',r.evidence))).join('');
+    return card75('Company-Specific Macro Driver',drivers+line('Macro driver',s.companyMacroActivity),
+      section('macro','Edit'),'company-macro7');
   }
   function recoveryNote(s){
     const note=recoveryText(s);

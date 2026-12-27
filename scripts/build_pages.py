@@ -65,15 +65,13 @@ def build(dest):
         title = name + ' stock research' + (' (' + r['ticker'] + ')' if r['ticker'] else '')
         description = f'Explore {name} in {sector}. Review the reasons for the decline, business KPIs, valuation method and reported catalysts in this Indian equity study.'
         content = f'<p class="kicker">{escape(sector)} · {escape(r["ticker"])}</p><h1>{escape(name)}</h1>'
-        content += f'<p>Research date · {escape(r["researchDate"] or "Pending")} &nbsp; {r["progress"]}/7 stages complete</p>'
-        content += f'<a class="primary" href="{url}">Open the full study →</a>'
+        content += f'<p>Research date · {escape(r["researchDate"] or "Pending")}</p>'
+        content += f'<a class="primary" href="{url}">Open Investment Snapshot →</a>'
         for label, key in [('Recovery status', 'finalRecovery'), ('Recovery assessment', 'recoveryAssessment'), ('Rerating thesis', 'reratingCatalyst'),
                            ('Valuation method', 'method'), ('Research team', 'analystName'),
                            ('Disclosures', 'disclosure')]:
             if d.get(key, '').strip():
                 content += f'<h2>{label}</h2><p>{escape(d[key])}</p>'
-        content += '<h2>Explore the research</h2><ol>' + ''.join(
-            f'<li><a href="{url}/{j}">{stage}</a></li>' for j, stage in enumerate(STAGES, 1)) + '</ol>'
         dest_path = dest / path
         dest_path.mkdir(exist_ok=True)
         (dest_path / 'index.html').write_text(page(path, title, description, content), encoding='utf-8')

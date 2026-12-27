@@ -32,7 +32,6 @@ const Swing=(()=>{
     $('swRecovery').hidden=!owner||state.swingVersion!==1;
     if(!owner){$('swRecovery').open=false;$('swRecoveryStatus').textContent=''}
     $('swNav').hidden=!accessMode||!!previewSession||(!owner&&!shared);
-    $('swPreview').hidden=!previewSession||!shared;
     $('swNav').setAttribute('aria-pressed',String(view==='swing'));
     if(!accessMode||editing)return;
     if(view==='swing'){

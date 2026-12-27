@@ -1,7 +1,7 @@
 // Read-only projections from one study. Never look up a private counterpart of a public record.
 const Snapshot7=(()=>{
   const {compact,catalysts}=Investor;
-  const link=(step,label,attr='')=>`<button type="button" data-step="${step}" ${attr} class="snap-link">${esc(label)} <span aria-hidden="true">→</span></button>`;
+  const link=(step,label,attr='')=>!canManage()?'':`<button type="button" data-step="${step}" ${attr} class="snap-link">${esc(label)} <span aria-hidden="true">→</span></button>`;
   const field=(key,value,cls='')=>`<div><dt>${esc(key)}</dt><dd class="${cls}">${esc(value||'Not assessed')}</dd></div>`;
   const panel=(id,title,body,action='')=>body?`<section class="snap-panel snap-${id}" aria-labelledby="snap-${id}">
     <div class="snap-heading"><h3 id="snap-${id}">${esc(title)}</h3>${action}</div>${body}</section>`:'';
@@ -137,7 +137,7 @@ const Snapshot7=(()=>{
       ${pairs(catalystsPanel(list,owner),catalystsPanel(upcoming,owner,true))}
       ${macroPanel(s,cycle,owner)}
       ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}
-      ${navigation(s,owner)}${context(s,owner)}</section>`;
+      ${owner?navigation(s,owner):''}${context(s,owner)}</section>`;
   }
   return {render};
 })();

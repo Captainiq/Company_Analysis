@@ -42,13 +42,16 @@ The [private quotes workflow template](ops/panapetty-quotes.yml) belongs in the 
 
 ## Review and share
 
-- Record quarterly earnings in Stage 01. In Stage 02, select the reasons for the decline and enter the supporting evidence. In Stage 03, confirm a revised valuation to preserve the prior model.
-- In Stage 04, keep the management target and KPI notes with the quarter values.
+- Type the quarter (for example Q2 FY27) in Stage 01. Enter the all-time high separately. Historical screeningHigh values are preserved as 52-week highs in the backup. In Stage 02, select the reasons for the decline and enter the supporting evidence. In Stage 03, confirm a revised valuation to preserve the prior model.
+- In Stage 04, select a reporting quarter up to ten years ahead. Direction uses both QoQ and YoY with the preferred direction. Disagreement gives Mixed and a missing comparison gives Insufficient data. Existing targets remain in backups.
 - In Stage 05, choose **+ Add event**. Enter a title, category, filing date and summary to complete a new entry. Choose **Major order wins** for the order contribution calculator. Credit ratings and promoter actions are also categories. Enter the ex-date and share counts before and after a split or bonus when applicable.
 - In Stage 06, choose **Add guidance** and enter a category, period and management statement.
-- In Stage 07, add rerating ideas and upcoming catalysts as descriptions. Enter the written recovery assessment and select the final status. The visible status falls back to an explicit assessment heading when no selection exists.
+- In Stage 07, edit the macro driver as a text note. Legacy driver rows remain readable. Add rerating ideas and upcoming catalysts as descriptions. Enter the written recovery assessment and select the final status. The visible status falls back to an explicit assessment heading when no selection exists.
 - Prior review comparisons remain private in old backups. The snapshot no longer shows a comparison or prompts for a new review.
-- In **Preview public research**, choose complete studies. Check any optional details to share for this export. If a study depends on a private catalyst entry, explicitly include its monitoring details or leave the study private. Inspect the frozen guest copy before exporting.
+- Guests can open the watchlist and Investment Snapshot. All seven research stages are owner-only. Older public files and Git history may still contain previously published research.
+- **Export public snapshots** checks the current public file and downloads a replacement for complete, previously published companies matched by ticker and company name. A missing, ambiguous or ineligible study is omitted. Check the list before replacing the file. No upload is automatic.
+- Exports refresh the snapshot summary, including the leading KPI, abbreviated notes, rerating catalysts and upcoming descriptions. They retain the previously shared cycle and macro series. Only use a snapshot-only file for the public site. Keep the encrypted backup separate.
+- Run `python3 tests/snapshot_access.py` with Chromium and Playwright for the updated guest and owner flows.
 
 ## Repository map
 

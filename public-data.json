@@ -144,20 +144,20 @@
       "manualBase": "773",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "1. Gross margins climb back above 50% and operating margins move back toward 20%+ is the single biggest trigger.\n2. Export Sales Turning Positive Again\n3. Pharma & Biologicals Stopping Their Losses\n4. Strong Uptake of New Products",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "1223.50",
-      "scrapInventoryRecovery": "700",
-      "scrapReceivablesBook": "1438.10",
-      "scrapReceivablesRecovery": "800",
-      "scrapCashBook": "329.40",
-      "scrapPpeBook": "3755.20",
-      "scrapPpeRecovery": "2000",
-      "scrapOtherBook": "3411",
-      "scrapOtherRecovery": "2000",
-      "scrapLiabilities": "2408",
+      "reratingCatalyst": "Gross margins climb back above 50% and operating margins move back toward 20%+ is the single…\nExport Sales Turning Positive Again\nPharma & Biologicals Stopping Their Losses",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
       "scrapCosts": "",
-      "scrapShares": "15.17",
+      "scrapShares": "",
       "scrapNotes": "",
       "companyMacroActivity": "",
       "tradeStatus": "",
@@ -168,282 +168,77 @@
       "majorDebtNotes": "",
       "majorGovernanceNotes": "",
       "majorStructuralNotes": "",
-      "reasonYes0": "No",
+      "reasonYes0": "",
       "reasonNotes0": "",
       "reasonYes1": "Yes",
       "reasonNotes1": "1. Global crop protection industry at cyclical lows",
       "reasonYes2": "Yes",
-      "reasonNotes2": "1. Commodity cost and pricing dynamics directly impact PI Industries\n2. PI manufactures dozens of distinct, complex molecules across agro chemicals, pharmaceuticals, and specialty chemicals, its raw material basket is fragmented across multiple chemical and agricultural categories.\n3. Monitor crude oil/petrochemical indices (as a proxy for basic solvents and energy), Chinese basic chemical prices (for key starting materials), and global corn/soybean futures (as a proxy for farmer spending power) rather than one specific commodity.\n4. Input costs increased by 5%; energy cost pressure",
+      "reasonNotes2": "1. Commodity cost and pricing dynamics directly impact PI Industries 2. PI manufactures…",
       "reasonYes3": "Yes",
       "reasonNotes3": "1.There has been a clear FII-to-DII handoff.",
-      "reasonYes4": "Yes",
-      "reasonNotes4": "1. Profitability Drop but Cash Flow Remains Strong",
-      "reasonYes5": "Yes",
-      "reasonNotes5": "1. There is capex-related earnings pressure in PI Industries, though it is secondary to agchem pricing and genericization headwinds.\n2. New business development, R&D and global expansion expenses",
-      "reasonYes6": "No",
+      "reasonYes4": "",
+      "reasonNotes4": "",
+      "reasonYes5": "",
+      "reasonNotes5": "",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
-      "reasonYes9": "Yes",
-      "reasonNotes9": "1. There is gradual structural industry disruption underway across global agrochemicals and CSM, though it is an evolutionary shift rather than an existential collapse of PI Industries' core chemistry franchise.\n2. Faster genericization and pricing pressure following patent expiry",
-      "reasonYes10": "Yes",
-      "reasonNotes10": "1. Big worry: PI's key Japanese buyer expects about 60% lower sales of Axeev, a weedkiller PI supplies the main ingredient for.",
-      "bearValue": "449",
-      "bullValue": "1233",
-      "recoveryAssessment": "Recovery will occur only if export volumes improve without further discounting and margins increase for two consecutive quarters.",
-      "coverage": "Published",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Deteriorating",
-        "valuationView": "Overvalued",
-        "macroImpact": "Headwind"
-      },
-      "scrapProfitable": true,
-      "scrapAssetBacked": true,
-      "scrapConservative": true,
+      "reasonYes9": "",
+      "reasonNotes9": "",
+      "scrapProfitable": false,
+      "scrapAssetBacked": false,
+      "scrapConservative": false,
       "rsiCross": false,
       "kpiImproving": false,
       "tailwindSupport": false,
       "legacyRedFlag": false,
-      "kpis": [
-        {
-          "name": "Agchem export growth, Revenue",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "Export revenue growth catches up with volume growth. Price erosion stopping is the first real sign that genericisation pressure has bottomed",
-          "v0": "-14",
-          "v1": "-18",
-          "v2": "-32",
-          "v3": "-15",
-          "v4": "-12",
-          "v5": "-18",
-          "legacyQuarter": "",
-          "managementTarget": "Positive"
-        },
-        {
-          "name": "Agchem export growth, Volume",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "Export revenue growth catches up with volume growth. Price erosion stopping is the first real sign that genericisation pressure has bottomed",
-          "v0": "-9",
-          "v1": "-17",
-          "v2": "-29",
-          "v3": "-12",
-          "v4": "-8",
-          "v5": "-4",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "EBITDA margin",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "Two straight quarters of sequential improvement, then movement toward the 25% FY26 level",
-          "v0": "27.5",
-          "v1": "29",
-          "v2": "22",
-          "v3": "21.5",
-          "v4": "21.7",
-          "v5": "13.9",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Gross Margin",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "Back above 52%",
-          "v0": "57",
-          "v1": "57",
-          "v2": "59",
-          "v3": "58",
-          "v4": "57",
-          "v5": "49",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Pharma/CRDMO loss as % of revenue",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Closer to zero",
-          "notes": "Falling every quarter while revenue keeps growing",
-          "v0": "-81",
-          "v1": "-103",
-          "v2": "-85",
-          "v3": "-29",
-          "v4": "-114",
-          "v5": "-83",
-          "legacyQuarter": "",
-          "signReviewed": "Confirmed"
-        },
-        {
-          "name": "Working capital days",
-          "period": "2026-09",
-          "unit": "Days",
-          "direction": "Lower",
-          "notes": "Continued decline toward the low 100s",
-          "v0": "91",
-          "v1": "115",
-          "v2": "139",
-          "v3": "139",
-          "v4": "120",
-          "v5": "121",
-          "legacyQuarter": ""
-        }
-      ],
-      "catalysts": [
-        {
-          "name": "Product Launch",
-          "filingDate": "2026-10-29",
-          "confidence": "High",
-          "confirm": "",
-          "notes": "Unveiling and commercial rollout of Pioxaniliprole : Treat it initially as a medium-to-long-term proprietary pipeline milestone rather than an immediate earnings savior",
-          "eventCategory": "Other material events"
-        },
-        {
-          "name": "Credit Rating - CRISIL",
-          "filingDate": "2026-12-16",
-          "confidence": "Unknown",
-          "confirm": "",
-          "notes": "Downgraded from AA+/Stable to AA/Stable. Short-term rating A1+ reaffirmed.",
-          "eventCategory": "Credit rating"
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Not Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "-16",
-          "operatingProfitYoY": "-56"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Revenue guidance",
-          "guidancePeriod": "2027",
-          "revisedGuidance": "Flattish revenue growth"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Gross margin",
-          "guidancePeriod": "Next 2–3 quarters",
-          "revisedGuidance": "Around 49%, with gradual improvement targeted"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Normalized gross margin",
-          "guidancePeriod": "Longer term",
-          "revisedGuidance": "50–52% target"
-        },
-        {
-          "type": "Management guidance",
-          "item": "AgChem recovery",
-          "guidancePeriod": "By end of FY28",
-          "revisedGuidance": "Early signs of volume and demand recovery"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Generic molecule stabilization",
-          "guidancePeriod": "Next 2 years",
-          "revisedGuidance": "Input and output cost stabilization expected"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Pharma CRDMO",
-          "guidancePeriod": "Next 2–3 years",
-          "revisedGuidance": "₹500–600 Cr revenue"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Pharma profitability",
-          "guidancePeriod": "Next 2–3 years",
-          "revisedGuidance": "EBITDA breakeven"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Electronic chemicals",
-          "guidancePeriod": "Next 3–4 years",
-          "revisedGuidance": "$100 million business target"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Plant Healthcare",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "Expected loss of $10 million+"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Global biologicals",
-          "guidancePeriod": "Next 2–3 years",
-          "revisedGuidance": "EBITDA-positive inflection"
-        },
-        {
-          "type": "Management guidance",
-          "item": "New chemical and biological molecules",
-          "guidancePeriod": "Next 3–4 years",
-          "revisedGuidance": "2–3 additional molecules"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Pioxazon",
-          "guidancePeriod": "Nov 2026",
-          "revisedGuidance": "Domestic market rollout"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Pharma kilo lab",
-          "guidancePeriod": "By year-end",
-          "revisedGuidance": "Completion"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Electronic chemicals kilo lab",
-          "guidancePeriod": "By year-end",
-          "revisedGuidance": "Udaipur lab operational"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Contract assets",
-          "guidancePeriod": "Next few quarters",
-          "revisedGuidance": "Around ₹700 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "AgChem manufacturing capacity",
-          "guidancePeriod": "Next 2–3 years",
-          "revisedGuidance": "Existing capacity considered sufficient"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Future capex",
-          "guidancePeriod": "Going forward",
-          "revisedGuidance": "Focus on emerging growth businesses"
-        }
-      ],
-      "signalRsi": "18.10",
-      "screeningDate": "2026-12-22",
-      "screeningPrice": "1321.9",
-      "screeningHigh": "3400",
-      "screeningCapCr": "20055.618018",
-      "dailyValueMn": "1.62",
+      "snapshotImproving": "2",
+      "snapshotKnown": "6",
+      "snapshotOnly": "Yes",
+      "coverage": "Published",
       "marketQuote": {
         "symbol": "NSE:PIIND",
         "date": "2026-12-24",
         "source": "NSE daily MCAP report",
         "close": 1278,
         "capCr": 19389.57548
-      }
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Recovery will occur only if export volumes improve without further discounting and margins increase for two consecutive quarters.",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Deteriorating",
+        "valuationView": "Overvalued",
+        "macroImpact": "Headwind"
+      },
+      "kpis": [
+        {
+          "name": "Agchem export growth, Revenue",
+          "period": "2026-09",
+          "unit": "%",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "-14",
+          "v1": "-18",
+          "v2": "-32",
+          "v3": "-15",
+          "v4": "-12",
+          "v5": "-18",
+          "legacyQuarter": ""
+        }
+      ]
     },
     {
       "company": "Hindustan Zinc Ltd",
@@ -459,20 +254,20 @@
       "manualBase": "538",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "1. Silver above about $55/oz\n2. A clean outcome on the Enforcement Directorate (FEMA) brand-fee probe would help further.\n3. Vedanta's net debt fell to ₹3,675 crore (0.1x EBITDA) and its AA+ ratings were reaffirmed.\n4. Debari and tailings projects are on time.",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "2076",
-      "scrapInventoryRecovery": "1370",
-      "scrapReceivablesBook": "397",
-      "scrapReceivablesRecovery": "318",
-      "scrapCashBook": "17258",
-      "scrapPpeBook": "24067",
-      "scrapPpeRecovery": "5357",
-      "scrapOtherBook": "3672",
-      "scrapOtherRecovery": "1812",
-      "scrapLiabilities": "17504",
-      "scrapCosts": "1686",
-      "scrapShares": "423",
+      "reratingCatalyst": "Silver above about $55/oz\nA clean outcome on the Enforcement Directorate (FEMA) brand-fee probe would help further.\nVedanta's net debt fell to ₹3,675 crore (0.1x EBITDA) and its AA+ ratings were reaffirmed.",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
+      "scrapCosts": "",
+      "scrapShares": "",
       "scrapNotes": "",
       "companyMacroActivity": "LME Zinc Price, LBMA Silver Price,",
       "tradeStatus": "",
@@ -481,45 +276,63 @@
       "majorGovernance": "Yes",
       "majorStructural": "Yes",
       "majorDebtNotes": "",
-      "majorGovernanceNotes": "Viceroy Research alleged improper brand-fee payments to Vedanta, which HZL disputed; remains a governance watchpoint rather than a proven violation.\nIndependent director representation was thin at FY26-end",
-      "majorStructuralNotes": "1. Cyclical & Concentration risks\n2. Mining lease renewal risk – 2030",
-      "reasonYes0": "No",
+      "majorGovernanceNotes": "",
+      "majorStructuralNotes": "",
+      "reasonYes0": "",
       "reasonNotes0": "",
       "reasonYes1": "Yes",
       "reasonNotes1": "Most of The Metal Prices Drop Because of Strength in DXY",
-      "reasonYes2": "No",
+      "reasonYes2": "",
       "reasonNotes2": "",
-      "reasonYes3": "No",
+      "reasonYes3": "",
       "reasonNotes3": "",
-      "reasonYes4": "No",
+      "reasonYes4": "",
       "reasonNotes4": "",
       "reasonYes5": "Yes",
       "reasonNotes5": "₹80,000 Cr expansion programme",
-      "reasonYes6": "No",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
-      "reasonYes9": "No",
+      "reasonYes9": "",
       "reasonNotes9": "",
-      "bearValue": "311",
-      "bullValue": "855",
-      "recoveryAssessment": "Operations are improving, The next test is whether volumes and costs hold up if metal prices soften, and whether free cash flow stays positive after growth capex.",
+      "scrapProfitable": false,
+      "scrapAssetBacked": false,
+      "scrapConservative": false,
+      "rsiCross": false,
+      "kpiImproving": false,
+      "tailwindSupport": false,
+      "legacyRedFlag": false,
+      "snapshotImproving": "4",
+      "snapshotKnown": "4",
+      "snapshotOnly": "Yes",
       "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:HINDZINC",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 534.4,
+        "capCr": 225801.04736
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Operations are improving, The next test is whether volumes and costs hold up if metal prices soften, and whether free cash flow stays positive after growth cape",
       "stockCycle": {
         "pricePhase": "Down",
         "businessPhase": "Expanding",
         "valuationView": "Fairly valued",
         "macroImpact": "Neutral"
       },
-      "scrapProfitable": true,
-      "scrapAssetBacked": true,
-      "scrapConservative": true,
-      "rsiCross": false,
-      "kpiImproving": false,
-      "tailwindSupport": false,
-      "legacyRedFlag": false,
       "kpis": [
         {
           "name": "Zinc cost of production, ex-royalty",
@@ -534,173 +347,8 @@
           "v4": "851",
           "v5": "703",
           "legacyQuarter": ""
-        },
-        {
-          "name": "Silver production",
-          "period": "2026-09",
-          "unit": "tonnes",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "149",
-          "v1": "144",
-          "v2": "158",
-          "v3": "176",
-          "v4": "149",
-          "v5": "173",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Refined metal volume",
-          "period": "2026-09",
-          "unit": "MT",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "250",
-          "v1": "246",
-          "v2": "270",
-          "v3": "284",
-          "v4": "260",
-          "v5": "264",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "EBITDA margin",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "50",
-          "v1": "52",
-          "v2": "55",
-          "v3": "53",
-          "v4": "59",
-          "v5": "62",
-          "legacyQuarter": ""
         }
-      ],
-      "catalysts": [
-        {
-          "name": "Capacity Expansion",
-          "filingDate": "2026-11-17",
-          "confidence": "High",
-          "confirm": "Ongoing",
-          "notes": "1. ₹80,000 Crore Capex Approval (3–5 Years)\n2. Doubling Refined Metal & Silver Refinery Capacity\n3. A Zinc Industrial Park in Bhilwara (Rajasthan) and proposed fertiliser manufacturing capacity"
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Not Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "76",
-          "operatingProfitYoY": "106"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Total capex",
-          "guidancePeriod": "Next ~5 years",
-          "revisedGuidance": "₹80,000 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Integrated metal capacity",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "2 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Zinc capacity",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "1.6 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Lead capacity",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "0.4 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Silver refining capacity",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "1,500 TPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Mining capacity",
-          "guidancePeriod": "Expansion period",
-          "revisedGuidance": "35 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Additional zinc smelter capacity",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "765 KTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Additional lead smelter capacity",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "200 KTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Additional silver refining capacity",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "700 TPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Zinc cost of production",
-          "guidancePeriod": "Post expansion",
-          "revisedGuidance": "Below $1,000/t, excluding royalty"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Project return",
-          "guidancePeriod": "Long Term",
-          "revisedGuidance": "Mid-teens"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Capex funding",
-          "guidancePeriod": "Next 3–5 years",
-          "revisedGuidance": "Primarily internal accruals"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Indian zinc demand",
-          "guidancePeriod": "Next 5–10 years",
-          "revisedGuidance": "Expected to double"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Global zinc demand",
-          "guidancePeriod": "Next decade",
-          "revisedGuidance": "1.4% CAGR"
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "Reaffirmed – AAA/Stable & A1+",
-          "creditAgency": "CRISIL Ratings Limited",
-          "creditEventDate": "2026-08-07",
-          "creditStatusTrigger": "CRISIL reaffirmed AAA/Stable ratings for non-convertible debentures and long-term bank facilities, and A1+ ratings for commercial paper and short-term bank facilities. Monitor subsequent rating reviews for any change in rating or outlook."
-        }
-      ],
-      "marketQuote": {
-        "symbol": "NSE:HINDZINC",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 534.4,
-        "capCr": 225801.04736
-      }
+      ]
     },
     {
       "company": "Gravita India Ltd",
@@ -716,20 +364,20 @@
       "manualBase": "1505",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "01. Lead volume recovery\n02. GST reverse charge mechanism (RCM)\n03. RMIL capacity utilization improvement\n04. Copper backward integration\n05. US scrap procurement network",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "1023",
-      "scrapInventoryRecovery": "660",
-      "scrapReceivablesBook": "430",
-      "scrapReceivablesRecovery": "388",
-      "scrapCashBook": "139",
-      "scrapPpeBook": "824",
-      "scrapPpeRecovery": "399",
-      "scrapOtherBook": "838",
-      "scrapOtherRecovery": "622",
-      "scrapLiabilities": "958",
-      "scrapCosts": "175",
-      "scrapShares": "7.38",
+      "reratingCatalyst": "Lead volume recovery\nGST reverse charge mechanism (RCM)\nRMIL capacity utilization improvement",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
+      "scrapCosts": "",
+      "scrapShares": "",
       "scrapNotes": "",
       "companyMacroActivity": "Global & Domestic Scrap Feedstock Availability & Conversion Spreads (LME Lead/Copper Prices, Scrap-to-Metal Spreads & Domestic Formalization/RCM Rollout)",
       "tradeStatus": "",
@@ -740,50 +388,68 @@
       "majorDebtNotes": "",
       "majorGovernanceNotes": "",
       "majorStructuralNotes": "",
-      "reasonYes0": "No",
+      "reasonYes0": "",
       "reasonNotes0": "",
-      "reasonYes1": "No",
+      "reasonYes1": "",
       "reasonNotes1": "",
-      "reasonYes2": "No",
+      "reasonYes2": "",
       "reasonNotes2": "",
       "reasonYes3": "Yes",
-      "reasonNotes3": "1. FIIs (Clear Selling)\n2. Where the Shares Went (Retail Absorption)",
+      "reasonNotes3": "1. FIIs (Clear Selling) 2. Where the Shares Went (Retail Absorption)",
       "reasonYes4": "Yes",
-      "reasonNotes4": "1. The quarter as a disappointment due to underlying organic weakness and earnings downgrades\n2. Temporary raw material sourcing disruption due to geopolitical and logistics challenges.",
+      "reasonNotes4": "1. The quarter as a disappointment due to underlying organic weakness and earnings…",
       "reasonYes5": "Yes",
-      "reasonNotes5": "With ₹1,680–1,700 Cr planned through FY29 (targeting 8,00,000+ MTPA), newly commissioned plants create short-term fixed-cost drag before reaching peak output.",
-      "reasonYes6": "No",
+      "reasonNotes5": "With ₹1,680–1,700 Cr planned through FY29 (targeting 8,00,000+ MTPA), newly commissioned…",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
-      "reasonYes9": "No",
+      "reasonYes9": "",
       "reasonNotes9": "",
-      "bearValue": "800",
-      "bullValue": "2560",
-      "recoveryAssessment": "Early recovery — Not confirmed.\nSustained improvement in volume, EBITDA, ROCE and free cash flow over two consecutive quarters.",
+      "scrapProfitable": false,
+      "scrapAssetBacked": false,
+      "scrapConservative": false,
+      "rsiCross": false,
+      "kpiImproving": false,
+      "tailwindSupport": false,
+      "legacyRedFlag": false,
+      "snapshotImproving": "2",
+      "snapshotKnown": "4",
+      "snapshotOnly": "Yes",
       "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:GRAVITA",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 1376.2,
+        "capCr": 10157.519027
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Early recovery — Not confirmed.\nSustained improvement in volume, EBITDA, ROCE and free cash flow over two consecutive quarters.",
       "stockCycle": {
         "pricePhase": "Down",
         "businessPhase": "Recovering",
         "valuationView": "Fairly valued",
         "macroImpact": "Tailwind"
       },
-      "scrapProfitable": true,
-      "scrapAssetBacked": true,
-      "scrapConservative": true,
-      "rsiCross": false,
-      "kpiImproving": false,
-      "tailwindSupport": false,
-      "legacyRedFlag": false,
       "kpis": [
         {
           "name": "Lead sales volume",
           "period": "2026-09",
           "unit": "MT",
           "direction": "Higher",
-          "notes": "Due to Gulf/Middle East supply chain and scrap import disruptions.",
+          "notes": "",
           "v0": "48889",
           "v1": "44187",
           "v2": "46269",
@@ -791,218 +457,8 @@
           "v4": "43897",
           "v5": "39203",
           "legacyQuarter": ""
-        },
-        {
-          "name": "Segment EBITDA/MT (Lead)",
-          "period": "2026-09",
-          "unit": "₹/MT",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "21790",
-          "v1": "23196",
-          "v2": "23035",
-          "v3": "20300",
-          "v4": "24181",
-          "v5": "22620",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Segment EBITDA/MT (Aluminium)",
-          "period": "2026-09",
-          "unit": "(₹/MT)",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "17140",
-          "v1": "14786",
-          "v2": "14215",
-          "v3": "17885",
-          "v4": "25175",
-          "v5": "26664",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Segment EBITDA/MT (Plastic)",
-          "period": "2026-09",
-          "unit": "(₹/MT)",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "10213",
-          "v1": "10122",
-          "v2": "10462",
-          "v3": "17714",
-          "v4": "10197",
-          "v5": "10334",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Segment EBITDA/MT (Copper)",
-          "period": "2026-09",
-          "unit": "(₹/MT)",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "0",
-          "v1": "0",
-          "v2": "0",
-          "v3": "0",
-          "v4": "55151",
-          "v5": "84671",
-          "legacyQuarter": ""
         }
-      ],
-      "catalysts": [
-        {
-          "name": "Capacity Expansion",
-          "filingDate": "2026-08-19",
-          "confidence": "High",
-          "confirm": "Expected to be commissioned in phases by March 31, 2029.",
-          "notes": "1. Planned Capacity Addition: 59,200 MTPA of copper recycling capacity (added in phases)\n2. Location: Mundra, Gujarat (existing facility location, near a major port)\n3. Estimated Capex: ~₹64.00 crore"
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Not Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "38",
-          "operatingProfitYoY": "31"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Volume growth CAGR",
-          "guidancePeriod": "Vision 2030",
-          "revisedGuidance": "20–25%"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Profitability growth",
-          "guidancePeriod": "Vision 2030",
-          "revisedGuidance": "30–35%"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Return on Invested Capital (ROIC)",
-          "guidancePeriod": "Vision 2030",
-          "revisedGuidance": "~25%"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Non-lead business contribution",
-          "guidancePeriod": "Vision 2030",
-          "revisedGuidance": "35–40%"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Value-added product contribution",
-          "guidancePeriod": "Vision 2030",
-          "revisedGuidance": "60%+ (October commentary; July target was 45–50%)"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Renewable power usage",
-          "guidancePeriod": "Vision 2030",
-          "revisedGuidance": "25–30%"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Energy consumption reduction",
-          "guidancePeriod": "Vision 2030",
-          "revisedGuidance": "8–10%"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Total installed capacity",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "536,159 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Total installed capacity",
-          "guidancePeriod": "FY28",
-          "revisedGuidance": "735,559 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Total installed capacity",
-          "guidancePeriod": "FY29",
-          "revisedGuidance": "800,000+ MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Total CAPEX",
-          "guidancePeriod": "Up to FY29",
-          "revisedGuidance": "₹1,680 crore"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Existing business CAPEX",
-          "guidancePeriod": "Up to FY29",
-          "revisedGuidance": "₹815 crore"
-        },
-        {
-          "type": "Management guidance",
-          "item": "New business CAPEX",
-          "guidancePeriod": "Up to FY29",
-          "revisedGuidance": "₹865 crore"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Mundra copper recycling capacity",
-          "guidancePeriod": "By March 2029",
-          "revisedGuidance": "59,200 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Mandvi copper recycling capacity",
-          "guidancePeriod": "By October 2027",
-          "revisedGuidance": "29,400 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Sustainable copper EBITDA/MT",
-          "guidancePeriod": "Next few quarters",
-          "revisedGuidance": "₹65,000–70,000"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Copper EBITDA/MT after backward integration",
-          "guidancePeriod": "Next 2–3 years",
-          "revisedGuidance": "₹80,000–90,000"
-        },
-        {
-          "type": "Management guidance",
-          "item": "RMIL capacity utilization",
-          "guidancePeriod": "Next 2–3 quarters",
-          "revisedGuidance": "65–70%"
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "Long-term rating upgraded to AA from AA-",
-          "creditAgency": "ICRA Limited",
-          "creditEventDate": "2026-06-12",
-          "creditStatusTrigger": "1. Upgrade Triggers: Substantial increase in revenues and profitability alongside higher earnings contribution from newer segments (such as copper, lithium-ion, and rubber), while sustaining healthy liquidity, low leverage, and strong debt coverage metrics.\n\n2. Downgrade Triggers: Significant decline in revenue and profitability, operational disruptions from geopolitical issues, large debt-funded capex/acquisitions hurting leverage and coverage on a sustained basis, or interest coverage falling below 7.0 times on a sustained basis."
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "Short-term rating reaffirmed at A1+",
-          "creditAgency": "ICRA Limited",
-          "creditEventDate": "2026-06-12",
-          "creditStatusTrigger": "1. Upgrade Triggers: Substantial increase in revenues and profitability alongside higher earnings contribution from newer segments (such as copper, lithium-ion, and rubber), while sustaining healthy liquidity, low leverage, and strong debt coverage metrics.\n\n2. Downgrade Triggers: Significant decline in revenue and profitability, operational disruptions from geopolitical issues, large debt-funded capex/acquisitions hurting leverage and coverage on a sustained basis, or interest coverage falling below 7.0 times on a sustained basis."
-        }
-      ],
-      "marketQuote": {
-        "symbol": "NSE:GRAVITA",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 1376.2,
-        "capCr": 10157.519027
-      }
+      ]
     },
     {
       "company": "Indian Energy Exchange Ltd",
@@ -1018,22 +474,22 @@
       "manualBase": "99",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "1. Watch for final CERC regulations, operational/audit timelines for Grid India, and any legal/court developments. Note that management has indicated a 1.5 to 2 year preparation window post-regulations, and initial coupling focus centers on the Day-Ahead Market (DAM)—while Real-Time Market (RTM) volume share has already been around ~41%–42%.\n2. Carbon credit trading: Approval to trade Carbon Credit Certificates could create a new revenue stream.\n3. Volume and earnings growth: Sustained RTM growth, renewable-energy integration and IGX expansion could strengthen earnings expectations.\n4. Coal exchange entry: Licensing and commencement of trading through Indian Coal Exchange could provide a longer-term diversification opportunity.",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "0",
-      "scrapInventoryRecovery": "0",
-      "scrapReceivablesBook": "1.06",
-      "scrapReceivablesRecovery": "0.96",
-      "scrapCashBook": "11.90",
-      "scrapPpeBook": "15.74",
-      "scrapPpeRecovery": "4.72",
-      "scrapOtherBook": "2592.87",
-      "scrapOtherRecovery": "2343",
-      "scrapLiabilities": "1161",
-      "scrapCosts": "52.25",
-      "scrapShares": "89.2",
+      "reratingCatalyst": "Watch for final CERC regulations, operational/audit timelines for Grid India, and any…\nCarbon credit trading\nVolume and earnings growth",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
+      "scrapCosts": "",
+      "scrapShares": "",
       "scrapNotes": "",
-      "companyMacroActivity": "Track supply liquidity: sell bids divided by purchase bids on IEX's day-ahead and real-time markets, monthly.\n\nRatio rising, prices falling : Favourable for volume growth\nRatio near 1 : Neutral; watch demand\nRatio below 1, prices spiking : Supply is tight, so day-ahead volume may suffer",
+      "companyMacroActivity": "Track supply liquidity: sell bids divided by purchase bids on IEX's day-ahead and real-time markets, monthly. Ratio rising, prices falling : Favourable for volume growth Ratio near 1 : Neutral; watch demand…",
       "tradeStatus": "",
       "tradeNotes": "",
       "majorDebt": "No",
@@ -1041,44 +497,62 @@
       "majorStructural": "Yes",
       "majorDebtNotes": "",
       "majorGovernanceNotes": "",
-      "majorStructuralNotes": "1. Market coupling : Under market coupling, liquidity is pooled centrally—meaning smaller rivals (PXIL, HPX) can offer the exact same price discovery without building their own order books.\n2. Regulatory uncertainty : Once price discovery is centralized, exchanges compete primarily on transaction fees and customer rebates. Because ~78%–80% of IEX's revenue comes from transaction fees (already capped by CERC at 2 paise/kWh per side), increased competition threatens both market share and pricing power.",
-      "reasonYes0": "No",
+      "majorStructuralNotes": "",
+      "reasonYes0": "",
       "reasonNotes0": "",
-      "reasonYes1": "No",
+      "reasonYes1": "",
       "reasonNotes1": "",
-      "reasonYes2": "No",
+      "reasonYes2": "",
       "reasonNotes2": "",
       "reasonYes3": "Yes",
       "reasonNotes3": "Foreign institutional selling has been a notable headwind",
-      "reasonYes4": "No",
+      "reasonYes4": "",
       "reasonNotes4": "",
-      "reasonYes5": "No",
+      "reasonYes5": "",
       "reasonNotes5": "",
       "reasonYes6": "Yes",
-      "reasonNotes6": "According to S&P Global, IEX's share of electricity traded through India's power exchanges Decline: 7.53 percentage points.\n2025 : 82.68%\n2026 : 75.15%\nIEX still dominates DAM/RTM and absolute volumes continue to grow.",
-      "reasonYes7": "No",
+      "reasonNotes6": "According to S&P Global, IEX's share of electricity traded through India's power exchanges…",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
       "reasonYes9": "Yes",
-      "reasonNotes9": "Regulatory market coupling shifts Indian power exchanges from a winner-take-all price-discovery monopoly toward a coupled, multi-exchange utility model.",
-      "bearValue": "45",
-      "bullValue": "196",
-      "recoveryAssessment": "Early Recovery — Unconfirmed\nStrong underlying business performance supports a potential valuation recovery. However, sustainable rerating remains dependent on regulatory clarity, market share retention and transaction fee stability following market coupling.",
+      "reasonNotes9": "Regulatory market coupling shifts Indian power exchanges from a winner-take-all…",
+      "scrapProfitable": false,
+      "scrapAssetBacked": false,
+      "scrapConservative": false,
+      "rsiCross": false,
+      "kpiImproving": false,
+      "tailwindSupport": false,
+      "legacyRedFlag": false,
+      "snapshotImproving": "2",
+      "snapshotKnown": "4",
+      "snapshotOnly": "Yes",
       "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:IEX",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 107.2,
+        "capCr": 9557.162734
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Early Recovery — Unconfirmed\nStrong underlying business performance supports a potential valuation recovery. However, sustainable rerating remains dependent on ",
       "stockCycle": {
         "pricePhase": "Recovery or Base",
         "businessPhase": "Stabilising",
         "valuationView": "Fairly valued",
         "macroImpact": "Tailwind"
       },
-      "scrapProfitable": true,
-      "scrapAssetBacked": true,
-      "scrapConservative": true,
-      "rsiCross": false,
-      "kpiImproving": false,
-      "tailwindSupport": false,
-      "legacyRedFlag": false,
       "kpis": [
         {
           "name": "Total electricity volume",
@@ -1093,112 +567,8 @@
           "v4": "37.5",
           "v5": "39.7",
           "legacyQuarter": ""
-        },
-        {
-          "name": "Electricity volume growth (YoY)",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "14.9",
-          "v1": "16.1",
-          "v2": "11.9",
-          "v3": "24.3",
-          "v4": "15.9",
-          "v5": "12.7",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "RTM trading volume",
-          "period": "2026-09",
-          "unit": "BU",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "12.98",
-          "v1": "14.9",
-          "v2": "12.7",
-          "v3": "14.3",
-          "v4": "16",
-          "v5": "16.5",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "EBITDA margin",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "85.64",
-          "v1": "86.7",
-          "v2": "83.7",
-          "v3": "85.7",
-          "v4": "82.9",
-          "v5": "84.6",
-          "legacyQuarter": ""
         }
-      ],
-      "catalysts": [
-        {
-          "name": "Monthly Sales Data",
-          "filingDate": "2026-12-03",
-          "confidence": "High",
-          "confirm": "November 2026 volume up 19.3% YoY, with record RTM volume",
-          "notes": "Electricity volume 13,606 MU (+19.3% YoY). \nRTM 5,896 MU (+39.3%), highest ever. \nTAM 1,995 MU (+188%). \nDAM 4,831 MU (-14.8%). \nGreen market 884 MU (+8.4%). \nRECs 7.47 lakh (+57.5%). \nNational energy consumption 136.5 BU (+11%)."
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Not Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Not Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "8",
-          "operatingProfitYoY": "6"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Term-Ahead Market contract extension",
-          "guidancePeriod": "Subject to CERC approval",
-          "revisedGuidance": "11 months, from 3 months"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Market coupling implementation",
-          "guidancePeriod": "Management estimate; conditional on final regulations",
-          "revisedGuidance": "1.5–2 years"
-        },
-        {
-          "type": "Management guidance",
-          "item": "RTM bidding window",
-          "guidancePeriod": "1 April 2027 (proposed)",
-          "revisedGuidance": "5 minutes"
-        },
-        {
-          "type": "Management guidance",
-          "item": "RTM market clearing time",
-          "guidancePeriod": "1 April 2027 (proposed)",
-          "revisedGuidance": "10 minutes"
-        },
-        {
-          "type": "Management guidance",
-          "item": "RTM gate closure time",
-          "guidancePeriod": "Subject to final regulations",
-          "revisedGuidance": "50 minutes"
-        }
-      ],
-      "marketQuote": {
-        "symbol": "NSE:IEX",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 107.2,
-        "capCr": 9557.162734
-      }
+      ]
     },
     {
       "company": "Cochin Shipyard Ltd",
@@ -1214,20 +584,20 @@
       "manualBase": "968",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "1. Indian Navy NGSV contract\n2. Drydocks World joint venture\n3. New dry dock utilisation and commercial exports\n4. Shipbuilding margin recovery",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "2380.25",
-      "scrapInventoryRecovery": "1785.19",
-      "scrapReceivablesBook": "775.70",
-      "scrapReceivablesRecovery": "659.35",
-      "scrapCashBook": "166.88",
-      "scrapPpeBook": "3747",
-      "scrapPpeRecovery": "2436",
-      "scrapOtherBook": "7038",
-      "scrapOtherRecovery": "5278",
-      "scrapLiabilities": "9885",
-      "scrapCosts": "0",
-      "scrapShares": "26.31",
+      "reratingCatalyst": "Indian Navy NGSV contract\nDrydocks World joint venture\nNew dry dock utilisation and commercial exports",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
+      "scrapCosts": "",
+      "scrapShares": "",
       "scrapNotes": "",
       "companyMacroActivity": "Indian Navy Capital Expenditure ( Naval fleet expansion & modernisation spending )",
       "tradeStatus": "",
@@ -1236,38 +606,28 @@
       "majorGovernance": "Yes",
       "majorStructural": "Yes",
       "majorDebtNotes": "",
-      "majorGovernanceNotes": "Temporary delays by the Government of India in appointing the required number of Independent and Woman Directors",
-      "majorStructuralNotes": "1. Heavy reliance on Indian Navy and Government of India defense contracts\n2. Exposure to steel and other raw material prices\n3. Foreign exchange fluctuations\n4. Project execution and working-capital requirements",
-      "reasonYes0": "No",
+      "majorGovernanceNotes": "",
+      "majorStructuralNotes": "",
+      "reasonYes0": "",
       "reasonNotes0": "",
-      "reasonYes1": "No",
+      "reasonYes1": "",
       "reasonNotes1": "",
       "reasonYes2": "Yes",
-      "reasonNotes2": "Cochin Shipyard is exposed to fluctuations in raw material prices, particularly steel, copper, aluminium, machinery and other shipbuilding materials.",
-      "reasonYes3": "No",
+      "reasonNotes2": "Cochin Shipyard is exposed to fluctuations in raw material prices, particularly steel,…",
+      "reasonYes3": "",
       "reasonNotes3": "",
       "reasonYes4": "Yes",
       "reasonNotes4": "Costs increased faster than revenue",
-      "reasonYes5": "No",
+      "reasonYes5": "",
       "reasonNotes5": "",
-      "reasonYes6": "No",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
       "reasonYes9": "Yes",
-      "reasonNotes9": "Technology transformation - High\nGlobal competition - High\nGreen shipping transition - High\nInfrastructure gap - High\nCSL adapting to changes - Yes",
-      "bearValue": "428",
-      "bullValue": "1922",
-      "recoveryAssessment": "Recovery Awaited\nStrong order-book visibility supports recovery potential. However, deteriorating margins, negative cash flow and rising debt indicate that fundamental recovery is not yet established.",
-      "coverage": "Published",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Stabilising",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Headwind"
-      },
+      "reasonNotes9": "Technology transformation - High Global competition - High Green shipping transition - High…",
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1275,35 +635,35 @@
       "kpiImproving": false,
       "tailwindSupport": false,
       "legacyRedFlag": false,
+      "snapshotImproving": "1",
+      "snapshotKnown": "3",
+      "snapshotOnly": "Yes",
+      "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:COCHINSHIP",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 1065,
+        "capCr": 28018.10307
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Recovery Awaited\nStrong order-book visibility supports recovery potential. However, deteriorating margins, negative cash flow and rising debt indicate that fund",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Stabilising",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Headwind"
+      },
       "kpis": [
-        {
-          "name": "Unexecuted Order Book",
-          "period": "2026-09",
-          "unit": " ₹ Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "0",
-          "v1": "0",
-          "v2": "0",
-          "v3": "0",
-          "v4": "22000",
-          "v5": "22000",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "New Order Inflow",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "0",
-          "v1": "0",
-          "v2": "0",
-          "v3": "0",
-          "v4": "21900",
-          "v5": "21900",
-          "legacyQuarter": ""
-        },
         {
           "name": "Shipbuilding segment PBIT margin",
           "period": "2026-09",
@@ -1317,131 +677,8 @@
           "v4": "9.1",
           "v5": "-0.8",
           "legacyQuarter": ""
-        },
-        {
-          "name": "Ship repair segment PBIT margin",
-          "period": "2026-09",
-          "unit": " %",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "44.2",
-          "v1": "18.7",
-          "v2": "15.5",
-          "v3": "9.6",
-          "v4": "34.3",
-          "v5": "30.8",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Shipbuilding segment revenue",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "439",
-          "v1": "759",
-          "v2": "1000",
-          "v3": "1200",
-          "v4": "700",
-          "v5": "783",
-          "legacyQuarter": ""
         }
-      ],
-      "catalysts": [
-        {
-          "name": "Memorandum of Understanding",
-          "filingDate": "2025-09-23",
-          "confidence": "High",
-          "confirm": "Strategic collaboration and planned/proposed investments; exact execution timelines and final investment approvals are not specified",
-          "notes": "Cochin Shipyard Limited (CSL) signs strategic shipbuilding MoU with HD Korea Shipbuilding & Offshore Engineering (HD KSOE) and a second MoU with Guidance (Government of Tamil Nadu) during the \"Samudra se Samriddhi - Transforming India's Maritime Sector\" event."
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "12.93",
-          "operatingProfitYoY": "-42.86"
-        },
-        {
-          "type": "Major order wins",
-          "item": "MoD Naval Vessel Normal Refit & Re-powering",
-          "orderValue": "500",
-          "executionYears": "2",
-          "orderMargin": "25",
-          "orderDate": "2026-10-16"
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "Reaffirmed & Assigned (CARE AAA; Stable / CARE A1+)",
-          "creditAgency": "CareEdge Ratings",
-          "creditEventDate": "2026-10-12",
-          "creditStatusTrigger": "CARE AAA; Stable / CARE A1+ reaffirmed & assigned across ₹22,691 Cr facilities/bonds (incl. ₹2,475 Cr new & enhanced limits). Next triggers: GoI stake <51%, sustained order book/PBILDT margin decline, GoI policy shift reducing strategic importance, or ~₹6,000 Cr capex & 50:50 ISRF JV execution/approvals."
-        },
-        {
-          "type": "Management guidance",
-          "item": "Order book after NGSV contract signing",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "₹27,000 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "ISRF revenue",
-          "guidancePeriod": "Next 2 years",
-          "revisedGuidance": "₹600 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "ISRF revenue",
-          "guidancePeriod": "Next 5 years",
-          "revisedGuidance": "₹1,000–1,200 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Vadinar ship repair initial revenue",
-          "guidancePeriod": "After 3 years from environmental clearance",
-          "revisedGuidance": "₹300 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Tuticorin facility scaled revenue",
-          "guidancePeriod": "Next 7–8 years",
-          "revisedGuidance": "₹1,800–2,000 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Green Maritime Propulsion JV revenue",
-          "guidancePeriod": "2031",
-          "revisedGuidance": "₹640 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Total vessel deliveries",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "10 vessels"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Expected order wins",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "₹6,300 Cr"
-        }
-      ],
-      "marketQuote": {
-        "symbol": "NSE:COCHINSHIP",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 1065,
-        "capCr": 28018.10307
-      }
+      ]
     },
     {
       "company": "ITC LTD",
@@ -1457,8 +694,8 @@
       "manualBase": "308",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "1. No further excise/cess hike in the next Union Budget\n2. Successful price increases\n3. Stabilisation of cigarette demand",
-      "scrapEnabled": "No",
+      "reratingCatalyst": "No further excise/cess hike in the next Union Budget\nSuccessful price increases\nStabilisation of cigarette demand",
+      "scrapEnabled": "",
       "scrapInventoryBook": "",
       "scrapInventoryRecovery": "",
       "scrapReceivablesBook": "",
@@ -1480,37 +717,27 @@
       "majorStructural": "Yes",
       "majorDebtNotes": "",
       "majorGovernanceNotes": "",
-      "majorStructuralNotes": "1. Significant increase in cigarette taxation effective February 2026\n2. Rising competition from illicit and smuggled cigarettes.",
-      "reasonYes0": "No",
+      "majorStructuralNotes": "",
+      "reasonYes0": "",
       "reasonNotes0": "",
       "reasonYes1": "Yes",
-      "reasonNotes1": "The legal cigarette industry is experiencing volume and profitability pressure following the February 2026 tax hike and subsequent price increases.",
+      "reasonNotes1": "The legal cigarette industry is experiencing volume and profitability pressure following the…",
       "reasonYes2": "Yes",
-      "reasonNotes2": "ITC faces raw material cost inflation across its FMCG and paperboard businesses.\n\nWheat : Aashirvaad, Sunfeast\nPalm oil : Biscuits, snacks and packaged foods\nCocoa : Chocolates and biscuits\nLeaf tobacco : Cigarettes\nWood and pulp : Paperboards and packaging\nCrude oil derivatives : Packaging and logistics",
+      "reasonNotes2": "ITC faces raw material cost inflation across its FMCG and paperboard businesses. Wheat :…",
       "reasonYes3": "Yes",
       "reasonNotes3": "Persistent FII stake reduction, partially offset by DII accumulation.",
-      "reasonYes4": "Yes",
-      "reasonNotes4": "Due to higher cigarette taxation, weaker cigarette demand and raw material inflation.",
-      "reasonYes5": "No",
+      "reasonYes4": "",
+      "reasonNotes4": "",
+      "reasonYes5": "",
       "reasonNotes5": "",
-      "reasonYes6": "No",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
-      "reasonYes9": "Yes",
-      "reasonNotes9": "The disruption comes from tax policy and illicit trade, not from a new technology or business model.",
-      "bearValue": "198",
-      "bullValue": "411",
-      "recoveryAssessment": "Early Recovery — Unconfirmed\n\nPartial fundamental recovery is visible through sequential cigarette profitability improvement, FMCG growth and paperboard recovery. However, declining cigarette volumes and negative YoY operating leverage indicate that the core business turnaround remains unconfirmed.",
-      "coverage": "Published",
-      "stockCycle": {
-        "pricePhase": "Recovery or Base",
-        "businessPhase": "Stabilising",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Neutral"
-      },
+      "reasonYes9": "",
+      "reasonNotes9": "",
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1518,6 +745,34 @@
       "kpiImproving": false,
       "tailwindSupport": false,
       "legacyRedFlag": false,
+      "snapshotImproving": "3",
+      "snapshotKnown": "5",
+      "snapshotOnly": "Yes",
+      "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:ITC",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 296.5,
+        "capCr": 371529.831481
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Early Recovery — Unconfirmed\n\nPartial fundamental recovery is visible through sequential cigarette profitability improvement, FMCG growth and paperboard recover",
+      "stockCycle": {
+        "pricePhase": "Recovery or Base",
+        "businessPhase": "Stabilising",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Neutral"
+      },
       "kpis": [
         {
           "name": "Cigarette volume growth",
@@ -1532,115 +787,8 @@
           "v4": "-5",
           "v5": "-8",
           "legacyQuarter": ""
-        },
-        {
-          "name": "Cigarette EBIT",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "5499",
-          "v1": "5462",
-          "v2": "5487",
-          "v3": "5797",
-          "v4": "3769",
-          "v5": "4044",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "FMCG-Others revenue",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "5800",
-          "v1": "6059",
-          "v2": "6110",
-          "v3": "6352",
-          "v4": "6688",
-          "v5": "7218",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "FMCG-Others EBIT margin",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "6.88",
-          "v1": "7.24",
-          "v2": "7.34",
-          "v3": "8.28",
-          "v4": "7.25",
-          "v5": "7.99",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Paperboards & Packaging EBIT",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "151",
-          "v1": "181",
-          "v2": "189",
-          "v3": "233",
-          "v4": "217",
-          "v5": "273",
-          "legacyQuarter": ""
         }
-      ],
-      "catalysts": [
-        {
-          "name": "Acquisition",
-          "filingDate": "2026-09-28",
-          "confidence": "High",
-          "confirm": "Completed",
-          "notes": "ITC acquired the remaining 52.5% stake in Sproutlife Foods (Yoga Bar) for approximately ₹645 crore, increasing ownership to 100%. Yoga Bar's revenue grew 126% YoY to ₹452 crore in FY26. The acquisition strengthens ITC's premium health foods portfolio and FMCG growth potential."
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Not Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "Reaffirmed A1+",
-          "creditAgency": "ICRA",
-          "creditEventDate": "2026-11-30",
-          "creditStatusTrigger": "Superior liquidity, negligible debt and strong cash generation support the rating. Monitor further cigarette taxation, profitability deterioration and major debt-funded expansion."
-        },
-        {
-          "type": "Management guidance",
-          "item": "Total Capital Expenditure (Capex)",
-          "guidancePeriod": "5 Year",
-          "revisedGuidance": "₹20,000 crore"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Annual Capex Run-Rate",
-          "guidancePeriod": "Per year",
-          "revisedGuidance": "~₹3,000 crore"
-        },
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "3.93",
-          "operatingProfitYoY": "-15.68"
-        }
-      ],
-      "marketQuote": {
-        "symbol": "NSE:ITC",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 296.5,
-        "capCr": 371529.831481
-      }
+      ]
     },
     {
       "company": "Tata Steel Ltd",
@@ -1656,20 +804,20 @@
       "manualBase": "175",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "1. Consolidated EBITDA per tonne exceeding ₹14,000.\n2. Higher steel realisations and easing coking coal costs.\n3. UK operations approaching break-even by Q4 FY27.\n4. ₹7,000 crore cost savings target in FY27.\n5. Net Debt/EBITDA declining below 2x.\n6. Netherlands green steel regulatory clarity.\n7. Successful APL Apollo acquisition and downstream synergies.",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "53557.99",
-      "scrapInventoryRecovery": "34812",
-      "scrapReceivablesBook": "5157.51",
-      "scrapReceivablesRecovery": "4642",
-      "scrapCashBook": "7530.01",
-      "scrapPpeBook": "150700.91",
-      "scrapPpeRecovery": "41099.92",
-      "scrapOtherBook": "50203.88",
-      "scrapOtherRecovery": "21340",
-      "scrapLiabilities": "206839.44",
-      "scrapCosts": "7417",
-      "scrapShares": "1248",
+      "reratingCatalyst": "Consolidated EBITDA per tonne exceeding ₹14,000.\nHigher steel realisations and easing coking coal costs.\nUK operations approaching break-even by Q4 FY27.",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
+      "scrapCosts": "",
+      "scrapShares": "",
       "scrapNotes": "",
       "companyMacroActivity": "Domestic HRC Steel–Raw Material Cost Spread (₹/tonne)",
       "tradeStatus": "",
@@ -1680,36 +828,26 @@
       "majorDebtNotes": "",
       "majorGovernanceNotes": "",
       "majorStructuralNotes": "",
-      "reasonYes0": "No",
+      "reasonYes0": "",
       "reasonNotes0": "",
       "reasonYes1": "Yes",
-      "reasonNotes1": "1. Weak global steel demand, particularly in Europe.\n2. Excess Chinese steel supply and export pressure.",
+      "reasonNotes1": "1. Weak global steel demand, particularly in Europe. 2. Excess Chinese steel supply and…",
       "reasonYes2": "Yes",
-      "reasonNotes2": "Primary commodity : Coking Coal\n\n1. Higher imported coking coal prices negatively impacted operating costs. \n2. Coal blending strategies partially mitigated the impact.",
+      "reasonNotes2": "Primary commodity : Coking Coal 1. Higher imported coking coal prices negatively impacted…",
       "reasonYes3": "Yes",
-      "reasonNotes3": "1. FII ownership declined during Q2 FY27, while domestic mutual funds increased their holdings significantly. \n2. This indicates foreign institutional selling pressure rather than widespread institutional exit.",
-      "reasonYes4": "No",
+      "reasonNotes3": "1. FII ownership declined during Q2 FY27, while domestic mutual funds increased their…",
+      "reasonYes4": "",
       "reasonNotes4": "",
-      "reasonYes5": "Yes",
-      "reasonNotes5": "Kalinganagar Phase II capitalisation has increased depreciation, while higher finance costs and ongoing expansion constrain near-term profitability and free cash flow",
-      "reasonYes6": "No",
+      "reasonYes5": "",
+      "reasonNotes5": "",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
-      "reasonYes9": "Yes",
-      "reasonNotes9": "1. Transition from blast furnaces to electric arc furnaces (EAF)\n2. European environmental regulations\n3. Structural decline in Chinese steel demand\n4. Carbon emission costs\n5. Substitution of steel by alternative materials\n6. Netherlands green steel agreement deadline (1 March 2027)",
-      "bearValue": "85",
-      "bullValue": "254",
-      "recoveryAssessment": "Early Recovery Phase",
-      "coverage": "Published",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Deteriorating",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Neutral"
-      },
+      "reasonYes9": "",
+      "reasonNotes9": "",
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -1717,6 +855,34 @@
       "kpiImproving": false,
       "tailwindSupport": false,
       "legacyRedFlag": false,
+      "snapshotImproving": "2",
+      "snapshotKnown": "5",
+      "snapshotOnly": "Yes",
+      "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:TATASTEEL",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 158.4,
+        "capCr": 197751.553916
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Early Recovery Phase",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Deteriorating",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Neutral"
+      },
       "kpis": [
         {
           "name": "Consolidated EBITDA per Tonne",
@@ -1731,200 +897,8 @@
           "v4": "12900",
           "v5": "13500",
           "legacyQuarter": ""
-        },
-        {
-          "name": "India EBITDA per Tonne",
-          "period": "2026-09",
-          "unit": "₹/tonne",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "15800",
-          "v1": "15600",
-          "v2": "13700",
-          "v3": "15900",
-          "v4": "19200",
-          "v5": "17800",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "India Steel Delivery Volume",
-          "period": "2026-09",
-          "unit": "Million tonnes",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "4.8",
-          "v1": "5.6",
-          "v2": "6",
-          "v3": "6.2",
-          "v4": "5.2",
-          "v5": "6",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "European EBITDA (Netherlands + UK)",
-          "period": "2026-09",
-          "unit": "₹ crore",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "139.7",
-          "v1": "151.5",
-          "v2": "-171.2",
-          "v3": "32.6",
-          "v4": "-301.6",
-          "v5": "71",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Consolidated Net Debt / EBITDA",
-          "period": "2026-09",
-          "unit": "Times",
-          "direction": "Lower",
-          "notes": "",
-          "v0": "3.2",
-          "v1": "3",
-          "v2": "2.6",
-          "v3": "2.3",
-          "v4": "2.3",
-          "v5": "2.4",
-          "legacyQuarter": ""
         }
-      ],
-      "catalysts": [
-        {
-          "name": "Revised APL Apollo Tubes Stake Acquisition",
-          "filingDate": "2026-12-01",
-          "confidence": "High",
-          "confirm": "Revised transaction approved by the Board. Existing 9.91% stake acquired. Further acquisition and open offer pending regulatory approvals.",
-          "notes": "Tata Steel plans to increase its APL Apollo stake to approximately 42.5%, including an additional 26% open offer at ₹2,301.40/share worth up to ₹16,756 crore. Combined tubes and colour-coated steel capacity could reach 15.5 MTPA. The proposed transfer of existing downstream businesses has been cancelled."
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Not Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "[ICRA]A1+ — Retained (Unchanged)",
-          "creditAgency": "ICRA Limited",
-          "creditEventDate": "2026-12-03",
-          "creditStatusTrigger": "ICRA retained its A1+ rating on Tata Steel's ₹20,000 crore commercial paper programme despite the proposed APL Apollo acquisition involving a potential ₹26,442 crore cash outflow. Next triggers: acquisition funding structure, open offer acceptance, regulatory approvals, consolidated leverage, liquidity and operational synergies."
-        },
-        {
-          "type": "Management guidance",
-          "item": "Cost transformation savings",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "₹7,000 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Iron ore sales volume",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "10 MT"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Iron ore sales volume",
-          "guidancePeriod": "FY28",
-          "revisedGuidance": "14-15 MT"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Netherlands steel production",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "6.5 MT"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Netherlands average quarterly production",
-          "guidancePeriod": "H2FY27",
-          "revisedGuidance": "1.7 MT"
-        },
-        {
-          "type": "Management guidance",
-          "item": "UK EBITDA",
-          "guidancePeriod": "Q4FY27",
-          "revisedGuidance": "Near break-even"
-        },
-        {
-          "type": "Management guidance",
-          "item": "UK sales volume required for break-even",
-          "guidancePeriod": "Quarterly",
-          "revisedGuidance": "0.5–0.6 MT"
-        },
-        {
-          "type": "Management guidance",
-          "item": "NINL capacity expansion",
-          "guidancePeriod": "FY30",
-          "revisedGuidance": "4.8 MTPA"
-        },
-        {
-          "type": "Management guidance",
-          "item": "India steel realisation",
-          "guidancePeriod": "Q3FY27",
-          "revisedGuidance": "+₹3,500–3,600/tonne"
-        },
-        {
-          "type": "Management guidance",
-          "item": "UK steel realisation",
-          "guidancePeriod": "Q3FY27",
-          "revisedGuidance": "+£28–30/tonne"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Netherlands blended steel realisation",
-          "guidancePeriod": "Q3FY27",
-          "revisedGuidance": "−€11/tonne"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Netherlands like-for-like steel realisation",
-          "guidancePeriod": "Q3FY27",
-          "revisedGuidance": "+€30/tonne"
-        },
-        {
-          "type": "Management guidance",
-          "item": "India coking coal consumption cost",
-          "guidancePeriod": "Q3FY27",
-          "revisedGuidance": "+$15/tonne"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Netherlands coking coal consumption cost",
-          "guidancePeriod": "Q3FY27",
-          "revisedGuidance": "+$15/tonne"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Netherlands iron ore consumption cost",
-          "guidancePeriod": "Q3FY27",
-          "revisedGuidance": "−$5/tonne"
-        },
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q1 FY27",
-          "revenueYoY": "12",
-          "operatingProfitYoY": "18.39"
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "CARE AA+; Stable (Reaffirmed)",
-          "creditAgency": "CareEdge Ratings",
-          "creditEventDate": "2026-12-19",
-          "creditStatusTrigger": "Monitor APL Apollo acquisition/open-offer funding & debt impact, UK/Netherlands restructuring, 2030 captive mine expiries, and mining tax ruling. \nUpgrade triggers: sustained revenue/profitability/cash-flow gains, lower leverage, strong liquidity. \nDowngrade triggers: net debt/PBILDT > 3.0x, overall gearing > 1.50x, or weaker TSPL linkages."
-        }
-      ],
-      "marketQuote": {
-        "symbol": "NSE:TATASTEEL",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 158.4,
-        "capCr": 197751.553916
-      }
+      ]
     },
     {
       "company": "Transformers & Rectifiers India Ltd",
@@ -1940,20 +914,20 @@
       "manualBase": "308",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "1. Backward Integration: Commissioning of ₹1,250 Cr manufacturing facilities by Q1 FY28.\n2. Capacity Expansion: Changodar ramp-up to 35,000 MVA, supporting higher revenue execution.\n3. Margin Expansion: Expected 200–300 bps improvement from backward integration by FY29.\n4. Cash Flow Recovery: Working capital cycle reduction from 154 to 110–120 days and positive free cash flow.\n5. Governance Improvement: Resolution of QIP utilisation concerns and reduction in promoter pledging.",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "723.26",
-      "scrapInventoryRecovery": "433.96",
-      "scrapReceivablesBook": "1077.27",
-      "scrapReceivablesRecovery": "771.95",
-      "scrapCashBook": "14.43",
-      "scrapPpeBook": "509.00",
-      "scrapPpeRecovery": "264",
-      "scrapOtherBook": "693.08",
-      "scrapOtherRecovery": "346",
-      "scrapLiabilities": "1331.82",
-      "scrapCosts": "122.50",
-      "scrapShares": "30",
+      "reratingCatalyst": "Backward Integration\nCapacity Expansion\nMargin Expansion",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
+      "scrapCosts": "",
+      "scrapShares": "",
       "scrapNotes": "",
       "companyMacroActivity": "India's Transmission Transformer Capacity Additions (GVA)",
       "tradeStatus": "",
@@ -1964,36 +938,26 @@
       "majorDebtNotes": "",
       "majorGovernanceNotes": "",
       "majorStructuralNotes": "",
-      "reasonYes0": "No",
+      "reasonYes0": "",
       "reasonNotes0": "",
-      "reasonYes1": "No",
+      "reasonYes1": "",
       "reasonNotes1": "",
       "reasonYes2": "Yes",
-      "reasonNotes2": "1. Copper - High\n2. CRGO electrical steel - High\n3. Transformer oil - Medium\n4. Aluminium - Medium\n5. Commodity cost pressure exists",
+      "reasonNotes2": "1. Copper - High 2. CRGO electrical steel - High 3. Transformer oil - Medium 4. Aluminium -…",
       "reasonYes3": "Yes",
-      "reasonNotes3": "Sustained institutional exit is a likely contributor to selling pressure and valuation derating.",
-      "reasonYes4": "No",
+      "reasonNotes3": "Sustained institutional exit is a likely contributor to selling pressure and valuation…",
+      "reasonYes4": "",
       "reasonNotes4": "",
-      "reasonYes5": "No",
+      "reasonYes5": "",
       "reasonNotes5": "",
-      "reasonYes6": "No",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
-      "reasonYes9": "No",
+      "reasonYes9": "",
       "reasonNotes9": "",
-      "bearValue": "161",
-      "bullValue": "471",
-      "recoveryAssessment": "Early fundamental recovery\nOperational recovery is visible, but sustainable financial recovery requires positive free cash flow, improved working capital efficiency and resolution of governance concerns.",
-      "coverage": "Published",
-      "stockCycle": {
-        "pricePhase": "Down",
-        "businessPhase": "Recovering",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Tailwind"
-      },
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -2001,6 +965,34 @@
       "kpiImproving": false,
       "tailwindSupport": false,
       "legacyRedFlag": false,
+      "snapshotImproving": "3",
+      "snapshotKnown": "5",
+      "snapshotOnly": "Yes",
+      "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:TARIL",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 272.8,
+        "capCr": 8188.523952
+      },
+      "catalystAvailability": {
+        "Quarterly earnings": "",
+        "Management guidance": "",
+        "Major order wins": "",
+        "Promoter Action": "",
+        "Credit Rating": "",
+        "Other / imported catalysts": ""
+      },
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Early fundamental recovery\nOperational recovery is visible, but sustainable financial recovery requires positive free cash flow, improved working capital effici",
+      "stockCycle": {
+        "pricePhase": "Down",
+        "businessPhase": "Recovering",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Tailwind"
+      },
       "kpis": [
         {
           "name": "Unexecuted order book",
@@ -2015,160 +1007,8 @@
           "v4": "6630",
           "v5": "7237",
           "legacyQuarter": ""
-        },
-        {
-          "name": "New order inflow",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "665",
-          "v1": "592",
-          "v2": "665",
-          "v3": "244",
-          "v4": "2114",
-          "v5": "1169",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Sales revenue",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "529",
-          "v1": "460",
-          "v2": "737",
-          "v3": "783",
-          "v4": "572",
-          "v5": "739",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Operating profit margin",
-          "period": "2026-09",
-          "unit": "%",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "17",
-          "v1": "11",
-          "v2": "17",
-          "v3": "15",
-          "v4": "16",
-          "v5": "17",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Tender inquiry pipeline",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "18000",
-          "v1": "18700",
-          "v2": "16500",
-          "v3": "23000",
-          "v4": "23000",
-          "v5": "21000",
-          "legacyQuarter": ""
         }
-      ],
-      "catalysts": [
-        {
-          "name": "QIP Fund Utilisation",
-          "filingDate": "2026-12-04",
-          "confidence": "High",
-          "confirm": "Unresolved — Fund utilisation verification and compliance clarification pending.",
-          "notes": "India Ratings flagged ₹25.05 Cr of capex deviation, ₹21.08 Cr of excess general corporate purpose utilisation and inadequate fund tracing. ₹120.21 Cr of QIP proceeds remain unutilised. Revised expenditure completion timeline is March 2027."
-        },
-        {
-          "name": "Backward Integration",
-          "filingDate": "2026-10-27",
-          "confidence": "High",
-          "confirm": "Under construction since December 2025. Commercial operations targeted for Q1 FY28.",
-          "notes": "₹1,250 Cr investment in three manufacturing facilities at Chiyada, Gujarat, for bushings up to 800 kV, pressboard and insulation materials, and CTC conductors. Annual revenue potential of approximately ₹2,000 Cr at full operations."
-        }
-      ],
-      "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
-        "Major order wins": "Available",
-        "Promoter Action": "Not Available",
-        "Credit Rating": "Available",
-        "Other / imported catalysts": ""
-      },
-      "monitors": [
-        {
-          "type": "Major order wins",
-          "item": "GETCO — Shunt Reactors & Auto Transformers",
-          "orderValue": "300",
-          "executionYears": "2.25",
-          "orderMargin": "16",
-          "orderDate": "2026-10-02"
-        },
-        {
-          "type": "Credit Rating",
-          "creditRatingAction": "IND A+ / Stable / IND A1+ — Affirmed & Additional Facilities Assigned",
-          "creditAgency": "India Ratings & Research (Ind-Ra)",
-          "creditEventDate": "2026-07-12",
-          "creditStatusTrigger": "Existing ₹1,050 Cr bank facilities affirmed at IND A+/Stable/IND A1+. Additional ₹500 Cr facilities assigned the same rating. Next positive trigger: credit rating upgrade supported by improved cash flow, lower working capital requirements and controlled leverage.\n Copy status & next trigger"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Revenue",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "₹3,200 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Quarterly revenue execution requirement",
-          "guidancePeriod": "Q3–Q4 FY27",
-          "revisedGuidance": "~₹900 Cr per quarter"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Revenue target",
-          "guidancePeriod": "Late FY29 / Early 2030",
-          "revisedGuidance": "US$1 billion"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Existing order book billing",
-          "guidancePeriod": "Next 18–24 months",
-          "revisedGuidance": "₹7,237 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Working capital cycle",
-          "guidancePeriod": "FY27-end",
-          "revisedGuidance": "110–120 days"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Changodar expansion capex",
-          "guidancePeriod": "FY27 project",
-          "revisedGuidance": "150 Cr"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Backward integration full margin benefits",
-          "guidancePeriod": "FY29",
-          "revisedGuidance": "N/A"
-        },
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "60",
-          "operatingProfitYoY": "148"
-        }
-      ],
-      "marketQuote": {
-        "symbol": "NSE:TARIL",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 272.8,
-        "capCr": 8188.523952
-      }
+      ]
     },
     {
       "company": "Adani Enterprises Ltd",
@@ -2184,20 +1024,20 @@
       "manualBase": "2850",
       "valuationLevelRating": "",
       "valuationNotes": "",
-      "reratingCatalyst": "",
-      "scrapEnabled": "Yes",
-      "scrapInventoryBook": "27429.29",
-      "scrapInventoryRecovery": "19200.50",
-      "scrapReceivablesBook": "13773.33",
-      "scrapReceivablesRecovery": "11018.66",
-      "scrapCashBook": "7958.09",
-      "scrapPpeBook": "81908.71",
-      "scrapPpeRecovery": "49145.23",
-      "scrapOtherBook": "163788.64",
-      "scrapOtherRecovery": "72425.62",
-      "scrapLiabilities": "191144.78",
-      "scrapCosts": "4792",
-      "scrapShares": "135.36",
+      "reratingCatalyst": "1. Two consecutive quarters of airport EBITDA above ₹1,800 crore 2. The market currently values…",
+      "scrapEnabled": "",
+      "scrapInventoryBook": "",
+      "scrapInventoryRecovery": "",
+      "scrapReceivablesBook": "",
+      "scrapReceivablesRecovery": "",
+      "scrapCashBook": "",
+      "scrapPpeBook": "",
+      "scrapPpeRecovery": "",
+      "scrapOtherBook": "",
+      "scrapOtherRecovery": "",
+      "scrapLiabilities": "",
+      "scrapCosts": "",
+      "scrapShares": "",
       "scrapNotes": "",
       "companyMacroActivity": "Track India's monthly domestic air passenger traffic",
       "tradeStatus": "",
@@ -2208,38 +1048,26 @@
       "majorDebtNotes": "",
       "majorGovernanceNotes": "",
       "majorStructuralNotes": "",
-      "reasonYes0": "No",
+      "reasonYes0": "",
       "reasonNotes0": "",
-      "reasonYes1": "No",
+      "reasonYes1": "",
       "reasonNotes1": "",
-      "reasonYes2": "No",
+      "reasonYes2": "",
       "reasonNotes2": "",
       "reasonYes3": "Yes",
       "reasonNotes3": "GQG reportedly sold about ₹6,702 crore of shares in a 21 December block deal.",
-      "reasonYes4": "No",
+      "reasonYes4": "",
       "reasonNotes4": "",
       "reasonYes5": "Yes",
-      "reasonNotes5": "Over the next two years, the company expects to spend ₹35,000–40,000 crore annually on capital projects, mainly in airports, data centers, and PVC. This substantial investment program is putting pressure on near-term profits.",
-      "reasonYes6": "No",
+      "reasonNotes5": "Over the next two years, the company expects to spend ₹35,000–40,000 crore annually on…",
+      "reasonYes6": "",
       "reasonNotes6": "",
-      "reasonYes7": "No",
+      "reasonYes7": "",
       "reasonNotes7": "",
       "reasonYes8": "",
       "reasonNotes8": "",
-      "reasonYes9": "No",
+      "reasonYes9": "",
       "reasonNotes9": "",
-      "reasonYes10": "Yes",
-      "reasonNotes10": "1. MIAL CBI/MCA investigations — ongoing. The auditor issued a modified/qualified opinion because there was insufficient evidence regarding the alleged diversion of approximately ₹845.76 cr and related PPE of approximately ₹433.52 cr.\n\n2. NMIAL MCA investigation — ongoing under Section 210(1) of the Companies Act. An on-site inspection took place in Mar 2026, and the company expects no adjustment to its financial statements.\n\n3. Customs duty disputes — previously disclosed. CESTAT dismissed the Customs appeals in Jun 2026, meaning they are no longer a material ongoing overhang.\n\n4. OFAC settlement — ₹2,644.02 cr was paid and recorded as an exceptional item in Q1 FY27. The matter is one-time and complete.",
-      "bearValue": "2150",
-      "bullValue": "3450",
-      "recoveryAssessment": "Recovery is underway, but a confirmed turnaround has not yet made the company investable. GQG’s exit has eliminated the largest known source of selling pressure, and the underlying business is showing genuine signs of recovery.",
-      "coverage": "Published",
-      "stockCycle": {
-        "pricePhase": "Distribution",
-        "businessPhase": "Expanding",
-        "valuationView": "Fairly valued",
-        "macroImpact": "Neutral"
-      },
       "scrapProfitable": false,
       "scrapAssetBacked": false,
       "scrapConservative": false,
@@ -2247,226 +1075,41 @@
       "kpiImproving": false,
       "tailwindSupport": false,
       "legacyRedFlag": false,
-      "kpis": [
-        {
-          "name": "Airports passenger movement",
-          "period": "2026-09",
-          "unit": "mn",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "23.4",
-          "v1": "22.6",
-          "v2": "24.7",
-          "v3": "24.7",
-          "v4": "24.2",
-          "v5": "21.2",
-          "legacyQuarter": "",
-          "primary": "Yes"
-        },
-        {
-          "name": "Airports EBITDA",
-          "period": "2026-09",
-          "unit": "Cr",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "1094",
-          "v1": "1062",
-          "v2": "1568",
-          "v3": "1670",
-          "v4": "1633",
-          "v5": "1641",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "ANIL module sales",
-          "period": "2026-09",
-          "unit": "MW",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "1350",
-          "v1": "1093",
-          "v2": "997",
-          "v3": "1464",
-          "v4": "1340",
-          "v5": "1478",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Mining services dispatch",
-          "period": "2026-09",
-          "unit": "MMT",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "12.1",
-          "v1": "10.5",
-          "v2": "10.7",
-          "v3": "16.1",
-          "v4": "11.8",
-          "v5": "10.7",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Copper sales volume",
-          "period": "2026-09",
-          "unit": "KT",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "11.5",
-          "v1": "11.8",
-          "v2": "30.7",
-          "v3": "59.6",
-          "v4": "64.7",
-          "v5": "80.6",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "IRM sales volume",
-          "period": "2026-09",
-          "unit": " MMT",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "12.8",
-          "v1": "11.3",
-          "v2": "11.2",
-          "v3": "9.3",
-          "v4": "8.3",
-          "v5": "7.4",
-          "legacyQuarter": ""
-        },
-        {
-          "name": "Data centre operational capacity",
-          "period": "2026-09",
-          "unit": "MW",
-          "direction": "Higher",
-          "notes": "",
-          "v0": "36",
-          "v1": "36.6",
-          "v2": "51",
-          "v3": "55",
-          "v4": "65.4",
-          "v5": "94.6",
-          "legacyQuarter": ""
-        }
-      ],
-      "catalysts": [
-        {
-          "name": "Rumour Verification",
-          "filingDate": "2026-12-21",
-          "confidence": "Unknown",
-          "confirm": "",
-          "notes": "An ET article dated 17 Dec 2026 reported talks with IndiGo co-founder Rakesh Gangwal about an airline venture. AEL clarified that it is not currently considering any material engagement related to the reported matter and will disclose any material developments as required.",
-          "eventId": "EV-a7733468-7f63-4f5e-a4a5-114460af6206",
-          "financialImpact": "None disclosed",
-          "eventImpact": "Neutral",
-          "eventCategory": "Other material events"
-        },
-        {
-          "name": "Early closure of public NCD issue",
-          "filingDate": "2026-12-10",
-          "confidence": "Unknown",
-          "confirm": "",
-          "notes": "The management committee approved the early closure of the public NCD issue on Friday, 11 December 2026, instead of its originally scheduled closing date of Tuesday, 22 December 2026.",
-          "eventId": "EV-3c8aea44-acf8-483a-9b09-4482ce4b15fe",
-          "financialImpact": "Issue size up to ₹1,000 crore (base ₹500 crore + retention of oversubscription up to ₹500 crore)",
-          "eventImpact": "Positive",
-          "eventCategory": "Fundraising"
-        }
-      ],
+      "snapshotImproving": "4",
+      "snapshotKnown": "7",
+      "snapshotOnly": "Yes",
+      "coverage": "Published",
+      "marketQuote": {
+        "symbol": "NSE:ADANIENT",
+        "date": "2026-12-24",
+        "source": "NSE daily MCAP report",
+        "close": 2286.8,
+        "capCr": 309502.413105
+      },
       "catalystAvailability": {
-        "Quarterly earnings": "Available",
-        "Management guidance": "Available",
+        "Quarterly earnings": "",
+        "Management guidance": "",
         "Major order wins": "",
         "Promoter Action": "",
         "Credit Rating": "",
         "Other / imported catalysts": ""
       },
-      "monitors": [
-        {
-          "type": "Quarterly earnings",
-          "lastQuarter": "Q2 FY27",
-          "revenueYoY": "75",
-          "operatingProfitYoY": "81",
-          "operatingMargin": "15",
-          "netProfitYoY": "122",
-          "cashFlowDirection": "Improving",
-          "debtMovement": "Increasing"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Navi Mumbai airport ramp-up",
-          "guidancePeriod": "Next financial year / stated as Q1 2028",
-          "revisedGuidance": "20 mn annual capacity; 5 mn/quarter run-rate"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Data centre operational capacity",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "120–150 MW"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Data centre operational capacity to start billing",
-          "guidancePeriod": "Next 12–18 months",
-          "revisedGuidance": "~500 MW"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Group capex run-rate; heavy lifting by airports, data centres, PVC",
-          "guidancePeriod": "Next couple of years",
-          "revisedGuidance": "Group capex run-rate; heavy lifting by airports, data centres, PVC"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Copper plant utilisation",
-          "guidancePeriod": "FY27",
-          "revisedGuidance": "80–85% (from 64% in Q2 FY27)"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Copper long-term EBITDA margin",
-          "guidancePeriod": "Long term",
-          "revisedGuidance": "4–6% of revenue"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Solar cell line commissioning",
-          "guidancePeriod": "End FY27",
-          "revisedGuidance": "6 GW"
-        },
-        {
-          "type": "Management guidance",
-          "item": "Balance ingot/wafer capacity",
-          "guidancePeriod": "By 2028",
-          "revisedGuidance": ">6 GW"
-        },
-        {
-          "type": "Management guidance",
-          "item": "PVC Mundra project",
-          "guidancePeriod": "First part commissioning next fiscal; stabilisation over next 6–9 months",
-          "revisedGuidance": "1 MMTPA; ₹26,000 crore capex"
-        }
-      ],
-      "signalRsi": "34.49",
-      "screeningDate": "2026-12-27",
-      "screeningPrice": "2287",
-      "screeningHigh": "3887",
-      "screeningCapCr": "309502",
-      "dailyValueMn": "8",
+      "monitors": [],
+      "catalysts": [],
+      "recoveryAssessment": "Recovery is underway, but a confirmed turnaround has not yet made the company investable. GQG’s exit has eliminated the largest known source of selling pressure",
       "finalRecovery": "Early Recovery",
-      "thesisItems": [
-        {
-          "description": "1.  Two consecutive quarters of airport EBITDA above ₹1,800 crore\n2.  The market currently values AdaniConneX at 30x EV/EBITDA. That premium is only defensible if the 500 MW billing ramp actually happens on schedule, The first hard evidence will be FY27-end operational capacity hitting 120–150 MW and the first quarter of material lease billing from the new capacity\n3. Utilisation above 80% with margins holding at the 4–6%",
-          "priority": "",
-          "expectedPeriod": "",
-          "evidence": "",
-          "relatedKpi": "",
-          "status": ""
-        }
-      ],
+      "stockCycle": {
+        "pricePhase": "Distribution",
+        "businessPhase": "Expanding",
+        "valuationView": "Fairly valued",
+        "macroImpact": "Neutral"
+      },
+      "reasonYes10": "Yes",
+      "reasonNotes10": "1. MIAL CBI/MCA investigations — ongoing. The auditor issued a modified/qualified opinion…",
       "upcoming": [
         {
-          "catalystId": "CAT-1156074d-be10-4d29-9f35-47dd8bca688a",
-          "name": "1. Navi Mumbai route ramp / T1 shift\n2. MIAL investigation resolution\n3. Solar cell 6 GW commissioning\n4. PVC first-phase commissioning\n5. Data-centre 120–150 MW operational",
+          "catalystId": "",
+          "name": "1. Navi Mumbai route ramp / T1 shift 2. MIAL investigation resolution 3. Solar cell 6 GW…",
           "category": "",
           "announcementDate": "",
           "expectedPeriod": "",
@@ -2483,13 +1126,23 @@
           "relatedEventId": ""
         }
       ],
-      "marketQuote": {
-        "symbol": "NSE:ADANIENT",
-        "date": "2026-12-24",
-        "source": "NSE daily MCAP report",
-        "close": 2286.8,
-        "capCr": 309502.413105
-      }
+      "kpis": [
+        {
+          "name": "Airports passenger movement",
+          "period": "2026-09",
+          "unit": "mn",
+          "direction": "Higher",
+          "notes": "",
+          "v0": "23.4",
+          "v1": "22.6",
+          "v2": "24.7",
+          "v3": "24.7",
+          "v4": "24.2",
+          "v5": "21.2",
+          "legacyQuarter": "",
+          "primary": "Yes"
+        }
+      ]
     }
   ],
   "macro": {

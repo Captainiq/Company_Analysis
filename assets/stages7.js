@@ -21,7 +21,7 @@ const Stages7=(()=>{
         <div class="grid three">
           ${dated(s,'screeningDate','Screening date')}
           ${bounded(s,'screeningPrice','Screening closing price (₹)',0.000001)}
-          ${bounded(s,'screeningHigh','52-week high at screening (₹)',0.000001)}
+          ${bounded(s,'screeningAllTimeHigh','All-time high (₹)',0.000001)}
           ${bounded(s,'signalRsi','Weekly RSI at screening',0,100)}
           ${bounded(s,'screeningCapCr','Market cap at screening (₹ Cr)',0.000001)}
           ${bounded(s,'dailyValueMn','Average daily traded value (₹ million)',0)}
@@ -30,10 +30,10 @@ const Stages7=(()=>{
   function screenMetrics(s){
     const historical=filled(s.screeningDate)||filled(s.screeningPrice)||filled(s.screeningCapCr);
     const cap=historical?num(s.screeningCapCr):screeningCap(s);
-    const rsi=num(s.signalRsi),fall=pos(s.screeningPrice)?delta(s.screeningPrice,s.screeningHigh):null;
+    const rsi=num(s.signalRsi),fall=pos(s.screeningPrice)?delta(s.screeningPrice,s.screeningAllTimeHigh):null;
     const read=(name,value,known,met)=>`<div><dt>${name}</dt><dd>${esc(value)}<span class="tag74" data-state="${known&&met?'yes':''}">${!known?'Unknown':met?'Met':'Outside'}</span></dd></div>`;
     return `<dl class="checks74">
-      ${line('Fall from 52-week high',difference4(fall))}
+      ${line('Fall from all-time high',difference4(fall))}
       ${read('Weekly RSI below 30',fmt(rsi),rsi!==null&&rsi>=0&&rsi<=100,rsi<30)}
       ${read((historical?'Screening':pos(s.cap)?'Current':'Available')+' cap above ₹5,000 Cr',cap>0?'₹'+fmt(cap,0)+' Cr':'—',cap>0,cap>5000)}
     </dl>${fall>0?'<p class="hint">Check the high. The screening close exceeds it.</p>':''}`;
@@ -44,7 +44,7 @@ const Stages7=(()=>{
     if(publishedDetail()&&!screeningKeys.some(k=>filled(s[k])))return block.closest('.card').remove();
     block.innerHTML=screenMetrics(s)+facts([
       ['Screening date',firstDate(s.screeningDate)],['Screening close',Investor.price(s.screeningPrice)],
-      ['52-week high',Investor.price(s.screeningHigh)],['Daily traded value',num(s.dailyValueMn)==null?'':'₹'+measured(s.dailyValueMn,' million')]]);
+      ['All-time high',Investor.price(s.screeningAllTimeHigh)],['Daily traded value',num(s.dailyValueMn)==null?'':'₹'+measured(s.dailyValueMn,' million')]]);
   }
   function updateScreen(s){
     const node=$('screenMetrics74');
@@ -138,7 +138,7 @@ const Stages7=(()=>{
     return select+`<div class="range74 grid wide" ${r.direction==='Target range'?'':'hidden'}>
       ${entry('targetMin','Target minimum','number')}${entry('targetMax','Target maximum','number')}</div>
       ${arrayfield('kpis',i,r,'primary','Primary leading indicator','select',['','Yes']).replace('Select…','No')}
-      ${entry('managementTarget','Management target')}`;
+      `;
   }
   function kpiInput(s,r,el){
     if(el.dataset.field==='primary'&&r.primary==='Yes'){
@@ -154,7 +154,7 @@ const Stages7=(()=>{
   }
   function kpiInfo(r){
     const range=r.direction==='Target range'?fmt(num(r.targetMin))+' – '+fmt(num(r.targetMax)):'';
-    return facts([['Management target',r.managementTarget],['Target range',range],
+    return facts([['Target range',range],
       ['Supporting notes',r.notes]]);
   }
   function indicators(s,i,tools){
