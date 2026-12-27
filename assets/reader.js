@@ -240,3 +240,19 @@ function observePerformance(){
   }
 }
 
+
+// Public shortcuts in the mobile More menu.
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-short76]');
+  if(!b)return;
+  menu31(false);
+  if(!publicReader())return;
+  if(b.dataset.short76==='owner'){location.hash='owner';return}
+  viewTo('public');
+  if(b.dataset.short76==='saved')return savedDialog();
+  if(readerSelection.size>=2)return compareStudies();
+  readerMode='research';render();
+  const box=document.querySelector('[data-compare]');
+  if(box){box.focus();box.scrollIntoView({block:'center'})}
+  toast('Select two or three studies, then choose Compare.');
+});

@@ -17,15 +17,11 @@
 .fold75>summary small{display:block;margin-top:3px}
 .fold75[open]>summary,.fold75>summary:hover{background:var(--bg);border-radius:9px}
 .body75{padding:0 16px 14px}
-.facts75,.delivery75 dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:12px 0}
+.facts75{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:12px 0}
 .track75 dd,.tracking-editor dd{font-weight:600;margin:3px 0 0;color:var(--ink);font-size:15px}
 .source75{display:block;color:var(--accent);width:fit-content;max-width:100%;min-height:36px}
-.delivery75,.evidence75 .facts75>div,.order75,.guide-preview75{background:var(--bg);padding:14px 16px;border-radius:10px}
-.delivery75{display:grid;align-items:center;grid-template-columns:minmax(180px,1fr) minmax(0,3fr);gap:16px;margin:12px 0}
-.delivery75>div{display:grid;gap:2px;font-size:13px;color:var(--muted)}
-.delivery75 strong{font-size:26px;color:var(--accent)}
-.delivery75 dl,.evidence75 .facts75{margin:0;gap:10px}
-.delivery75 dd{font-size:18px}
+.evidence75 .facts75>div,.order75{background:var(--bg);padding:14px 16px;border-radius:10px}
+.evidence75 .facts75{margin:0;gap:10px}
 .availability75{padding-block:5px;border-bottom:1px solid var(--line)}
 .availability75 label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
 .availability75 input{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
@@ -36,8 +32,6 @@
 .tone-expansion{color:var(--accent);background:var(--soft)}
 .tone-invalid{color:var(--danger);background:var(--bg)}
 @media(max-width:1050px){
- .delivery75{grid-template-columns:1fr}
- .delivery75>div{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px}
  .facts75{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:620px){
@@ -45,17 +39,14 @@
  .fold75>summary::after{grid-column:2}
  .fold75>summary .tag75{justify-self:start;grid-column:1}
  .body75{padding-inline:12px}
- .delivery75 dl{grid-template-columns:repeat(2,minmax(0,1fr))}
  .head75 h3,.availability75>span{flex-basis:100%}
  .company-events .head75 h3{flex-basis:auto}
- .evidence75 .facts75>div,.delivery75{padding:12px}
+ .evidence75 .facts75>div{padding:12px}
  .facts75{gap:12px}
  .availability75>div{gap:2px 10px}
 }
 @media(max-width:370px){
  .facts75{grid-template-columns:minmax(0,1fr)}
- .delivery75 dl>div{display:flex;align-items:center;justify-content:space-between}
- .delivery75 dl{grid-template-columns:1fr}
 }
 .track75 .body75:not(:has(> :not(dl:empty))){display:none}
 /* One readable text row per entry. Preserve intentional line breaks in research notes. */
@@ -69,3 +60,22 @@
 .tracking-editor:has([data-field="eventSource"])>h3{display:none}
 .tracking-editor>.field:has([data-field="eventSource"]){margin-top:12px}
 .tracking-editor>.field textarea{min-height:7rem}
+
+.guidance75 .guidance-table7{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px}
+.guidance75 .guidance-table7 :is(th,td){padding:12px;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+.guidance75 th{background:var(--bg);color:var(--muted);font-size:13px}
+.guidance75 .guidance-table7 th:first-child{width:24%}
+.guidance75 .guidance-table7 th:nth-child(2){width:19%}
+.guidance75 td{border-bottom:1px solid var(--line);line-height:1.55}
+.guidance75 td>div{display:flex;align-items:start;gap:12px;justify-content:space-between}
+.guidance75 td span{white-space:pre-line;min-width:0}
+.guidance75 td button{flex:none;min-height:44px}
+@media(max-width:720px){
+  .guidance75 :is(table,tbody,tr,td){display:block}
+  .guidance75 thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .guidance75 tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+  .guidance75 .guidance-table7 td{padding:0;border:none}
+  .guidance75 td:before{display:block;content:attr(data-label);font-size:13px;color:var(--muted)}
+  .guidance75 td:last-child{grid-column:1/-1}
+  .guidance75 td>div{flex-direction:column;gap:8px}
+}

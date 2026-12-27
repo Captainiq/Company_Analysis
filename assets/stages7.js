@@ -199,6 +199,8 @@ const Stages7=(()=>{
   function validate(d){
     if(d.kpis.filter(r=>r.primary==='Yes').length>1||d.kpis.some(r=>Object.hasOwn(r,'primary')&&r.primary!=='Yes'))
       throw Error('Choose only one primary KPI.');
+    if(!['','Yes','No'].includes(d.reasonYes10??'')||d.reasonYes10!=='Yes'&&d.reasonNotes10)
+      throw Error('Invalid company-related reason.');
     for(const key of ['screeningDate','valuationReviewDate',...declineReasons.map(({i})=>'reasonDate'+i)])
       if(d[key]&&!validOrderDate(d[key]))throw Error('Invalid research date.');
     for(const {i} of declineReasons)

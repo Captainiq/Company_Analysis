@@ -1,8 +1,6 @@
-// The publication editor never modifies a frozen preview. Only the selected public fields cross the boundary.
+// Only the selected public fields cross the publication boundary.
 const coverageModes=['Draft','Under research','Published','Under review','Archived'];
 const scheduleKeys7=['nextResultsDate','reviewDate'];
-const evidenceFields=['analystName','analystBio','disclosure','references','focusReasons'];
-const publicationOptions=mode=>coverageModes.map(v=>`<option ${v===mode?'selected':''}>${v}</option>`).join('');
 function lastStudy(s){
   const ticker=String(s.ticker||'').trim().toUpperCase();
   const possible=(publicData?.details||[]).filter(row=>ticker?
@@ -63,63 +61,6 @@ function researchNotes(s){
     ${refs.length?'<ul>'+refs.join('')+'</ul>':''}
     </details>`;
 }
-function openNotes(){
-  if(!canManage()||editing||view!=='overview')return;
-  const s=current(),dlg=$('publicationEditor'),form=dlg.querySelector('form');
-  const mode=defaultCoverage(s);
-  const flags=reviewFlags(mode==='Under review'&&lastStudy(s)||shareableStudy(s));
-  const reasons=orderedReasons(s);
-  const input=(key,label,multi=false)=>`<label>${label}${multi?`<textarea rows="3" maxlength="2000" name="${key}">${esc(s[key])}</textarea>`:`<input maxlength="200" name="${key}" value="${esc(s[key])}">`}</label>`;
-  const choices=reasons.map(({r,i})=>`<option value="${i}">${esc(r)}</option>`).join('');
-  form.innerHTML=`<h2>Publication settings</h2><p>${esc(s.company)} · Apply saves your choices privately. Review the frozen export before publishing.</p>
-    <label>Visibility<select name="publishMode">${publicationOptions(mode)}</select></label>
-    <p>Only studies with all seven public stages complete can be shared. Draft, Under research and Archived stay private. Under review keeps the last complete public version.</p>
-    ${flags.length?`<details><summary>${flags.length} publication check${flags.length===1?'':'s'}</summary><ul>${flags.map(f=>'<li>'+esc(f)+'</li>').join('')}</ul></details>`:''}
-    <h3>Public credits and evidence</h3>
-    ${input('analystName','Analyst or research team')}${input('analystBio','Analyst profile',true)}
-    ${input('disclosure','Conflicts and disclosures',true)}${input('references','References · One HTTPS link or document citation per line',true)}
-    <h3>Monitoring dates</h3>
-    <p>Optional. Use confirmed calendar dates. Leave unknown dates blank.</p>
-    ${scheduleKeys7.map((key,i)=>`<label>${i?'Next research review':'Next expected quarterly result'}
-      <input type="date" name="${key}" value="${validOrderDate(s[key])?s[key]:''}"></label>`).join('')}
-    <label class="share-dates7"><input name="shareSchedule" type="checkbox" ${s.shareSchedule===true?'checked':''}>Include monitoring dates in public previews and exports</label>
-    <label class="share-dates7"><input name="shareStageDetails" type="checkbox" ${s.shareStageDetails===true?'checked':''}>Include additional Stage 01–04 research in public previews and exports</label>
-    <p>Includes screening readings, previous fair value and KPI management targets. Valuation history and ratings stay private.</p>
-    <p>Selected reasons and their evidence, KPI notes, primary designation and target range used for direction are part of the standard study.</p>
-    <label class="share-dates7"><input name="shareMonitoring" type="checkbox" ${s.shareMonitoring===true?'checked':''}>Include earnings and monitoring details in public previews and exports</label>
-    <p>Includes event assessments and links, open catalyst and rerating descriptions, guidance targets and results, sources, quarterly earnings details, macro drivers, final recovery status and investment thesis. Revision history stays private. Share cycle selections separately in Preview.</p>
-    ${reasons.length?`<h3>Lead reasons</h3><p>Choose up to three reasons from Stage 02.</p>
-      ${reasons.slice(0,3).map((_,i)=>`<label>Reason ${i+1}<select name="reason${i}"><option value="">Use study order</option>${choices}</select></label>`).join('')}
-      `:''}
-    <p role="alert"></p><footer><button type="button" data-close>Cancel</button><button class="primary">Apply changes</button></footer>`;
-  for(const [j,id] of String(s.focusReasons||'').split(',').entries())if(form.elements['reason'+j])form.elements['reason'+j].value=id;
-  form.querySelector('[data-close]').onclick=()=>dlg.close();
-  form.onsubmit=e=>{
-    e.preventDefault();if(!canManage()||current()!==s)return;
-    const data=new FormData(form),prefs=['reason0','reason1','reason2'].map(k=>data.get(k)).filter(Boolean);
-    const warn=t=>form.querySelector('[role="alert"]').textContent=t;
-    if(new Set(prefs).size!==prefs.length)return warn('Select each reason only once.');
-    if(data.get('publishMode')==='Under review'&&!lastStudy(s))return warn('There is no matching published study to retain.');
-    for(const k of scheduleKeys7)if(data.get(k)&&!validOrderDate(data.get(k)))return warn('Check the monitoring date.');
-    for(const k of scheduleKeys7){
-      const value=data.get(k);
-      if(value||validOrderDate(s[k]))s[k]=value;
-    }
-    if(data.has('shareMonitoring'))s.shareMonitoring=true;
-    else delete s.shareMonitoring;
-    if(data.has('shareStageDetails'))s.shareStageDetails=true;
-    else delete s.shareStageDetails;
-    if(data.has('shareSchedule'))s.shareSchedule=true;
-    else delete s.shareSchedule;
-    for(const k of [...evidenceFields,'publishMode'])if(data.has(k))s[k]=data.get(k).trim();
-    s.focusReasons=prefs.join(',');
-    dlg.close();save();render();$('main').querySelector('[data-publish-settings]')?.focus({preventScroll:true});
-  };
-  dlg.onclose=()=>{if(!dlg.open)form.replaceChildren()};
-  dlg.showModal();
-}
-document.addEventListener('click',e=>{if(e.target.closest('[data-publish-settings]'))openNotes()});
-// Always evaluate the version a reader could see, including the public cap estimate.
 function publicStudyComplete(s){
   if(!s||s.coverage==='Under research')return false;
   const study=shareableStudy(s);
@@ -127,7 +68,7 @@ function publicStudyComplete(s){
     // Check eligibility after withholding unshared thesis entries and achievement events.
     return completion({...study,thesisItems:[],catalysts:study.catalysts.filter(r=>!r.generatedEvent)},true).every(Boolean);
   }
-  return completion(study,true).every(Boolean);
+  return completion({...study,thesisItems:(study.thesisItems||[]).filter(r=>!Tracking7.closed(r))},true).every(Boolean);
 }
 function previewRows(){
   const rows=[];
@@ -135,7 +76,8 @@ function previewRows(){
     if(!SwingData.vftc(s))continue;
     const mode=defaultCoverage(s);
     const prior=lastStudy(s);
-    const ready=publicStudyComplete(s),retain=publicStudyComplete(prior);
+    const basic=publicStudyComplete({...s,shareMonitoring:false});
+    const ready=basic||publicStudyComplete({...s,shareMonitoring:true}),retain=publicStudyComplete(prior);
     if(!ready&&!(mode==='Under review'&&retain))continue;
     const options=[['Draft','Keep private']];
     if(ready)options.push(['Published','Include study']);
@@ -149,7 +91,11 @@ function previewRows(){
       </label>
       ${!ready?'<small>Only the previous public version is complete.</small>':''}
       <small data-public-close></small>
-      ${s.shareMonitoring?'<small>Current study includes earnings and monitoring details.</small>':''}
+      ${ready?`<div data-study-sharing>
+        <label><input type="checkbox" data-share-extra="shareStageDetails" autocomplete="off" ${s.shareStageDetails===true?'checked':''}> Include additional Stage 01–04 details</label>
+        <label><input type="checkbox" data-share-extra="shareMonitoring" autocomplete="off" ${s.shareMonitoring===true?'checked':''} ${basic?'':'required'}> Include earnings, events, recovery and catalysts${basic?'':' (required for this study)'}</label>
+        ${scheduleKeys7.some(key=>validOrderDate(s[key]))?`<label><input type="checkbox" data-share-extra="shareSchedule" autocomplete="off" ${s.shareSchedule===true?'checked':''}> Include research dates</label>`:''}
+      </div>`:''}
       ${Object.keys(cycleValues(s)).length||prior?.stockCycle?`<label><input data-share-cycle type="checkbox" autocomplete="off" value="${esc(s.id)}"> Include Stock Cycle Assessment</label>`:''}
       <div data-review-flags></div>
     </div>`);
@@ -184,6 +130,11 @@ function syncPreviewChoices(){
       summary.textContent=summary.hidden?'':rs(num(record.price))+' · '+publicCloseDate(record);
     }
     row.dataset.version=el.value;
+    const fields=row.querySelector('[data-study-sharing]');
+    if(fields){
+      fields.hidden=el.value!=='Published';
+      for(const input of fields.querySelectorAll('[data-share-extra]'))input.disabled=fields.hidden;
+    }
     const cycle=row.querySelector('[data-share-cycle]');
     const available=!!source&&Object.keys(cycleValues(source)).length>0;
     if(cycle){
@@ -204,7 +155,9 @@ function syncPreviewChoices(){
     if(el.checked)swingCount++;
   }
   if(swingCount)$('previewCount').textContent+=' · '+swingCount+' swing';
-  $('cycleSharePreview').disabled=!included&&!swingCount;
+  const needsConsent=$('cycleCompanies').querySelector('[data-share-extra]:enabled:required:not(:checked)');
+  if(needsConsent)$('previewCount').textContent+=' · Check required sharing options or keep the study private';
+  $('cycleSharePreview').disabled=!!needsConsent||(!included&&!swingCount);
   if(swingCount)$('clearStudies').disabled=false;
 }
 function setStudySelection(include){

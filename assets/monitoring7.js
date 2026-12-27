@@ -2,7 +2,6 @@
 const Monitoring7=(()=>{
   const T=Tracking7,{categories,statuses,recovery}=T.schema;
   const impacts=['Positive','Neutral','Negative','Uncertain'];
-  const thesisStates=['Intact','Strengthening','Weakening','Under review','Invalidated'];
   const canEdit=()=>canManage()&&!publishedDetail();
   const date=d=>validOrderDate(d)?date4(d):'';
   const number=n=>num(n)==null?'':fmt(num(n));
@@ -82,7 +81,6 @@ const Monitoring7=(()=>{
     return card75('Event history',rows||'<p class="event-empty31">No events recorded yet.</p>',
       add('catalysts','Add event'),'event31 company-events');
   }
-  // The calendar links to the same records, including dated entries from older libraries.
   function description(s,key,value,action){
     return `<div class="description7" tabindex="-1" data-disclosure-key="${esc(prefix(s)+key)}"><p>${esc(value)}</p>${action}</div>`;
   }
@@ -96,27 +94,19 @@ const Monitoring7=(()=>{
     return card75('Upcoming Catalysts',rows||empty('upcoming catalysts'),add('upcoming','Add catalyst'),'outlook75');
   }
   function guidance(s){
-    const type='Management guidance',stats=T.deliveryStats(s);
-    const summary=`<div class="delivery75"><div><small>Management delivery rate</small>
-      <strong>${pct(stats.rate)}</strong><span>${stats.done} of ${stats.total} evaluated</span></div>
-      <dl>${T.delivery.map(k=>`<div><dt>${k}</dt><dd>${stats.counts[k]}</dd></div>`).join('')}</dl></div>`;
-    const rows=stats.rows.map(({row:r,result,ratio,eligible})=>{
-      const i=s.monitors.indexOf(r),target=r.targetType==='Range'?meta([r.targetValue||'—',r.targetHigh||'—'].join(' – '),r.targetUnit):
-        meta(r.targetType==='Numeric'?r.targetRule:'',r.targetValue,r.targetUnit);
-      return fold(s,'guidance'+i,r.item,meta(r.guidancePeriod,r.targetType),result,
-        line('Management statement',r.revisedGuidance)+information([['Announcement',date(r.guidanceDate)],['Target',target],
-          ['Actual',filled(r.actualValue)?meta(r.actualValue,r.targetUnit):''],['Achievement',pct(ratio)],
-          ['Recorded status',r.outcome],['Included in delivery rate',eligible?'Yes':'No']])+line('Notes',r.guidanceNotes)+
-          source(r.guidanceSource)+history(r)+edit('monitors',i));
+    const type='Management guidance';
+    const rows=T.available(s,type).map(r=>{
+      const cell=(label,value)=>`<td data-label="${label}">${esc(value||'—')}</td>`;
+      return `<tr>${cell('Category',r.item)}${cell('Period',r.guidancePeriod)}
+        <td data-label="Management statement"><div><span>${esc(r.revisedGuidance||'—')}</span>${edit('monitors',s.monitors.indexOf(r))}</div></td></tr>`;
     }).join('');
-    const next=stats.rows[0]?.row;
-    const action=button('edit-guidance',next?'Review guidance':'+ Add guidance',next?`data-index="${s.monitors.indexOf(next)}"`:'');
+    const table=rows?`<table class="guidance-table7" aria-label="Management guidance">
+      <thead><tr><th scope="col">Category</th><th scope="col">Period</th><th scope="col">Management statement</th></tr></thead>
+      <tbody>${rows}</tbody></table>`:empty('management guidance');
     const imported=monitorNamesForStage(s,5).includes('Other / imported catalysts')?
       `<details class="journal75"><summary>Imported milestones</summary>${availabilityPicker(s,'Other / imported catalysts')}${s.monitors.map((r,i)=>
         !Object.hasOwn(monitorGuide,r.type)?line(r.type,r.item)+information([['Observed',r.observed],['Expected',r.expected],['Notes',r.notes]])+edit('monitors',i):'').join('')}</details>`:'';
-    return card75('Management Guidance Tracker',availabilityPicker(s,type)+(rows?summary+
-      hint('Achieved ÷ evaluated commitments due by today. Pending reviews, unavailable items and future periods are excluded.')+rows:
-      empty('available guidance'))+imported,action+(next?addMonitor(type,'Add guidance'):''));
+    return card75('Management Guidance',availabilityPicker(s,type)+table+imported,addMonitor(type,'Add guidance'),'guidance75');
   }
 
   function quarter(s){
@@ -168,27 +158,10 @@ const Monitoring7=(()=>{
       (canEdit()?hint('Only your selection changes this status. A price move cannot confirm business recovery.'):''),
       section('status','Set status'));
   }
-  function investment(s){
-    const items=[['Original investment thesis',s.originalThesis],['Current assessment',s.thesisAssessment],
-      ['Supporting evidence',s.thesisSupport],['Contradicting evidence',s.thesisContradictions],['Invalidation conditions',s.thesisInvalidation]];
-    const notes=items.map(([k,v])=>line(k,v)).join('');
-    if(!canEdit()&&!notes&&!s.thesisStatus)return '';
-    return card75('Investment Thesis',tag(s.thesisStatus)+(notes||empty('thesis notes'))+
-      information([['Next review',date(s.reviewDate)]]),section('investment'));
-  }
-  function watch(s){
-    const primary=leadingKpi7(s),next=Investor.nextCatalyst(s,today(),false),g=T.deliveryStats(s).next;
-    const open=T.timeline(s).find(x=>x.group===3)?.row;
-    const values=[['Primary leading KPI',primary?.name],['Next catalyst',next?meta(next.name,next.label):meta(open?.name,open?.expectedPeriod)],
-      ['Next guidance review',g?meta(g.row.item,g.row.guidancePeriod,g.result==='Awaiting review'?g.result:''):''],
-      ['Most important unresolved risk',T.risk(s)],['Next fundamental review',date(s.reviewDate)]];
-    if(!canEdit()&&!values.some(([,v])=>filled(v)))return '';
-    return card75('What to Monitor Next',information(values.map(([k,v])=>[k,v||'Not recorded'])),'','watch75');
-  }
   function read(s){
     if(step===4)return eventLog(s);
-    if(step===5)return thesis(s)+upcoming(s)+guidance(s);
-    return evidence(s)+cycleCard(s)+macro(s)+recoveryNote(s)+finalStatus(s)+investment(s)+watch(s);
+    if(step===5)return guidance(s);
+    return evidence(s)+cycleCard(s)+macro(s)+recoveryNote(s)+finalStatus(s)+thesis(s)+upcoming(s);
   }
 
   // Render only the requested record inside the existing owner dialog.
@@ -198,11 +171,7 @@ const Monitoring7=(()=>{
     if(k==='macro')return macroActivityPanel(s);
     if(k==='status')return '<h3>Final recovery status</h3>'+f(s,'finalRecovery','Owner assessment','select',['',...recovery])+
       hint('Select Not Assessed to override an earlier heading. Leaving the selection blank uses the assessment heading.');
-    return '<h3>Investment thesis</h3>'+grid(f(s,'thesisStatus','Thesis status','select',['',...thesisStates]),
-      f(s,'reviewDate','Next fundamental review date','date'),f(s,'originalThesis','Original investment thesis','textarea',[],true),
-      f(s,'thesisAssessment','Current thesis assessment','textarea',[],true),f(s,'thesisSupport','Supporting evidence','textarea'),
-      f(s,'thesisContradictions','Contradicting evidence','textarea'),f(s,'thesisInvalidation','Thesis invalidation conditions','textarea',[],true))+
-      hint('The next review date is shared with the Investment Snapshot and publication settings.');
+    return '';
   }
   function editor(s,scope){
     if(scope.section!=null)return `<section class="card tracking-editor">${editSection(s,scope.section)}</section>`;
@@ -212,8 +181,7 @@ const Monitoring7=(()=>{
       const field=arrayfield(key,i,r,name,label,select?'select':kind,select?['',...kind]:[]);
       return kind==='date'&&name!=='nextReviewDate'?field.replace('type="date"',`type="date" max="${today()}"`):field;
     };
-    const periodLabel='Expected period · 2027-03-15, Mar 2027, Q4 FY27 or FY27';
-    const historyNote=key==='upcoming'||key==='thesisItems'?'':history(r);
+    const historyNote=key==='upcoming'||key==='thesisItems'||r.type==='Management guidance'?'':history(r);
     const wrap=(title,body)=>`<section class="card tracking-editor record"><h3>${esc(title)}</h3>${body}${historyNote}
       ${scope.isNew?'':'<button type="button" class="remove" data-remove7>Remove</button>'}</section>`;
     const existing=html=>html.replace(/<button class="remove"[^>]*>Remove<\/button>/,'')
@@ -228,14 +196,8 @@ const Monitoring7=(()=>{
         input('cashFlowDirection','Cash flow direction',['Improving','Stable','Deteriorating','Uncertain']),
         input('debtMovement','Debt movement',['Increasing','Stable','Decreasing','Uncertain']))+'<div class="earnings-result">'));
     if(r.type==='Management guidance')return wrap('Management guidance',
-      grid(input('item','Guidance category'),input('guidanceDate','Announcement date','date'),
-        input('revisedGuidance','Management statement','textarea'),input('guidancePeriod',periodLabel),
-        input('targetType','Guidance type',['Numeric','Range','Qualitative']),
-        input('targetRule','Numeric target rule',['At least','At most']),input('targetValue','Target value or lower bound'),
-        input('targetHigh','Upper bound','number'),input('targetUnit','Unit'),input('actualValue','Actual value'),
-        input('outcome','Completion status',['Achieved','Partially achieved','Missed','Delayed','Awaiting review','Not yet due','Unavailable','Withdrawn']),
-        input('guidanceSource','Source'),input('guidanceNotes','Notes','textarea'))+
-        '<div class="guide-preview75" aria-live="polite"></div>'+hint('Leave completion blank for automatic numeric or range evaluation. Record partial and qualitative outcomes manually. Achievement is actual ÷ positive numeric target.'));
+      grid(input('item','Category'),input('guidancePeriod','Period'))+
+      input('revisedGuidance','Management statement','textarea'));
     if(key==='monitors'&&!T.events(s).includes(r))return wrap(r.type,existing(monitorForm(r,i)));
     const generic=key==='catalysts';
     const identity=generic?[input('name','Event title'),input('eventCategory','Category',categories)]:
@@ -268,14 +230,6 @@ const Monitoring7=(()=>{
       order.hidden=r.eventCategory!=='Major order wins';
       const calc=orderStats(r);
       order.querySelector('p').textContent='Annual revenue '+(price(calc.annual)||'—')+' · Annual operating profit '+(price(calc.profit)||'—');
-    }
-    const output=root.querySelector('.guide-preview75');
-    if(output){
-      const assessed=T.guidance(r);
-      output.textContent='Achievement '+pct(assessed.ratio)+' · '+assessed.result;
-      for(const [key,type] of [['targetHigh','Range'],['targetRule','Numeric']]){
-        root.querySelector(`[data-field="${key}"]`).closest('.field').hidden=r.targetType!==type;
-      }
     }
   }
   $('main').addEventListener('click',event=>{
