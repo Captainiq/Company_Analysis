@@ -981,7 +981,7 @@ CHECKS = r"""
   scrapPanel.querySelector('[data-read-action="edit-section"]').click();
   check(editing&&$('main').querySelector('.scope-target .scrap-table'),'scrap-editor');
   $('editorCancel').click();
-  const completeTimeline={...old,catalystAvailability:{'Management guidance':'Not Available'}};
+  const completeTimeline={...old,catalystAvailability:{...old.catalystAvailability,'Management guidance':'Not Available'}};
   const noThesis=completion({...completeTimeline,reratingCatalyst:'  '});
   check(noThesis[2]&&noThesis[5]&&!noThesis[6]&&completion(completeTimeline)[6],'thesis-required-in-seven');
   const openThesis=()=>{
@@ -1135,7 +1135,7 @@ CHECKS = r"""
     check(!previewSession&&current().ticker==='PARTIAL'&&JSON.stringify(state)===prior,'preview-return');
     check(!readerSelection.size&&!Object.keys(readerFilters).length,'preview-reader-isolation');
     // A study with only private thesis entries needs per-preview consent.
-    const privatePlan=item('MILE',{reratingCatalyst:'',thesisItems:[{description:'Explicit idea'}],upcoming:[{name:'Open a unit'}]});
+    const privatePlan=item('MILE',{thesisItems:[{description:'Explicit idea'}],upcoming:[{name:'Open a unit'}]});
     privatePlan.reratingCatalyst='';
     state.stocks.push(privatePlan);
     $('publish').click();
