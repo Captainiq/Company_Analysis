@@ -102,6 +102,12 @@ def capture(browser):
                 page.wait_for_timeout(250)
                 page.screenshot(path=OUT/f'{name}-{version}-{mode}.png',animations='disabled')
             shot('home')
+            if version=='after':
+                # Capture the actual pending state without slowing down normal page loads.
+                page.evaluate("homeLoading()")
+                page.wait_for_selector('#skipLaunch7')
+                shot('loading')
+                page.evaluate("showSamples4()")
             page.evaluate("location.hash='watchlist'")
             page.wait_for_selector('tr[data-public-index]')
             shot('watchlist')
@@ -121,6 +127,9 @@ def capture(browser):
                 page.wait_for_selector('#readview .guidance75')
                 shot('guidance')
                 page.evaluate('openPublished(0)')
+                page.wait_for_selector('.snap-upcoming li')
+                page.evaluate("document.querySelector('.snap-catalysts').scrollIntoView({block:'center',behavior:'instant'})")
+                shot('catalysts',False)
                 page.evaluate('goto(0)')
                 page.wait_for_selector('.quarter75')
                 page.evaluate("document.querySelector('.quarter75').scrollIntoView({block:'center',behavior:'instant'})")
@@ -176,7 +185,7 @@ summary{min-height:42px;cursor:pointer;color:#006c61;font-weight:650}
         page+=f'<section id="{k}"><h2>{name}</h2><a href="before.html{route}">Open before</a> · <a href="after.html{route}">Open v7.0</a><div class="duo">'
         page+=photo(k,'before','Before · a621666')+photo(k,'after','After · v7.0')+'</div></section>'
     page+='<section id="features"><h2>New features</h2><p>Fictional studies illustrate features requiring multiple recorded observations.</p><div class="duo">'
-    for k,title in [('earnings','Quarterly earnings'),('guidance','Management Guidance'),('value','Private valuation history')]:
+    for k,title in [('loading','Loading screen'),('catalysts','Snapshot catalysts'),('earnings','Quarterly earnings'),('guidance','Management Guidance'),('value','Private valuation history')]:
         page+=photo(k,'after',title)
     page+='''</div></section></main><script>
 function size(k){for(const b of document.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',String(k===b.dataset.size));for(const img of document.images){img.src=img.dataset.base+k+'.png';img.parentElement.href=img.src}}
@@ -197,6 +206,6 @@ if __name__=='__main__':
         test.goto((OUT/'index.html').as_uri())
         for mode in ['mobile','desktop']:
             test.click('[data-size='+mode+']')
-            test.wait_for_function('document.images.length===15&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)')
-        print('Gallery and 30 screenshots verified')
+            test.wait_for_function('document.images.length===17&&Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)')
+        print('Gallery and 34 screenshots verified')
         b.close()

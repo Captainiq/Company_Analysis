@@ -6,7 +6,7 @@ Select the matching commit in [GitHub Actions](https://github.com/Captainiq/Comp
 
 1. Extract the entire ZIP. Open `index.html` in desktop Chrome. Select **Mobile** or **Desktop** to switch the gallery. Click a screenshot to view it at full size.
 2. Compare the homepage, Watchlist, Investment Snapshot, KPI Trends, Management Guidance and Recovery Assessment at 1440 × 1000 and 390 × 844. The baseline is `a621666`. Both applications use the same published dataset for the comparison. The screenshots show the visible viewport. Open each build to scroll the entire study.
-3. **Open v7.0** launches the interactive app. **Sample guidance** and **Sample study** use a separate fictional study. The gallery includes six additional images of management guidance, quarterly earnings and fair value history.
+3. **Open v7.0** launches the interactive app. **Sample guidance** and **Sample study** use a separate fictional study. The gallery includes ten additional images of the loading screen, snapshot catalysts, management guidance, quarterly earnings and fair value history.
 4. For editing, follow the sample sign-in instructions in the gallery using only `fictional-study.json` and its example credentials. This intentionally disposable file has no connection to the owner's vault. Try Apply, Cancel and Remove on the fictional records and inspect a frozen guest preview.
 5. Offline pages embed local inputs and disable remote connections. Use them for UI and local file review. Do not use personal credentials, confidential research or live requests in a preview. Use the server instructions in the [README](../README.md) for an unbundled development copy.
 
@@ -42,7 +42,7 @@ The table reports the [previous QA run](https://github.com/Captainiq/Company_Ana
 - **Owner and publication.** `tests/research_smoke.py` exercises fictional sign-in, old and new encrypted records, draft Apply and Cancel, simulated GitHub saving and restore, guest preview, redaction, saved and compared companies, the macro module, financial calculations, missing values and market quote handling. Checks include linked events, removal and cancellation, legacy comparisons, description-only sharing, frozen exports, malformed projections, share changes, missing prices and chart inspection.
 - **Modules.** The isolated Swing browser flow passed, including saved candles, manual inputs, encrypted restore and guest preview. All 12 Node reader and Swing tests passed. The existing market-data and backup services were simulated for compatibility tests. The static Pages build completed in a temporary directory.
 - **Prior local checks.** Eight Python publication tests, four published-price tests and three private quote tests passed. These use public or fictional inputs. No live account or exchange connection was used to verify credentials.
-- **Review package.** Chromium opened the four before/after combinations, exercised the separate sample owner file and confirmed that all 15 images load for each device selector. The packaged sample is for demonstration only.
+- **Review package.** Chromium opened the four before/after combinations, exercised the separate sample owner file and confirmed that all 17 images load for each device selector. The packaged sample is for demonstration only.
 
 ### Reproduce the checks
 

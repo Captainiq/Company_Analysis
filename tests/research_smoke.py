@@ -1416,7 +1416,7 @@ CHECKS = r"""
   for(const include of [false,true,false]){
     startPreview();
     for(const el of $('cycleCompanies').querySelectorAll('[data-mode]'))el.value='Published';
-    if(include)$('cycleCompanies').querySelector('input').click();
+    if(include)$('cycleCompanies').querySelector('[data-share-cycle]').click();
     $('cycleSharePreview').click();
     check(!!previewSession,'cycle-preview');
     check(watchOrder()==='1,0'&&$('publicSector').value===''&&sort31.public==='sector','preview-sector-order');
