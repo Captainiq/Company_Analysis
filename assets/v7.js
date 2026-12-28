@@ -116,6 +116,9 @@ function dashboard7(ids,filtered){
     groups.set(i,key);
   }
   $('dashboard7').hidden=false;
+  $('totals81').innerHTML='<a href="#watchlist">Companies<strong>'+ids.length+'</strong></a><a href="#watchlist">Sectors<strong>'+watchSectors(ids.map(i=>rows[i])).length+'</strong></a><button type="button" id="early81" aria-pressed="'+(dashboardFilter==='early')+'">Early recovery<strong>'+counts.early+'</strong></button>';
+  $('early81').onclick=()=>{document.querySelector('#statuses7 [data-recovery="early"]').click();$('early81').focus({preventScroll:true})};
+  $('break81').querySelector('summary').textContent=dashboardFilter==='all'?'Recovery filters':'Filtered by '+Investor.labels[dashboardFilter];
   const buttons=$('statuses7');
   const shown=Object.entries(Investor.labels).filter(([k])=>!['expansion','invalid'].includes(k)||counts[k]>0);
   if(!shown.some(([k])=>k===dashboardFilter))dashboardFilter='all';
@@ -233,4 +236,69 @@ $('main').addEventListener('click',event=>{
 });
 $('main').addEventListener('change',event=>{
   if(event.target.matches('.quick7 select'))changeQuick7(event.target.value);
+});
+
+// Public navigation reuses the existing routes, saved list and guest session.
+const nav81=['Home','Watchlist','Saved','Macro','More'].map((name,i)=>{
+  const path=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M3 6H21M3 12H21M3 18H21','M5 3H19V21L12 16L5 21Z','M3 20H21M5 16V11M12 16V4M19 16V8','M4 12H5M11 12H12M18 12H19'][i];
+  return `<button type="button" data-go81="${name}">${watchIcon(path)}${name}</button>`;
+}).join('');
+$('access-gate').insertAdjacentHTML('beforeend','<nav class="nav81" aria-label="Mobile navigation">'+nav81+'</nav>');
+$('bottom31').insertAdjacentHTML('afterend','<nav class="nav81 guest81" aria-label="Reader navigation" hidden>'+nav81+'</nav>');
+document.querySelector('#access-gate .nav81 button').setAttribute('aria-current','page');
+function layout81(){
+  const nav=document.querySelector('.guest81');
+  nav.hidden=!publicReader();
+  if(nav.hidden)return;
+  const active=view==='macro'?'Macro':view==='public'&&readerFilters.saved?'Saved':'Watchlist';
+  for(const button of nav.children){
+    if(button.dataset.go81===active)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  if(publishedDetail()){
+    const kpi=document.querySelector('.snap-grid>div:nth-child(5) dd');
+    const facts=Investor.facts(publicData.watchlist[publicIndex],current());
+    if(kpi&&facts.known>0&&!kpi.querySelector('progress')){
+      const bar=document.createElement('progress');
+      bar.max=facts.known;
+      bar.value=facts.improving;
+      bar.setAttribute('aria-hidden','true');
+      kpi.append(bar);
+    }
+  }
+  if(view!=='public'||!$('filters4'))return;
+  const tools=$('filters4').closest('.watch-tools');
+  const card=tools.closest('.watch4');
+  const box=$('sortBox4');
+  box.append(card.querySelector('.sector-bar'),card.querySelector('.quick7'),card.querySelector('.v5-reader details'));
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.id='mode81';
+  function compare(on){
+    card.classList.toggle('compare81',on);
+    toggle.textContent=on?'Done':'Compare ⇄';
+    toggle.setAttribute('aria-pressed',String(on));
+  }
+  toggle.onclick=()=>compare(!card.classList.contains('compare81'));
+  compare(readerSelection.size>0);
+  const title=document.querySelector('.watch-title');
+  title.append(toggle);
+  if($('publicRefresh'))title.append($('publicRefresh'));
+  if(publicSector||Object.values(readerFilters).some(v=>v&&v!=='all'))$('filters4').firstChild.textContent='Filters • ';
+}
+document.addEventListener('click',event=>{
+  const action=event.target.closest('[data-go81]')?.dataset.go81;
+  if(!action||accessMode&&!publicReader())return;
+  if(action==='More'){
+    if(accessMode)menu31();
+    else {toggleLinks7(true);$('access-gate').scrollTop=0;window.scrollTo(0,0);document.querySelector('#links7 button').focus()}
+    return;
+  }
+  menu31(false);
+  if(action==='Home'){location.hash='home';window.scrollTo(0,0);$('access-gate').scrollTop=0;return}
+  if(action==='Macro'){location.hash='macro';return}
+  readerFilters=action==='Saved'?{saved:'Saved'}:{};
+  publicSector=publicQuery='';
+  if(!accessMode)location.hash='watchlist';
+  else {viewTo('public');window.scrollTo(0,0)}
 });

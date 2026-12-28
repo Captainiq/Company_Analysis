@@ -158,7 +158,7 @@ document.addEventListener('click',e=>{
   if(view==='overview'&&publicReader()&&publishedDetail()&&b.hasAttribute('data-save-study')&&Number(b.dataset.saveStudy)===publicIndex){
     const saved=toggleSavedStudy(publicIndex);
     b.setAttribute('aria-pressed',String(saved));
-    b.textContent=saved?'★ Saved':'☆ Save company';
+    b.textContent=saved?'★ Saved':'☆ Save';
     return;
   }
   if(view!=='public')return;
@@ -251,7 +251,7 @@ document.addEventListener('click',e=>{
   viewTo('public');
   if(b.dataset.short76==='saved')return savedDialog();
   if(readerSelection.size>=2)return compareStudies();
-  readerMode='research';render();
+  readerMode='research';render();if($('mode81')?.getAttribute('aria-pressed')==='false')$('mode81').click();
   const box=document.querySelector('[data-compare]');
   if(box){box.focus();box.scrollIntoView({block:'center'})}
   toast('Select two or three studies, then choose Compare.');
