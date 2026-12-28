@@ -387,3 +387,66 @@ body.watch31 #main .watch-totals dd{font-size:24px}
 .current-price7 small{font-size:13px;color:var(--muted)}
 #cycleCompanies [data-study-sharing][hidden]{display:none}
 #cycleCompanies [data-study-sharing]{padding-left:12px;border-left:2px solid var(--line)}
+
+/* Research library and shared date sorting */
+#main .investor7 [data-sort-update]{background:transparent;color:var(--accent);font:inherit;white-space:normal;border:0;min-height:44px;padding:0;text-align:right}
+#main .investor7 th.c8{vertical-align:middle}
+.library82{margin-bottom:16px}
+.library82 .row82,.owner82 .toolbar82{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.library82 h2{font-size:clamp(25px,2.4vw,32px);letter-spacing:-.04em;margin:0}
+#main .library82 .metrics{display:flex;flex-wrap:wrap;gap:8px 20px;margin:6px 0}
+#main .library82 .metric{display:flex;align-items:baseline;gap:6px;background:none;border:none;box-shadow:none;padding:0;min-height:0}
+.library82 .metric small{display:none}
+#main .library82 .metric-value{order:-1;color:var(--accent);font-size:17px;margin:0}
+#main .library82 .metric-label{font-size:13px;color:var(--muted);margin:0}
+#main .owner82 .watch-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,.55fr) minmax(235px,.7fr);align-items:end;gap:10px;margin-bottom:12px}
+.owner82 #watchCount{grid-column:1/-1;grid-row:2;font-size:13px;color:var(--muted)}
+#main .toolbar82 :is(.v5-reader,.quick7){margin:0;padding:0;border:0;width:auto}
+#main .toolbar82 .quick7 button{display:none}
+#main .toolbar82 .quick7 select{display:block;width:100%;min-height:44px;background:var(--surface);color:var(--ink)}
+.owner82 .toolbar82{margin-bottom:14px}
+#main .owner82 .investor7 thead{background:var(--bg)}
+#main .owner82 .investor7 th{background:transparent}
+#main .owner82 .progress7{font-size:12px;font-weight:600;color:var(--accent);background:var(--soft);padding:3px 8px;border-radius:7px}
+.options82 summary{cursor:pointer;list-style:none;min-width:44px;line-height:44px;text-align:center;color:var(--muted)}
+.options82 summary::-webkit-details-marker{display:none}
+.options82[open]{display:flex;align-items:center}
+#main .owner82 .rowTools7{gap:6px}
+#main .owner82 .investor7 td strong{font-variant-numeric:tabular-nums}
+@media(min-width:1151px){
+ #main .owner82 .investor7 .c1{display:none}
+ #main .owner82 .investor7 .identity7 small span{display:inline}
+ #main .owner82 .investor7 .c0{width:24%;padding-left:10px}
+ #main .owner82 .investor7 .c8{width:14%;padding-right:10px}
+ #main .owner82 .investor7 td{padding-block:8px}
+ #main .owner82 .investor7 .identity7 .sector-icon{display:none}
+ #main .owner82 .investor7 .name4{min-height:32px}
+ #main .owner82 .investor7 .rowTools7{margin-top:0}
+}
+@media(max-width:900px){
+ #main .owner82 .watch-tools{grid-template-columns:1fr 1fr}
+ #main .owner82 .watch-tools>.field:first-child{grid-column:1/-1}
+ #main .owner82 #watchCount{grid-row:3}
+ #main .owner82 .field{min-width:0}
+}
+@media(max-width:600px){
+ #main .owner82 .watch-tools{grid-template-columns:100%}
+ #main .owner82 #watchCount{grid-row:4}
+ #main .toolbar82 :is(.v5-reader,.quick7,.v5-tabs){width:100%}
+ #main .toolbar82 .v5-tabs button{flex:1;white-space:normal}
+}
+@media(min-width:1001px){.library82 .add82{display:none}}
+#main .owner82 .watch-tools{grid-template-columns:1fr minmax(260px,35%)}
+.owner82 #watchCount:empty{display:none}
+.owner82 .filters82 summary{list-style:none;cursor:pointer;min-height:44px;padding:11px 15px;color:var(--accent);border:1px solid var(--line);border-radius:9px;font-weight:600}
+.filters82 summary:after{content:'  ⌄'}
+.filters82[open]{width:100%}
+.filters82[open] summary:after{content:'  ⌃'}
+.filters82>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0}
+@media(max-width:700px){
+ #main .owner82 .watch-tools,.filters82>div{grid-template-columns:100%}
+ #main .owner82 #watchCount{grid-row:auto;order:3}
+ #main .toolbar82 .v5-reader{width:auto;flex:1;min-width:0}
+ #main .toolbar82 .v5-tabs button{font-size:12px;padding:4px}
+ .owner82 .filters82 summary{padding-inline:10px;font-size:13px}
+}

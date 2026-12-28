@@ -179,7 +179,7 @@ $('ownerDialog4').addEventListener('close',()=>{
 function investorTable7(rows,owner=false){
   const headings=['Company','Sector','Closing price','Fair value','Upside / downside','Business phase','Recovery status','KPI improvement','Research update'];
   const amount=text=>'<strong'+(text.length>8?' class="long7"':'')+'>'+text+'</strong>';
-  const header=headings.map((name,i)=>`<th scope="col" class="c${i}">${name}</th>`).join('');
+  const header=headings.map((name,i)=>`<th scope="col" class="c${i}">${i===8?'<button type="button" data-sort-update>Research update <span aria-hidden="true">↕</span></button>':name}</th>`).join('');
   return `<div class="table4 investor7"><table class="watchlist-table" aria-label="Company research">
     <thead><tr>${header}</tr></thead><tbody>${rows.map(item=>{
       const detail=owner?item:publicData.details[item],row=owner?item:publicData.watchlist[item];
@@ -191,7 +191,7 @@ function investorTable7(rows,owner=false){
       const action=`type="button" ${open}="${id}"`;
       const title=detail?`<button ${action} class="name4">${name}</button>`:`<strong>${name}</strong>`;
       const controls=owner?`<span class="progress7">${status(item)}/${stages.length} stages</span>
-        <button class="remove" type="button" data-delete="${id}" aria-label="Delete ${name}">Delete</button>`:readerActions(item);
+        <details class="options82"><summary aria-label="Options for ${name}">•••</summary><button class="remove" type="button" data-delete="${id}" aria-label="Delete ${name}">Delete</button></details>`:readerActions(item);
       const link=detail?`<button ${action} class="study4" aria-label="View research for ${name}">View research <span aria-hidden="true">→</span></button>`:'Summary only';
       const improving=f.known?`${f.improving} of ${f.known}`:'Not assessed';
       return `<tr ${attr}="${id}">
@@ -211,9 +211,11 @@ function investorTable7(rows,owner=false){
 
 let ownerQuick7='all',ownerColumns7='research';
 function ownerTools7(){
-  return `<div class="v5-reader"><div class="v5-tabs" role="group" aria-label="Watchlist columns">
+  return `<div class="toolbar82"><div class="v5-reader"><div class="v5-tabs" role="group" aria-label="Watchlist columns">
     ${['research','valuation'].map((k,i)=>`<button type="button" data-owner-columns="${k}" aria-pressed="${ownerColumns7===k}">${i?'Valuation & progress':'Research'}</button>`).join('')}
-    </div></div>${Investor.quick(ownerQuick7)}`;
+    </div></div><details class="filters82"><summary id="filterTitle82">Filters</summary>
+    <div><div class="field"><label for="watchFilter">Research progress</label><select id="watchFilter"><option value="all" ${watchFilter==='all'?'selected':''}>All stages</option><option value="open" ${watchFilter==='open'?'selected':''}>In progress</option><option value="complete" ${watchFilter==='complete'?'selected':''}>Completed</option></select></div><div class="field"><span>Research criteria</span>${Investor.quick(ownerQuick7)}</div></div>
+    </details></div>`;
 }
 function changeQuick7(key){
   if(view==='public')readerFilters.quick=key;
