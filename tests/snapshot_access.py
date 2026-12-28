@@ -15,10 +15,9 @@ with sync_playwright() as pw:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.route("**/*",env["serve"])
     page.goto(env['SITE'])
-    page.wait_for_function('publicData?.details?.length>0')
-    page.wait_for_selector('#feature8 .quarter-plot')
-    page.locator('[data-guide="2"]').click()
-    assert page.locator('#method4 li.selected8').count()==1
+    page.wait_for_selector('#samples4 article')
+    page.locator('#links7 [data-method4]').click()
+    assert page.locator('#method4 li').count()>=7
     page.locator('#closeMethod4').click()
     page.evaluate("""()=>{accessMode='guest';openPublished(0)}""")
     for width in (390,1440):
@@ -29,7 +28,7 @@ with sync_playwright() as pw:
             $('mobileStage').hidden&&document.documentElement.scrollWidth<=innerWidth
         }""")
     page.goto(env['SITE']+'?test=owner')
-    page.wait_for_selector('#statuses7 button')
+    page.wait_for_selector('#totals81 button')
     page.evaluate("async()=>{"+setup+"""
       const check=(v,label)=>{if(!v)throw Error(label)};
       openCompany(sample.id);

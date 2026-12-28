@@ -11,7 +11,7 @@ const Snapshot7=(()=>{
     const labels=[s.company&&s.ticker!==s.company?s.ticker:'',s.sector,s.category].filter(Boolean);
     const saved=publicReader()&&savedStudies.has(studyKey(publicData.watchlist[publicIndex]));
     const actions=owner?`<button type="button" data-view="edit">Edit profile</button>`:
-      publicReader()?`<button type="button" class="snap-save" data-save-study="${publicIndex}" aria-pressed="${saved}">${saved?'★ Saved':'☆ Save company'}</button>`:'';
+      publicReader()?`<button type="button" class="snap-save" data-save-study="${publicIndex}" aria-pressed="${saved}">${saved?'★ Saved':'☆ Save'}</button>`:'';
     return `<header class="snap-header">
       <div><div class="snap-eyebrow">Investment Snapshot</div>
         <h2>${esc(name)}</h2><p>${labels.map(esc).join(' · ')}</p></div>
@@ -27,9 +27,9 @@ const Snapshot7=(()=>{
     const v=valuation(s);
     const metric=(label,value,note)=>`<div><dt>${label}</dt><dd>${esc(value)}</dd><small>${esc(note)}</small></div>`;
     return `<section class="snap-values" aria-label="Valuation snapshot">
-      <dl>${metric('Closing market price',pos(s.price)?Investor.price(s.price):'—',publicCloseDate(s))}
-      ${metric('Estimated fair value',Investor.price(v.base),s.method||'Method not recorded')}
-      ${metric('Implied upside/downside',difference4(v.up),'Fair value vs. close')}</dl>
+      <dl>${metric(owner?'Closing market price':'Close',pos(s.price)?Investor.price(s.price):'—',publicCloseDate(s))}
+      ${metric(owner?'Estimated fair value':'Fair value',Investor.price(v.base),s.method||'Method not recorded')}
+      ${metric(owner?'Implied upside/downside':'Value vs. close',difference4(v.up),owner?'Fair value vs. close':'')}</dl>
     </section>${owner?marketInfo(s):''}`;
   }
   function assessment(s,f,cycle){
@@ -138,10 +138,10 @@ const Snapshot7=(()=>{
     const pairs=(...sections)=>sections.some(Boolean)?`<div class="snap-pair">${sections.join('')}</div>`:'';
     return `<section class="snapshot7">
       ${header(s,f.date,owner)}${prices(s,owner)}${assessment(s,f,cycle)}
-      ${owner?pairs(reasons(s,owner),recovery(s,owner)):reasons(s,false)+recovery(s,false)}
+      ${owner?pairs(reasons(s,owner),recovery(s,owner)):pairs(reasons(s,false),kpiPanel(leader,false))+recovery(s,false)}
       ${pairs(catalystsPanel(list,owner),catalystsPanel(upcoming,owner,true))}
       ${macroPanel(s,cycle,owner)}
-      ${pairs(kpiPanel(leader,owner),diagram(cycle,owner))}
+      ${pairs(owner?kpiPanel(leader,true):"",diagram(cycle,owner))}
       ${owner?navigation(s,owner):''}${context(s,owner)}</section>`;
   }
   return {render};
