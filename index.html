@@ -1,5 +1,11 @@
 <!DOCTYPE html><html class="access-locked" lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com https://panapetty-requests.centeredchair8.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Indian Stock Turnaround Research | Panapetty</title>
 <meta name="description" content="Explore published Indian equity studies covering stock declines, valuation, business performance and recovery catalysts with Panapetty’s seven-stage framework.">
+<link rel="manifest" href="./pwa/app.webmanifest">
+<link rel="apple-touch-icon" href="./pwa/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Panapetty">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script defer src="./pwa/install.js"></script>
 <link rel="canonical" href="https://captainiq.github.io/Company_Analysis/">
 <meta property="og:title" content="Indian Stock Turnaround Research | Panapetty">
 <meta property="og:description" content="Explore published Indian equity studies covering stock declines, valuation, business performance and recovery catalysts with Panapetty’s seven-stage framework.">
@@ -9,12 +15,12 @@
 
 
 
-<link rel="stylesheet" href="assets/panapetty.css"><link rel="stylesheet" href="assets/v5.css?v=8ab7175068"><link rel="stylesheet" href="assets/swing.css?v=b2615c6da2"><link rel="stylesheet" href="assets/v7.css?v=9d2a604d09"><link rel="stylesheet" href="assets/stages7.css?v=bd3126bb30"><link rel="stylesheet" href="assets/monitoring7.css?v=8feb542d80"><link rel="stylesheet" href="assets/final7.css?v=96ad27b502"></head><body><section id="access-gate" aria-labelledby="access-title">
+<link rel="stylesheet" href="assets/panapetty.css"><link rel="stylesheet" href="assets/v5.css?v=8ab7175068"><link rel="stylesheet" href="assets/swing.css?v=b2615c6da2"><link rel="stylesheet" href="assets/v7.css?v=9d2a604d09"><link rel="stylesheet" href="assets/stages7.css?v=bd3126bb30"><link rel="stylesheet" href="assets/monitoring7.css?v=8feb542d80"><link rel="stylesheet" href="assets/final7.css?v=67a3ec2253"></head><body><section id="access-gate" aria-labelledby="access-title">
 <div class="hero4">
 <nav class="cap4" aria-label="Main">
 <a class="word4" href="#home" aria-label="Panapetty home"><div class="mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#092738"/><path d="M14 53V12h24a15 15 0 0 1 0 30H27l8-8h3a7 7 0 1 0 0-14H22v25z" fill="#F3FCFF"/><path d="M14 40 30 24h11L14 51z" fill="#67EAC6"/><path d="m14 40 8-8v11l-8 8z" fill="#20B5A6"/></svg></div><span>Pana<b>petty</b></span></a>
 <button type="button" id="homeMenu7" aria-expanded="false" aria-controls="links7"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 4h16M2 10h16M2 16h16"/></svg>Menu</button>
-<div id="links7"><a href="#watchlist">Watchlist</a><a href="#macro">Macro</a>
+<div id="links7"><button id="installApp" hidden type="button">Install app</button><a href="#watchlist">Watchlist</a><a href="#macro">Macro</a>
 <button type="button" data-method4>Methodology</button>
 <button id="ownerOpen4" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0110 0v3m-5 4v4"/></svg>Owner sign-in</button>
 </div></nav>
@@ -139,6 +145,14 @@
       <path d="M12 9v4" />
       <path d="M12 17h.01" />
     </svg><h2 id="replaceTitle8">Replace your current library?</h2><p id="replaceText8"></p><p>Changes made after this backup will be lost from the active library.</p><button type="button" id="copy8">Export encrypted backup ↓</button><label><input type="checkbox" id="agree8"> I understand this replaces my current library.</label><footer><button value="cancel">Cancel</button><button value="yes" id="confirm8" disabled>Replace library</button></footer></form></dialog>
+<div id="offlineNote" hidden role="status"></div>
+<dialog id="installHelp" class="panel8" aria-labelledby="appTitle"><form method="dialog">
+<img alt="" src="./pwa/icon-180.png" width="52" height="52" style="border-radius:14px">
+<h2 id="appTitle">Install Panapetty</h2>
+<p><strong>iPhone or iPad</strong><br>Open in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if offered.</p>
+<p><strong>Android or desktop</strong><br>Open in Chrome or Edge. Choose Install app or Add to Home screen in the browser menu.</p>
+<p>Load the watchlist online first. Offline access uses saved public research. Cloud saves, requests and price updates need a connection.</p>
+<button class="primary">Done</button></form></dialog>
 <dialog id="readerDialog" class="v5-dialog" aria-labelledby="readerTitle"></dialog>
 <dialog id="companyRequest" aria-labelledby="requestTitle" aria-describedby="requestIntro">
   <form id="companyForm">
@@ -195,7 +209,7 @@
 </div><p id="swRecoveryStatus" role="status"></p></details></section><h3>Research use only</h3><p>Research figures are entered manually except market cap and closing price, which can use the configured end-of-day feed. This workspace has no intraday live feed, broker integration or automatic trading signals. Completion does not mean a stock is suitable to buy.</p></div><div class="editor-foot"><button id="helpDone" class="primary">Done</button></div></dialog><div id="productToast" class="product-toast" role="status" hidden></div>
 <script src="assets/macro.js"></script>
 <script src="assets/research.js?v=5e89fbc86c"></script>
-<script src="assets/workspace.js?v=e39c0ec4ef"></script>
+<script src="assets/workspace.js?v=76f981385c"></script>
 <script src="assets/publication.js?v=250515990e"></script>
 <script src="assets/reader.js?v=dbea326f9e"></script>
 <dialog id="swDialog" aria-labelledby="swTitle" class="sw"><form></form></dialog>

@@ -56,3 +56,13 @@ The [private quotes workflow template](ops/panapetty-quotes.yml) belongs in the 
 ## Repository map
 
 The static entry point is `index.html`. Load order matters for the shared browser scripts. `assets/workspace.js` owns state, permissions, drafts and vault handling. `v7.js` and `snapshot.js` project the investor views. `stages7.js`, `tracking7.js` and `monitoring7.js` implement research stages. `reviews7.js` validates legacy reviews. `values7.js` displays valuation history. The public validator in `scripts/` and the browser schema must stay synchronized. Production hosting uses the explicit build allowlist in `scripts/build_pages.py` and the Pages workflow.
+
+### Install Panapetty
+
+Open the published homepage online. Choose **Install app** from the navigation menu on Android or desktop Chrome. On iPhone, use Safari → Share → Add to Home Screen and enable Open as Web App if offered.
+
+After the first successful online load and service worker installation, reopen the homepage offline to read the last validated public watchlist and snapshots. The offline notice warns that prices may be stale. Reconnect and refresh for current data. Browser storage can be cleared or evicted. Clear site data to remove saved public copies.
+
+The application cache excludes private backups, GitHub requests and market feeds. Owner cloud operations, publication checks, new prices, company requests and standalone research directory pages require connectivity. No background sync or push alerts are enabled.
+
+The Pages build generates sw.js from pwa/worker.js with a versioned list of shell assets. Use HTTPS or localhost and run the normal Pages build before testing. Run python3 tests/pwa.py _site with Playwright and Chromium installed against the staged output. This uses an isolated browser profile and local server.

@@ -42,6 +42,24 @@ def build(dest):
     for filename in ('swing-core.js', 'swing-data.js', 'swing.js', 'swing.css', 'v7.css', 'v7.js', 'snapshot.js', 'stages7.js', 'stages7.css', 'tracking7.js', 'monitoring7.js', 'monitoring7.css', 'reviews7.js', 'values7.js', 'final7.css'):
         if (assets / filename).resolve() != (dest / 'assets' / filename).resolve():
             copyfile(assets / filename, dest / 'assets' / filename)
+    # Only the public build receives the worker. Do not cache owner files or API traffic.
+    if (dest / 'index.html').exists():
+        import hashlib
+        pwa = assets.parent / 'pwa'
+        (dest / 'pwa').mkdir(exist_ok=True)
+        files = ['index.html']
+        for name in ['install.js', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'maskable.png']:
+            if pwa.resolve() != (dest / 'pwa').resolve():
+                copyfile(pwa / name, dest / 'pwa' / name)
+            files.append('pwa/' + name)
+        html = (dest / 'index.html').read_text(encoding='utf-8')
+        files.extend(re.findall(r'(?:src|href)="(assets/[a-zA-Z0-9.-]+\.(?:js|css)(?:\?v=[a-f0-9]+)?)"', html))
+        worker = (pwa / 'worker.js').read_text(encoding='utf-8')
+        digest = hashlib.sha256(worker.encode())
+        for url in files:
+            digest.update((dest / url.split('?')[0]).read_bytes())
+        worker = worker.replace('__RELEASE__', digest.hexdigest()).replace('__SHELL_URLS__', json.dumps(files))
+        (dest / 'sw.js').write_text(worker, encoding='utf-8')
     source = dest / 'public-data.json'
     data = json.loads(source.read_text(encoding='utf-8')) if source.exists() else {}
     entries = []
