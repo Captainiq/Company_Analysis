@@ -2203,6 +2203,33 @@ async function checkPublicPrices(){
 setInterval(checkPublicPrices,MARKET_CHECK_MS);
 document.addEventListener('visibilitychange',checkPublicPrices);
 window.addEventListener('focus',checkPublicPrices);
+// Only cache a validated snapshot from the public URL. Owner export always uses the network.
+async function readPublishedSnapshot(){
+  const url=new URL('./public-data.json',location.href);
+  const key='panapetty-public-v1:'+url.pathname;
+  let data,raw,offline=false;
+  try{
+    const response=await fetch(url.href,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error('Unavailable');
+    raw=await response.text();
+    data=validatePublicData(JSON.parse(raw));
+  }catch(error){
+    if(!('caches' in window))throw error;
+    const saved=await caches.match(url.href,{cacheName:key});
+    if(!saved)throw error;
+    data=validatePublicData(await saved.json());
+    offline=true;
+  }
+  if(!offline&&'caches' in window){
+    try{
+      const cache=await caches.open(key);
+      await cache.put(url.href,new Response(raw,{headers:{'Content-Type':'application/json'}}));
+    }catch{/* Storage may be disabled or full. Keep the valid network response. */}
+  }
+  document.documentElement.toggleAttribute('data-cached-research',offline);
+  window.dispatchEvent(new Event('research-cache'));
+  return data;
+}
 async function refreshPublic4(){
   if(fetching4)return fetching4;
   if(previewSession||accessMode==='owner')return;
@@ -2214,9 +2241,7 @@ async function refreshPublic4(){
   if(!previous&&!accessMode)homeLoading();
   fetching4=(async()=>{
     try{
-      const r=await fetch('./public-data.json',{cache:'no-store',signal:AbortSignal.timeout(10000)});
-      if(!r.ok)throw Error('Unavailable');
-      const data=validatePublicData(await r.json());
+      const data=await readPublishedSnapshot();
       if(!canRefresh())return;
       const last=previous?.watchlist[lastPublished31];
       if(last){
