@@ -1,0 +1,9 @@
+# Panapetty owner-only encrypted backups must never be committed to this public repository.
+/backup.json
+/backup-*.json
+/*.backup.json
+
+# Local secrets and developer-only configuration.
+.env
+.env.*
+!.env.example
